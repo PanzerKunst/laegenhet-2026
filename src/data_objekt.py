@@ -39,19 +39,19 @@ OBJEKT = [
   skick="Renoverat badrum med golvvärme och tvättmaskin, fungerande öppen spis, fiskbensparkett i ek, "
         "höga fönster med stenkarmar. Köket är originalklassiskt och tål en uppgradering.",
   risker=[
-    ("Lokalberoende i intäktsbasen", "Hyresintäkter från de fyra lokalerna (961 tkr) är större än "
+    ("Lokalberoende i intäktsbasen", "Hög", "Hyresintäkter från de fyra lokalerna (961 tkr) är större än "
      "samtliga årsavgifter (781 tkr). Årsavgifterna täcker bara 44 % av intäkterna. Det förklarar den "
      "mycket låga avgiften – men om lokalerna står tomma eller hyrorna faller måste avgiften höjas "
      "kraftigt. En halvering av lokalintäkterna motsvarar teoretiskt en avgiftshöjning på ca 60 %."),
-    ("Energiklass F", "172 kWh/kvm/år är sämst i urvalet. Fönsterrenoveringen 2025 hjälper, men "
+    ("Energiklass F", "Medel", "172 kWh/kvm/år är sämst i urvalet. Fönsterrenoveringen 2025 hjälper, men "
      "energiprestandan pressar värmekostnaden i föreningen (171 kr/kvm/år) och kan bli en fråga om "
      "EU:s krav på energiprestanda skärps för flerbostadshus."),
-    ("Fasadrenovering framför sig", "Enligt underhållsplanen ligger fasadrenovering närmast i tiden. "
+    ("Fasadrenovering framför sig", "Medel", "Enligt underhållsplanen ligger fasadrenovering närmast i tiden. "
      "Föreningen gick 1,5 Mkr back 2025 och sparandet var negativt (-252 kr/kvm). Belåningen är dock så "
      "låg (1 294 kr/kvm) att den kan lånefinansieras utan dramatik."),
-    ("Översta våningen i ett hus från 1937", "Kontrollera tak, takfönster och eventuella fuktspår, samt "
+    ("Översta våningen i ett hus från 1937", "Låg", "Kontrollera tak, takfönster och eventuella fuktspår, samt "
      "hur den bokningsbara takterrassen är tätad och vem som ansvarar för dess underhåll."),
-    ("Gatuläge", "Folkungagatan är en genomfartsgata. Kontrollera bullernivån mot gatan vid visning – "
+    ("Gatuläge", "Låg", "Folkungagatan är en genomfartsgata. Kontrollera bullernivån mot gatan vid visning – "
      "lägenheten ligger dock högst upp, vilket normalt dämpar."),
   ],
   styrkor=[
@@ -70,7 +70,6 @@ OBJEKT = [
     ("Södermannagatan 52", "3 rok", "70 kvm", "9 500 000 kr", "135 700 kr/kvm", "2026-08-26"),
     ("Hallandsgatan 32", "3 rok", "75 kvm", "10 750 000 kr", "143 300 kr/kvm", "2026-08-28"),
   ],
-  pris_lag=9300000, pris_hog=9800000, pris_tak=9900000,
   pris_motiv="Utgångspriset (115 800 kr/kvm) ligger under områdets nivå och är satt som lockpris – "
              "budgivningen var redan igång efter åtta dagar. Jämförbara treor 70–82 kvm på östra Södermalm "
              "har gått på 106 000–143 000 kr/kvm de senaste veckorna, med tyngdpunkt kring 116 000–136 000. "
@@ -79,7 +78,6 @@ OBJEKT = [
              "gatuläget drar ned. Rimligt slutpris 9,3–9,8 Mkr (127 000–134 000 kr/kvm).",
   renovering="Ingen kritisk renovering. Badrummet är renoverat. Köket är funktionellt men omodernt – "
              "en köksrenovering i egen regi kostar 250–400 tkr och är ren uppsida, inte ett måste.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -124,27 +122,27 @@ OBJEKT = [
   skick="Genomgående hög standard från renoveringen 2012: Kvänum-kök med bänkskivor i albansk marmor, "
         "integrerade Miele-vitvaror, fiskbensparkett, glasat duschrum, inbyggda högtalare.",
   risker=[
-    ("Mycket liten förening – 7 medlemmar", "Sju lägenheter delar på alla kostnader. Ett enda betalnings"
+    ("Mycket liten förening – 7 medlemmar", "Hög", "Sju lägenheter delar på alla kostnader. Ett enda betalnings"
      "avbrott, en tvist eller ett oväntat underhållsbehov slår igenom med ca 14 % per medlem. Styrelse"
      "arbetet bärs av ett fåtal personer och den tekniska förvaltningen sköts 'till större delen i egen "
      "regi' – sårbart om nyckelpersoner flyttar."),
-    ("Högst belåning per kvm bland de föreningar som äger marken", "5,24 Mkr i lån på 667 kvm lägenhetsyta "
+    ("Högst belåning per kvm bland de föreningar som äger marken", "Hög", "5,24 Mkr i lån på 667 kvm lägenhetsyta "
      "motsvarar ca 7 860 kr/kvm, mot 1 294–5 421 kr/kvm för övriga. Räntekostnaden 2024 var 258 659 kr, "
      "vilket motsvarar ca 4,9 % snittränta – klart högre än de andra föreningarnas 2,5–4,2 %."),
-    ("Mycket tunn likviditet", "226 758 kr i kassa och 221 318 kr i yttre fond. Det räcker inte till en "
+    ("Mycket tunn likviditet", "Hög", "226 758 kr i kassa och 221 318 kr i yttre fond. Det räcker inte till en "
      "oplanerad tak-, tätskikts- eller fasadåtgärd på ett hus från 1913. Ett underhållsbehov måste "
      "finansieras med lån eller avgiftshöjning – och avgiften är redan hög (4 679 kr/mån)."),
-    ("Låg avskrivningstakt döljer förslitning", "Avskrivningarna är 123 245 kr/år på en byggnad bokförd "
+    ("Låg avskrivningstakt döljer förslitning", "Medel", "Avskrivningarna är 123 245 kr/år på en byggnad bokförd "
      "till 48,9 Mkr, dvs. ca 0,25 % per år (motsvarar 400 års avskrivningstid). Föreningen redovisar "
      "därmed ett bättre resultat än vad det faktiska slitaget motiverar – och gick ändå back både 2023 "
      "och 2024."),
-    ("Ingen energideklaration i annonsen", "Energiprestanda saknas helt i underlaget. Begär den innan bud – "
+    ("Ingen energideklaration i annonsen", "Medel", "Energiprestanda saknas helt i underlaget. Begär den innan bud – "
      "ett tungt murat hus från 1913 med stora fönsterytor och vindsvåning kan ha höga uppvärmnings"
      "kostnader, och värme ingår i avgiften."),
-    ("Servitut och samfällighet", "Servitut avseende ytan mellan fastigheten och grannfastigheten Silo III, "
+    ("Servitut och samfällighet", "Låg", "Servitut avseende ytan mellan fastigheten och grannfastigheten Silo III, "
      "samt delägarskap i Stora Kvarnens samfällighetsförening (garage, 1 483 kr/mån extra). Läs "
      "servitutsavtalet – det kan begränsa framtida användning av gårdsytan."),
-    ("Läge utanför Stockholms stad", "Kvarnholmen är trivsamt men perifert. Pendling sker med buss över "
+    ("Läge utanför Stockholms stad", "Medel", "Kvarnholmen är trivsamt men perifert. Pendling sker med buss över "
      "Kvarnholmsförbindelsen eller med Sjövägen linje 80 till Nybroplan. Skolutbudet byggs fortfarande ut "
      "(en ny grundskola för 700 elever ingår i planprogrammet men är inte klar). Service och "
      "utbud byggs alltså fortfarande ut i takt med planprogrammet – räkna med bil eller buss för "
@@ -166,7 +164,6 @@ OBJEKT = [
     ("Siloplatsen 2 (vån 6)", "4 rok", "104 kvm", "9 825 000 kr", "94 500 kr/kvm", "2026-08-27"),
     ("Tre Kronors väg 35", "4 rok", "92 kvm", "8 750 000 kr", "95 100 kr/kvm", "2026-08-24"),
   ],
-  pris_lag=8300000, pris_hog=8800000, pris_tak=8800000,
   pris_motiv="Detta är det objekt där utgångspriset avviker mest från marknaden. 124 900 kr/kvm på boarean "
              "ska jämföras med ett Kvarnholmen där högsta noterade nivå de senaste sex månaderna är "
              "108 000 kr/kvm (Siloplatsen 10, nyproduktion på våning 11) och där grannhusen på Mjölnarvägen "
@@ -177,7 +174,6 @@ OBJEKT = [
              "slutpris 8,3–8,8 Mkr, dvs. 104 000–110 000 kr/kvm på boarean.",
   renovering="Ingen kritisk renovering. Kontrollera dock terrassens tätskikt och takanslutningar före bud – "
              "det är den enskilt dyraste posten om något är fel (150–400 tkr).",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -223,21 +219,21 @@ OBJEKT = [
   skick="Genomgående välskött genomgångslägenhet med modernt kök, badrum med tvättmaskin och fungerande "
         "öppen spis. Planlösningen tillåter ombyggnad till tre rum.",
   risker=[
-    ("Låg våning – urvalets svagaste ljusläge", "Våning 2 av 5 ger mindre dagsljus och ingen "
+    ("Låg våning – urvalets svagaste ljusläge", "Hög", "Våning 2 av 5 ger mindre dagsljus och ingen "
      "utsikt över tak. Söderbalkongen mot gården kompenserar delvis, men i en sluten gård omgiven av "
      "fyra- till femvåningshus når solen in bara under en del av dagen. Det är objektets tydligaste "
      "avvikelse från ert krav på mycket ljus, och den går inte att bedöma på bild. Kontrollera insyn "
      "från gården vid samma tillfälle."),
-    ("2,5 rum idag", "Det halva rummet begränsar användningen och påverkar andrahandsvärdet: bostaden "
+    ("2,5 rum idag", "Medel", "Det halva rummet begränsar användningen och påverkar andrahandsvärdet: bostaden "
      "säljs vidare som 2,5:a om ingenting görs. Mäklaren anger att planlösningen tillåter en ombyggnad "
      "till tre rum – begär ritning och kontrollera att ingen bärande vägg eller ventilationsstam är i "
      "vägen, att styrelsen godkänner åtgärden, och att inget rum blir utan eget fönster."),
-    ("Liten förening", "19 lägenheter innebär att varje enskild kostnad slår igenom med drygt 5 % per "
+    ("Liten förening", "Låg", "19 lägenheter innebär att varje enskild kostnad slår igenom med drygt 5 % per "
      "lägenhet. Föreningens ekonomi är dock den starkaste i urvalet, vilket väger upp."),
-    ("Sparandet är måttligt", "92 kr/kvm och år i sparande är lågt i absoluta tal. Med en underhållsplan "
+    ("Sparandet är måttligt", "Medel", "92 kr/kvm och år i sparande är lågt i absoluta tal. Med en underhållsplan "
      "till 2073 och en fastighet från 1928 kommer det att behöva höjas – men från en belåning på "
      "1 601 kr/kvm finns gott om utrymme."),
-    ("Gasledning i fastigheten", "Driftkostnadsposten 'övrigt (gas)' förekommer i området och föreningen "
+    ("Gasledning i fastigheten", "Låg", "Driftkostnadsposten 'övrigt (gas)' förekommer i området och föreningen "
      "har dragit ny gasledning från gatustam 2015. Kontrollera gasanläggningens status och om spisen är "
      "gasdriven."),
   ],
@@ -259,7 +255,6 @@ OBJEKT = [
     ("Rådmansgatan 76C", "3 rok", "67 kvm", "9 200 000 kr", "137 300 kr/kvm", "2026-08-31"),
     ("Kungstensgatan 35", "3 rok", "72 kvm", "12 750 000 kr", "177 100 kr/kvm", "2026-08-21"),
   ],
-  pris_lag=9400000, pris_hog=9900000, pris_tak=10100000,
   pris_motiv="Vasastan ligger på 133 779 kr/kvm i genomsnitt (tre månader t.o.m. augusti 2026, "
              "+10,3 % på tolv månader). Jämförbara 67–72 kvm i Vasastan har gått på 121 900–142 000 kr/kvm, "
              "med toppnoteringar upp mot 177 000 för prime-adresser. Utgångspriset 124 900 kr/kvm ligger "
@@ -268,7 +263,6 @@ OBJEKT = [
              "slutpris 9,4–9,9 Mkr (131 000–137 500 kr/kvm), med 10,1 Mkr som absolut tak.",
   renovering="Ingen kritisk renovering. Ombyggnad till tre rum: 150–300 tkr beroende på om ventilation och "
              "el behöver dras om. Räkna den som frivillig uppsida, inte som ett måste.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -318,22 +312,22 @@ OBJEKT = [
         "carraramarmor och mässingsdetaljer, kombiugn, diskmaskin, vinkyl, braskamin, badrum med "
         "fiskbensmönstrad marmor, två sovrum med inbyggda garderober.",
   risker=[
-    ("Nyinredd vindsvåning – den klassiska riskprofilen", "Vindskonverteringar har en överrepresentation av "
+    ("Nyinredd vindsvåning – den klassiska riskprofilen", "Hög", "Vindskonverteringar har en överrepresentation av "
      "fel kring tätskikt, takfönster, kondens, sommarvärme och stegljud mot underliggande lägenhet. Begär "
      "slutbesiktning, entreprenadhandlingar, garantibevis och uppgift om garantitidens utgång. Fråga "
      "särskilt om kylning/solavskärmning och om takfönstren är av lågenergityp."),
-    ("54 kvm boarea och 18 kvm biarea", "Priset per kvadratmeter boarea (166 574 kr) är urvalets högsta. "
+    ("54 kvm boarea och 18 kvm biarea", "Medel", "Priset per kvadratmeter boarea (166 574 kr) är urvalets högsta. "
      "Biarean är fullt användbar golvyta men värderas normalt lägre. Kontrollera i mätbeviset hur ytan är "
      "fördelad och hur stor del av ytan som ligger under snedtak."),
-    ("Obligatorisk balkongavgift", "493 kr/mån utöver avgiften, dvs. 2 742 kr/mån i praktiken. Det höjer "
+    ("Obligatorisk balkongavgift", "Medel", "493 kr/mån utöver avgiften, dvs. 2 742 kr/mån i praktiken. Det höjer "
      "den faktiska avgiften med 22 % jämfört med den som anges i annonsen."),
-    ("Årsredovisningen är inte publik", "Byrån publicerar inte årsredovisningen på annonssidan och Vitecs "
+    ("Årsredovisningen är inte publik", "Hög", "Byrån publicerar inte årsredovisningen på annonssidan och Vitecs "
      "dokumentserver kräver inloggning. Analysen bygger därför på mäklarens objektsdata: indirekt "
      "nettoskuld 107 097 kr vid andelstal 2,26341 %, vilket motsvarar ca 4,7 Mkr i nettoskuld för "
      "föreningen. Begär årsredovisning 2025 och stadgar före bud."),
-    ("Energiklass E från 2019", "Deklarationen är från oktober 2019 och närmar sig tioårsgränsen. "
+    ("Energiklass E från 2019", "Låg", "Deklarationen är från oktober 2019 och närmar sig tioårsgränsen. "
      "152 kWh/kvm/år är medelmåttigt."),
-    ("Bilplatskö", "Sju egna parkeringsplatser med kö, ca 1 700 kr/mån. Boendeparkering i övrigt."),
+    ("Bilplatskö", "Låg", "Sju egna parkeringsplatser med kö, ca 1 700 kr/mån. Boendeparkering i övrigt."),
   ],
   styrkor=[
     "Klart bäst skick i urvalet – nyproducerad standard, ingenting behöver göras.",
@@ -354,7 +348,6 @@ OBJEKT = [
     ("Birkagatan 17A", "1 rok", "35 kvm", "5 560 000 kr", "158 900 kr/kvm", "2026-08-25"),
     ("Väringgatan 27", "2 rok", "71 kvm", "8 655 000 kr", "121 900 kr/kvm", "2026-08-26"),
   ],
-  pris_lag=9200000, pris_hog=9700000, pris_tak=9800000,
   pris_motiv="Birkastan ligger på 145 314 kr/kvm i snitt för de 35 senaste noteringarna, och mindre "
              "lägenheter i toppskick handlas på 155 000–175 000 kr/kvm. Utgångspriset 166 574 kr/kvm på "
              "boarean är därmed marknadsmässigt satt, inte ett lockpris – och räknat på hela golvytan om "
@@ -364,7 +357,6 @@ OBJEKT = [
              "golvyta).",
   renovering="Ingen kritisk renovering – bostaden är nyproducerad. Budgetera i stället 30–50 tkr för en "
              "oberoende överlåtelsebesiktning med fuktkontroll av tak och takfönster.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -407,27 +399,27 @@ OBJEKT = [
   skick="Exklusivt renoverad vindsvåning: kök med marmorbänkskiva och köksö, två badrum varav ett med "
         "badkar under takfönster, helkaklat badrum på entréplan, master suite på övre plan.",
   risker=[
-    ("Tomträtt – uppfyller inte ert grundkrav", "Fastigheten är upplåten med tomträtt. Nuvarande "
+    ("Tomträtt – uppfyller inte ert grundkrav", "Kritisk", "Fastigheten är upplåten med tomträtt. Nuvarande "
      "avgäldsperiod började 2018 och löper ut 2028, vilket innebär omförhandling om drygt två år. "
      "Stockholms stad beräknar numera avgälden som 3,25 % av 30 % av markens taxeringsvärde, och de "
      "omräkningar som slagit igenom från december 2025 har på sina håll inneburit höjningar upp till "
      "126 %. Höjningen fasas in över fem år men har inget tak. Detta är den enskilt största dolda "
      "kostnaden i hela urvalet."),
-    ("Den låga avgiften är delvis en illusion", "2 995 kr/mån ser mycket lågt ut, men den bygger på att "
+    ("Den låga avgiften är delvis en illusion", "Hög", "2 995 kr/mån ser mycket lågt ut, men den bygger på att "
      "föreningen är skuldfri och betalar dagens avgäld. En avgäldshöjning slår rakt in i avgiften eftersom "
      "föreningen inte har några lån att amortera bort. Å andra sidan har en skuldfri förening full "
      "lånekapacitet att möta höjningen – kostnaden kommer ändå, men kan spridas över tid."),
-    ("Ett fönsterlöst rum räknas in i boytan", "'Ett extra rum utan fönster finns också på nedre plan – "
+    ("Ett fönsterlöst rum räknas in i boytan", "Medel", "'Ett extra rum utan fönster finns också på nedre plan – "
      "perfekt som ett mysigt barnrum, gästrum eller hemmakontor.' Ett rum utan fönster är inte ett "
      "godkänt sovrum enligt Boverkets byggregler. Reellt är detta en tvåa med sovloft – och ett rum "
      "helt utan dagsljus går rakt emot ert krav på mycket ljus."),
-    ("Areauppgifterna spretar", "Mätbeviset anger 80 kvm (62 kvm entréplan + 18 kvm loft inklusive trappa), "
+    ("Areauppgifterna spretar", "Hög", "Mätbeviset anger 80 kvm (62 kvm entréplan + 18 kvm loft inklusive trappa), "
      "medan mäklarbilden anger 70 kvm och säljtexten talar om 'cirka 90 kvadratmeter golvyta'. Tre olika "
      "siffror i samma underlag. Utgå från mätbevisets 80 kvm och betala inte för 90."),
-    ("Lång marknadstid utan bud", "Uppdraget tecknades 2026-03-16 och objektet publicerades på byråns "
+    ("Lång marknadstid utan bud", "Medel", "Uppdraget tecknades 2026-03-16 och objektet publicerades på byråns "
      "hemsida 2026-07-31. Med 7 074 sidvisningar på Booli och inga registrerade bud är signalen tydlig: "
      "marknaden anser att priset är för högt."),
-    ("Avgiftshöjning redan gjord", "Avgifterna höjdes med 10 % från januari 2026 och styrelsen flaggar för "
+    ("Avgiftshöjning redan gjord", "Medel", "Avgifterna höjdes med 10 % från januari 2026 och styrelsen flaggar för "
      "att fler höjningar kan komma."),
   ],
   styrkor=[
@@ -445,7 +437,6 @@ OBJEKT = [
     ("Bysistorget 8", "3 rok", "77 kvm", "10 000 000 kr", "129 900 kr/kvm", "2026-08-28"),
     ("Maria Prästgårdsgata 26", "3 rok", "67 kvm", "9 950 000 kr", "148 500 kr/kvm", "2026-08-26"),
   ],
-  pris_lag=9600000, pris_hog=10300000, pris_tak=10300000,
   pris_motiv="Utgångspriset 148 688 kr/kvm ligger i toppskiktet för Södermalm, där jämförbara objekt i "
              "samma storleksklass gått på 130 000–148 500 kr/kvm och där bara riktiga toppvåningar med "
              "utsikt nått 173 000. Räknat på mätbevisets 80 kvm motsvarar ett marknadsmässigt pris "
@@ -454,7 +445,6 @@ OBJEKT = [
              "5–10 % för tomträtten är rimlig. Rimligt slutpris 9,6–10,3 Mkr. Objektet uppfyller dock "
              "inte ert krav på att föreningen ska äga marken och redovisas därför endast kortfattat.",
   renovering="Ingen kritisk renovering – bostaden är genomrenoverad.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -502,26 +492,26 @@ OBJEKT = [
   skick="Takhöjd ca 3,5 m, kakelugn, stuckatur, bevarad originalparkett. Renoverat badrum med golvvärme "
         "och komfortgolvvärme, renoverat kök med Ilve-spis, diskmaskin och marmorbänkskivor.",
   risker=[
-    ("Radon", "Föreningen har haft en pågående radonsanering med upprepade mätningar och åtgärder "
+    ("Radon", "Hög", "Föreningen har haft en pågående radonsanering med upprepade mätningar och åtgärder "
      "2020–2023 samt installation av radonsug 2024. Begär de senaste mätprotokollen för just denna "
      "lägenhet innan bud – radon under 200 Bq/m3 ska kunna styrkas skriftligt."),
-    ("Endast två rum", "74 kvm men bara ett sovrum. För två personer räcker ytan gott, men det "
+    ("Endast två rum", "Medel", "74 kvm men bara ett sovrum. För två personer räcker ytan gott, men det "
      "begränsar flexibiliteten och andrahandsvärdet: en bostad som köps som tvåa och används som trea "
      "säljs också som tvåa. Takhöjden på 3,5 m och de generösa rummen gör en avskiljning möjlig – "
      "kontrollera stuckatur, fönstersättning och styrelsens inställning, och att ingen del av bostaden "
      "blir utan eget fönster."),
-    ("Kraftigt lokalberoende", "Fyra lokaler om 712 kvm – 21 % av ytan men ca 59 % av intäkterna. "
+    ("Kraftigt lokalberoende", "Hög", "Fyra lokaler om 712 kvm – 21 % av ytan men ca 59 % av intäkterna. "
      "Årsavgifterna täcker bara 40,7 % av rörelseintäkterna. En vakans i en av lokalerna får stort "
      "genomslag på avgiften."),
-    ("Soliditeten är bokföringsmässigt uppblåst", "89 % soliditet ser starkt ut, men förändringen från "
+    ("Soliditeten är bokföringsmässigt uppblåst", "Medel", "89 % soliditet ser starkt ut, men förändringen från "
      "67 % till 89 % beror på övergången från K2 till K3 och en uppskrivningsfond om 71,0 Mkr. Det är en "
      "omvärdering av fastigheten, inte kassa. Den ansamlade förlusten är fortfarande -21,6 Mkr och "
      "föreningen redovisade -12,3 Mkr (2023) och -14,6 Mkr (2022) i resultat."),
-    ("Hög räntekänslighet", "7,72 % – en procentenhets högre snittränta kräver nästan 8 % avgiftshöjning. "
+    ("Hög räntekänslighet", "Hög", "7,72 % – en procentenhets högre snittränta kräver nästan 8 % avgiftshöjning. "
      "Snitträntan är i dag låg (2,52 %) vilket innebär att det finns mer att förlora än att vinna när "
      "lånen villkorsändras."),
-    ("Hög avgift", "4 673 kr/mån för 74 kvm motsvarar 758 kr/kvm/år – näst högst i urvalet."),
-    ("Läge", "Norrmalm är den minst gröna och mest urbana adressen i urvalet. Närhet till Kungsgatan och "
+    ("Hög avgift", "Medel", "4 673 kr/mån för 74 kvm motsvarar 758 kr/kvm/år – näst högst i urvalet."),
+    ("Läge", "Medel", "Norrmalm är den minst gröna och mest urbana adressen i urvalet. Närhet till Kungsgatan och "
      "Sveavägen innebär trafik och nattliv. Kontrollera ljudnivån kvällstid, särskilt från balkongen."),
   ],
   styrkor=[
@@ -540,7 +530,6 @@ OBJEKT = [
     ("Tegnérgatan 5", "3 rok", "77 kvm", "12 350 000 kr", "160 400 kr/kvm", "2026-05-15"),
     ("Blekholmsterrassen 9", "2 rok", "71 kvm", "10 000 000 kr", "140 800 kr/kvm", "2026-08-14"),
   ],
-  pris_lag=10000000, pris_hog=10500000, pris_tak=10600000,
   pris_motiv="Den starkaste jämförelsen finns i huset självt: en 2 rok om 74 kvm på våning 4 – med all "
              "sannolikhet samma lägenhet – såldes 2021-05-25 för 10 275 000 kr (138 900 kr/kvm). "
              "Utgångspriset i dag, 141 892 kr/kvm, ligger 2 % över den nivån. Norrmalm som helhet ligger på "
@@ -552,7 +541,6 @@ OBJEKT = [
              "50–150 tkr, men den ska i så fall göras utan att något rum blir utan eget fönster – de "
              "två högresta fönstren är bostadens främsta kvalitet. Avsätt därutöver en reserv om "
              "radonmätningen efter tillträde skulle visa förhöjda värden.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -601,28 +589,28 @@ OBJEKT = [
         "vardagsrumslösning med braskamin och köksö, sovrum med utgång till terrassen och angränsande "
         "badrum med bastu. Gott om förvaring, delvis på loft. Takterrassen totalrenoverad 2025–2026.",
   risker=[
-    ("Negativt eget kapital", "Föreningens egna kapital är -4 875 857 kr och det balanserade resultatet "
+    ("Negativt eget kapital", "Kritisk", "Föreningens egna kapital är -4 875 857 kr och det balanserade resultatet "
      "-10 252 601 kr. Soliditeten redovisas som 0 %. Tillgångarna (9,1 Mkr bokfört) understiger skulderna "
      "(14,0 Mkr). Det är delvis en bokföringseffekt i en gammal förening med lågt bokfört fastighetsvärde, "
      "men det innebär också att föreningen saknar bokförd buffert och har begränsad förmåga att ta upp nya "
      "lån på fördelaktiga villkor."),
-    ("Stambyte på väg – den stora obekanta posten", "Rörstambytet i B55 och T48 gjordes 1975. Under 2026 "
+    ("Stambyte på väg – den stora obekanta posten", "Kritisk", "Rörstambytet i B55 och T48 gjordes 1975. Under 2026 "
      "tar föreningen fram en förstudie för stambyte. Ett fullständigt stambyte i ett bestånd om 3 573 kvm "
      "kostar erfarenhetsmässigt 12 000–18 000 kr/kvm, dvs. storleksordningen 43–64 Mkr. Med andelstalet "
      "2,67 % motsvarar det 1,15–1,7 Mkr för denna lägenhet, antingen som avgiftshöjning eller som "
      "kapitaltillskott. Detta är inte prissatt i utgångspriset."),
-    ("Återkommande vattenskador på just takterrasser", "Årsredovisningen listar renovering av takterrass "
+    ("Återkommande vattenskador på just takterrasser", "Hög", "Årsredovisningen listar renovering av takterrass "
      "efter vattenskada för lägenhet 11 i B55 (2013), lägenhet 58 i T46 samt totalrenovering av takterrass "
      "för lägenhet 12 i B55 (2025–2026). Annonsen anger att denna lägenhets takterrass totalrenoverats "
      "2025–2026 efter vattenskada. Att terrassen precis är åtgärdad är positivt för just detta objekt, men "
      "mönstret visar ett systematiskt konstruktionsproblem i huset. Begär skadeanmälningar, "
      "besiktningsprotokoll och garantihandlingar för den utförda renoveringen."),
-    ("Högst avgift i urvalet", "5 537 kr/mån för 64 kvm boarea motsvarar 1 038 kr/kvm/år. Årsavgifterna i "
+    ("Högst avgift i urvalet", "Hög", "5 537 kr/mån för 64 kvm boarea motsvarar 1 038 kr/kvm/år. Årsavgifterna i "
      "föreningen höjdes med 11,7 % mellan 2024 och 2025 (från 649 till 725 kr/kvm)."),
-    ("Hög räntekostnad", "Snittränta 4,15 % – klart högst i urvalet – på 12,48 Mkr i lån. Räntekänsligheten "
+    ("Hög räntekostnad", "Hög", "Snittränta 4,15 % – klart högst i urvalet – på 12,48 Mkr i lån. Räntekänsligheten "
      "är 5,80 %. Föreningen omförhandlade under 2025 1,9 Mkr på ett år för att möjliggöra ytterligare "
      "amortering, vilket är ansvarsfullt men också ett tecken på att kassan är ansträngd."),
-    ("Budgivningen har redan passerat vår smärtgräns", "Högsta bud enligt annonsen är 10 400 000 kr efter "
+    ("Budgivningen har redan passerat vår smärtgräns", "Hög", "Högsta bud enligt annonsen är 10 400 000 kr efter "
      "19 dagar på marknaden, dvs. 162 500 kr/kvm."),
   ],
   styrkor=[
@@ -643,7 +631,6 @@ OBJEKT = [
     ("Krukmakargatan 2", "2,5 rok", "61 kvm", "7 900 000 kr", "129 500 kr/kvm", "2026-08-21"),
     ("Bysistorget 8", "3 rok", "77 kvm", "10 000 000 kr", "129 900 kr/kvm", "2026-08-28"),
   ],
-  pris_lag=9800000, pris_hog=10400000, pris_tak=10400000,
   pris_motiv="Utgångspriset 179 688 kr/kvm är urvalets högsta och överstiger allt som sålts på Södermalm "
              "de senaste sex månaderna utom enstaka toppvåningar (Närkesgatan 2 på 173 100 kr/kvm). "
              "Utsikten och terrassen motiverar en tydlig premie mot Mariabergets normalnivå på "
@@ -656,7 +643,6 @@ OBJEKT = [
   renovering="Ingen kritisk renovering av bostaden. Men avsätt mentalt 1,15–1,7 Mkr för andelen i ett "
              "kommande stambyte – den kostnaden är reell även om den kommer som avgiftshöjning i stället "
              "för som faktura.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -716,41 +702,41 @@ OBJEKT = [
         "plus ett flexibelt rum som kan användas som extra sovrum, arbetsrum eller gästrum. Rymligt "
         "badrum med dusch, kommod och tvättmaskin, separat gäst-wc samt bastu.",
   risker=[
-    ("Inget utgångspris publicerat – och 75 dagar på marknaden", "Varken Booli eller byråns annonssida "
+    ("Inget utgångspris publicerat – och 75 dagar på marknaden", "Medel", "Varken Booli eller byråns annonssida "
      "anger något utgångspris; objektet har legat 75 dagar med 4 244 sidvisningar och inga registrerade "
      "bud. En bostad som marknadsförs utan pris under så lång tid signalerar antingen en säljare med hög "
      "reservationsnivå eller en osäker prisbild. Begär säljarens prisförväntan skriftligen innan ni "
      "lägger tid på objektet."),
-    ("Ingen hiss – våning 3 i ett hus från 1840", "Huset har fyra våningsplan och saknar hiss helt. "
+    ("Ingen hiss – våning 3 i ett hus från 1840", "Hög", "Huset har fyra våningsplan och saknar hiss helt. "
      "Det är den enda bostaden i urvalet utan hiss, och det påverkar både vardagen och "
      "andrahandsvärdet i ett segment där hiss är närmast standard."),
-    ("Direktverkande el och självdragsventilation", "Uppvärmningen sker med direktverkande el och "
+    ("Direktverkande el och självdragsventilation", "Hög", "Uppvärmningen sker med direktverkande el och "
      "ventilationen är självdrag. Elen ingår inte i årsavgiften – hushållselen anges schablonmässigt till "
      "5 500 kr/år, vilket är lågt räknat för 105 kvm golvyta som värms med el. Energiklass E och "
      "121 kWh/kvm/år. I ett hus från 1840 med snedtak innebär kombinationen både hög rörlig kostnad och "
      "begränsad möjlighet att åtgärda utan att föreningen byter uppvärmningssystem."),
-    ("Mycket liten förening – 7 lägenheter", "Sju bostadsrätter delar på allt. Varje oväntad kostnad slår "
+    ("Mycket liten förening – 7 lägenheter", "Hög", "Sju bostadsrätter delar på allt. Varje oväntad kostnad slår "
      "igenom med i storleksordningen 14 % per medlem, och styrelsearbetet bärs av ett fåtal personer. "
      "Föreningens nyckeltal är samtidigt bland urvalets bästa, vilket väger upp – men marginalen för "
      "misstag är liten."),
-    ("Avgiften stämmer inte med föreningens egen nyckeltalsredovisning", "Årsredovisningen anger 573 kr/kvm "
+    ("Avgiften stämmer inte med föreningens egen nyckeltalsredovisning", "Medel", "Årsredovisningen anger 573 kr/kvm "
      "och år i årsavgift för 2024. Denna lägenhet betalar 5 679 kr/mån, vilket på 91 kvm boarea motsvarar "
      "749 kr/kvm och år – 31 % över föreningens snitt. Byrån anger dessutom andelen i föreningen till "
      "0,2363 %, vilket är orimligt för en förening med sju lägenheter och sannolikt ska läsas som 23,63 %. "
      "Begär andelstalet och den senaste avgiftsavin skriftligen och kontrollera vilken yta avgiften "
      "beräknas på."),
-    ("Stambytet ligger inom innehavstiden", "Vid stamspolning och filmning 2020 bedömdes stammarna behöva "
+    ("Stambytet ligger inom innehavstiden", "Hög", "Vid stamspolning och filmning 2020 bedömdes stammarna behöva "
      "relining eller byte om 10–20 år. Med sju medlemmar i ett hus från 1840 blir andelen per lägenhet "
      "betydande även vid en måttlig totalkostnad. Föreningen har låg belåning och full lånekapacitet, men "
      "kostnaden kommer."),
-    ("Balanserat underskott", "Årsredovisningen innehåller en upplysning om förlust: det balanserade "
+    ("Balanserat underskott", "Medel", "Årsredovisningen innehåller en upplysning om förlust: det balanserade "
      "underskottet beror på större underhåll som inte aktiverats för avskrivning. Det är i sig en "
      "bokföringseffekt i en liten gammal förening och inte ett tecken på obestånd – soliditeten är "
      "55,7 % och stigande – men det innebär att bufferten är bokförd som förbrukad."),
-    ("2 rum på 91 kvm", "Ytan är generös men rumsantalet lågt, och en stor del ligger under snedtak. Det "
+    ("2 rum på 91 kvm", "Medel", "Ytan är generös men rumsantalet lågt, och en stor del ligger under snedtak. Det "
      "gör priset per användbar kvadratmeter högre än det ser ut, och begränsar köparkretsen vid en "
      "framtida försäljning."),
-    ("Radonsanering 2022", "Föreningen genomförde radonsanering 2022 för 158 tkr. Begär mätprotokoll "
+    ("Radonsanering 2022", "Medel", "Föreningen genomförde radonsanering 2022 för 158 tkr. Begär mätprotokoll "
      "efter åtgärd för just denna lägenhet – en vindsvåning med självdrag har normalt låga värden, men "
      "det ska styrkas skriftligt."),
   ],
@@ -771,7 +757,6 @@ OBJEKT = [
     ("Swedenborgsgatan 27", "4 rok", "105 kvm", "12 150 000 kr", "115 700 kr/kvm", "2026-08-26"),
     ("Timmermansgatan 12", "4 rok", "105 kvm", "11 400 000 kr", "108 600 kr/kvm", "2026-08-26"),
   ],
-  pris_lag=10500000, pris_hog=11500000, pris_tak=11500000,
   pris_motiv="Utan utgångspris får bedömningen göras helt från jämförbara objekt. På Mariaberget och "
              "Kvarnberget har lägenheter kring 87–105 kvm gått på 108 600–147 100 kr/kvm de senaste "
              "veckorna, med tyngdpunkt kring 115 000–135 000. Takterrassen, de två balkongerna, den öppna "
@@ -785,7 +770,6 @@ OBJEKT = [
              "bli aktuell på sikt är uppvärmningen: att komplettera direktverkande el med luft-luftvärme "
              "eller förbättra isoleringen i snedtaken kostar 50–150 tkr och sänker den rörliga kostnaden. "
              "Räkna den som frivillig.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -847,37 +831,37 @@ OBJEKT = [
         "klädkammare och separat toalett. Byrån skriver rakt ut att här finns 'stor potential att efter "
         "en renovering skapa ett unikt boende' – bilderna visar en tom bostad med slitna men hela ytskikt.",
   risker=[
-    ("Tomträtt – uppfyller inte ert grundkrav", "Marken är upplåten med tomträtt och avgälden löper i "
+    ("Tomträtt – uppfyller inte ert grundkrav", "Kritisk", "Marken är upplåten med tomträtt och avgälden löper i "
      "tioårsperioder. Nuvarande avtal gäller till och med oktober 2028, alltså omförhandling om drygt två "
      "år – samma tidsfönster som Katarina Bangata 33. Stockholms stad beräknar numera avgälden som 3,25 % "
      "av 30 % av markens taxeringsvärde, och omräkningar som slagit igenom från december 2025 har på sina "
      "håll inneburit höjningar på upp till 126 %. Att föreningen är skuldfri gör den väl rustad att möta "
      "höjningen, men kostnaden landar ändå i årsavgiften."),
-    ("Budgivningen har redan ätit upp er marginal", "Utgångspriset är 10,5 Mkr, men högsta bud var "
+    ("Budgivningen har redan ätit upp er marginal", "Hög", "Utgångspriset är 10,5 Mkr, men högsta bud var "
      "11 540 000 kr den 1 september 2026 – 110 962 kr/kvm. Med er ram på 12,0 Mkr för bud plus renovering "
      "återstår då under 0,5 Mkr, och detta är det enda objektet i urvalet där annonsen själv beskriver "
      "bostaden som ett renoveringsobjekt. Räkningen går inte ihop annat än om ni renoverar i mycket små "
      "etapper över flera år."),
-    ("Renoveringsbehovet är inte kvantifierat i underlaget", "Byrån anger varken kökets eller badrummets "
+    ("Renoveringsbehovet är inte kvantifierat i underlaget", "Hög", "Byrån anger varken kökets eller badrummets "
      "ålder, och den nedtagna väggen mellan kök och rum måste bedömas på plats. En genomgripande "
      "renovering av kök och ytskikt i en bostad på 104 kvm i två plan ligger erfarenhetsmässigt på "
      "0,8–1,8 Mkr om den handlas upp, väsentligt mindre i egen regi. Skaffa er en egen bedömning innan "
      "ni budar – det är den post som avgör om objektet över huvud taget ryms i ramen."),
-    ("Kraftigt lokal- och garageberoende", "Föreningen redovisar 2 289 325 kr i lokalhyror, 658 000 kr i "
+    ("Kraftigt lokal- och garageberoende", "Hög", "Föreningen redovisar 2 289 325 kr i lokalhyror, 658 000 kr i "
      "garageintäkter och 112 266 kr från hyresrätten för 2025, tillsammans drygt 3,0 Mkr. Årsavgifterna "
      "för 4 376 kvm bostadsyta uppgår vid nuvarande nivå till uppskattningsvis 2,7 Mkr. Det innebär att "
      "under halva intäktsbasen kommer från medlemmarna – samma struktur som Brf Beckbrännaren Mindre 27 "
      "och Brf Johannes Plan 1-3. Den låga avgiften vilar alltså delvis på den kommersiella "
      "hyresmarknaden. Kontrollera hyreskontraktens löptider."),
-    ("Ljus från endast ett väderstreck", "Samtliga fönster och balkongen vetter mot Döbelnsgatan. Det ger "
+    ("Ljus från endast ett väderstreck", "Medel", "Samtliga fönster och balkongen vetter mot Döbelnsgatan. Det ger "
      "eftermiddags- och kvällsljus men inget morgonljus, och gör den stora takhöjden till bostadens enda "
      "verkliga ljuskälla på förmiddagen. Detta är avgörande för ert ljuskriterium och måste provas på "
      "plats vid två olika tider."),
-    ("Årsredovisningen är inte publikt åtkomlig", "Byråns dokumentlänkar går till Vitecs dokumentserver "
+    ("Årsredovisningen är inte publikt åtkomlig", "Hög", "Byråns dokumentlänkar går till Vitecs dokumentserver "
      "och kräver inloggning; nedladdning nekas. Analysen bygger därför på byråns strukturerade "
      "objektsdata och styrelsens svar 2026-06-25. Begär årsredovisning 2025, stadgar, underhållsplan och "
      "tomträttsavtalet i original före bud."),
-    ("Byggår 1980 och energiklass D", "Huset är från 1980 och saknar den sekelskiftesarkitektur som bär "
+    ("Byggår 1980 och energiklass D", "Medel", "Huset är från 1980 och saknar den sekelskiftesarkitektur som bär "
      "prisnivån på övriga Vasastanobjekt i urvalet. Energideklarationen är från mars 2019 och närmar sig "
      "tioårsgränsen; 95 kWh/kvm/år är samtidigt näst bäst i urvalet."),
   ],
@@ -898,7 +882,6 @@ OBJEKT = [
     ("Döbelnsgatan 16B", "4 rok", "94 kvm", "11 450 000 kr", "121 800 kr/kvm", "2026-08-23"),
     ("Atlasgatan 12", "3 rok", "112 + 12 kvm", "11 350 000 kr", "101 300 kr/kvm", "2026-07-17"),
   ],
-  pris_lag=11000000, pris_hog=11800000, pris_tak=11500000,
   pris_motiv="Utgångspriset 10,5 Mkr motsvarar 100 962 kr/kvm, vilket är lågt satt för Vasastan – "
              "jämförbara treor på 95–110 kvm har gått på 125 500–164 900 kr/kvm de senaste månaderna, med "
              "tyngdpunkt kring 132 000–138 000. Tre faktorer förklarar rabatten och ska räknas av: "
@@ -914,7 +897,6 @@ OBJEKT = [
              "en genomgripande renovering av kök och ytskikt i två plan om arbetet handlas upp, "
              "väsentligt mindre i egen regi. Väggen mellan kök och intilliggande rum måste återställas "
              "eller planeras bort medvetet.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -976,7 +958,7 @@ OBJEKT = [
         "kombinerad tvättmaskin/torktumlare. Sekelskiftesstommen är bevarad: rik stuckatur och takrosett, "
         "fungerande kakelugn, spegeldörrar, breda ljusa golvplankor och walk-in closet.",
   risker=[
-    ("Föreningen är en bostadsförening, inte en bostadsrättsförening", "Bf Rådjuret u.p.a bildades 1920 "
+    ("Föreningen är en bostadsförening, inte en bostadsrättsförening", "Kritisk", "Bf Rådjuret u.p.a bildades 1920 "
      "och regleras enligt årsredovisningen av lagen om ekonomiska föreningar (2018:672) – inte av "
      "bostadsrättslagen. Ni köper formellt en andel med nyttjanderätt, inte en bostadsrätt, även om "
      "annonsen använder ordet bostadsrätt. Praktiskt betyder det tre saker: bostadsrättslagens "
@@ -985,41 +967,41 @@ OBJEKT = [
      "framtida försäljning är något smalare. Stäm av finansieringen med er bank innan bud, och läs "
      "stadgarna från 2020 i original – den kopia byrån publicerar är inskannad och gick inte att läsa "
      "maskinellt."),
-    ("Stambytet från 1997 är föreningens stora obesvarade fråga", "Stammarna byttes för 29 år sedan. "
+    ("Stambytet från 1997 är föreningens stora obesvarade fråga", "Hög", "Stammarna byttes för 29 år sedan. "
      "Normal livslängd är 40–60 år, vilket lägger nästa stambyte inom er sannolika innehavstid. "
      "Föreningen har visserligen noll i skuld och 1,55 Mkr i kassa, men sparandet är bara 26 kr/kvm och "
      "år och resultatet har varit negativt tre år i rad (-76, -120 och -542 tkr). En 50-årig "
      "underhållsplan togs fram 2024 – begär den i sin helhet och be styrelsen ange var stambyte, fönster "
      "och tak ligger i tiden och till vilken kostnad. Skuldfriheten är en styrka just för att den ger "
      "lånekapacitet, men den ersätter inte ett sparande."),
-    ("Halva intäktsbasen är hyror – och fyra av sex lokalkontrakt löper ut 2026-09-30", "Årsavgifterna "
+    ("Halva intäktsbasen är hyror – och fyra av sex lokalkontrakt löper ut 2026-09-30", "Hög", "Årsavgifterna "
      "svarar för 40,7 % av rörelseintäkterna. Hyror från de sex lokalerna och den kvarvarande "
      "hyresrätten gav 733 290 kr mot 573 999 kr i årsavgifter. Enligt årsredovisningens kontraktslista "
      "löper lokal 123, 124, 126 och 127 ut 2026-09-30 – alltså inom några veckor – och tre av dem hyrs "
      "av samma bolag, Brandt Ramar AB. Om kontrakten inte förnyas på minst samma nivå slår det direkt "
      "mot avgiften. Begär skriftligt besked om omförhandlingsläget innan bud. Detta är objektets "
      "enskilt största ekonomiska risk."),
-    ("Våning 1 och fönster åt ett enda väderstreck", "Er kravlista sätter mycket ljus och gärna översta "
+    ("Våning 1 och fönster åt ett enda väderstreck", "Hög", "Er kravlista sätter mycket ljus och gärna översta "
      "eller näst översta våningen högt. Det här objektet är motsatsen: nedersta bostadsplanet, samtliga "
      "fönster mot gård åt ett håll. Det ger också insyn från gården och mer ljud från gårdslivet. Ljus "
      "och våningsplan är det enda av era kriterier som inte går att renovera fram i efterhand."),
-    ("Energiklass F och en energikostnad som stiger snabbt", "160 kWh/kvm och år, mot 80 för en ny "
+    ("Energiklass F och en energikostnad som stiger snabbt", "Hög", "160 kWh/kvm och år, mot 80 för en ny "
      "byggnad. Energideklarationen är från 2018-12-21 och gäller till 2028. Föreningens energikostnad "
      "har gått från 183 till 281 kr/kvm på fyra år, +53 %, och fjärrvärmenotan steg 16 % bara mellan "
      "2024 och 2025 (461 925 till 536 803 kr). Värme och vatten ingår i avgiften, så kostnaden landar i "
      "föreningen – och därmed förr eller senare i avgiften. Åtgärdsförslag har lämnats i "
      "energideklarationen; begär dem."),
-    ("Rumsantalet är omtvistat i underlaget", "Annonsen säljer 3 rum, men byråns egen faktatext anger "
+    ("Rumsantalet är omtvistat i underlaget", "Medel", "Annonsen säljer 3 rum, men byråns egen faktatext anger "
      "att bostaden i föreningens register är registrerad som 2 rum och kök. Planritningen visar två "
      "sovrum och ett sällskapsrum, men sällskapsrummet är genomgångsrum mellan hallen och det stora "
      "sovrummet, och köket är öppet mot det. På 61 kvm är det en fungerande trea för två personer, men "
      "skillnaden påverkar både jämförelsen mot marknaden och vad ni kan marknadsföra bostaden som den "
      "dag ni själva säljer."),
-    ("Inget utgångspris är publicerat", "Objektet ligger som snart till salu på Booli och som på gång i "
+    ("Inget utgångspris är publicerat", "Låg", "Objektet ligger som snart till salu på Booli och som på gång i "
      "byråns system, med en dag på marknaden. Varken pris, jämförelsepris eller visningstid finns "
      "angivna. Ni har alltså ingen prissignal alls att förhålla er till, och budgivningens startpunkt "
      "är okänd."),
-    ("Fem av 27 lägenheter hyrs ut i andra hand", "Andrahandsuthyrningen är hög för en förening av den "
+    ("Fem av 27 lägenheter hyrs ut i andra hand", "Medel", "Andrahandsuthyrningen är hög för en förening av den "
      "här storleken. Det påverkar sammansättningen i huset och styrelsens rekryteringsbas – styrelsen "
      "består i dag av tre ledamöter och en suppleant, sedan en suppleant flyttade i september 2025."),
   ],
@@ -1046,7 +1028,6 @@ OBJEKT = [
     ("Sibyllegatan 50A", "2 rok", "65 kvm", "10 070 000 kr", "154 900 kr/kvm", "2026-08-18"),
     ("Styrmansgatan 35A", "2 rok", "60 kvm", "9 350 000 kr", "155 800 kr/kvm", "2026-08-27"),
   ],
-  pris_lag=9400000, pris_hog=10200000, pris_tak=10400000,
   pris_motiv="Inget utgångspris finns, så hela bedömningen får bäras av jämförelserna. Östermalm ligger "
              "på 128 286 kr/kvm som områdessnitt (Svensk Mäklarstatistik, tre månader), men mindre "
              "lägenheter i sekelskifteshus handlas klart högre: de sex referensobjekten ovan – samtliga "
@@ -1065,7 +1046,6 @@ OBJEKT = [
              "posterna och båda är gjorda. Det som återstår är smakfrågor. För ett händigt par är det "
              "här objektet paradoxalt nog det minst intressanta i urvalet: det finns ingenting kvar att "
              "göra, och därmed ingen uppsida att renovera fram.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1127,41 +1107,41 @@ OBJEKT = [
         "för både badkar och tvättmaskin. Tapeter, sättningssprickor i takvinklar och elinstallationer "
         "är omoderna men i ordning.",
   risker=[
-    ("Priset kolliderar med er ram", "Heleneborgsgatan är ett premiumstråk även med Södermalmsmått. "
+    ("Priset kolliderar med er ram", "Hög", "Heleneborgsgatan är ett premiumstråk även med Södermalmsmått. "
      "Treor och fyror på 74–95 kvm har det senaste halvåret gått på 137 500–161 900 kr/kvm på samma "
      "gata, mot 114 207 kr/kvm för Södermalm som helhet. På 85 kvm motsvarar medianen omkring "
      "12,5 Mkr. Vår bedömning på 11,3–12,2 Mkr ligger under den nivån just på grund av "
      "renoveringsbehovet – men den övre halvan av intervallet äter upp hela er ram på 12,0 Mkr och "
      "lämnar noll kronor till badrummet. Detta är det första objektet i urvalet där budgeten, och "
      "inte objektet, är den bindande restriktionen."),
-    ("Badrumsstammarna är från 1991", "Köksstammarna byttes 2019 och elstammarna 1995, men "
+    ("Badrumsstammarna är från 1991", "Hög", "Köksstammarna byttes 2019 och elstammarna 1995, men "
      "badrumsstammarna är 35 år gamla och är den sista stora posten som återstår. Ett stambyte med "
      "badrumsrenovering i ett hus på 2 662 kvm ligger i storleksordningen 10–16 Mkr, mot en kassa på "
      "1,66 Mkr och en yttre fond på 2,39 Mkr. Det måste lånefinansieras. Er andel på 3,41 % av ett "
      "projekt om 12 Mkr motsvarar cirka 410 tkr, och en nyupplåning på 10 Mkr skulle motsvara en "
      "avgiftshöjning i storleksordningen 35–50 %. Det är inte nära förestående – underhållsplanen går "
      "till 2071 – men det är den enda verkliga svagheten i en annars mycket stark förening."),
-    ("Två olika besked om vad som är planerat", "Årsredovisningen anger för 2026 endast ventilation och "
+    ("Två olika besked om vad som är planerat", "Hög", "Årsredovisningen anger för 2026 endast ventilation och "
      "fönstermålning. Mäklarens frågedokument anger fasadrenovering, rör i källaren och delar av "
      "värmesystemet inom två år, och tillägger att avgiften kan höjas på grund av ny upplåning. "
      "Fasaden är från 1990. Ett fasadarbete på den här byggnaden ligger grovt på 3–6 Mkr. Begär "
      "underhållsplanen och styrelsens beslutsunderlag skriftligen innan bud."),
-    ("Energiklass F och självdragsventilation", "158 kWh/kvm och år mot 79 för nybyggnadskravet. "
+    ("Energiklass F och självdragsventilation", "Medel", "158 kWh/kvm och år mot 79 för nybyggnadskravet. "
      "Värmekostnaden har stigit från 146 till 185 kr/kvm totalyta mellan 2022 och 2025, alltså 27 % på "
      "tre år, och energikostnaden totalt från 214 till 256 kr/kvm. Ventilationen är självdrag, och vid "
      "energideklarationen 2018 var OVK endast delvis utförd (10 %). Deklarationen går ut 2028-12-08 "
      "och en ny måste då göras."),
-    ("Norrläge i huvudutblicken", "Det som ger den fantastiska utsikten – öppenheten mot Riddarfjärden "
+    ("Norrläge i huvudutblicken", "Hög", "Det som ger den fantastiska utsikten – öppenheten mot Riddarfjärden "
      "– innebär också att de rum som har utsikten vetter mot norr. Ljusmängden blir hög och jämn, men "
      "direkt sol får ni i det östra hörnrummet på morgonen och på balkongen på kvällen, inte i "
      "sällskapsrummen mitt på dagen. Om ni med 'mycket ljus' menar solljus snarare än dagsljus är det "
      "här objektets svaga punkt."),
-    ("Avgiften stämmer inte med andelstalet", "Andelstalet anges till 3,40819 %. På föreningens "
+    ("Avgiften stämmer inte med andelstalet", "Medel", "Andelstalet anges till 3,40819 %. På föreningens "
      "årsavgifter för 2025 (1 138 104 kr) motsvarar det cirka 3 230 kr i månaden, och på den "
      "redovisade nivån 481 kr/kvm och år för 83 kvm cirka 3 330 kr. Annonsen anger 3 893 kr plus "
      "115 kr för bredband och 70 kr till balkongfonden. Skillnaden är 15–20 % och kan bero på en "
      "avgiftshöjning för 2026 som ännu inte syns i redovisningen – men den ska förklaras före bud."),
-    ("Areauppgifterna skiljer sig", "Annonsen anger 85 kvm, medan föreningens eget register anger "
+    ("Areauppgifterna skiljer sig", "Låg", "Annonsen anger 85 kvm, medan föreningens eget register anger "
      "83 kvm. Två kvadratmeter är i sig marginellt, men på den här prisnivån är det ungefär 280 tkr. "
      "Begär mätbeviset. Energideklarationen anger dessutom sex våningsplan ovan mark medan annonsen "
      "anger våning 4 av 5 – kontrollera vad som ligger ovanför."),
@@ -1192,7 +1172,6 @@ OBJEKT = [
     ("Heleneborgsgatan 14", "3 rok", "74 kvm", "10 175 000 kr", "137 500 kr/kvm", "2026-06-03"),
     ("Heleneborgsgatan 3", "2,5 rok", "75 kvm", "9 585 000 kr", "127 800 kr/kvm", "2026-06-25"),
   ],
-  pris_lag=11300000, pris_hog=12200000, pris_tak=12000000,
   pris_motiv="Inget utgångspris är publicerat – objektet ligger ute som 'på förhand' hos Bjurfors och "
              "som 'snart till salu' på Booli. Bedömningen får därför bäras helt av jämförelserna, och "
              "de är ovanligt bra: samtliga sex referensobjekt ligger på samma gata. Södermalm som "
@@ -1213,7 +1192,6 @@ OBJEKT = [
              "furugolven, eventuellt eluttag och belysning – ligger på 150–250 tkr om ni gör det "
              "själva. Sammanlagt 400–600 tkr som är ren uppsida snarare än ett måste, men som inte "
              "ryms om budet går över 11,4 Mkr.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1280,48 +1258,48 @@ OBJEKT = [
         "med garderobsvägg. Utanför köket ligger den privata terrassen i sydvästläge. Ingenting "
         "behöver göras för att flytta in – och det finns heller inte mycket kvar att göra.",
   risker=[
-    ("Urvalets högsta föreningsskuld", "8 421 kr/kvm bostadsrättsyta är högst av samtliga tolv "
+    ("Urvalets högsta föreningsskuld", "Hög", "8 421 kr/kvm bostadsrättsyta är högst av samtliga tolv "
      "föreningar, och mer än sex gånger nivån i Brf Beckbrännaren Mindre 27. Föreningens lån uppgår "
      "till 15,93 Mkr på 1 892 kvm, och mäklaren anger lägenhetens indirekta skuldsättning till "
      "549 941 kr. Räntekänsligheten är 8,5 %: varje procentenhet högre snittränta kräver en "
      "avgiftshöjning på 8,5 % för att kassaflödet ska hållas intakt. Amorteringen 2025 var 100 tkr, "
      "vilket i den takten motsvarar 159 år."),
-    ("Samtliga lån villkorsändras under 2026", "Alla tre lånen hos Nordea sätts om i år: 0,74 Mkr "
+    ("Samtliga lån villkorsändras under 2026", "Hög", "Alla tre lånen hos Nordea sätts om i år: 0,74 Mkr "
      "den 26 mars, 7,33 Mkr den 16 december och 7,87 Mkr den 30 december. Den genomsnittliga "
      "skuldräntan är i dag 2,64 % – det är därför hela skulden redovisas som kortfristig i "
      "balansräkningen. En omsättning till 3,5 % kostar föreningen cirka 137 tkr per år och till "
      "4,0 % cirka 216 tkr, vilket med räntekänsligheten ovan motsvarar en avgiftshöjning på "
      "7–12 %. Det sker efter tillträde, inte före."),
-    ("Fasadrenovering handlas upp i år, och pantutrymmet är i princip slut", "Årsredovisningen anger "
+    ("Fasadrenovering handlas upp i år, och pantutrymmet är i princip slut", "Hög", "Årsredovisningen anger "
      "upphandling av fasadrenovering mot gatan som första punkt för 2026. Sparandet är 214 kr/kvm, "
      "alltså cirka 405 tkr per år, och de likvida medlen 845 tkr. Ett fasadarbete på ett putsat "
      "gathus från 1891 ligger grovt på 3–6 Mkr, vilket alltså måste lånefinansieras. Problemet är "
      "att uttagna fastighetsinteckningar uppgår till 16,04 Mkr mot lån på 15,93 Mkr: det finns "
      "115 tkr kvar i pantutrymme. Ny upplåning kräver nya pantbrev och 2 % stämpelskatt. Er andel av "
      "ett projekt om 4 Mkr är cirka 140 tkr, men den verkliga effekten kommer via avgiften."),
-    ("Soliditeten på 33 % är en uppskrivning, inte pengar", "Det egna kapitalet på 8,18 Mkr består "
+    ("Soliditeten på 33 % är en uppskrivning, inte pengar", "Hög", "Det egna kapitalet på 8,18 Mkr består "
      "av en uppskrivningsfond för marken om 17,0 Mkr och en balanserad förlust om -9,91 Mkr. Marken "
      "skrevs upp från 7 till 17 Mkr under 2024, vilket ensamt lyfte soliditeten från -9,3 % till "
      "32,4 %. Rensat för uppskrivningen är det egna kapitalet cirka -8,8 Mkr. Motvikten är reell: "
      "taxeringsvärdet är 96 Mkr (mark 65, byggnad 31) mot 23,8 Mkr i bokfört värde, så övervärdet "
      "finns där – men det är inte likviditet, och det löser inte pantbrevsfrågan."),
-    ("Urvalets högsta avgift per kvadratmeter", "5 560 kr i månaden plus obligatoriskt "
+    ("Urvalets högsta avgift per kvadratmeter", "Hög", "5 560 kr i månaden plus obligatoriskt "
      "bredbandstillägg om 159 kr motsvarar 1 089 kr/kvm och år – högst av alla tolv objekt, och "
      "nästan fyra gånger Nybrogatan 73A:s nivå. Föreningens egen redovisade nivå är 995 kr/kvm "
      "inklusive bredband, upp från 634 kr 2022: en höjning på 57 % på tre år. Ingen höjning gjordes "
      "inför 2026, men styrelsen aviserar 2–3 % per år framöver, och till det kommer effekten av "
      "ränteomsättningen och fasaden."),
-    ("Vattenskada i december 2025", "Årsredovisningen noterar kortfattat att 'en vattenskada "
+    ("Vattenskada i december 2025", "Medel", "Årsredovisningen noterar kortfattat att 'en vattenskada "
      "inträffade i december och åtgärder påbörjades', utan att ange var eller vad den kostar. "
      "Föreningen renoverade en terrass 2024 och besiktigade vindsvåningarnas mekaniska fläktar "
      "2025. På en vindsvåning med egen terrass är det tre uppgifter som hör ihop och som ska "
      "besvaras skriftligen före bud."),
-    ("Två rum på 63 kvm under snedtak", "Bostaden har ett sovrum. Ytan är mätt 'enligt uppmätning', "
+    ("Två rum på 63 kvm under snedtak", "Medel", "Bostaden har ett sovrum. Ytan är mätt 'enligt uppmätning', "
      "men snedtaken gör att den möblerbara golvytan är mindre än siffran antyder, och de 8 kvm "
      "biarea specificeras inte i annonsen. För ett par som vill ha ett arbetsrum eller ett extra "
      "sovrum finns ingen ombyggnadspotential här – planlösningen är redan utnyttjad, och takstolarna "
      "är bärande."),
-    ("Motstridiga uppgifter i handlingarna", "Årsredovisningen skriver att fastigheten 'bebyggdes "
+    ("Motstridiga uppgifter i handlingarna", "Låg", "Årsredovisningen skriver att fastigheten 'bebyggdes "
      "1981' medan energideklarationen och föreningens egen beskrivning anger 1891 – sannolikt ett "
      "korrekturfel, men värdeåret 1998 är det som styr taxeringen. Energideklarationen anger fem "
      "våningsplan ovan mark och årsredovisningen nämner nya ledstänger 'mellan våning 4 och 5 i "
@@ -1355,7 +1333,6 @@ OBJEKT = [
     ("Upplandsgatan 24B, vån 5", "2 rok", "55 kvm", "8 525 000 kr", "155 000 kr/kvm", "2026-08-26"),
     ("Frejgatan 101", "2 rok", "58,8 kvm", "8 965 000 kr", "152 500 kr/kvm", "2026-09-03"),
   ],
-  pris_lag=8300000, pris_hog=9100000, pris_tak=9400000,
   pris_motiv="Inget utgångspris är publicerat – annonsen anger 'pris på begäran' och objektet lades "
              "ut samma dag som denna rapport uppdaterades. Bedömningen vilar därför helt på "
              "jämförelserna, och de två mest träffsäkra ligger i samma hus: en tvåa om 41 kvm gick "
@@ -1378,7 +1355,6 @@ OBJEKT = [
              "värde ur för ett händigt par. Ni betalar hela renoveringen i köpeskillingen. De enda "
              "poster vi ser är terrassens trädäck och planteringslådor på sikt, och eventuellt "
              "platsbyggd förvaring under snedtaken, sammanlagt 50–150 tkr i egen regi.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1446,49 +1422,49 @@ OBJEKT = [
         "takdusch bakom glasparti, tvättmaskin och fönster. Sovrummet har garderobsvägg och egen "
         "balkong. Källarförråd ingår.",
   risker=[
-    ("Inget stambyte någonsin – i ett hus från 1929", "Detta är objektets tyngsta post. Varken det "
+    ("Inget stambyte någonsin – i ett hus från 1929", "Kritisk", "Detta är objektets tyngsta post. Varken det "
      "utförda underhållet 2021–2025 eller underhållsplanens närmaste post nämner stambyte eller "
      "relining. Att föreningen stamspolade 2025 tyder på att stammarna är original. För 43 "
      "lägenheter och 4 259 kvm totalyta ligger ett fullt stambyte i storleksordningen 25–40 Mkr, "
      "vilket på den här lägenhetens andel om 1,697 % motsvarar 0,4–0,7 Mkr – som avgiftshöjning "
      "eller kapitaltillskott. Begär stamspolningens filmningsprotokoll och styrelsens skriftliga "
      "besked om när stammarna bedöms behöva bytas."),
-    ("Fasadrenovering 2027 utan synlig finansiering", "Fasaden mot Bellmansgatan ska renoveras 2027. "
+    ("Fasadrenovering 2027 utan synlig finansiering", "Hög", "Fasaden mot Bellmansgatan ska renoveras 2027. "
      "Sparandet är 57 kr/kvm totalyta, alltså cirka 243 tkr per år, och kassan på balansdagen var "
      "54 tkr plus cirka 525 tkr på klientmedels- och sparkonto. Yttre fonden på 2,14 Mkr är "
      "bokföringsmässig, inte likvid. Projektet kommer att kräva nyupplåning eller avgiftshöjning – "
      "och föreningen har redan tagit båda: 6 % höjning från 2026-05-01 och ett nytt lån om 500 tkr "
      "i mars 2026."),
-    ("2,5 rum – ett sovrum, och trean måste byggas tillbaka", "Byrån säljer bostaden som 'möjlig "
+    ("2,5 rum – ett sovrum, och trean måste byggas tillbaka", "Medel", "Byrån säljer bostaden som 'möjlig "
      "3:a' och visar en alternativ planlösning, men det är i praktiken en återställning: en tidigare "
      "säljare rev väggen mellan köket och det gamla sovrummet för att skapa dagens öppna kök. "
      "Arbetet är fullt genomförbart för ett händigt par (80–150 tkr i egen regi), men "
      "kontrollera att styrelsen godkänner det, att inget rum blir utan eget fönster och att "
      "ombyggnaden 2013 är dokumenterad och godkänd – särskilt badrummets utbyggnad, där "
      "våtrumsintyg ska finnas."),
-    ("Nio av tio kronor i årsavgift – men en tredjedel från lokalägare", "Att 97,3 % av "
+    ("Nio av tio kronor i årsavgift – men en tredjedel från lokalägare", "Medel", "Att 97,3 % av "
      "intäkterna är årsavgifter ser ut som urvalets renaste struktur, och är det också jämfört med "
      "hyresberoende föreningar. Men av de 2,48 Mkr i årsavgifter kommer 772 tkr, alltså 31 %, från "
      "fem bostadsrättslokaler – varav en innehas av Sverigefinska Riksförbundet. En "
      "lokalinnehavare betalar avgift oavsett vakans, vilket är betydligt tryggare än en hyresgäst, "
      "men om en lokalägare hamnar på obestånd får föreningen bära avgiften till dess lokalen är "
      "såld vidare."),
-    ("Föreningen amorterar inte", "Årsredovisningen anger uttryckligen att skulden om fem år "
+    ("Föreningen amorterar inte", "Hög", "Årsredovisningen anger uttryckligen att skulden om fem år "
      "beräknas uppgå till 6 610 000 kr – samma belopp som i dag. Skulden är visserligen låg, men "
      "2,5 Mkr av den villkorsändrades 2026-03-28 från 2,56 %. Återstående 4,11 Mkr ligger på "
      "3,80 % till 2027-08-25. Snitträntan på 3,47 % kommer därmed att stiga, inte falla, om inte "
      "marknadsräntan går ned."),
-    ("Soliditet 38 % och en ansamlad förlust på 10,4 Mkr", "Det egna kapitalet är 4,81 Mkr, varav "
+    ("Soliditet 38 % och en ansamlad förlust på 10,4 Mkr", "Hög", "Det egna kapitalet är 4,81 Mkr, varav "
      "insatser och upplåtelseavgifter 13,09 Mkr och yttre fond 2,14 Mkr – mot en ansamlad förlust "
      "på 10,42 Mkr. I en gammal förening som kostnadsfört underhåll i stället för att aktivera det "
      "är det delvis en bokföringseffekt, och taxeringsvärdet på 145,7 Mkr mot 11,7 Mkr bokfört "
      "visar att substansen finns. Men det innebär också att det inte finns någon bokförd buffert "
      "när fasaden och stammarna ska betalas."),
-    ("Energiklass E och en deklaration som löper ut 2028", "125 kWh/kvm och år mot kravet 85 för "
+    ("Energiklass E och en deklaration som löper ut 2028", "Medel", "125 kWh/kvm och år mot kravet 85 för "
      "nybyggnation. Deklarationen är från 2018-03-21 och måste göras om senast 2028-03-21. "
      "Värmekostnaden är 153 kr/kvm totalyta och år och steg från 626 tkr till 654 tkr under 2025. "
      "Åtgärdsförslag har lämnats i deklarationen – begär dem och styrelsens ställningstagande."),
-    ("Motstridiga byggnadsår och en anmärkningsvärd slutprisnotering", "Byrån anger byggnadsår "
+    ("Motstridiga byggnadsår och en anmärkningsvärd slutprisnotering", "Låg", "Byrån anger byggnadsår "
      "1929–1930 medan föreningsbeskrivningen på samma sida anger att fastigheten byggdes 1939; "
      "årsredovisningen anger värdeår 1930. Viktigare: Boolis slutprisregister listar en 2,5:a om "
      "69 kvm på Bellmansgatan 15 såld 2026-06-03 för 12,6 Mkr (182 600 kr/kvm) och en likadan såld "
@@ -1496,11 +1472,11 @@ OBJEKT = [
      "Södermalmssnittet och är antingen ett registerfel eller en helt annan bostad. Är det denna "
      "lägenhet är den köpt i juni och ute till försäljning igen i september – begär "
      "lägenhetsförteckningen och säljarens förvärvsdatum innan ni budar."),
-    ("Inget utgångspris – och visning först om tre veckor", "Varken Booli eller byråns annonssida "
+    ("Inget utgångspris – och visning först om tre veckor", "Låg", "Varken Booli eller byråns annonssida "
      "anger något pris; objektet ligger som 'snart till salu' med huvudvisning 27–28 september. Ni "
      "är tidigt ute, vilket är en fördel – men det innebär också att hela prisbilden är er egen "
      "bedömning. Begär säljarens prisförväntan skriftligen innan ni lägger tid på objektet."),
-    ("Avgiftens nivå efter höjningen", "3 658 kr/mån motsvarar 627 kr/kvm och år mot föreningens "
+    ("Avgiftens nivå efter höjningen", "Låg", "3 658 kr/mån motsvarar 627 kr/kvm och år mot föreningens "
      "redovisade 601 kr för 2025. Skillnaden är rimlig om avin redan innehåller 6 %-höjningen från "
      "maj 2026, men det ska bekräftas – annars är höjningen ännu inte inräknad och avgiften blir "
      "cirka 3 880 kr. Till avgiften kommer 129 kr/mån för obligatoriskt bredband."),
@@ -1528,7 +1504,6 @@ OBJEKT = [
     ("Torkel Knutssonsgatan 29", "2 rok", "63 kvm", "8 300 000 kr", "131 700 kr/kvm", "2026-04-21"),
     ("Torkel Knutssonsgatan 31", "2 rok", "58 kvm", "6 800 000 kr", "117 200 kr/kvm", "2026-03-18"),
   ],
-  pris_lag=9200000, pris_hog=9900000, pris_tak=10200000,
   pris_motiv="Inget utgångspris är publicerat, så bedömningen görs helt från jämförbara "
              "försäljningar. Runt Mariatorget har tvåor och treor om 58–76 kvm gått på "
              "117 200–148 500 kr/kvm de senaste sex månaderna, med tyngdpunkt kring 131 000–135 000 – "
@@ -1548,7 +1523,6 @@ OBJEKT = [
              "byråns alternativa planlösning och därmed göra bostaden till en riktig trea. Ickebärande "
              "regelvägg med dörr, el och ytskikt kostar 80–150 tkr i egen regi och höjer både "
              "användbarheten och andrahandsvärdet mer än den kostar. Kräver styrelsens godkännande.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1610,33 +1584,33 @@ OBJEKT = [
         "samt separat gäst-WC. Köket är ljust och funktionellt med vita luckor och full maskinpark, "
         "men enkelt i utförandet och en självklar uppgradering.",
   risker=[
-    ("Priset är hela er ram – och kommer att passeras", "Utgångspriset på 12,0 Mkr motsvarar "
+    ("Priset är hela er ram – och kommer att passeras", "Hög", "Utgångspriset på 12,0 Mkr motsvarar "
      "142 900 kr/kvm och är satt på marknadsnivå, inte som lockpris. Jämförbara treor på centrala "
      "Kungsholmen har gått på 141 000–155 000 kr/kvm sedan juni. En normal budgivning landar därmed "
      "på 12,3–13,0 Mkr, alltså 0,3–1,0 Mkr över er ram, och då är ingenting avsatt för köket. Detta "
      "är objektets avgörande invändning och den enda som inte går att förhandla bort."),
-    ("Lokalhyrorna är större än årsavgifterna", "Föreningens nio lokaler gav 2 524 tkr i hyra 2025 "
+    ("Lokalhyrorna är större än årsavgifterna", "Hög", "Föreningens nio lokaler gav 2 524 tkr i hyra 2025 "
      "mot 2 023 tkr i samtliga årsavgifter. Årsavgifterna står för 38 % av intäkterna – lägst i hela "
      "urvalet. Det förklarar den mycket låga avgiften, men det betyder också att ni tar en position i "
      "Kungsholmens lokalhyresmarknad utan att välja den. Ett halverat lokalhyresflöde motsvarar "
      "teoretiskt en avgiftshöjning på cirka 60 %. Begär kontraktens löptider och hyresgästernas "
      "verksamhet."),
-    ("Hissarna – och motsägelsen i underlaget", "Mäklaren anger att offert tagits in för renovering "
+    ("Hissarna – och motsägelsen i underlaget", "Medel", "Mäklaren anger att offert tagits in för renovering "
      "av fyra hissar; årsredovisningen skriven några månader tidigare säger att inget större underhåll "
      "planeras på fem år. Fyra hissar i ett sekelskifteshus kostar erfarenhetsmässigt 4–8 Mkr. "
      "Föreningen klarar det – skulden är bara 7,28 Mkr och soliditeten 71 % – men de uttagna "
      "fastighetsinteckningarna uppgår till 10,47 Mkr, varav 7,28 Mkr redan är belastade. "
      "Pantutrymmet räcker alltså inte hela vägen, och nya inteckningar behöver tas ut."),
-    ("Lånen har redan villkorsändrats", "Båda Nordealånen låg på 2,43 % med konverteringsdatum "
+    ("Lånen har redan villkorsändrats", "Medel", "Båda Nordealånen låg på 2,43 % med konverteringsdatum "
      "2026-05-19 – ett datum som passerade i våras. Räntan i årsredovisningen är därmed inte längre "
      "aktuell. Fråga vad lånen sattes om till; det påverkar både avgiften och räntekänsligheten."),
-    ("Svagast gröna utblick av de tre nytillkomna", "Balkongen vetter mot en sluten innergård utan "
+    ("Svagast gröna utblick av de tre nytillkomna", "Hög", "Balkongen vetter mot en sluten innergård utan "
      "synlig grönska på byråns egna bilder, och gatusidan är stenstad. Ert första miljökriterium "
      "uppfylls inte från bostaden, bara från kvarteret."),
-    ("Självdrag i ett hus från 1912", "Ventilationen är självdrag. OVK gjordes 2023, men självdrag i "
+    ("Självdrag i ett hus från 1912", "Medel", "Ventilationen är självdrag. OVK gjordes 2023, men självdrag i "
      "kombination med tätade fönster ger ofta undertryck och dålig luftomsättning i sovrummen. Fråga "
      "efter OVK-protokollet och om några åtgärdskrav kvarstår."),
-    ("Andelstalen går inte ihop med avgiften", "Andelstalet för årsavgift anges till 1,49382 %, vilket "
+    ("Andelstalen går inte ihop med avgiften", "Låg", "Andelstalet för årsavgift anges till 1,49382 %, vilket "
      "på 2025 års årsavgifter motsvarar cirka 2 518 kr/mån. Avin anger 2 637 kr, alltså 1,56 %. "
      "Skillnaden är liten, men be om förklaringen – den kan bero på en avgiftshöjning som inte syns i "
      "årsredovisningen."),
@@ -1664,7 +1638,6 @@ OBJEKT = [
     ("Bergsgatan 49", "3 rok", "82 kvm", "11 600 000 kr", "141 500 kr/kvm", "2026-06-03"),
     ("Kronobergsgatan 18", "3 rok", "84 kvm", "10 100 000 kr", "120 200 kr/kvm", "2026-07-02"),
   ],
-  pris_lag=12300000, pris_hog=13000000, pris_tak=12000000,
   pris_motiv="Utgångspriset på 12,0 Mkr motsvarar 142 900 kr/kvm och är satt mitt i marknaden, inte "
              "under den. Centrala Kungsholmen – Kungsholmsgatan, Sankt Göransgatan, Fridhemsgatan, "
              "Scheelegatan, Bergsgatan – har betalat 141 500–149 400 kr/kvm för treor om 75–84 kvm "
@@ -1680,7 +1653,6 @@ OBJEKT = [
              "fungerar. Köket är fullt användbart men enkelt – en köksrenovering i egen regi kostar "
              "250–400 tkr och är ren uppsida. Problemet är att det inte finns någon plats för den "
              "kostnaden inom ramen om budgivningen går som förväntat.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1745,37 +1717,37 @@ OBJEKT = [
         "duschhörna och rosa våtrumsmatta. Nyinstallerad säkerhetsdörr. Bostaden fungerar som den är, "
         "men annonsens hela värdeargument bygger på en ombyggnad.",
   risker=[
-    ("Gatuplan", "Det är objektets avgörande svaghet mot er kravlista, och den enda som inte går att "
+    ("Gatuplan", "Hög", "Det är objektets avgörande svaghet mot er kravlista, och den enda som inte går att "
      "renovera bort. Lägg därtill att en bottenvåning på Östermalm normalt handlas 15–30 % under ett "
      "normalplan i samma hus, vilket är en del av förklaringen till det låga utgångspriset."),
-    ("Föreningen är ett år gammal", "Brf Vinteraxet förvärvade fastigheten den 2 september 2024. "
+    ("Föreningen är ett år gammal", "Hög", "Brf Vinteraxet förvärvade fastigheten den 2 september 2024. "
      "2025 är det första hela räkenskapsåret och det finns ingen historik att bedöma styrelsen mot. "
      "Årsredovisningen konstaterar själv att flera nyckeltal inte är representativa."),
-    ("Ombyggnaden finansieras med försäljning av vindsvåningar", "Styrelsen skriver att framtida "
+    ("Ombyggnaden finansieras med försäljning av vindsvåningar", "Hög", "Styrelsen skriver att framtida "
      "åtaganden ska finansieras ”med nuvarande kassa och upplåtelser av nya lägenheter”. Under 2025 "
      "gav upplåtelserna 30,4 Mkr, som användes till att amortera ned lånen från 46,9 till 26,4 Mkr. "
      "Kalkylen förutsätter alltså att de vindsvåningar som tillkommer under 2026 går att sälja till "
      "kalkylerat pris. Faller den delen hamnar notan på avgiften eller på ny upplåning. Begär "
      "styrelsens kalkyl och besked om hur många vindsvåningar som är sålda."),
-    ("Bruttoskulden är urvalets högsta", "26,37 Mkr på 1 756 kvm bostadsrättsyta motsvarar "
+    ("Bruttoskulden är urvalets högsta", "Medel", "26,37 Mkr på 1 756 kvm bostadsrättsyta motsvarar "
      "15 015 kr/kvm – nästan dubbelt så mycket som näst högsta noteringen i urvalet. Motvikten är "
      "verklig och stor: 25,92 Mkr ligger i kassan, så nettoskulden är cirka 0,45 Mkr. Men kassan är "
      "öronmärkt för det pågående arbetet, och när den är förbrukad står bruttoskulden kvar. "
      "Mäklaren anger 7 223 kr/kvm boarea, vilket inte går att härleda ur årsredovisningen – begär "
      "beräkningen."),
-    ("Räntekänslighet 16,2 % och omsättning om tre veckor", "En procentenhets högre ränta motsvarar "
+    ("Räntekänslighet 16,2 % och omsättning om tre veckor", "Hög", "En procentenhets högre ränta motsvarar "
      "16,2 % högre årsavgift – klart högst i urvalet. Två av de tre SEB-lånen, sammanlagt 17,6 Mkr, "
      "villkorsändras den 28 september 2026. Nuvarande räntor är 2,62 och 3,01 %."),
-    ("Avgiften är redan hög", "5 524 kr/mån för 77 kvm motsvarar 861 kr/kvm och år – urvalets näst "
+    ("Avgiften är redan hög", "Medel", "5 524 kr/mån för 77 kvm motsvarar 861 kr/kvm och år – urvalets näst "
      "högsta efter Tulegatan 25 – och det i en förening som samtidigt går med 2,25 Mkr i förlust och "
      "har negativt sparande."),
-    ("Badrum och kök står på tur", "Badrummet har våtrumsmatta och duschhörna, köket vinylmatta och "
+    ("Badrum och kök står på tur", "Medel", "Badrummet har våtrumsmatta och duschhörna, köket vinylmatta och "
      "gasspis. Ingetdera är kritiskt, men båda ligger nära slutet av sin livslängd. Kontrollera "
      "framför allt om just denna lägenhets stammar ingår i det pågående stambytet – styrelsen anger "
      "att stambytet skett ”i samband med renovering av lägenheterna”, vilket antyder att det görs "
      "lägenhet för lägenhet. Är de inte bytta kommer arbetet in i er bostad och badrummet måste "
      "göras om i samma veva."),
-    ("Grönklassning och tvist", "Stadsmuseets grönklassning innebär att exteriöra ändringar prövas "
+    ("Grönklassning och tvist", "Medel", "Stadsmuseets grönklassning innebär att exteriöra ändringar prövas "
      "hårdare; bygglovet för uteplats finns dock redan. Föreningen driver dessutom en tvist med "
      "Stockholm Vatten om en felfakturering."),
   ],
@@ -1802,7 +1774,6 @@ OBJEKT = [
     ("Styrmansgatan 6B", "3 rok", "84 kvm", "13 500 000 kr", "160 000 kr/kvm", "2026-08-20"),
     ("Riddargatan 20", "3 rok", "79 kvm", "10 700 000 kr", "135 400 kr/kvm", "2026-08-25"),
   ],
-  pris_lag=10500000, pris_hog=11300000, pris_tak=11300000,
   pris_motiv="Kvarteret mellan Riddargatan, Skeppargatan och Narvavägen är ett av Östermalms dyraste: "
              "treor om 70–84 kvm har gått på 135 400–206 300 kr/kvm sedan juni, med tyngdpunkt kring "
              "160 000–180 000. Utgångspriset på 128 600 kr/kvm ligger under hela det spannet, och "
@@ -1820,7 +1791,6 @@ OBJEKT = [
              "gården enligt bygglovet är sammantaget 0,8–1,5 Mkr även med mycket eget arbete, "
              "eftersom vatten, avlopp och våtrum kräver behörig entreprenör. Räkna med den kostnaden "
              "när ni sätter ert tak. Kakelugnen måste trycktestas innan den får eldas.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -1831,8 +1801,7 @@ OBJEKT = [
   maklare="Bjurfors Solna Sundbyberg",
   url_booli="https://www.booli.se/annons/6251786",
   url_byra="https://www.bjurfors.se/sv/tillsalu/stockholm/solna/bergshamra/pipers-vag-165",
-  utgangspris=None, boarea=112, biarea=12, rum="3", avgift=5100, drift=None,
-  avgift_anm=" – uppskattad",
+  utgangspris=None, boarea=112, biarea=12, rum="3", avgift=6721, drift=None,
   vaning="2 av 2 (bostaden går över två plan)", hiss="Ja", balkong="Ja, mot trädgården",
   byggar="1940 (totalombyggt 2017–2018)",
   energi="E – energideklaration 2020-12-18",
@@ -1846,7 +1815,7 @@ OBJEKT = [
     ("Beräknad skuld / kvm totalyta", "ca 7 640 kr"),
     ("Antal lägenheter", "21"),
     ("Totalyta", "1 896 kvm"),
-    ("Årsavgift / kvm (härledd)", "ca 545 kr"),
+    ("Årsavgift / kvm", "720 kr"),
     ("Soliditet", "ej publik"),
     ("Sparande / kvm", "ej publik"),
     ("Räntekänslighet", "ej publik"),
@@ -1878,38 +1847,39 @@ OBJEKT = [
         "badrum med golvvärme – ett med dusch och tvättmöjligheter på entréplan, ett med både badkar "
         "och dusch på övervåningen – samt inredd klädkammare. Bostaden behöver ingenting.",
   risker=[
-    ("Objektet är inte till salu, och underlaget är tunt", "Bjurfors listar bostaden som ”På förhand”, "
-     "vilket innebär att den kan komma att säljas men inte ligger ute. Varken pris, månadsavgift, "
-     "driftkostnad eller årsredovisning är publicerade. Avgiften i denna rapport (5 100 kr) är "
-     "härledd ur en tredjepartsuppgift om 2 270 kr/mån för 50 kvm i samma förening och ska betraktas "
-     "som en uppskattning, inte som en uppgift. Föreningens ekonomi bygger på Boolis "
-     "föreningsuppgifter. Innan något bud måste årsredovisning, avgiftsavi och energideklaration "
-     "begäras in – hela bedömningen nedan kan förskjutas av dem."),
-    ("Tunn och svårbedömd marknad", "Hela Bergshamra registrerade 18 slutpriser på två månader. "
+    ("Objektet är inte till salu, och underlaget är tunt", "Hög", "Bjurfors listar bostaden som ”På förhand”, "
+     "vilket innebär att den kan komma att säljas men inte ligger ute. Varken pris, "
+     "driftkostnad eller årsredovisning är publicerade, och föreningens ekonomi bygger på Boolis "
+     "föreningsuppgifter. Månadsavgiften är däremot publicerad – på Booli, inte på byråns sida – och "
+     "är <b>6 721 kr</b>, alltså 720 kr/kvm och år. Det är 32 % högre än den nivå som tidigare "
+     "härleddes ur en tredjepartsuppgift, och flyttar objektet från urvalets billigare halva till "
+     "dess dyrare. Innan något bud måste årsredovisning och energideklaration begäras in – "
+     "föreningsbedömningen nedan kan fortfarande förskjutas av dem."),
+    ("Tunn och svårbedömd marknad", "Hög", "Hela Bergshamra registrerade 18 slutpriser på två månader. "
      "Beståndet är i huvudsak 1940- och 1960-talshus som handlas på 50 000–79 000 kr/kvm. Ett "
      "genomrenoverat premiumobjekt i ett litet bestånd har därmed ett litet köparunderlag: den enda "
      "jämförbara försäljningen på gatan i det övre skiktet, Pipers väg 6, gick 11,1 % under "
      "utgångspriset. Det som är en fördel när ni köper är en nackdel när ni ska sälja."),
-    ("Liten och ung förening", "21 lägenheter delar på allt; ett bortfall motsvarar cirka 4,8 %. "
+    ("Liten och ung förening", "Hög", "21 lägenheter delar på allt; ett bortfall motsvarar cirka 4,8 %. "
      "Föreningen bildades 2016 och har ingen historik att bedöma. Skulden om 14,48 Mkr motsvarar "
      "cirka 7 640 kr/kvm totalyta – näst högst i urvalet efter Brf Vinteraxet, och utan den kassa som "
      "i Vinteraxets fall balanserar den."),
-    ("Energiklass E och tvåglasfönster i ett hus från 1940", "Ombyggnaden 2017–2018 gick uppenbarligen "
+    ("Energiklass E och tvåglasfönster i ett hus från 1940", "Hög", "Ombyggnaden 2017–2018 gick uppenbarligen "
      "inte på fönstren. Ett fönsterbyte i ett 1940-talshus med bevarad karaktär är dyrt, och det "
      "finns inte i någon publicerad underhållsplan. Deklarationen är dessutom från december 2020 och "
      "behöver läsas i sin helhet, inte bara som klassbokstav."),
-    ("Garantitiderna på ombyggnaden har gått ut", "Det utförda underhållet består i praktiken bara av "
+    ("Garantitiderna på ombyggnaden har gått ut", "Medel", "Det utförda underhållet består i praktiken bara av "
      "besiktningar. Det är naturligt i ett hus som byggdes om 2017–2018 – men femårsgarantierna löpte "
      "ut 2022–2023. Begär slutbesiktningsprotokoll och garantibesiktningsprotokoll från ombyggnaden, "
      "särskilt för tak, takfönster och de två våtrummen."),
-    ("Sommarvärme under snedtaket", "Övervåningen med snedtak och takfönster ger det ljus ni vill ha "
+    ("Sommarvärme under snedtaket", "Låg", "Övervåningen med snedtak och takfönster ger det ljus ni vill ha "
      "och den värme som följer med det. Fråga efter solavskärmning och om takfönstren är av "
      "lågenergityp."),
-    ("Den extra entrédörren", "Övervåningen har en egen ytterdörr, som byrån beskriver som en "
+    ("Den extra entrédörren", "Låg", "Övervåningen har en egen ytterdörr, som byrån beskriver som en "
      "möjlighet till inneboende eller uthyrning. Kontrollera i stadgarna och med styrelsen vad som "
      "faktiskt är tillåtet, och att bostaden inte i praktiken är två sammanslagna lägenheter med de "
      "avgifts- och andelstalsfrågor det medför."),
-    ("Läget är inte Stockholms innerstad", "Bergshamra ligger i Solna, tolv minuter från T-Centralen "
+    ("Läget är inte Stockholms innerstad", "Medel", "Bergshamra ligger i Solna, tolv minuter från T-Centralen "
      "med röda linjen. Kommunikationerna är goda och naturen överlägsen, men utbudet av service, "
      "restauranger och kultur är ett förortscentrums – och prisutvecklingen följer inte "
      "innerstadens."),
@@ -1938,7 +1908,6 @@ OBJEKT = [
     ("Ripstigen 6", "4 rok", "90 kvm", "7 095 000 kr", "78 800 kr/kvm", "2026-05-11"),
     ("Carl Malmstens väg 20", "4 rok", "89 kvm", "6 900 000 kr", "77 500 kr/kvm", "2026-05-13"),
   ],
-  pris_lag=8800000, pris_hog=9800000, pris_tak=10000000,
   pris_motiv="Inget pris är publicerat, så bedömningen görs helt ur jämförbara försäljningar. "
              "Bergshamras allmänna bestånd om 85–100 kvm har gått på 50 300–87 300 kr/kvm det "
              "senaste året. Brf Brunnsvikens Park ligger i det övre skiktet: en tvåa i samma "
@@ -1947,13 +1916,15 @@ OBJEKT = [
              "över 100 000 och gick samtidigt 11,1 % under utgångspriset – vi lutar oss inte mot den. "
              "Rimligt slutpris blir 79 000–88 000 kr/kvm på boarean, alltså 8,8–9,8 Mkr, vilket "
              "motsvarar 71 000–79 000 kr/kvm räknat på hela golvytan om 124 kvm. Takbudet sätts till "
-             "10,0 Mkr. Bedömningen förutsätter att avgiften ligger kring den härledda nivån; en "
-             "avgift som är väsentligt högre drar hela intervallet nedåt.",
+             "10,0 Mkr. <b>Det intervallet är inte längre aktuellt.</b> Bedömningen gjordes under "
+             "förutsättningen att avgiften låg kring den härledda nivån, med den uttryckliga "
+             "reservationen att en väsentligt högre avgift drar hela intervallet nedåt. Den "
+             "publicerade avgiften är 6 721 kr mot antagna 5 100, alltså 1 621 kr i månaden mer – "
+             "kapitaliserat omkring 390 tkr. Intervallet räknas om i modellen.",
   renovering="Ingen renovering alls behövs. Bostaden är genomrenoverad 2017–2018 med påkostade "
              "materialval, två badrum med golvvärme och ett kök som inte behöver röras. Den enda "
              "post vi ser framför oss ligger hos föreningen och inte hos er: tvåglasfönstren och "
              "energiklass E pekar mot ett fönsterprojekt som ännu inte är planerat.",
-  reno_kritisk=0,
  ),
 
  dict(
@@ -2030,7 +2001,7 @@ OBJEKT = [
         "annonsen ännu bara innehåller balkong-, fasad- och områdesbilder – ingen enda interiörbild "
         "är publicerad, så skicket är beskrivet av mäklaren och inte visat.",
   risker=[
-    ("Hela lånestocken villkorsändras i januari 2026", "De två Swedbanklånen – 5,0 Mkr bundet till "
+    ("Hela lånestocken villkorsändras i januari 2026", "Hög", "De två Swedbanklånen – 5,0 Mkr bundet till "
      "2026-01-23 till <b>1,130 %</b> och 4,0 Mkr bundet till 2026-01-28 till 2,458 % – ger en "
      "snittränta på 1,72 %, urvalets lägsta med bred marginal. Den räntan är på väg bort: hela "
      "skulden redovisas som kortfristig och förvaltningsberättelsen anger att januarilånet "
@@ -2038,21 +2009,21 @@ OBJEKT = [
      "räntekostnaden med cirka 138 tkr per år. Det är den enskilt viktigaste siffran att fråga om, "
      "men proportionerna är beskedliga: räntekänsligheten är 6,1 % per procentenhet, och 2025 års "
      "överskott på 1,03 Mkr täcker höjningen mer än sju gånger om utan att avgiften behöver röras."),
-    ("Hög avgift – men nu förklarad", "767 kr/kvm och år är urvalets fjärde högsta avgift. "
+    ("Hög avgift – men nu förklarad", "Medel", "767 kr/kvm och år är urvalets fjärde högsta avgift. "
      "Årsredovisningen visar varför, och förklaringen är gynnsam snarare än oroande: föreningen "
      "tar medvetet in mer än den behöver och använder överskottet till att amortera 1,0 Mkr per år "
      "(både 2024 och 2025) och till ett sparande på 626 kr/kvm – urvalets högsta. Skulden har fallit "
      "från 6 490 till 4 710 kr/kvm bostadsrättsyta i fyra steg sedan 2022. Ni betalar alltså inte "
      "för höga kostnader utan för snabb skuldnedbetalning. Det är ändå en verklig månadskostnad ni "
      "inte kan förhandla bort, och 2 950 kr/mån mer än Folkungagatan 118 tar ut för 73 kvm."),
-    ("Stambytet är gjort 1986 – och därmed 40 år gammalt", "Total ombyggnad 1986 med byte av "
+    ("Stambytet är gjort 1986 – och därmed 40 år gammalt", "Medel", "Total ombyggnad 1986 med byte av "
      "samtliga V/A-stammar och elledningar. Det tar bort den stora osäkerheten, men flyttar den "
      "framåt snarare än bort: stammar håller normalt 50–60 år, så nästa byte ligger inom "
      "10–20 år och finns rimligen i den 50-årsplan föreningen upprättade 2025. Begär planen och "
      "läs vad den säger om stammar, fasad, tak och fönster. Förutsättningarna är goda – 12,75 Mkr "
      "outnyttjat pantutrymme, 4,32 Mkr i yttre fond och ett taxeringsvärde på 95,4 Mkr mot 57,5 Mkr "
      "bokfört – men arbetet ska bäras av 26 bostadsrätter."),
-    ("Lokalberoendet är verkligt men måttligt", "Årsavgifterna står för 52,9 % av "
+    ("Lokalberoendet är verkligt men måttligt", "Medel", "Årsavgifterna står för 52,9 % av "
      "rörelseintäkterna 2025; rensat för en engångspost om 230 tkr i återbetald moms är andelen "
      "57,7 %. ICA-lokalen om 332 kvm drar in 887 598 kr, vilket motsvarar 2 673 kr/kvm och år – "
      "en marknadsmässig nivå, inte ett gammalt underprissatt kontrakt. Skulle hyran falla helt bort "
@@ -2060,18 +2031,18 @@ OBJEKT = [
      "indexklausul och uppsägningsvillkor. Butiksentrén ligger i husets hörn, med varutransporter "
      "tidiga mornar och kyl- och ventilationsaggregat på gården – lägenheten ligger fem trappor "
      "upp, vilket dämpar det mesta, men lyssna vid visning."),
-    ("Radonhalten är inte mätt", "Energideklarationen anger uttryckligen att radonmätning inte är "
+    ("Radonhalten är inte mätt", "Medel", "Energideklarationen anger uttryckligen att radonmätning inte är "
      "utförd. I ett hus från 1932 med ett uppvärmt källarplan är det en rimlig sak att begära före "
      "bud, särskilt eftersom bostaden ligger högst upp och därmed sannolikt är den minst utsatta – "
      "men uppgiften saknas helt."),
-    ("Energiklass D, men inget projekt i sikte", "116 kWh/kvm och år i primärenergital mot ett "
+    ("Energiklass D, men inget projekt i sikte", "Låg", "116 kWh/kvm och år i primärenergital mot ett "
      "nybyggnadskrav på 89 – men också mot ett referensvärde för liknande byggnader på 168, "
      "alltså klart bättre än jämförbart bestånd. Deklarationen löper till 2029-10-24, "
      "ventilationen är FTX och F med godkänd OVK utan anmärkning, och undercentralen är från 2014. "
      "Energiexperten föreslår en enda åtgärd: perlatorer och snålspolande duschmunstycken, "
      "13 008 kWh/år till 0,3 kr per sparad kWh. Vare sig fönsterbyte eller tilläggsisolering finns "
      "på listan. Det är ovanligt lite att göra i ett hus från 1932."),
-    ("Objektet är ännu inte till salu", "Annonsen ligger som 'snart till salu' sedan 2026-09-04, "
+    ("Objektet är ännu inte till salu", "Låg", "Annonsen ligger som 'snart till salu' sedan 2026-09-04, "
      "utan utgångspris (mäklarens värdering är inte publicerad), utan visningstider och utan en "
      "enda interiörbild. Prisbedömningen vilar därför på jämförbara försäljningar och på mäklarens "
      "ordval, inte på ett pris eller på bilder av bostaden."),
@@ -2104,7 +2075,6 @@ OBJEKT = [
     ("Disponentgatan 6 (samma hus)", "3 rok", "72 kvm", "6 600 000 kr", "91 700 kr/kvm", "2026-03-22"),
     ("Disponentgatan 6 (samma hus)", "3 rok", "81 kvm", "8 200 000 kr", "101 200 kr/kvm", "2025-12-03"),
   ],
-  pris_lag=9300000, pris_hog=10200000, pris_tak=10500000,
   pris_motiv="Inget utgångspris är publicerat, så bedömningen görs helt ur slutpriser. Lilla "
              "Essingen har under de senaste sex månaderna handlat treor och fyror om 70–110 kvm på "
              "72 000–125 400 kr/kvm med medianen kring 95 000 – alltså cirka 15 % under "
@@ -2127,6 +2097,5 @@ OBJEKT = [
              "ens är aktuella. För ett händigt par finns här ingen uppenbar uppsida att renovera "
              "fram; det är i stället ett objekt där ni betalar för att slippa. Den enda posten vi "
              "ser är föreningens och ligger 10–20 år bort: stammarna från 1986.",
-  reno_kritisk=0,
  ),
 ]

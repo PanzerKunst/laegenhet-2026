@@ -1,0 +1,51 @@
+243 jamforelseobjekt, 0 redan hamtade, 243 kvar (~36 min)
+   10/243  (avgift pa 10, byggar pa 10)
+   retry (HTTPError) https://www.booli.se/annons/6059430
+   20/243  (avgift pa 20, byggar pa 17)
+   retry (HTTPError) https://www.booli.se/bostad/4527542
+   retry (HTTPError) https://www.booli.se/bostad/4045573
+   30/243  (avgift pa 30, byggar pa 24)
+   retry (HTTPError) https://www.booli.se/annons/6072176
+   40/243  (avgift pa 40, byggar pa 34)
+   retry (HTTPError) https://www.booli.se/annons/6010408
+   50/243  (avgift pa 50, byggar pa 42)
+   retry (HTTPError) https://www.booli.se/annons/6126838
+   60/243  (avgift pa 60, byggar pa 52)
+   retry (HTTPError) https://www.booli.se/annons/6031569
+   70/243  (avgift pa 70, byggar pa 61)
+   retry (HTTPError) https://www.booli.se/bostad/708259
+   retry (HTTPError) https://www.booli.se/annons/6154780
+   retry (HTTPError) https://www.booli.se/annons/6154780
+   retry (HTTPError) https://www.booli.se/bostad/714183
+   80/243  (avgift pa 80, byggar pa 71)
+   90/243  (avgift pa 88, byggar pa 78)
+   100/243  (avgift pa 98, byggar pa 87)
+   110/243  (avgift pa 108, byggar pa 97)
+   120/243  (avgift pa 118, byggar pa 107)
+   retry (HTTPError) https://www.booli.se/bostad/305588
+   130/243  (avgift pa 128, byggar pa 116)
+   retry (HTTPError) https://www.booli.se/annons/6131656
+   140/243  (avgift pa 138, byggar pa 126)
+   retry (HTTPError) https://www.booli.se/bostad/429510
+   150/243  (avgift pa 147, byggar pa 134)
+   160/243  (avgift pa 156, byggar pa 144)
+   retry (HTTPError) https://www.booli.se/annons/6080518
+   170/243  (avgift pa 165, byggar pa 151)
+   retry (HTTPError) https://www.booli.se/bostad/647908
+   retry (HTTPError) https://www.booli.se/annons/5875896
+   180/243  (avgift pa 175, byggar pa 161)
+   retry (HTTPError) https://www.booli.se/annons/6044974
+   retry (HTTPError) https://www.booli.se/annons/6134109
+   190/243  (avgift pa 185, byggar pa 170)
+   200/243  (avgift pa 195, byggar pa 180)
+   retry (HTTPError) https://www.booli.se/bostad/4205401
+   210/243  (avgift pa 205, byggar pa 189)
+   retry (HTTPError) https://www.booli.se/annons/6150549
+   220/243  (avgift pa 214, byggar pa 198)
+   TOM  /bostad/324014
+   TOM  /bostad/418432
+   TOM  /bostad/418471
+   230/243  (avgift pa 220, byggar pa 204)
+   240/243  (avgift pa 230, byggar pa 214)
+   243/243  (avgift pa 233, byggar pa 217)
+klart: 243 objekt berikade

@@ -28,8 +28,7 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-MODELL = "Claude"
-OUT = os.path.join(ROOT, "Analys-%s.pdf" % MODELL)
+OUT = os.path.join(ROOT, "Analys Lägenheter.pdf")
 CACHE_DIR = os.path.join(HERE, "cache")
 CACHE_FILE = os.path.join(CACHE_DIR, "objekt_fingerprints.json")
 IMG_DIR = os.path.join(HERE, "images")
@@ -48,6 +47,10 @@ GRA    = colors.HexColor("#5A6560")
 LINJE  = colors.HexColor("#C9D6CF")
 ROD    = colors.HexColor("#9B2C2C")
 GUL    = colors.HexColor("#8A6D1F")
+
+# Riskniva -> farg. Samma trappa som husanalysen, sa att de tva rapporterna
+# gar att lasa mot varandra.
+RISKCOL = {"Kritisk": ROD, "Hög": ROD, "Medel": GUL, "Låg": ACCENT}
 
 
 def font(name, files):
@@ -124,9 +127,31 @@ def bullets(items, style="li", color=None):
     return out
 
 
+# ---------------------------------------------------------------- modellen
+# Prisintervallet kommer fran varde_lgh och inte fran handskrivna tal i
+# data_objekt. Det ar samma grepp som husanalysen anvander: modellen ar enda
+# kallan till J, sa att siffrorna i texten och siffrorna i modellen inte kan
+# glida isar. Preferenspaslaget for hogt lage laggs pa budtaket och aldrig pa J
+# - se Task.md steg 6.
+import varde_lgh as VL  # noqa: E402
+import salda  # noqa: E402
+
+_POOL = VL.las_pool()
+
+
+def modell(o):
+    """J_lag, median, J_hog, budtak och urvalets metadata for ett objekt."""
+    rows, lo, med, hi, meta = VL.varde(o["slug"], _POOL)
+    pct, motiv = VL.preferenspaslag(VL.OBJ[o["slug"]])
+    return dict(jmf=rows, pris_lag=lo, pris_med=med, pris_hog=hi,
+                pris_tak=hi * (1 + pct), pref=pct, pref_motiv=motiv,
+                meta=meta, lage=VL.lage(VL.OBJ[o["slug"]]))
+
+
 # ---------------------------------------------------------------- härledda tal
 def berika(o):
     o = dict(o)
+    o.update(modell(o))
     up = o.get("utgangspris")
     o["golvyta"] = o["boarea"] + (o["biarea"] or 0)
     o["kvm_pris"] = (up / o["boarea"]) if up else None
@@ -134,7 +159,7 @@ def berika(o):
     o["avgift_kvm_ar"] = o["avgift"] * 12 / o["boarea"]
     o["mid"] = (o["pris_lag"] + o["pris_hog"]) / 2
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
-    lan = max(0, o["pris_hog"] + o["reno_kritisk"] - KONTANT)
+    lan = max(0, o["pris_hog"] - KONTANT)
     o["lan"] = lan
     o["belaningsgrad"] = lan / o["pris_hog"] * 100 if o["pris_hog"] else 0
     o["ranta_brutto"] = lan * RANTA / 12
@@ -149,7 +174,7 @@ def berika(o):
     o["amort"] = lan * amort_pct / 12
     o["drift_eff"] = o["drift"] if o["drift"] is not None else 900
     o["manad"] = o["ranta_netto"] + o["amort"] + o["avgift"] + o["drift_eff"]
-    o["inom_budget"] = (o["pris_hog"] + o["reno_kritisk"]) <= BUDGET
+    o["inom_budget"] = o["pris_hog"] <= BUDGET
     return o
 
 
@@ -239,8 +264,9 @@ frame_omslag = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="oms",
 
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=18 * mm,
-                      title="Lagenhetsanalys Stockholm 2026 - %s" % MODELL,
-                      author="Claude (Opus 5)", subject="Analys av sexton bostadsratter")
+                      title="Analys Lägenheter – Stockholm 2026",
+                      author="Claude (Opus 5)",
+                      subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJ))
 doc.addPageTemplates([
     PageTemplate(id="omslag", frames=[frame_omslag], onPage=sida_omslag),
     PageTemplate(id="normal", frames=[frame_full], onPage=sida_normal),
@@ -401,18 +427,25 @@ BILDTEXT = {
                      "Strandpromenaden och badbryggorna hundra meter bort"],
 }
 
-RANK = ["folkungagatan118", "disponentgatan6", "heleneborgsgatan38", "bellmansgatan15",
-        "robertalmstromsgatan10",
-        "kvarngatan22", "pipersvag165", "atlasgatan11", "nybrogatan73a", "johannesplan1",
-        "hantverkargatan81", "mjolnarvagen26", "tulegatan25", "torstenssonsgatan8",
-        "bastugatan55", "frejgatan37", "katarinabangata33"]
+# Rangordningen i sin helhet, i den ordning objekten bedomts. Sju av dem gick ur
+# marknaden mellan den 2 och 9 september - efter att underlaget samlades in - och
+# lyfts darfor ur den aktiva listan till ett eget avsnitt. Deras data behalls:
+# de ar numera slutpriser i precis de kvarter vi jamfor mot, och de ar det enda
+# facit vi har pa hur val bedomningarna traffar.
+RANG_ALLA = ["folkungagatan118", "disponentgatan6", "heleneborgsgatan38", "bellmansgatan15",
+             "robertalmstromsgatan10",
+             "kvarngatan22", "pipersvag165", "atlasgatan11", "nybrogatan73a", "johannesplan1",
+             "hantverkargatan81", "mjolnarvagen26", "tulegatan25", "torstenssonsgatan8",
+             "bastugatan55", "frejgatan37", "katarinabangata33"]
+SALD = [s_ for s_ in RANG_ALLA if VL.OBJ[s_]["sald"]]
+RANK = [s_ for s_ in RANG_ALLA if not VL.OBJ[s_]["sald"]]
 RANK_MOTIV = {
  "folkungagatan118": "Bäst helhet. Riktiga tre rum, grönast utblick och högt, fritt ljus från "
                      "översta våningens hörnläge med stora spröjsade fönsterpartier. Urvalets tredje lägsta "
                      "avgift per kvadratmeter och en förening som äger marken med bara 1 294 kr/kvm i skuld. Energiklass F "
                      "och lokalberoendet är de enda verkliga invändningarna.",
- "heleneborgsgatan38": "Nykomlingen, och den enda bostaden i urvalet som samtidigt slår Folkungagatan "
-                       "118 på båda era miljökriterier och på föreningens ekonomi. Riddarfjärden och "
+ "heleneborgsgatan38": "Den enda kvarvarande bostaden som är bäst i urvalet på båda era "
+                       "miljökriterier och på föreningens ekonomi samtidigt. Riddarfjärden och "
                        "Stadshuset åt ett håll, Långholmens skog åt det andra, våning 4 av 5 i hörnläge "
                        "med fönster åt två väderstreck, 85 kvm riktiga tre rum och 2,8 m takhöjd. "
                        "Föreningen är helt skuldfri, äger marken och har en soliditet på 97 % som "
@@ -420,8 +453,7 @@ RANK_MOTIV = {
                        "ändå på andra plats av två skäl: priset förbrukar hela er ram på 12,0 Mkr och "
                        "lämnar inget till badrummet från 1991, och huvudutblicken vetter mot norr, "
                        "vilket ger mycket dagsljus men lite direkt sol.",
- "bellmansgatan15": "Nykomlingen, och den enda bostaden efter Folkungagatan 118 som klarar båda era "
-                    "miljökriterier utan att förbruka ramen. Två balkonger åt skilda håll ger två "
+ "bellmansgatan15": "Klarar båda era miljökriterier utan att förbruka ramen – en av två som gör det. Två balkonger åt skilda håll ger två "
                     "utblickar: lummig grönska med Maria Magdalena kyrka åt ett håll, Van der Nootska "
                     "palatset och Södermalms takåsar åt det andra. Näst översta våningen med hiss i ett "
                     "kulturmärkt Birger Ljungar-hus, fönster åt mer än ett väderstreck, kök och badrum "
@@ -469,7 +501,7 @@ RANK_MOTIV = {
                   "utan att ligga högst upp. Föreningen har amorterat 9 Mkr på ett år. Men bara två rum, "
                   "pågående radonsanering, 59 % av intäkterna från lokaler, urvalets näst högsta avgift "
                   "och den minst gröna adressen i urvalet.",
- "tulegatan25": "Urvalets ljusaste bostad efter Robert Almströmsgatan 10, och den enda med en egen "
+ "tulegatan25": "Urvalets ljusaste kvarvarande bostad, och den enda med en egen "
                 "terrass i sydvästläge: vindsvåning 4 av 4 med hiss ända upp, fönster åt två "
                 "väderstreck, takfönster och fungerande öppen spis. Bostaden i sig behöver "
                 "ingenting. Den faller på tre saker som inte går att bygga bort. Utblicken är "
@@ -486,7 +518,7 @@ RANK_MOTIV = {
                  "förening. Negativt eget kapital, 4,15 % snittränta, urvalets "
                  "högsta avgift, återkommande vattenskador på takterrasser och en stambytesförstudie som "
                  "startar 2026. Budet har redan nått vårt tak.",
- "kvarngatan22": "Den starkaste kombinationen av era två miljökriterier efter Folkungagatan: vindsvåning "
+ "kvarngatan22": "En av de starkaste kombinationerna av era två miljökriterier: vindsvåning "
                  "med kupfönster åt flera håll, två balkonger och en takterrass där trädkronorna når upp "
                  "i räckeshöjd. Föreningen äger marken, har 1 775 kr/kvm i skuld och hämtar 99,1 % av "
                  "intäkterna från medlemmarna – ingen lokalexponering alls. Hålls tillbaka av att hiss "
@@ -526,6 +558,19 @@ RANK_MOTIV = {
                       "och ett rum helt utan fönster som räknas som boyta – raka motsatsen till ert ljuskrav.",
 }
 BY_SLUG = {o["slug"]: o for o in OBJ}
+# Jamforelseavsnitten galler de bostader som gar att kopa. De salda har ett eget
+# avsnitt; deras data ar kvar och de ingar fortfarande i kallforteckningen och i
+# jamforelseunderlaget for de ovriga.
+OBJ_AKTIV = [BY_SLUG[s_] for s_ in RANK]
+
+# Avsnittsnumrering. Maste sta fore avsnitt 1, som hanvisar till avsnittet
+# med de salda objekten.
+OBJ_START = 6
+AVSNITTSNR = {s_: OBJ_START + i for i, s_ in enumerate(RANK)}
+NR_SALD = OBJ_START + len(RANK)
+NR_REK = NR_SALD + 1
+NR_CHECK = NR_REK + 1
+NR_KALLOR = NR_REK + 2
 
 
 # ================================================================ DOKUMENT
@@ -565,95 +610,41 @@ A(PageBreak())
 # ---- 1. Sammanfattning
 A(bandrubrik("Sammanfattning och rangordning", "1"))
 A(Spacer(1, 5 * mm))
-A(P("Sjutton objekt har granskats. Femton av föreningarna äger marken; två – Brf Bondetorpet 33 på "
-    "Katarina Bangata 33 och Brf Geten 30 på Frejgatan 37 – innehar fastigheten med tomträtt och "
-    "redovisas därför kortfattat med motivering. Båda avgäldsavtalen ska dessutom omförhandlas 2028. "
-    "Ingen av de sjutton bostäderna kräver någon kritisk eller omedelbar renovering för att kunna bebos. "
-    "Ramen på 12,0 Mkr blir ändå bindande i fyra fall. Frejgatan 37 säljs uttalat som ett "
-    "renoveringsobjekt och budet står redan på 11,54 Mkr; Heleneborgsgatan 38 ligger på en gata vars "
-    "prisnivå i sig tar hela beloppet; Hantverkargatan 81 har ett utgångspris som redan <i>är</i> hela "
-    "ramen och som kommer att budas förbi den; och Torstenssonsgatan 8 säljs på en potential som kostar "
-    "0,8–1,5 Mkr att förverkliga, vilket måste rymmas i samma summa. För övriga tretton kan i praktiken "
-    "hela ramen användas till budet, och samtliga ligger inom räckhåll. Skillnaderna ligger i stället i "
-    "föreningarnas ekonomi, i vad som väntar i underhållsplanerna, och i hur väl priset är satt mot vad "
-    "området faktiskt betalar.", "lead"))
-A(P("Tre slutsatser dominerar. <b>För det första</b> varierar föreningarnas finansiella styrka dramatiskt: "
-    "från Bf Rådjuret u.p.a och Brf Borren 350, som båda är helt skuldfria och äger marken, och "
-    "Brf Montebello 1, som amorterar 1,0 Mkr om året och har urvalets högsta sparande, till Brf "
-    "Skinnarviksberget "
-    "med negativt eget kapital på -4,9 Mkr och en stambytesförstudie som startar 2026. Brf Vinteraxet på "
-    "Torstenssonsgatan 8 är urvalets mest särpräglade fall: bruttoskulden är den högsta av alla "
-    "(15 015 kr/kvm) samtidigt som nettoskulden i praktiken är noll, eftersom nästan hela lånet motsvaras "
-    "av kassa som är öronmärkt för ett pågående stambyte. <b>För det andra</b> "
-    "är två av objekten prissatta över vad marknaden betalar – Mjölnarvägen 26 med god marginal och "
-    "Katarina Bangata 33 med tydlig marginal – medan Folkungagatan 118 är satt som lockpris och kommer att "
-    "budas upp, och Hantverkargatan 81 är prissatt rakt på marknaden och därför kommer att sluta över er "
-    "ram. Sju objekt – Kvarngatan 22, Nybrogatan 73A, Heleneborgsgatan 38, Tulegatan 25, "
-    "Bellmansgatan 15, Pipers väg 165 och Disponentgatan 6 – saknar utgångspris helt. "
-    "<b>För det tredje</b> skiljer sig objekten kraftigt åt på det kriterium som är svårast "
-    "att åtgärda i efterhand: ljusinsläppet. Tolv av de sjutton bostäderna ligger överst eller näst överst "
-    "i sitt hus, "
-    "och åtta av dem – Robert Almströmsgatan 10, Bastugatan 55, Mjölnarvägen 26, Heleneborgsgatan 38, "
-    "Tulegatan 25, Bellmansgatan 15, Pipers väg 165 och Disponentgatan 6 – har fönster "
-    "åt flera väderstreck, takkupor eller fönster i fil. I andra änden ligger Torstenssonsgatan 8 i "
-    "gatuplan, Nybrogatan 73A på "
-    "våning 1 med samtliga fönster åt ett enda väderstreck, Atlasgatan 11 på "
-    "våning 2 av 5 mot en sluten gård, och Katarina Bangata 33 räknar in ett rum helt utan fönster "
-    "i boytan. Rum går att bygga om; våningsplan och väderstreck gör det inte."))
-A(P("<b>Den största förändringen sedan föregående version är Disponentgatan 6 på Lilla Essingen, "
-    "som flyttas från fjärde till andra plats.</b> Bostaden var stark redan då: den enda i urvalet "
-    "som samtidigt ger en vindsvåning högst upp med hiss ända upp, fönster åt två väderstreck, en "
-    "balkong rakt ut mot Mälaren och riktiga tre rum med två stora sovrum – och som inte kräver en "
-    "enda renovering. Vad som höll den nere var att Brf Montebello 1:s årsredovisning låg bakom "
-    "mäklarsystemets inloggning, så att soliditet, sparande, lånevillkor och stambytesstatus var "
-    "okända, medan avgiften var urvalets fjärde högsta utan att någon förklaring gick att hitta. "
-    "Årsredovisningen för 2025 och energideklarationen tillfördes underlaget den 8 september och "
-    "vänder på samtliga tre invändningar. Föreningen visar sig vara en av urvalets starkaste: "
-    "<b>sparande 626 kr/kvm, högst av alla sjutton</b>, och stigande fyra år i rad; resultat "
-    "+1,03 Mkr på en omsättning om 2,77 Mkr; soliditet 83,7 % helt utan uppskrivningsfond; 1,0 Mkr "
-    "amorterat per år av egen kraft två år i rad, vilket dragit ned skulden från 6 490 till "
-    "4 710 kr/kvm bostadsrättsyta sedan 2022; 12,75 Mkr outnyttjat pantutrymme och 4,32 Mkr i "
-    "yttre fond; ren revisionsberättelse och friköpt mark. <b>Stambytet visar sig vara gjort</b> – "
-    "samtliga V/A-stammar och elledningar byttes vid husets totala ombyggnad 1986 – och styrelsen "
-    "anger att inga större renoveringar planeras under 2026. Den höga avgiften visar sig vara "
-    "orsaken till allt detta och inte ett varningstecken: det är den som betalar amorteringen. "
-    "Kvar står två verkliga invändningar. Avgiften är fortfarande urvalets fjärde högsta och går "
-    "inte att förhandla bort – 2 950 kr i månaden mer än Folkungagatan 118 tar för 73 kvm. Och "
-    "hela lånestocken om 9,0 Mkr villkorsändrades i januari 2026 från en snittränta på 1,72 %, "
-    "urvalets lägsta, så den räntan är historisk när ni budar. Prisintervallet höjs till "
-    "9,3–10,2 Mkr, vilket lämnar cirka 1,8 Mkr av ramen kvar."))
-A(P("De tre objekt som tillkom den 5 september illustrerar var sitt hörn av avvägningen. "
-    "<b>Pipers väg 165</b> i "
-    "Bergshamra är det enda objektet i hela urvalet som uppfyller båda era miljökriterier utan "
-    "kompromiss och samtidigt lämnar två till tre miljoner av ramen kvar: 112 + 12 kvm över två plan, "
-    "2,90 m takhöjd, snedtak med takfönster på övervåningen, och en balkong rakt ut i föreningens "
-    "egen trädgård med fruktträd, i utkanten av Nationalstadsparken. Priset för det är läget – Solna, "
-    "inte innerstaden – och att objektet inte ens är till salu: det ligger som 'på förhand', utan "
-    "pris, utan avgift och utan publicerad årsredovisning. <b>Hantverkargatan 81</b> är motsatsen: "
-    "allt är dokumenterat, föreningen är urvalets näst starkaste bland de belånade, avgiften är näst "
-    "lägst per kvadratmeter och bostaden är 84 kvm riktiga tre rum med söderbalkong och kakelugn – men "
-    "utgångspriset är exakt 12,0 Mkr och satt på marknadsnivå, så affären ryms inte i er ram. "
-    "<b>Torstenssonsgatan 8</b> är den skarpaste konflikten mellan pris och kriterium: 20–35 % under "
-    "kvarterets nivå, urvalets mest intakta 1800-talsinteriör och en förening utan nettoskuld – i "
-    "gatuplan, i den forna mjölkbutiken, med ett badrum på våtrumsmatta.", "p"))
-A(P("De fyra tillskotten från den föregående körningen illustrerar avvägningen på samma sätt. "
-    "<b>Nybrogatan 73A</b> har urvalets lägsta boendekostnad och dess sämsta ljusläge. "
-    "<b>Heleneborgsgatan 38</b> är motsatsen: den kombinerar urvalets bästa utblick – Riddarfjärden och "
-    "Stadshuset åt ett håll, Långholmens skog åt det andra – med en helt skuldfri förening som äger "
-    "marken, men den ligger på en gata som handlas 25–35 % över Södermalmssnittet, och priset förbrukar "
-    "därmed hela er ram. <b>Tulegatan 25</b> är den skarpaste varianten av samma "
-    "avvägning: en vindsvåning högst upp med hiss ända upp, egen terrass i sydvästläge och ett "
-    "ljusinsläpp i urvalets absoluta toppskikt – men i en förening med urvalets högsta skuld per "
-    "kvadratmeter och urvalets högsta avgift, där hela lånestocken sätts om under 2026. "
-    "<b>Bellmansgatan 15</b>, som tillkom sist, är den enda av de fyra som inte tvingar fram en sådan "
-    "avvägning: två balkonger åt skilda håll ger både grönskan och takåsarna, våning 5 av 6 har hiss, "
-    "föreningen äger marken med låg skuld och urvalets lägsta räntekänslighet bland de belånade, och "
-    "priset lämnar cirka 2 Mkr av ramen kvar. Priset för den balansen är två saker: bostaden ger i dag "
-    "bara ett sovrum, och stammarna har aldrig bytts i ett hus från 1929. Alla fyra "
-    "frågorna går att besvara, men bara på plats respektive i budgivningen."))
+A(P("Sjutton bostäder har granskats. <b>Sju av dem såldes mellan den 2 och den 9 september "
+    "2026</b>, efter att underlaget samlades in — däribland Folkungagatan 118, som låg först i "
+    "den förra rangordningen. De redovisas i avsnitt %d med slutpris och utfall, och ingår "
+    "fortfarande i jämförelseunderlaget för de bostäder som är kvar. Tio återstår att ta "
+    "ställning till."
+    % NR_SALD, "lead"))
+A(P("Av de tio innehas en med tomträtt — Brf Bondetorpet 33 på Katarina Bangata 33 — och faller "
+    "därmed på ert grundkrav; avgäldsavtalet omförhandlas dessutom 2028. Ingen av de tio kräver "
+    "kritisk eller omedelbar renovering för att kunna bebos. I en bostadsrätt äger man ytskiktet "
+    "och inåt, så de tunga posterna sitter i föreningen: tak, stammar, fasad och grund. Det är "
+    "därför föreningens ekonomi och underhållsplan som bär risken i den här rapporten, inte "
+    "bostadens skick."))
+A(P("Ramen på 12,0 Mkr binder i tre fall. <b>Heleneborgsgatan 38</b> ligger på ett stråk vars "
+    "prisnivå i sig tar hela beloppet, och <b>Kvarngatan 22</b> och <b>Tulegatan 25</b> hamnar "
+    "strax över. För övriga sju kan hela ramen användas till budet."))
+A(P("<b>Tre slutsatser dominerar.</b> <b>För det första</b> varierar föreningarnas finansiella "
+    "styrka kraftigt: från Brf Borren 350 på Heleneborgsgatan, som är helt skuldfri och äger "
+    "marken, och Brf Montebello 1 på Disponentgatan, som amorterar 1,0 Mkr om året och har "
+    "urvalets högsta sparande, till Brf Skinnarviksberget på Bastugatan med negativt eget "
+    "kapital på -4,9 Mkr och en stambytesförstudie som startar 2026."))
+A(P("<b>För det andra</b> är prissättningen ojämn på ett sätt som går att utnyttja. "
+    "<b>Atlasgatan 11</b> är satt som lockpris och kommer att budas upp; <b>Bastugatan 55</b> "
+    "och <b>Mjölnarvägen 26</b> är prissatta över vad marknaden betalar, och för Bastugatan "
+    "står budet redan omkring 15 % över vad husets egen försäljning i april pekar på. Sju av "
+    "de tio saknar utgångspris helt."))
+A(P("<b>För det tredje</b>, och det är nytt i den här versionen: <b>marknaden betalar inte för "
+    "höjd.</b> Medianpriset per kvadratmeter är i praktiken platt från plan två och uppåt i "
+    "2 464 undersökta försäljningar, och det enda som syns är ett avdrag på cirka 6 % för "
+    "gatuplan. Högt läge är alltså värt mycket för er utan att kosta något extra — ni "
+    "konkurrerar inte med en budgivarskara som jagar samma egenskap. Preferenspåslaget på 4 % "
+    "för översta våningen och 2 % för näst översta ligger därför på budtaket och aldrig i "
+    "värderingen: det är en beredskap ni sällan behöver använda, inte en kostnad att räkna med."))
 A(Spacer(1, 2 * mm))
 
-_r = [["#", "Objekt", "Rum / yta", "Utgångspris", "kr/kvm", "Avgift\nkr/mån", "Rimligt\npris, Mkr",
+_r = [["#", "Objekt", "Rum / yta", "Utgångspris", "Rimligt pris, Mkr", "Budtak",
        "Mark", "Grön utblick", "Ljusinsläpp"]]
 _gronbetyg = {"folkungagatan118": "Mycket god", "mjolnarvagen26": "Utmärkt", "atlasgatan11": "God",
               "kvarngatan22": "Mycket god", "frejgatan37": "God",
@@ -671,17 +662,23 @@ for i, s_ in enumerate(RANK, 1):
     mk = "Äger" if o["mark_ok"] else "<font color='#9B2C2C'><b>Tomträtt</b></font>"
     _r.append([str(i), Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" %
                                  (o["namn"], o["omrade"].split(",")[0]), S["cell"]), yta,
-               kr(o["utgangspris"]), num(o["kvm_pris"]), num(o["avgift"]),
+               kr(o["utgangspris"]),
                "%s–%s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1)),
+               num(o["pris_tak"] / 1e6, 1),
                Paragraph(mk, S["cell"]), _gronbetyg[s_], o["ljus_betyg"]])
-A(tabell(_r, [W * 0.040, W * 0.160, W * 0.098, W * 0.115, W * 0.076, W * 0.072, W * 0.085,
-              W * 0.102, W * 0.120, W * 0.112],
-         align={0: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT"}, fontsize=7.0))
+A(tabell(_r, [W * 0.035, W * 0.175, W * 0.105, W * 0.120, W * 0.125, W * 0.075,
+              W * 0.095, W * 0.135, W * 0.135],
+         align={0: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT"}, fontsize=7.0))
+A(Spacer(1, 3 * mm))
+A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
+            "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
+            "utrustning. Budtaket är den övre gränsen plus preferenspåslaget för högt läge. "
+            "Mot de sju sålda objekten träffar modellen i snitt inom 9 %.", S["fot"]))
 A(Spacer(1, 4 * mm))
 
-A(P("Rangordningen väger er egen kravlista: grön eller naturlig utblick, mycket ljus – gärna via "
-    "översta eller näst översta våningen eller en vindsvåning – en förening som äger marken, vilja "
-    "att renovera själva och en total ram på 12 Mkr.", "h3"))
+A(P("Rangordningen väger er egen kravlista: grön eller naturlig utblick, mycket ljus – gärna "
+    "via översta eller näst översta våningen eller en vindsvåning – en förening som äger "
+    "marken, vilja att renovera själva och en total ram på 12 Mkr.", "h3"))
 for i, s_ in enumerate(RANK, 1):
     o = BY_SLUG[s_]
     A(Paragraph("<b>%d. %s, %s</b> — %s" % (i, o["namn"], o["omrade"].split(",")[0], RANK_MOTIV[s_]),
@@ -689,7 +686,7 @@ for i, s_ in enumerate(RANK, 1):
 
 A(PageBreak())
 
-# ---- 2. Metod
+
 A(bandrubrik("Metod, källor och förutsättningar", "2"))
 A(Spacer(1, 5 * mm))
 A(P("Underlaget är hämtat den 1 september 2026, kompletterat den 2 september med Nybrogatan 73A "
@@ -752,9 +749,9 @@ _kall = {
                         "Stadgarna är inskannade och gick inte att läsa maskinellt"),
  "pipersvag165": ("Ej publicerad", "Ej publicerad (klass E, 2020-12-18 anges)",
                   "Byråns objektsdata + Booli + allabrf.se",
-                  "Urvalets tunnaste underlag. Varken pris, avgift, driftkostnad eller "
-                  "årsredovisning är publicerade; skuld, antal lägenheter och totalyta kommer från "
-                  "Boolis föreningsuppgifter och avgiften är härledd"),
+                  "Urvalets tunnaste underlag. Varken pris, driftkostnad eller årsredovisning är "
+                  "publicerade; skuld, antal lägenheter, totalyta och avgift kommer från Boolis "
+                  "uppgifter"),
  "disponentgatan6": ("2025, läst (inskannad)", "2019, läst",
                      "Årsredovisning + energideklaration + annons",
                      "Fullständigt underlag sedan 2026-09-08. Årsredovisningen är en skannad bild "
@@ -817,14 +814,78 @@ A(Paragraph("Svensk Mäklarstatistik, avläst 2026-09-01 respektive 2026-09-02, 
             "Skeppargatan och Narvavägen, där treor har gått på 135 400–206 300 kr/kvm.", S["fot"]))
 A(Spacer(1, 4 * mm))
 
-A(P("Så har rimligt pris bedömts", "h3"))
-A(P("För varje objekt har ett prisintervall satts genom att utgå från områdets kvadratmeterpris för "
-    "jämförbar storlek och rumsantal under de senaste sex månaderna, och sedan justera för: våningsplan "
-    "och utsikt, skick och renoveringsbehov, avgiftsnivå (en låg avgift kapitaliseras in i priset), "
-    "föreningens belåning och räntekänslighet, kända kommande underhållsprojekt, samt eventuella "
-    "avvikelser i areauppgifter. Intervallet anger var ett normalt utfall av en normal budgivning bör "
-    "hamna. Takpriset är den nivå där affären enligt vår bedömning slutar vara bra."))
+A(P("Så har rimligt pris räknats fram", "h3"))
+A(P("Prisbilderna i den här versionen kommer ur en modell och inte ur en handbedömning. "
+    "Underlaget är <b>2 662 slutpriser</b> hämtade ur Boolis öppna slutprislistor, fördelade "
+    "på femton delmarknader — inte stadsdelar utan kvarter: Mariatorget, Katarina/Sofia, "
+    "Birkastan, Nedre Östermalm och så vidare. Ett stadsdelssnitt döljer att enskilda stråk "
+    "ligger 15–40 % över eller under det, och det är i stråken bostäderna faktiskt handlas."))
+A(P("För varje bostad väljs jämförelseobjekt ur dess eget kvarter, inom sex månader och "
+    "±15 % av boarean, med rumsantal inom ±1. Räcker det inte till fem jämförelseobjekt "
+    "vidgas först tidsfönstret till 12 och sedan 18 månader, och därefter storleksbandet till "
+    "±25 och ±35 %. Tid vidgas före storlek: ett äldre slutpris går att räkna upp och kostar "
+    "bara precision, medan ett bredare band tar in bostäder som faktiskt är något annat. Varje "
+    "vidgning flaggas i objektets avsnitt. Endast Pipers väg 165 behövde vidgas — Bergshamra "
+    "är för tunt för sex månader."))
+A(P("Varje jämförelseobjekt räknas sedan om till bostadens egenskaper:", "pS"))
+A(P("<b>Boarea.</b> Marginalvärdet är skattat med minstakvadratmetod på en poolad regression "
+    "över innerstadens tolv delmarknader — gemensamma lutningar, en konstant per kvarter — och "
+    "ger 136 400 kr per kvadratmeter (n = 2 559, R² = 0,76). Lutningen rör sig mellan 131 000 "
+    "och 144 000 när en delmarknad i taget utelämnas, alltså ±7 %. Lilla Essingen, Kvarnholmen "
+    "och Bergshamra har egna skattningar, eftersom deras prisnivå inte är innerstadens.", "pS"))
+A(P("<b>Byggnadsepok.</b> Avläst ur materialets egna medianer och inte antagen: ≤1899 betalar "
+    "155 800 kr/kvm, 1900–29 137 300, 1930–59 133 700, 1960–89 105 400 och 1990+ 104 400. "
+    "Fallet är monotont men ojämnt — nästan platt mellan 1900 och 1960, brant mellan 1930 och "
+    "1990 — så justeringen görs i epoksteg. En rät linje genom samma punkter lägger på värde "
+    "för varje år bakåt även inom en epok där marknaden inte gör någon skillnad alls.", "pS"))
+A(P("<b>Utrustning.</b> Hiss +746 000 kr, balkong +763 000 och öppen spis +525 000, skattade "
+    "ur de jämförelseobjekt där Booli redovisar utrustningen. Justeringen görs bara när både "
+    "bostaden och jämförelseobjektet har en redovisad lista: Booli anger vad som finns, inte "
+    "vad som saknas, så en tom lista betyder <i>vet ej</i> och inte <i>inget</i>.", "pS"))
+A(P("<b>Våningsplan.</b> Här säger materialet något oväntat. Medianpriset per kvadratmeter är "
+    "platt från plan två och uppåt — 133 000, 129 000, 131 000, 130 000, 131 000 kr/kvm för "
+    "plan 2 till 6 — och det enda som syns är ett avdrag på cirka 6 % för gatuplan. "
+    "<b>Marknaden betalar alltså inte för höjd.</b> Modellen gör därför inte det heller: den "
+    "drar av för gatuplan och lämnar resten platt. Att högt läge ändå är värt mycket för er "
+    "hanteras i budtaket och inte i värderingen.", "pS"))
+A(P("<b>Samma hus.</b> En försäljning i samma trapphus har samma läge, hus, förening, epok och "
+    "hiss som bostaden vi värderar — bara lägenheten skiljer. Finns minst två sådana väger de "
+    "fyra gånger så tungt som en rad ur kvarteret i övrigt. Finns bara en redovisas den vid "
+    "sidan av prisbilden utan att styra den: en enskild affär kan lika gärna spegla en ovanligt "
+    "fin bostad som en ovanligt ivrig köpare, och underlaget säger inte vilket.", "pS"))
+A(P("<b>Tid</b> räknas upp med 0,6 % per månad, mitt i Svensk Mäklarstatistiks spann för "
+    "Stockholms innerstad. <b>Avgiften</b> kapitaliseras med 200 kr i pris per krona "
+    "månadsavgift — en antagen siffra, inte en skattad: regressionen ger avgiften positivt "
+    "tecken, alltså att hög avgift följer med högt pris, vilket är sant som samvariation "
+    "(större och bättre lägenheter har högre avgift) men inte är den effekt vi vill justera "
+    "för. <b>Objektsfaktorn</b> finns bara på tre av objekten och bär namngivna, bestående "
+    "egenskaper som modellen inte kan se; var och en är motiverad i klartext i objektets "
+    "avsnitt.", "pS"))
+A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, och medianen "
+    "redovisas som förväntat slutpris. <b>Budtaket</b> är den övre gränsen plus "
+    "preferenspåslaget för högt läge, och är en utsaga om vad ni är beredda att bjuda — inte "
+    "om vad bostaden är värd."))
+A(P("<b>Hur väl träffar den?</b> Sju av objekten såldes under arbetets gång, vilket ger ett "
+    "facit modellen inte kunnat anpassa sig till. Räknat utan bostadens egen försäljning i "
+    "underlaget hamnar modellens median i snitt inom 9 % av det som faktiskt betalades, mot "
+    "8 % för den handbedömning den ersätter. Skillnaden är att varje siffra här går att spåra "
+    "till namngivna försäljningar, och att modellen räknar om samtliga objekt likadant."))
 A(Spacer(1, 3 * mm))
+A(P("Riskklassning", "h3"))
+A(P("Varje risk är graderad i fyra steg. I en bostadsrätt äger man ytskiktet och inåt, så "
+    "de tunga posterna sitter nästan alltid i föreningen och inte i bostaden. Trappan är "
+    "därför satt efter vad risken kostar er eller fråntar er, inte efter var i huset den "
+    "finns. <b>Kritisk</b> — bekräftad omständighet som antingen bryter mot ett av era "
+    "grundkrav eller ensam kan flytta budet med sexsiffriga belopp inom två år; tomträtt, "
+    "negativt eget kapital och ett stambyte som aldrig gjorts hamnar här. "
+    "<b>Hög</b> — dokumenterad svaghet i föreningens ekonomi eller i byggnaden där "
+    "kostnaden är sannolik men omfattningen oklar, eller en egenskap som inte går att "
+    "renovera bort och som går emot er kravlista. <b>Medel</b> — känd risk för hustypen "
+    "eller för upplägget, utan konstaterad skada: lokalberoende, energiklass, liten "
+    "förening, avvikande areauppgifter. <b>Låg</b> — noteringar, mindre poster och sådant "
+    "som ska kontrolleras på visningen snarare än räknas på."))
+A(Spacer(1, 3 * mm))
+
 A(faktaruta("Inkrementell körning", [
     "Varje objekt har en fingerprint över annonsens hårddata (pris, ytor, rum, avgift, drift, våning, "
     "byggår, energiklass, förening, markupplåtelse). Fingerprints sparas i "
@@ -888,11 +949,12 @@ A(Paragraph("* Varken Fastighetsbyrån (Atlasgatan 11), HusmanHagberg (Frejgatan
             "för Heleneborgsgatan 38 tillkommer 115 kr/mån för bredband och 70 kr/mån till "
             "balkongfonden utöver årsavgiften, för Tulegatan 25 tillkommer ett obligatoriskt "
             "bredbandstillägg om 159 kr/mån och för Bellmansgatan 15 ett om 129 kr/mån. "
-            "För <b>Pipers väg 165</b> är avgiften inte publicerad över huvud taget: de 5 100 kr som "
-            "används i tabellen är härledda ur uppgiften att en lägenhet om 50 kvm i samma förening "
-            "betalar 2 270 kr/mån, dvs. cirka 545 kr/kvm och år, och till dem kommer ett "
-            "obligatoriskt tillägg om 219 kr/mån för internet och tv samt 400 kr/mån om ni vill ha "
-            "parkeringsplats. Behandla raden som en storleksordning, inte som en uppgift. "
+            "För <b>Pipers väg 165</b> saknas avgiften på byråns sida men finns publicerad på Booli: "
+            "6 721 kr/mån, alltså 720 kr/kvm och år. En tidigare version av den här rapporten "
+            "härledde 5 100 kr ur uppgiften att en lägenhet om 50 kvm i samma förening betalar "
+            "2 270 kr/mån; den härledningen var 32 % för låg och är ersatt. Till avgiften kommer "
+            "ett obligatoriskt tillägg om 219 kr/mån för internet och tv samt 400 kr/mån om ni "
+            "vill ha parkeringsplats. "
             "Torstenssonsgatan 8:s driftkostnad om 555 kr/mån är byråns beräkning för en person; "
             "för två blir den högre.",
             S["fot"]))
@@ -931,7 +993,7 @@ A(bandrubrik("Jämförelse: bostäderna", "4"))
 A(Spacer(1, 5 * mm))
 _b = [["Objekt", "Rum", "Boarea", "Biarea", "Våning", "Byggår", "Utgångspris", "kr/kvm boarea",
        "kr/kvm golvyta", "Avgift/mån", "Avgift kr/kvm/år", "Energi"]]
-for o in OBJ:
+for o in OBJ_AKTIV:
     _b.append([o["namn"], o["rum"], "%s kvm" % num(o["boarea"]),
                ("%s kvm" % num(o["biarea"])) if o["biarea"] else "–",
                o["vaning"].split(" (")[0], o["byggar"].split(" ")[0], kr(o["utgangspris"]),
@@ -978,7 +1040,7 @@ A(P("Fyra observationer. <b>Priset per kvadratmeter boarea</b> spänner från 10
     "salu' respektive 'på förhand', samt "
     "Tulegatan 25 där byrån anger 'pris på begäran'. För alla sju är kolumnerna för "
     "pris och kr/kvm tomma eftersom varken Booli eller byrån anger något. För Pipers väg 165 saknas "
-    "dessutom avgiften; den siffra som visas är härledd och markerad med asterisk."))
+    "dessutom driftkostnaden. Avgiften däremot är publicerad på Booli och hämtad därifrån."))
 A(Spacer(1, 3 * mm))
 
 A(P("Utsikt, grönska och ljusinsläpp", "h3"))
@@ -1029,7 +1091,7 @@ _gron = {
                      "Essingeparken hundra meter från porten",
                      "Mycket god – vatten och grönska i samma blickfång"),
 }
-for o in OBJ:
+for o in OBJ_AKTIV:
     a, b_ = _gron[o["slug"]]
     _g.append([o["namn"], a, b_])
 A(tabell(_g, [W * 0.20, W * 0.58, W * 0.22]))
@@ -1069,7 +1131,7 @@ A(P("Ert kriterium om en grön eller naturlig känsla genom fönstren skiljer ob
 A(Spacer(1, 3 * mm))
 
 _lj = [["Objekt", "Våning", "Vad ljuset kommer ifrån", "Ljusinsläpp"]]
-for o in OBJ:
+for o in OBJ_AKTIV:
     _lj.append([o["namn"], o["vaning"].split(" (")[0], o["ljus_kort"], o["ljus_betyg"]])
 A(tabell(_lj, [W * 0.20, W * 0.10, W * 0.50, W * 0.20], align={1: "CENTER"}))
 A(Spacer(1, 3 * mm))
@@ -1148,7 +1210,7 @@ _frad = {
  "disponentgatan6": ("2025", "4 710 kr", "83,7 %", "626 kr", "6,1 %", "767 kr", "1,72 %‡‡",
                      "9,0 Mkr"),
 }
-for o in OBJ:
+for o in OBJ_AKTIV:
     r = _frad[o["slug"]]
     mark = "Äger" if o["mark_ok"] else "Tomträtt"
     _f.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" %
@@ -1184,7 +1246,7 @@ A(Paragraph("* Beräknat av oss ur årsredovisningens balansräkning respektive 
             "står bruttoskulden kvar. Mäklaren anger 7 223 kr/kvm boarea, en siffra som inte går att "
             "härleda ur årsredovisningen. †† BRF Brunnsvikens Park publicerar ingen årsredovisning. "
             "Låneskulden kommer från Boolis föreningsuppgifter och är slagen ut på totalytan om "
-            "1 896 kvm; årsavgiften är härledd ur en tredjepartsuppgift om 2 270 kr/mån för 50 kvm. "
+            "1 896 kvm; årsavgiften är hämtad från Booli och är 6 721 kr/mån. "
             "Soliditet, sparande och räntekänslighet går inte att beräkna utan årsredovisningen och "
             "måste begäras in före bud. ‡‡ Brf Montebello 1:s snittränta på 1,72 % är urvalets "
             "lägsta, men den är en ögonblicksbild med kort hållbarhet: de två Swedbanklånen om "
@@ -1449,15 +1511,60 @@ def objektsavsnitt(o, nr):
         out.append(Paragraph(b_, S["li"], bulletText="\u2713"))
 
     out.append(P("Risker och frågetecken", "h2"))
-    for rubrik, txt in o["risker"]:
-        out.append(Paragraph("<b>%s.</b> %s" % (rubrik, txt), S["li"], bulletText="\u25b8"))
+    for rubrik, niva, txt in o["risker"]:
+        farg = RISKCOL[niva].hexval().replace("0x", "#")
+        out.append(Paragraph(
+            '<font color="%s"><b>%s</b></font>  <b>%s.</b> %s'
+            % (farg, niva.upper(), rubrik, txt), S["li"], bulletText="▸"))
 
     out.append(P("Prisbild och rimligt pris", "h2"))
-    out.append(tabell([["Referensobjekt (slutpris)", "Rum", "Yta", "Slutpris", "kr/kvm", "Datum"]] +
-                      [list(r) for r in o["komparabler"]],
-                      [W * 0.30, W * 0.10, W * 0.12, W * 0.16, W * 0.16, W * 0.16],
-                      align={3: "RIGHT", 4: "RIGHT", 5: "CENTER"}))
-    out.append(Spacer(1, 2.5 * mm))
+    m = o["meta"]
+    out.append(P("Jämförelseobjekten är hämtade ur %s, inom %s och ±%d %% av "
+                 "bostadens boarea samt ±1 rum. %s Varje objekt är därefter räknat om "
+                 "till den här bostadens egenskaper: boarea, byggnadsepok, hiss, balkong, "
+                 "öppen spis, våningsplan och tid. Tabellen visar de tio närmaste; "
+                 "percentilerna nedan räknas på alla %d."
+                 % (VL.las_pool()[VL.OBJ[o["slug"]]["pool"]]["namn"],
+                    ("de senaste %d månaderna" % m["fonster"]),
+                    round(m["band"] * 100),
+                    ("Fönstret är vidgat från sex månader eftersom underlaget annars "
+                     "inte räcker, och det ska läsas som en osäkerhetsmarkering. "
+                     if m["vidgat_tid"] else ""),
+                    m["n"]), "pS"))
+    _j = [["Jämförelseobjekt", "Yta", "Våning", "Byggår", "Slutpris", "kr/kvm", "Justerat", "Datum"]]
+    for r in sorted(o["jmf"], key=lambda r: abs(r["boa"] - o["boarea"]))[:10]:
+        _j.append([r["adress"], "%s kvm" % num(r["boa"]),
+                   ("vån %s" % num(r["vaning"])) if r["vaning"] is not None else "–",
+                   str(r["byggar"] or "–"), kr(r["pris"]), num(r["kvm"]),
+                   kr(r["just"]), r["datum"]])
+    out.append(tabell(_j, [W * 0.24, W * 0.09, W * 0.08, W * 0.08, W * 0.13, W * 0.11,
+                           W * 0.14, W * 0.13],
+                      align={1: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT", 7: "CENTER"},
+                      fontsize=7.4))
+    if m["hus_n"]:
+        _h = sorted(m["hus"], key=lambda r: r["datum"], reverse=True)
+        _txt = ", ".join("%s, %s kvm, %s" % (r["datum"], num(r["boa"]), kr(r["pris"]))
+                         for r in _h[:4])
+        if m["hus_viktat"]:
+            out.append(faktaruta("Sålda i samma hus – väger tyngre än övriga", [
+                "%s. Omräknade till den här bostadens storlek och skick motsvarar de "
+                "<b>%s</b>, mot %s för jämförelseobjekten i stort."
+                % (_txt, kr(m["hus_med"]), kr(o["pris_med"])),
+                "En försäljning i samma trapphus har samma läge, hus, förening, epok och "
+                "hiss som bostaden vi värderar – bara lägenheten skiljer. Med %d sålda i "
+                "huset väger de därför fyra gånger så tungt som en rad ur poolen i övrigt, "
+                "och prisbilden ovan är räknad med den vikten." % m["hus_n"]]))
+        else:
+            out.append(faktaruta("Såld i samma hus – redovisad vid sidan av", [
+                "%s. Omräknad till den här bostadens storlek och skick motsvarar den "
+                "<b>%s</b>, mot %s för jämförelseobjekten i stort – en skillnad på %+.0f %%."
+                % (_txt, kr(m["hus_med"]), kr(o["pris_med"]),
+                   100 * (m["hus_med"] / o["pris_med"] - 1)),
+                "Det är den mest närliggande jämförelsen som finns, men det är en enda "
+                "försäljning, och underlaget säger inte om den speglar en ovanligt fin "
+                "bostad, en ovanligt ivrig köpare eller marknadsnivån. Den får därför inte "
+                "styra prisbilden ovan – den redovisas så att avvikelsen syns."]))
+        out.append(Spacer(1, 2.5 * mm))
     out.append(P(o["pris_motiv"]))
     out.append(P("<b>Renoveringsbehov.</b> " + o["renovering"]))
     out.append(Spacer(1, 2 * mm))
@@ -1494,300 +1601,224 @@ def objektsavsnitt(o, nr):
     return out
 
 
-OBJ_START = 6
-AVSNITTSNR = {s_: OBJ_START + i for i, s_ in enumerate(RANK)}
-NR_REK = OBJ_START + len(RANK)
-NR_CHECK = NR_REK + 1
-NR_KALLOR = NR_REK + 2
 for s_ in RANK:
     for fl in objektsavsnitt(BY_SLUG[s_], AVSNITTSNR[s_]):
         A(fl)
+
+# ---- Sålda sedan underlaget samlades in
+A(bandrubrik("Sålda sedan underlaget samlades in", str(NR_SALD)))
+A(Spacer(1, 5 * mm))
+A(P("Sju av de sjutton bostäderna gick ur marknaden mellan den 2 och den 9 september 2026, "
+    "alltså efter att underlaget till den förra versionen samlades in och innan den här "
+    "kördes. De går inte längre att köpa och ligger därför inte kvar i rangordningen. "
+    "Deras underlag är behållet, och det av två skäl: de är numera slutpriser i precis de "
+    "kvarter vi jämför mot och ingår i jämförelseunderlaget för de bostäder som är kvar, "
+    "och de är det enda facit vi har på hur väl bedömningarna faktiskt träffar.", "lead"))
+_sa = [["Objekt", "Utgångspris", "Slutpris", "Mot utgång", "Modellens median", "Modellfel", "Såld"]]
+_fel = []
+for s_ in SALD:
+    o = BY_SLUG[s_]
+    f = VL.OBJ[s_]
+    e = (o["pris_med"] - f["slutpris"]) / f["slutpris"] * 100
+    _fel.append(abs(e))
+    _sa.append([o["namn"], kr(f["utgangspris"]), kr(f["slutpris"]),
+                salda.fakta(s_)["diff"] or "–", kr(o["pris_med"]),
+                "%+.0f %%" % e, salda.fakta(s_)["borttagen"]])
+A(tabell(_sa, [W * 0.21, W * 0.13, W * 0.13, W * 0.11, W * 0.15, W * 0.12, W * 0.12],
+         align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "CENTER"}))
+A(Spacer(1, 3 * mm))
+A(P("Kolumnen längst till höger är rapportens eget prov. Modellens median ligger i snitt "
+    "%.0f %% från det som faktiskt betalades, och felen går åt båda håll. Det säger två "
+    "saker. Att prisbilden i de här kvarteren går att räkna fram med rimlig träffsäkerhet, "
+    "och att en enskild budgivning ändå kan sluta var som helst: <b>Johannes Plan 1</b> gick "
+    "31,6 %% över utgångspriset och 26 %% över vad både modellen och den förra versionens "
+    "handbedömning trodde. Ett intervall är en förväntan om ett normalutfall, inte ett tak "
+    "för vad någon annan är beredd att betala."
+    % (sum(_fel) / len(_fel)), "p"))
+A(Spacer(1, 2 * mm))
+A(P("Att fem av sju gick över utgångspriset med 9–32 %% är i sig en upplysning inför de "
+    "bostäder som är kvar: utgångspriserna i det här segmentet är satta för att dra folk "
+    "till visning, inte för att beskriva vad bostaden kostar. Räkna med att betala över "
+    "utgång, och läs modellens intervall och inte annonsen som utgångspunkt för vad som "
+    "är rimligt.", "p"))
+A(PageBreak())
 
 A(PageBreak())
 
 # ---- 13. Rekommendation och budstrategi
 A(bandrubrik("Rekommendation och budstrategi", str(NR_REK)))
 A(Spacer(1, 5 * mm))
+A(P("Utgångsläget är ett annat än i förra versionen. Sju av sjutton bostäder såldes mellan "
+    "den 2 och 9 september, däribland Folkungagatan 118 som låg först i rangordningen. Tio "
+    "återstår, och av dem faller en bort på formell grund: Katarina Bangata 33 innehas med "
+    "tomträtt, vilket bryter mot ert grundkrav.", "lead"))
+A(P("Prisbilderna nedan kommer ur modellen och inte ur en handbedömning. Den räknar om "
+    "jämförbara slutpriser i bostadens eget kvarter till dess storlek, byggnadsepok, "
+    "våningsplan och utrustning, och redovisar intervallet som 25:e till 75:e percentilen. "
+    "Mot de sju sålda objekten träffar den i snitt inom 9 %, vilket är i nivå med den "
+    "handbedömning den ersätter — men varje siffra går att spåra tillbaka till namngivna "
+    "försäljningar."))
+A(Spacer(1, 2 * mm))
+
 A(P("Om ni bara ska lägga bud på ett objekt", "h2"))
-A(P("<b>Folkungagatan 118.</b> Det är den enda bostaden i urvalet som samtidigt uppfyller alla era "
-    "uttalade kriterier: riktiga tre rum, en grön utblick som är närmiljö och inte bara en vy, ett "
-    "ljusinsläpp i urvalets övre skikt – översta våningen i hörnläge, stora spröjsade fönsterpartier "
-    "och generös takhöjd – en förening som äger marken med bara 1 294 kr/kvm i skuld och 79 % "
-    "soliditet, och en avgift på 2 662 kr som ger er ekonomiskt svängrum. Den kräver ingen renovering för "
-    "att fungera, men har en köksuppgradering som självklar uppsida för ett händigt par. Utgångspriset är "
-    "satt lågt och budgivningen var igång efter åtta dagar - räkna med att behöva gå till 9,3-9,8 Mkr, och "
-    "lämna budgivningen vid 9,9 Mkr. Att den behåller förstaplatsen är efter denna körning en "
-    "knappare sak än tidigare, och avgörandet står nu mot Disponentgatan 6. Den bostaden är större "
-    "(86 mot 73 kvm), ljusare, har vatten i utblicken och en förening med urvalets högsta sparande. "
-    "Folkungagatan 118 vinner ändå på tre punkter som väger tungt över tid: avgiften är 2 662 kr "
-    "mot 5 613 kr - 35 400 kr mindre per år, varje år - skulden är 1 294 mot 4 710 kr/kvm, och "
-    "köket är precis den sorts uppsida ni själva har sagt att ni vill renovera fram. "
-    "Disponentgatan 6 har ingen sådan uppsida kvar; där betalar man för att slippa.",
-    "lead"))
+A(P("<b>Disponentgatan 6.</b> Den är urvalets bäst underbyggda värdering och dess bästa "
+    "affär, och de två hänger ihop. Sex lägenheter i samma hus har sålts sedan januari 2025, "
+    "vilket gör prisbilden ovanligt säker: de pekar på %s, och modellen landar på %s. Det "
+    "lämnar omkring 2 Mkr av er ram — mest i urvalet — för en bostad som inte kräver en enda "
+    "renovering."
+    % (kr(BY_SLUG["disponentgatan6"]["meta"]["hus_med"]),
+       kr(BY_SLUG["disponentgatan6"]["pris_med"]))))
+A(P("Bostaden uppfyller dessutom kravlistan rakare än någon annan: vindsvåning högst upp med "
+    "hiss ända fram, fönster åt två väderstreck, balkong rakt ut mot Mälaren, tre riktiga rum "
+    "med två stora sovrum. Brf Montebello 1 äger marken, har urvalets högsta sparande "
+    "(626 kr/kvm), amorterar 1,0 Mkr om året av egen kraft, och stambytet är gjort — samtliga "
+    "V/A-stammar och elledningar byttes vid ombyggnaden 1986."))
+A(P("Två invändningar står kvar. Avgiften på 5 613 kr är urvalets fjärde högsta och går inte "
+    "att förhandla bort — det är den som betalar amorteringen. Och hela lånestocken om 9,0 Mkr "
+    "villkorsändrades i januari 2026 från 1,72 %, urvalets lägsta ränta, så den räntan är "
+    "historisk när ni budar. Begär besked om vad den sattes om till innan ni lägger bud."))
 A(Spacer(1, 2 * mm))
+
 A(P("Om ni vill lägga bud på flera", "h2"))
-A(P("<b>Disponentgatan 6</b> är den satsning vi rekommenderar närmast efter Folkungagatan 118, och "
-    "den som förbättrats mest sedan föregående version. Bostaden var redan det renaste uttrycket "
-    "för vad ni har bett om: vindsvåning högst upp i huset med hiss ända upp, fönsterpartier i två "
-    "väderstreck, djupa fönsternischer, dagsljus även i badrummet genom takfönster, och en balkong "
-    "i soligt läge rakt ut mot Mälaren med trädkronor och takåsar i samma blickfång. Det är riktiga "
-    "tre rum med två stora sovrum, 86 kvm, en av bara sex treor i föreningen, och den behöver "
-    "ingenting: köket och samtliga ytskikt gjordes 2015, badrumsinredningen 2016. Vad som ändrats "
-    "är att föreningen nu går att granska, och att den håller. Brf Montebello 1 har urvalets "
-    "högsta sparande – 626 kr/kvm, stigande fyra år i rad – ett resultat på +1,03 Mkr, en soliditet "
-    "på 83,7 % som inte innehåller en krona uppskrivning, 4,32 Mkr i yttre fond, 12,75 Mkr "
-    "outnyttjat pantutrymme och en ren revisionsberättelse. Den amorterar 1,0 Mkr om året ur egen "
-    "kassaflöde och har dragit ned skulden fyra år i rad, till 4 710 kr/kvm brutto och 3 794 kr/kvm "
-    "netto. Marken är friköpt. Och det som förra versionen kallade objektets största lucka är "
-    "stängd: <b>samtliga V/A-stammar och elledningar byttes vid ombyggnaden 1986</b>, styrelsen "
-    "anger att inga större renoveringar planeras 2026, och en underhållsplan på 50 år upprättades "
-    "2025. Vår bedömning höjs till 9,3–10,2 Mkr, vilket lämnar cirka 1,8 Mkr av ramen kvar. "
-    "Två saker ska ni ändå ha klart för er. Avgiften på 5 613 kr är urvalets fjärde högsta per "
-    "kvadratmeter och kostar 35 400 kr om året mer än Folkungagatan 118 – ni får valuta för den i "
-    "form av amortering, men den är inte förhandlingsbar. Och hela lånestocken villkorsändrades i "
-    "januari 2026 från 1,72 %: begär skriftligt besked om vad de 9,0 Mkr sattes om till innan ni "
-    "budar, även om räntekänsligheten på 6,1 % mot ett överskott på 1,03 Mkr gör utfallet "
-    "hanterbart nästan oavsett svar. Begär också underhållsplanen och en radonmätning, som "
-    "energideklarationen anger att föreningen inte har gjort. Tak 10,5 Mkr."))
-A(P("<b>Heleneborgsgatan 38</b> är den starkaste parallella satsningen, och på rena meriter är den "
-    "urvalets bästa bostad. Den slår Folkungagatan 118 på grön utblick (Riddarfjärden och Stadshuset "
-    "åt ett håll, Långholmens skog åt det andra), på yta (85 mot 73 kvm), på takhöjd och på "
-    "föreningens ekonomi – Brf Borren 350 är helt skuldfri, äger marken, har 97 % soliditet uppbackad "
-    "av verklig substans, 1,66 Mkr i kassa och 2,39 Mkr i yttre fond. Renoveringsbehovet är precis "
-    "det ni sagt er vilja ha: ytskikt och ett badrum från 1991, medan köket redan är gjort. "
-    "Två saker håller tillbaka den. Det ena är väderstrecken: hörnläget ger fönster åt två håll, men "
-    "huvudutblicken är nordlig, vilket ger mycket dagsljus och lite direkt sol – gå på visning både "
-    "på förmiddagen och sent på eftermiddagen innan ni bestämmer er. Det andra är priset. "
-    "Heleneborgsgatan handlas 25–40 % över Södermalmssnittet, och vår bedömning på 11,3–12,2 Mkr "
-    "innebär att hela er ram på 12,0 Mkr går åt till budet och att badrummet får vänta. "
-    "Sätt taket på 12,0 Mkr och håll det. Blir slutpriset 11,5 Mkr eller lägre är detta rapportens "
-    "bästa affär; går det över 12,0 Mkr ska ni gå därifrån utan att tveka."))
-A(P("<b>Bellmansgatan 15</b> är den satsning vi rekommenderar efter dessa tre, och den bästa "
-    "avvägningen mellan era kriterier och er ram. Det är det enda objektet i urvalet som ger båda "
-    "utblickarna samtidigt: vardagsrummets balkong vetter mot lummig grönska med Maria Magdalena kyrka "
-    "som fond och trädkronor i räckeshöjd, sovrummets mot Van der Nootska palatset och Södermalms "
-    "takåsar. Att det finns två balkonger åt skilda håll betyder också att fönstren sitter i mer än en "
-    "fasad, vilket är det som avgör hur länge dagsljuset räcker – och bostaden ligger på våning 5 av 6 "
-    "med hiss i ett kulturmärkt Birger Ljungar-hus vid Mariatorget. Föreningen äger marken, har 6,61 Mkr "
-    "i lån, urvalets lägsta räntekänslighet bland de belånade (2,59 %) och 97,3 % av intäkterna från "
-    "årsavgifter. Kök och badrum gjordes 2013 och fungerar. Vår bedömning är 9,2–9,9 Mkr, vilket lämnar "
-    "cirka 2 Mkr av ramen kvar – utrymme nog för att bygga tillbaka trean (80–150 tkr i egen regi) och "
-    "ändå ha marginal mot det som kommer. Två saker ska ni ha klart för er innan ni budar. Stammarna har "
-    "aldrig bytts i ett hus från 1929, och varken det utförda underhållet eller underhållsplanens "
-    "närmaste post nämner dem – räkna med 0,4–0,7 Mkr på er andel när det blir aktuellt. Och fasaden mot "
-    "Bellmansgatan ska renoveras 2027 med ett sparande på 243 tkr per år och 54 tkr i kassa. Begär "
-    "styrelsens skriftliga besked om båda innan första budet. Tak 10,2 Mkr."))
-A(P("<b>Pipers väg 165</b> är rapportens tydligaste möjlighet och dess tydligaste frågetecken i "
-    "samma objekt. På era två miljökriterier är den urvalets bästa: 112 + 12 kvm över två plan med "
-    "2,90 m takhöjd på entréplanet, snedtak och takfönster en trappa upp, fönster åt flera håll, och "
-    "en balkong rakt ut i föreningens egen trädgård med fruktträd och pergola, i utkanten av "
-    "Nationalstadsparken med Brunnsviken och Bergianska runt knuten. Bostaden är genomrenoverad "
-    "2017–2018 och behöver ingenting alls. Föreningen äger marken. Och vår bedömning på 8,8–9,8 Mkr "
-    "lämnar två till tre miljoner av er ram kvar – överlägset mest i urvalet. "
-    "Men: objektet ligger som 'på förhand' och är alltså inte till salu. Varken pris, avgift, "
-    "driftkostnad eller årsredovisning är publicerade, och den avgift vi räknar med (5 100 kr) är "
-    "härledd, inte inhämtad. Marknaden i Bergshamra är dessutom tunn – 18 slutpriser på två månader "
-    "i hela stadsdelen – och det senaste premiumobjektet på gatan gick 11,1 % under utgångspriset. "
-    "Rekommendationen är därför tvådelad: anmäl intresse omgående och begär privat visning, men lägg "
-    "inget bud förrän årsredovisning, avgiftsavi och energideklaration ligger på bordet. Faller de "
-    "väl ut är detta det objekt som bäst matchar det ni faktiskt har sagt att ni vill ha. Tak "
-    "10,0 Mkr."))
-A(P("<b>Robert Almströmsgatan 10</b> är den bästa satsningen om ni vill hålla nere kostnaden. Den är urvalets ljusaste "
-    "bostad – panoramafönster, takkupor åt flera håll och en sydvästterrass med sol från morgon till "
-    "kväll – har näst lägst månadskostnad av alla sexton, tre riktiga rum, bäst skick och hiss ända upp. "
-    "Den "
-    "enda invändningen som väger tungt är att utblicken är tak och inte grönska. Ni får alltså välja "
-    "vilket av era två miljökriterier som väger tyngst: här maximeras ljuset, på Folkungagatan 118 "
-    "grönskan. Tak 9,8 Mkr, och lägg 30-50 tkr på en oberoende besiktning innan tillträde."))
-A(P("<b>Atlasgatan 11</b> är alternativet med störst trygghet bland de belånade föreningarna: "
-    "1,675 Mkr i totala lån och 2,48 % räntekänslighet, och 2,5 rum som kan bli 3 rum är precis den typ av "
-    "arbete ni själva säger er vara bekväma med. Kompromissen är ljuset. Våning 2 av 5 mot en sluten "
-    "gård är urvalets svagaste ljusläge, och det är det enda av era kriterier som inte går att "
-    "renovera fram. Se bostaden både mitt på dagen och sent på eftermiddagen innan ni bestämmer er. "
-    "Tak 10,1 Mkr."))
-A(P("<b>Nybrogatan 73A</b> är urvalets rena kontrastval, och det enda objekt vi rekommenderar av rent "
-    "ekonomiska skäl. Föreningen är helt skuldfri, äger marken, har 1,55 Mkr i kassa och 0 % "
-    "räntekänslighet, och avgiften är 1 449 kr i månaden. Kök och badrum är renoverade 2025 och 2026, "
-    "sekelskiftesstommen med stuckatur och fungerande kakelugn är intakt, och det finns balkong och "
-    "hiss. Månadskostnaden blir omkring 11 900 kr vid ett köp på 10,2 Mkr – lägst av alla sexton objekt. "
-    "Men bostaden bryter mot ert tydligaste kriterium: våning 1, samtliga fönster åt ett enda "
-    "väderstreck, 61 kvm som föreningens eget register kallar två rum och kök. Gå på visning innan ni "
-    "bestämmer er för om ni ens vill buda, och gör det på förmiddagen och sent på eftermiddagen. Om "
-    "ljuset visar sig acceptabelt är detta den tryggaste affären i rapporten. Vår bedömning är "
-    "9,4–10,2 Mkr; inget utgångspris är publicerat. Tak 10,4 Mkr."))
-A(P("<b>Kvarngatan 22</b> är ett alternativ vi också rekommenderar, och det som ligger närmast er "
-    "kravlista efter de fyra "
-    "första: en förening som äger marken med 1 775 kr/kvm i skuld och 99,1 % av intäkterna från "
-    "medlemmarna, en vindsvåning med ljus från flera håll, och grönska som når upp i terrasshöjd. "
-    "Priset måste ni sätta själva – inget utgångspris är publicerat och objektet har legat 75 dagar "
-    "utan bud. Vår bedömning är 10,5–11,5 Mkr. Väg den saknade hissen, de två rummen på 91 kvm och "
-    "den direktverkande elen mot tre egna uteplatser och en av urvalets starkaste föreningar."))
+A(P("<b>Bellmansgatan 15</b> är den intressantaste och den osäkraste. Modellen säger %s, men "
+    "en lägenhet i samma hus — 69 kvm, ett plan ned — gick i juni för 12,6 Mkr, vilket omräknat "
+    "motsvarar %s för den här bostaden. Det är 32 %% över modellens median, och underlaget "
+    "säger inte om den affären speglar en ovanligt påkostad lägenhet, en ovanligt ivrig köpare "
+    "eller helt enkelt husets rätta nivå. <b>Den frågan måste besvaras före bud</b>, och den "
+    "besvaras enklast genom att be mäklaren förklara just den försäljningen. Faller svaret ut "
+    "åt husets håll är bostaden värd betydligt mer än modellen säger; faller det åt köparens "
+    "håll är modellen rätt."
+    % (kr(BY_SLUG["bellmansgatan15"]["pris_med"]),
+       kr(BY_SLUG["bellmansgatan15"]["meta"]["hus_med"]))))
+A(P("Bortsett från den frågan är objektet starkt: två balkonger åt skilda håll ger både "
+    "grönskan och takåsarna, våning 5 av 6 med hiss, föreningen äger marken och har urvalets "
+    "lägsta räntekänslighet bland de belånade. Priset för den balansen är att bostaden i dag "
+    "ger ett sovrum, och att stammarna aldrig bytts i ett hus från 1929."))
+A(P("<b>Heleneborgsgatan 38</b> ger urvalets bästa utblick — Riddarfjärden och Stadshuset åt "
+    "ett håll, Långholmens klippor åt det andra — i en helt skuldfri förening som äger marken. "
+    "Problemet är priset. Modellen säger %s och budtaket %s, vilket ligger över er ram på "
+    "12,0 Mkr. Det är alltså inte bostaden som är fel värderad utan pengarna som tar slut. "
+    "Lägg därtill att de rum som bär utsikten vetter mot norr, och att årsredovisningen och "
+    "mäklarens frågedokument ger olika besked om vad som är planerat de närmaste två åren."
+    % (kr(BY_SLUG["heleneborgsgatan38"]["pris_med"]),
+       kr(BY_SLUG["heleneborgsgatan38"]["pris_tak"]))))
+A(P("<b>Pipers väg 165</b> är det enda objektet som uppfyller båda era miljökriterier utan "
+    "kompromiss och ändå lämnar ett par miljoner av ramen: 112 + 12 kvm över två plan, 2,90 m "
+    "takhöjd, snedtak med takfönster, balkong rakt ut i föreningens trädgård med fruktträd, i "
+    "utkanten av Nationalstadsparken. Men underlaget är urvalets tunnaste. Bergshamra gav bara "
+    "trettiofyra jämförbara försäljningar, och modellen har fått vidga tidsfönstret till arton "
+    "månader för att över huvud taget få fem jämförelseobjekt — därav det breda intervallet "
+    "%s–%s. Avgiften visade sig dessutom vara 6 721 kr och inte de 5 100 kr en tidigare version "
+    "härledde, vilket flyttar objektet från urvalets billigare halva till dess dyrare. Objektet "
+    "ligger som \u2019på förhand\u2019 och är inte till salu."
+    % (kr(BY_SLUG["pipersvag165"]["pris_lag"]), kr(BY_SLUG["pipersvag165"]["pris_hog"]))))
 A(Spacer(1, 2 * mm))
-A(P("Ett gränsfall", "h2"))
-A(P("<b>Tulegatan 25</b> är rapportens tydligaste konflikt mellan bostad och förening, och det enda "
-    "objekt vi varken rekommenderar eller avråder från utan förbehåll. Bostaden är utmärkt: "
-    "vindsvåning högst upp med hiss ända upp till våningsplanet, fönster åt två väderstreck, "
-    "takfönster, öppen planlösning under synliga takstolar, fungerande öppen spis och en privat "
-    "terrass i sydvästläge med kvällssol. Efter Robert Almströmsgatan 10 är det urvalets ljusaste "
-    "bostad, och den behöver ingen renovering alls. Föreningen drar åt andra hållet. Brf Thuleborg "
-    "äger visserligen marken och har inte en enda lokal – 99,3 % av intäkterna kommer från "
-    "medlemmarna, vilket är urvalets renaste struktur – men skulden är 8 421 kr/kvm, högst av "
-    "samtliga, avgiften är urvalets högsta per kvadratmeter, hela lånestocken på 15,93 Mkr sätts om "
-    "under 2026, fasaden mot gatan ska handlas upp samma år, och de uttagna fastighetsinteckningarna "
-    "är i praktiken förbrukade. Soliditeten på 33 % är i sin helhet en uppskrivning av marken. "
-    "Det finns en verklig motvikt: de dyra posterna är redan gjorda – stambytet 2008–2009, fönstren "
-    "2010–2011, innergården 2019–2021, hissen 2024–2025 – och 2025 vände resultatet till plus. "
-    "Skulden är alltså priset för utfört underhåll, inte för uteblivet. Vår bedömning är "
-    "8,3–9,1 Mkr och taket 9,4 Mkr. Buda bara om ni först har fått skriftligt besked om tre saker: "
-    "vad fasadupphandlingen väntas kosta och hur den ska finansieras, vad de tre lånen sätts om till, "
-    "och var vattenskadan i december 2025 inträffade. Och gå in med öppna ögon om att ni betalar "
-    "toppskiktets ljus och slipper renoveringen – men får en stadsvy, ett sovrum och urvalets "
-    "dyraste avgift på köpet."))
-A(P("<b>Torstenssonsgatan 8</b> är den andra genuina gränsfallet, och det på rakt motsatta grunder. "
-    "Adressen är en av Östermalms mest efterfrågade, interiören är urvalets mest intakta "
-    "1800-talsmiljö – stuckatur, spegeldörrar, överljus, framtagna brädgolv, en takhöjd som inte går "
-    "att bygga i dag – och priset ligger 20–35 % under vad kvarteret betalar. Föreningen äger marken "
-    "och har i praktiken ingen nettoskuld: 26,37 Mkr i lån mot 25,92 Mkr i kassa, och bostadens "
-    "indirekta nettoskuld är 14 260 kr. De dyra posterna görs dessutom nu, inte om tio år: stammar, "
-    "elstigare, hissar, tak och trapphus är under arbete 2025–2026, och ni köper in er efter "
-    "beslutet. Mot det står tre saker. Bostaden ligger i gatuplan – det är objektets avgörande "
-    "avvikelse från er kravlista, den enda som inte går att renovera bort, och varken annonsen eller "
-    "Booli redovisar något våningsplan alls. Avgiften är urvalets näst högsta och räntekänsligheten "
-    "urvalets högsta (16,2 %), i en förening som är ett år gammal. Och annonsen säljer en potential, "
-    "inte ett hem: flytta köket, bygg ett större badrum, gör om det gamla badrummet till tvättstuga, "
-    "öppna mot gården enligt bygglovet – 0,8–1,5 Mkr som måste rymmas inom samma ram som budet. "
-    "Vår bedömning är 10,5–11,3 Mkr och taket 11,3 Mkr. Buda bara om ni först har sett bostaden i "
-    "novemberljus och fått skriftligt besked om huruvida just denna lägenhets stammar ingår i det "
-    "pågående stambytet."))
+
+A(P("Gränsfall", "h2"))
+A(P("<b>Kvarngatan 22</b> och <b>Tulegatan 25</b> hamnar båda strax över ramen: budtaken %s "
+    "respektive %s mot 12,0 Mkr. Båda värderingarna vilar på tre försäljningar i respektive "
+    "hus, vilket gör dem ovanligt väl underbyggda — och båda landar något lägre än vad poolen "
+    "i övrigt skulle ha gett. Kvarngatan saknar hiss i ett hus från 1840 och värms med "
+    "direktverkande el som ni betalar själva; Tulegatan har urvalets högsta föreningsskuld och "
+    "högsta avgift, och hela lånestocken sätts om under 2026. Buda bara om ni får räntebesked "
+    "först."
+    % (kr(BY_SLUG["kvarngatan22"]["pris_tak"]), kr(BY_SLUG["tulegatan25"]["pris_tak"]))))
+A(P("<b>Atlasgatan 11</b> är det motsatta fallet: utgångspriset på %s ligger tydligt under "
+    "modellens %s, alltså ett lockpris som kommer att budas upp. Föreningens ekonomi är "
+    "urvalets starkaste. Men bostaden är 2,5 rum på våning 2 av 5 mot en sluten gård, och "
+    "ljuset är urvalets svagaste — det enda av era kriterier som inte går att renovera fram. "
+    "Gå på visning både mitt på dagen och sent på eftermiddagen innan ni bestämmer er."
+    % (kr(BY_SLUG["atlasgatan11"]["utgangspris"]), kr(BY_SLUG["atlasgatan11"]["pris_med"]))))
 A(Spacer(1, 2 * mm))
+
 A(P("Vad vi avråder från", "h2"))
-A(P("<b>Bastugatan 55</b> är rapportens svåraste bedömning, eftersom bostaden i sig är den mest "
-    "attraktiva. Men kombinationen negativt eget kapital, 4,15 % snittränta på 12,5 Mkr i lån, urvalets "
-    "högsta avgift som redan höjts 11,7 %, en stambytesförstudie som startar 2026 och ett dokumenterat "
-    "mönster av vattenskador på just takterrasser innebär att ni köper in er i en väsentlig framtida "
-    "kostnad. Vår uppskattning är att andelen i ett kommande stambyte ligger på 1,15-1,7 Mkr för denna "
-    "lägenhet. Budet står redan på 10,4 Mkr, vilket är vårt tak. Följ budgivningen, men buda inte över."))
-A(P("<b>Mjölnarvägen 26</b> har den vackraste utsikten, ett ljusinsläpp i toppskiktet och det sämsta "
-    "priset. Utgångspriset förutsätter "
-    "att Kvarnholmen betalar 125 000 kr/kvm; området betalar 85 000-108 000 kr/kvm. Lägg gärna ett bud på "
-    "8,3-8,8 Mkr och var beredd att gå därifrån. Den lilla föreningens svaga likviditet - 227 tkr i kassa "
-    "och 221 tkr i yttre fond fördelat på sju medlemmar - är dessutom en verklig risk i ett hus från 1913."))
-A(P("<b>Hantverkargatan 81</b> avråder vi från av ett enda skäl, och det är inte bostadens eller "
-    "föreningens fel. HSB Brf Karlsvik 208 är urvalets näst starkaste belånade förening – "
-    "1 356 kr/kvm i skuld, 71 % soliditet, 2,43 % snittränta, positivt resultat och ett sparande på "
-    "201 kr/kvm som stigit fyra år i rad – avgiften är 2 637 kr för 84 kvm inklusive värme, bredband "
-    "och tv, de tunga posterna (stambyte, gårdsbjälklag, fasader, tak, balkonger, trapphus) är "
-    "avklarade, och bostaden är 84 kvm riktiga tre rum med söderbalkong, burspråk och fungerande "
-    "kakelugn. Problemet är priset. Utgångspriset på 12,0 Mkr motsvarar 142 900 kr/kvm och är satt "
-    "mitt i marknaden, inte som lockpris; centrala Kungsholmen har betalat 141 500–149 400 kr/kvm "
-    "för treor av den här storleken sedan juni. Ett normalt utfall är 12,3–13,0 Mkr, alltså över er "
-    "ram, och då är ingenting avsatt för det kök som behöver göras. Att buda 12,0 Mkr och hoppas är "
-    "inte en strategi. Lägg därtill att balkongen vetter mot en sluten gård utan grönska trots "
-    "annonsens ord, och att bostaden ligger på fjärde trappan men inte högst upp. Vi avråder – men "
-    "om ni ändå går på visning, be om besked om hissupphandlingen: årsredovisningen säger att inget "
-    "större underhåll planeras på fem år, mäklaren att offert tagits in för fyra hissar."))
-A(P("<b>Frejgatan 37</b> är den svåraste av de två tomträttsobjekten att avfärda, eftersom ytan "
-    "(104 kvm), takhöjden (5 m i nock) och den skuldfria föreningen med 11 Mkr i kassa är genuina "
-    "kvaliteter. Men budet står på 11,54 Mkr och bostaden behöver renoveras: er ram räcker inte till "
-    "båda delarna. Lägg därtill att samtliga fönster vetter åt ett enda väderstreck och att "
-    "tomträttsavgälden omförhandlas 2028. Vi avråder."))
-A(P("<b>Katarina Bangata 33</b> och <b>Frejgatan 37</b> utgår båda på formell grund: fastigheterna "
-    "innehas med tomträtt, och båda avtalen ska omförhandlas 2028. Se avsnitt %d respektive %d."
-    % (AVSNITTSNR["katarinabangata33"], AVSNITTSNR["frejgatan37"])))
+A(P("<b>Bastugatan 55.</b> Bostaden i sig är urvalets mest attraktiva — översta våningen, "
+    "utsikt åt tre väderstreck över Riddarfjärden, takterrass, öppen spis. Men priset har "
+    "sprungit ifrån den. Modellen säger %s–%s, och en lägenhet i samma hus som såldes i april "
+    "motsvarar %s omräknat. Budet står på 10,4 Mkr, alltså omkring 15 %% över vad husets egen "
+    "försäljning pekar på. Lägg därtill negativt eget kapital på -4,9 Mkr, urvalets högsta "
+    "avgift efter en höjning på 11,7 %%, och en stambytesförstudie som startar 2026 — vår "
+    "uppskattning av andelen i ett kommande stambyte är 1,15–1,7 Mkr för den här lägenheten. "
+    "Följ budgivningen, men gå inte in i den."
+    % (kr(BY_SLUG["bastugatan55"]["pris_lag"]), kr(BY_SLUG["bastugatan55"]["pris_hog"]),
+       kr(BY_SLUG["bastugatan55"]["meta"]["hus_med"]))))
+A(P("<b>Mjölnarvägen 26</b> har den vackraste utsikten i hela urvalet och det sämsta priset. "
+    "Utgångspriset på %s förutsätter att Kvarnholmen betalar omkring 125 000 kr/kvm; modellen "
+    "landar på %s, alltså en tredjedel lägre. Därtill kommer att sju medlemmar delar på allt i "
+    "ett hus från 1913 med 227 tkr i kassa. Lägg gärna ett bud i nivå med modellen och var "
+    "beredd att gå därifrån."
+    % (kr(BY_SLUG["mjolnarvagen26"]["utgangspris"]), kr(BY_SLUG["mjolnarvagen26"]["pris_med"]))))
+A(P("<b>Katarina Bangata 33</b> utgår på formell grund: fastigheten innehas med tomträtt och "
+    "avgäldsavtalet omförhandlas 2028. Se avsnitt %d. Utöver det ligger utgångspriset %s över "
+    "modellens bedömning, ett rum saknar fönster men räknas in i boytan, och areauppgifterna "
+    "spretar mellan 70, 80 och 90 kvm i olika handlingar."
+    % (AVSNITTSNR["katarinabangata33"],
+       kr(BY_SLUG["katarinabangata33"]["utgangspris"]
+          - BY_SLUG["katarinabangata33"]["pris_med"]))))
 A(Spacer(1, 3 * mm))
 
 A(P("Budstrategi i praktiken", "h2"))
 _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
 _kom = {
- "folkungagatan118": "Budgivningen är igång. Gå in tidigt och tydligt; lockpriset betyder att många är med.",
- "atlasgatan11": "Fyra dagar på marknaden. Begär årsredovisning 2025 och energideklaration före bud.",
- "robertalmstromsgatan10": "Begär årsredovisning 2025, slutbesiktning och garantihandlingar för "
-                           "vindsinredningen före bud.",
- "johannesplan1": "Begär radonmätningsprotokoll för lägenheten och beslutsunderlag för kungsbalkongerna "
-                  "före bud.",
- "mjolnarvagen26": "Lägg ett prisdisciplinerat bud och håll det. Begär energideklaration och "
-                   "servitutsavtal.",
- "bastugatan55": "Budet står redan på takbudet. Delta bara om förstudien för stambyte visar en "
-                 "väsentligt lägre kostnad än vår uppskattning.",
- "kvarngatan22": "Inget utgångspris finns. Begär säljarens prisförväntan skriftligen, sätt ert eget "
-                 "tak före första kontakten och begär andelstalet – avgiften stämmer inte med "
-                 "föreningens nyckeltal.",
- "nybrogatan73a": "Ligger ännu som 'snart till salu' – ni är tidigt ute. Anmäl intresse nu, begär "
-                  "visning före publicering, och begär skriftligt besked om de fyra lokalkontrakt som "
-                  "löper ut 2026-09-30. Stäm av med banken att den lånar till en andel i bostadsförening "
-                  "innan ni budar.",
- "frejgatan37": "Budet har redan passerat vårt tak. Delta bara om ni först har prissatt renoveringen "
-                "och läst tomträttsavtalet inför omförhandlingen 2028.",
- "katarinabangata33": "Endast aktuellt om ni ändrar er om tomträtt och först har läst tomträttsavtalet "
-                      "och stadens avgäldsberäkning inför 2028.",
- "tulegatan25": "Inget utgångspris – byrån anger 'pris på begäran' och objektet är dag noll på "
-                "marknaden. Begär säljarens prisförväntan skriftligen och sätt ert eget tak innan "
-                "första visningen. Begär dessutom styrelsens besked om fasadupphandlingen, om "
-                "ränteomsättningen i december och om vattenskadan i december 2025 före bud.",
- "heleneborgsgatan38": "Ligger som 'på förhand' – ni är tidigt ute. Anmäl intresse och begär privat "
-                       "visning nu, på förmiddagen och sen eftermiddag. Sätt taket på 12,0 Mkr "
-                       "skriftligt mellan er innan första budet och var beredda att lämna: här är "
-                       "budgeten den bindande restriktionen, inte objektet.",
- "hantverkargatan81": "Utgångspriset är hela er ram och är satt på marknadsnivå. Delta bara om "
-                       "budgivningen mot förmodan stannar under 12,0 Mkr. Begär före bud besked om "
-                       "hissupphandlingen, om vad de två Nordealånen sattes om till den 19 maj 2026 "
-                       "och om lokalhyreskontraktens löptider.",
- "torstenssonsgatan8": "Budgivningen är igång och stod på 10,05 Mkr efter sexton dagar. Sätt ert "
-                       "eget tak skriftligen innan ni går in, och räkna in ombyggnaden i det. Begär "
-                       "före bud besked om just denna lägenhets stammar ingår i det pågående "
-                       "stambytet, vad de två SEB-lånen sätts om till den 28 september, och hur "
-                       "många av 2026 års vindsvåningar som är sålda.",
- "pipersvag165": "Ligger som 'på förhand' utan pris och utan avgift. Anmäl intresse nu och begär "
-                 "privat visning. Lägg inget bud innan årsredovisning, avgiftsavi och "
-                 "energideklaration är inhämtade – hela prisbedömningen kan förskjutas av dem. "
-                 "Begär också säljarens prisförväntan skriftligen.",
- "bellmansgatan15": "Ligger som 'snart till salu' med huvudvisning 27–28 september – ni har tre veckor "
-                    "på er. Anmäl intresse nu och begär säljarens prisförväntan skriftligen, eftersom "
-                    "inget utgångspris finns. Begär före bud: filmningsprotokollet från stamspolningen "
-                    "2025 och styrelsens besked om stambytet, kostnad och finansiering för "
-                    "fasadrenoveringen 2027, samt lägenhetsförteckningen – Boolis notering om en "
-                    "försäljning i huset på 182 600 kr/kvm i juni 2026 måste förklaras.",
- "disponentgatan6": "Ligger som 'snart till salu' sedan 2026-09-04, utan pris, utan visningstider "
-                    "och utan en enda interiörbild – ni är mycket tidigt ute. Anmäl intresse nu och "
-                    "begär privat visning. Årsredovisningen 2025 är läst och stark, så det som "
-                    "återstår att begära är kortare: vad de 9,0 Mkr sattes om till i januari 2026, "
-                    "underhållsplanen på 50 år i sin helhet (särskilt vad den säger om stammarna "
-                    "från 1986), ICA-kontraktets löptid och indexklausul, en radonmätning, samt "
-                    "säljarens prisförväntan skriftligen.",
+ "disponentgatan6": "Anmäl intresse omgående – ligger som 'snart till salu' utan pris och utan "
+                    "visningstider. Begär privat visning, besked om vad de 9,0 Mkr sattes om "
+                    "till i januari 2026, underhållsplanen i sin helhet och ICA-kontraktets "
+                    "löptid.",
+ "heleneborgsgatan38": "Budtaket ligger över er ram – det är budgeten som binder, inte "
+                       "värderingen. Begär underhållsplanen 2022–2071 i original och "
+                       "styrelsens besked om fasad, källarrör och värmesystem.",
+ "bellmansgatan15": "Huvudvisning 27–28 september. Be mäklaren förklara försäljningen i huset "
+                    "på 182 600 kr/kvm i juni 2026 – den frågan avgör om bostaden är värd "
+                    "modellens nivå eller väsentligt mer. Begär också filmningsprotokollet från "
+                    "stamspolningen och finansieringen av fasadrenoveringen 2027.",
+ "kvarngatan22": "Inget utgångspris efter 75 dagar. Begär säljarens prisförväntan skriftligen, "
+                 "elkostnaden för ett helt år, radonprotokoll efter saneringen 2022 och "
+                 "styrelsens tidplan för relining.",
+ "pipersvag165": "Inte till salu. Anmäl intresse och begär privat visning. Lägg inget bud innan "
+                 "årsredovisning och energideklaration är inhämtade – underlaget är urvalets "
+                 "tunnaste och hela bedömningen kan förskjutas av dem.",
+ "atlasgatan11": "Lockpris som kommer att budas upp. Avgör ljusfrågan på plats innan ni "
+                 "bestämmer budtak, och begär ritning på ombyggnaden till tre rum.",
+ "tulegatan25": "Pris på begäran. Begär räntebesked för de tre lånen som sätts om under 2026 "
+                "innan bud, samt vad vattenskadan i december 2025 kostade.",
+ "mjolnarvagen26": "Bjud i nivå med modellen och var beredd att gå därifrån. Begär "
+                   "energideklaration, som saknas helt i underlaget.",
+ "bastugatan55": "Avråder. Följ budgivningen men buda inte – budet ligger redan över husets "
+                 "egen prisbild.",
+ "katarinabangata33": "Utgår: tomträtt.",
 }
 for s_ in RANK:
     o = BY_SLUG[s_]
     start = o["pris_lag"] - 400000
     if o["utgangspris"]:
         start = max(o["utgangspris"], start)
-    _bs.append([o["namn"], kr(start), kr(int(o["mid"])), kr(o["pris_tak"]), _kom[s_]])
+    _bs.append([o["namn"], kr(start), kr(int(o["pris_med"])), kr(o["pris_tak"]), _kom[s_]])
 A(tabell(_bs, [W * 0.185, W * 0.115, W * 0.115, W * 0.115, W * 0.47],
          align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}))
-A(Paragraph("Startbud anges som det högre av utgångspriset och vårt riktbud minus 400 tkr; för "
-            "Kvarngatan 22, Nybrogatan 73A, Heleneborgsgatan 38, Tulegatan 25, Bellmansgatan 15, "
-            "Pipers väg 165 och Disponentgatan 6, "
-            "som saknar utgångspris, används riktbudet minus 400 tkr. "
-            "Alla belopp avser "
-            "köpeskilling. Inget av objekten kräver kritisk renovering för inflyttning, men Frejgatan 37 "
-            "säljs uttalat som renoveringsobjekt – där ska 0,8–1,8 Mkr rymmas inom samma ram om "
-            "12,0 Mkr – och Torstenssonsgatan 8 säljs på en potential vars förverkligande kostar "
-            "0,8–1,5 Mkr inom samma ram. För Hantverkargatan 81 sätts takbudet till 12,0 Mkr, vilket "
-            "ligger under vårt eget bedömda intervall: det är er budgetram som binder, inte vår "
-            "värdering.", S["fot"]))
+A(Paragraph("Startbud är det högre av utgångspriset och riktbudet minus 400 tkr; sju av tio "
+            "objekt saknar utgångspris helt. Riktbudet är modellens median, alltså det "
+            "förväntade normalutfallet. Takbudet är J_hög plus preferenspåslaget för högt läge "
+            "– 4 % för översta våningen, 2 % för näst översta – och är en utsaga om vad ni är "
+            "beredda att bjuda, inte om vad marknaden betalar. Marknaden i underlaget betalar "
+            "nämligen inget alls för höjd: medianpriset per kvadratmeter är platt från plan två "
+            "och uppåt, och det enda som syns är ett avdrag på cirka 6 % för gatuplan. Det är "
+            "goda nyheter — ni konkurrerar inte med en budgivarskara som jagar samma egenskap, "
+            "så påslaget är en beredskap ni sällan behöver använda. Alla belopp avser "
+            "köpeskilling.", S["fot"]))
 
 A(PageBreak())
 
-# ---- 14. Checklista
+
 A(bandrubrik("Att kontrollera före bud", str(NR_CHECK)))
 A(Spacer(1, 5 * mm))
 A(P("Gemensamt för alla objekt", "h2"))
 for _b in [
- "Begär den senaste årsredovisningen och stadgarna om de inte redan är publicerade - det gäller särskilt "
- "Robert Almströmsgatan 10 och Katarina Bangata 33, där ingen av dem finns öppet tillgänglig.",
+ "Begär den senaste årsredovisningen och stadgarna om de inte redan är publicerade – det gäller "
+ "särskilt Katarina Bangata 33 och Pipers väg 165, där ingen av dem finns öppet tillgänglig.",
  "Fråga styrelsen skriftligen om beslutade eller diskuterade avgiftshöjningar de kommande tre åren, och "
  "vilka projekt som ligger i underhållsplanen 2026-2031 med uppskattad kostnad.",
  "Begär hyreskontraktens löptid och hyresnivå för föreningens lokaler. Det är avgörande för HSB Brf "
- "Karlsvik 208, Brf Beckbrännaren Mindre 27, Brf Johannes Plan 1-3 och Bf Rådjuret u.p.a, där "
+ "Brf Tendern 8 och Brf Montebello 1, där "
  "lokalerna bär över halva "
  "intäktsbasen - och i Rådjurets fall löper fyra av sex kontrakt ut redan 2026-09-30.",
  "Fråga när föreningens lån villkorsändras och till vilken ränta de är bundna. En snittränta på 2,5 % som "
