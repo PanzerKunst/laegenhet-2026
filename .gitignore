@@ -1,0 +1,11 @@
+/logs
+/.idea/laegenhet-2026.iml
+
+/.claude/settings.local.json
+/CLAUDE.md
+
+/.agents/settings.json
+/AGENTS.md
+
+__pycache__/
+*.pyc
