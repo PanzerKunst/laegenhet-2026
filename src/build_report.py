@@ -136,6 +136,7 @@ def bullets(items, style="li", color=None):
 import varde_lgh as VL  # noqa: E402
 import salda  # noqa: E402
 import vakt  # noqa: E402
+import metod_fp  # noqa: E402
 
 _POOL = VL.las_pool()
 # Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
@@ -380,16 +381,28 @@ def slutsats(o):
 
 
 def fyll(text, o):
-    """Byter ut {dagar} och {publicerad} i handskriven text mot raknade varden.
+    """Byter ut platshallare i handskriven text mot raknade varden.
 
     En mening som "efter 75 dagar pa marknaden" aldras en dag i taget och kan
     inte hallas aktuell for hand. Talet raknas darfor fram vid bygget, och
     faktabasen bar bara pastaendet.
+
+    {j_golv} finns av ett nara beslaktat skal. Task.md steg 5 sager att modellen
+    ar enda kallan till J, och prosan far darfor inte bara egna prisintervall -
+    men for en bostad med stor biarea sager kvadratmeterpriset pa golvytan nagot
+    som priset pa boarean inte gor. Skillnaden mellan att raknas fram har och att
+    skrivas for hand ar att det forsta foljer med nar modellen skattas om. Den
+    handskrivna varianten gjorde inte det: Kvarngatan 22 bar "vart intervall
+    100 000-110 000 kr/kvm" pa raden ovanfor modellens egna 120 500-139 600.
     """
     if "{" not in (text or ""):
         return text
+    golv = o.get("golvyta") or o["boarea"]
     return (text.replace("{dagar}", num(o["dagar_ute"]) if o["dagar_ute"] else "?")
-                .replace("{publicerad}", o["publicerad"] or "?"))
+                .replace("{publicerad}", o["publicerad"] or "?")
+                .replace("{golvyta}", num(golv))
+                .replace("{j_golv}", "%s–%s kr/kvm" % (num(round(o["pris_lag"] / golv, -2)),
+                                                       num(round(o["pris_hog"] / golv, -2)))))
 
 
 def _sha(d):
@@ -398,8 +411,9 @@ def _sha(d):
     ).hexdigest()
 
 
-# Tva fingerprints per objekt, som i husanalysens cache.py. Den ena over var egen
-# avskrift i data_objekt.py, den andra over vad annonssidan sjalv sager.
+# Tre fingerprints per objekt, som i husanalysens cache.py. Den ena over var egen
+# avskrift i data_objekt.py, den andra over vad annonssidan sjalv sager, den
+# tredje over metoden - se metod_fp.py.
 #
 # Skalet ar ett fel den har rapporten redan bar: sju av sjutton objekt hade
 # salts - Folkungagatan 118 for 9,58 Mkr, Johannesplan 1 for 13,82 Mkr - och
@@ -409,6 +423,10 @@ def _sha(d):
 # avskriften jamfor tva versioner av samma sida av muren och kan aldrig upptacka
 # att kallan rort sig. Det ar precis den sorts motsagelse vakten ovan sager inte
 # far vara mojlig att gora.
+#
+# Den tredje summan stanger samma sorts lucka at andra hallet: bada de forsta
+# fragar om underlaget rort sig, ingen av dem om metoden gjort det. Se metod_fp.py
+# for varfor det behovdes och vad summan tacker.
 def fp_underlag(o):
     """Var egen avskrift. Analysen ingar inte - den ska inte trigga sig sjalv."""
     return _sha({k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift",
@@ -482,6 +500,7 @@ NY_CACHE = dict(CACHE)
 STATUS = {}
 KALLAVVIK = []
 _IDAG_ISO = datetime.date.today().isoformat()
+_FP_METOD = metod_fp.summa()
 for o in OBJ:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
@@ -492,25 +511,35 @@ for o in OBJ:
                   fp_kalla=None)
     if FORST_KORNING or not g_:
         STATUS[s_] = "ny"
-        analyserad = _IDAG_ISO
+        analyserad, metod = _IDAG_ISO, _FP_METOD
     elif g_.get("fp_underlag") != fu:
         STATUS[s_] = "uppdaterad"
-        analyserad = _IDAG_ISO
+        analyserad, metod = _IDAG_ISO, _FP_METOD
     elif fk is not None and g_.get("fp_kalla") is not None and g_.get("fp_kalla") != fk:
         # Kallan har rort sig men ingen har fort in det. Analysen star kvar tills
         # nagon last om sidan, sa analyserad-datumet ror sig inte.
         STATUS[s_] = "källan ändrad"
-        analyserad = g_.get("analyserad", _IDAG_ISO)
+        analyserad, metod = g_.get("analyserad", _IDAG_ISO), g_.get("fp_metod")
+    elif g_.get("fp_metod") != _FP_METOD:
+        # Texten ar skriven mot en annan modell an den som nu raknar. Den gamla
+        # summan skrivs tillbaka och inte den nya: flaggan ska sta kvar tills
+        # nagon last om texten och kvitterat, inte slackas av att rapporten
+        # byggts en gang till. Saknas faltet helt - en post skriven innan den har
+        # summan fanns - ar svaret okand metod, vilket ar samma sak som en annan:
+        # vi vet inte vad texten skrevs mot.
+        STATUS[s_] = "metoden ändrad"
+        analyserad, metod = g_.get("analyserad", _IDAG_ISO), g_.get("fp_metod")
     else:
         STATUS[s_] = "oförändrad"
-        analyserad = g_.get("analyserad", _IDAG_ISO)
+        analyserad, metod = g_.get("analyserad", _IDAG_ISO), _FP_METOD
     if f_ is None:
         KALLAVVIK.append("%s: ingen tolkbar annonssida i raw/obj/" % s_)
     else:
         _fel = identitet(o, f_)
         if _fel:
             KALLAVVIK.append("%s: %s" % (s_, _fel))
-    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "analyserad": analyserad}
+    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "fp_metod": metod,
+                    "analyserad": analyserad}
 
 # Underlagskontroll fore bygget - se vakt.py.
 _HAMTDATUM = datetime.date(*[int(x) for x in _ANNONSDATUM.split("-")])
@@ -744,6 +773,91 @@ RANG_ALLA = ["folkungagatan118", "disponentgatan6", "heleneborgsgatan38", "bellm
              "bastugatan55", "frejgatan37", "katarinabangata33"]
 SALD = [s_ for s_ in RANG_ALLA if VL.OBJ[s_]["sald"]]
 RANK = [s_ for s_ in RANG_ALLA if not VL.OBJ[s_]["sald"]]
+
+
+# ---------------------------------------------------------------- facit i tal
+# Backtestet stod tidigare i rapporten pa tre stallen och med tre olika tal: 9,3 %
+# raknat utan bostadens egen affar i poolen, 8 % raknat med den kvar, och 9 %
+# skrivet for hand pa tva stallen. De tva forsta bar samma mening - "modellens
+# median ligger i snitt X % fran det som faktiskt betalades" - sa lasaren kunde
+# inte se att de matte olika saker, och de tva sista aldrades tyst. Talen kommer
+# nu fran metod_tal.backtest() och ingen annanstans ifran.
+_MANADER = ("januari", "februari", "mars", "april", "maj", "juni", "juli",
+            "augusti", "september", "oktober", "november", "december")
+
+
+def _datum_text(iso):
+    """2026-09-02 -> 'den 2 september 2026'."""
+    y, m, d = [int(x) for x in iso.split("-")]
+    return "den %d %s %d" % (d, _MANADER[m - 1], y)
+
+
+def _sald_period():
+    """Nar de salda gick ur marknaden. En dag, ett spann eller ingenting alls."""
+    datum = sorted(f["borttagen"] for f in (salda.fakta(s_) for s_ in SALD)
+                   if f and f["borttagen"])
+    if not datum:
+        return "sedan underlaget till den förra versionen samlades in"
+    if datum[0] == datum[-1]:
+        return _datum_text(datum[0])
+    a, b = datum[0].split("-"), datum[-1].split("-")
+    if a[:2] == b[:2]:      # samma manad: skriv den bara en gang
+        return "mellan den %d och den %s" % (int(a[2]), _datum_text(datum[-1])[4:])
+    return "mellan %s och %s" % (_datum_text(datum[0]), _datum_text(datum[-1]))
+
+
+def _backtest_mening():
+    fel = [v["fel"] for v in _B["per"].values()]
+    bada_hallen = any(f > 0 for f in fel) and any(f < 0 for f in fel)
+    return ("Modellens median ligger i snitt %s %% från det som faktiskt betalades%s."
+            % (num(_B["medelfel"], 1),
+               ", och felen går åt båda håll" if bada_hallen else ""))
+
+
+def _over_utgang():
+    """(namn, procent over utgangspriset) for de salda som gick over utgang."""
+    ut = []
+    for s_ in SALD:
+        f = VL.OBJ[s_]
+        up, sp = f.get("utgangspris"), f.get("slutpris")
+        if up and sp and sp > up:
+            ut.append((VL.OBJ[s_]["namn"], (sp - up) / up * 100))
+    return sorted(ut, key=lambda r: r[1])
+
+
+def _over_utgang_mening():
+    ut = _over_utgang()
+    if not ut:
+        return "Inget av de sålda objekten gick över utgångspriset."
+    return ("Att %s av %s gick över utgångspriset med %s–%s %% är i sig en upplysning inför "
+            "de bostäder som är kvar."
+            % (ORD(len(ut)), ORD(len(SALD)), num(ut[0][1], 0), num(ut[-1][1], 0)))
+
+
+def _ytterfall_mening():
+    """Objektet som gick langst over utgangspriset, med modellens eget fel.
+
+    Avvikelsen mot modellen raknas mot MEDIANEN och inte mot slutpriset: pastaendet
+    ar hur mycket affaren gick over vad modellen trodde, och da ar det modellens
+    tal som ar namnaren. Felkolumnen i tabellen bredvid matar at andra hallet - hur
+    langt modellen lag fran facit - och de tva ar darfor inte samma procent.
+    """
+    ut = _over_utgang()
+    if not ut:
+        return "ingen av affärerna avvek påtagligt från utgångspriset"
+    namn, pct = ut[-1]
+    slug = next(s_ for s_ in SALD if VL.OBJ[s_]["namn"] == namn)
+    b = _B["per"][slug]
+    mot_modell = (b["slutpris"] - b["median"]) / b["median"] * 100
+    return ("<b>%s</b> gick %s %% över utgångspriset och %s %% %s vad modellen trodde"
+            % (namn, num(pct, 0), num(abs(mot_modell), 0),
+               "över" if mot_modell >= 0 else "under"))
+
+
+SALD_PERIOD = _sald_period()
+BACKTEST_MENING = _backtest_mening()
+OVER_UTGANG_MENING = _over_utgang_mening()
+YTTERFALL_MENING = _ytterfall_mening()
 RANK_MOTIV = {
  "folkungagatan118": "Bäst helhet. Riktiga tre rum, grönast utblick och högt, fritt ljus från "
                      "översta våningens hörnläge med stora spröjsade fönsterpartier. Urvalets tredje lägsta "
@@ -1008,7 +1122,8 @@ A(Spacer(1, 3 * mm))
 A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
             "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
             "utrustning. Budtaket är den övre gränsen plus preferenspåslaget för högt läge. "
-            "Mot de sju sålda objekten träffar modellen i snitt inom 9 %.", S["fot"]))
+            "Mot de %s sålda objekten träffar modellen i snitt inom %s %%."
+            % (ORD(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
 A(Spacer(1, 4 * mm))
 
 A(P("Rangordningen väger er egen kravlista: grön eller naturlig utblick, mycket ljus – gärna "
@@ -1217,9 +1332,12 @@ A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, oc
     "om vad bostaden är värd."))
 A(P("<b>Hur väl träffar den?</b> %s av objekten såldes under arbetets gång, vilket ger ett "
     "facit modellen inte kunnat anpassa sig till. Räknat utan bostadens egen försäljning i "
-    "underlaget hamnar modellens median i snitt inom %s %% av det som faktiskt betalades, mot "
-    "8 %% för den handbedömning den ersätter. Skillnaden är att varje siffra här går att spåra "
-    "till namngivna försäljningar, och att modellen räknar om samtliga objekt likadant."
+    "underlaget hamnar modellens median i snitt inom %s %% av det som faktiskt betalades. "
+    "Den förra versionens handbedömning låg i samma storleksordning, men den siffran går inte "
+    "att räkna om i dag — bedömningarna den byggde på finns inte längre kvar, och ett tal som "
+    "bara går att skriva av och inte att räkna fram hör inte hemma i rapporten. Skillnaden "
+    "som går att belägga är i stället att varje siffra här kan spåras till namngivna "
+    "försäljningar, och att modellen räknar om samtliga objekt likadant."
     % (ORD(_B["n"]).capitalize(), num(_B["medelfel"], 1))))
 A(Spacer(1, 3 * mm))
 A(P("Riskklassning", "h3"))
@@ -1238,27 +1356,42 @@ A(P("Varje risk är graderad i fyra steg. I en bostadsrätt äger man ytskiktet 
 A(Spacer(1, 3 * mm))
 
 A(faktaruta("Inkrementell körning", [
-    "Varje objekt har <i>två</i> fingerprints, och det är skillnaden mellan dem som bär signalen. Den ena "
-    "tas över vår egen avskrift (pris, ytor, rum, avgift, drift, våning, byggår, energiklass, förening, "
-    "markupplåtelse). Den andra tas över vad annonssidan själv säger – i första hand om bostaden är såld, "
-    "till vilket pris och när den togs bort. Båda sparas i "
+    "Varje objekt har <i>tre</i> fingerprints, och det är skillnaden mellan dem som bär signalen. Den "
+    "första tas över vår egen avskrift (pris, ytor, rum, avgift, drift, våning, byggår, energiklass, "
+    "förening, markupplåtelse). Den andra tas över vad annonssidan själv säger – i första hand om bostaden "
+    "är såld, till vilket pris och när den togs bort. Den tredje tas över metoden: uppgiftsbeskrivningen "
+    "utom annonslistan, modellen som räknar fram J, skattningarna av k_boa, epoknivåer och "
+    "utrustningstermer, pooluppdelningen, och ramkonstanterna budget och kontantinsats. Alla tre sparas i "
     "<i>Resources/cache/objekt_fingerprints.json</i>.",
     "Uppdelningen finns därför att en fingerprint enbart över avskriften jämför två versioner av samma "
     "sida av muren. Den svarar sant på frågan <i>har faktabasen ändrats?</i> – men det är inte den fråga "
     "läsaren ställer. Ordet <i>oförändrad</i> läses som <i>kontrollerad</i>, och med bara den ena summan "
     "kunde ett objekt stå som oförändrat i den här rutan samtidigt som det låg med slutpris i avsnittet "
     "om sålda bostäder.",
-    "Med båda summorna betyder statusen det man tror att den betyder: <b>oförändrad</b> att både källan "
-    "och avskriften står still, <b>uppdaterad</b> att vi fört in något nytt, och <b>källan ändrad</b> att "
-    "annonssidan rört sig utan att avskriften följt med – det objektet behöver läsas om. Riskbedömningar "
-    "och renoveringsposter ingår inte i någon av summorna: de är vår bedömning av underlaget och ska inte "
-    "utlösa en omanalys av sig själva.",
+    "Med alla tre betyder statusen det man tror att den betyder: <b>oförändrad</b> att källan, avskriften "
+    "och metoden står still, <b>uppdaterad</b> att vi fört in något nytt, <b>källan ändrad</b> att "
+    "annonssidan rört sig utan att avskriften följt med – det objektet behöver läsas om – och "
+    "<b>metoden ändrad</b> att underlaget står still men att texten är skriven mot en annan modell än den "
+    "som nu räknar.",
+    "Riskbedömningar och renoveringsposter ingår inte i någon av summorna: de är vår bedömning av "
+    "underlaget och ska inte utlösa en omanalys av sig själva. Det undantaget är samtidigt skälet till att "
+    "den tredje summan behövs. Det skyddar texten från att flagga sig själv, men det skyddade den också "
+    "från att flagga när marken under den rörde sig – och det är två olika saker. När urvalsreglerna och "
+    "prisformeln skrevs om den 15 september stod samtliga sjutton objekt kvar som analyserade den "
+    "1 september, och rutan rapporterade dem oförändrade.",
     "Avsnitt som spänner över flera fastigheter – sammanfattning, rangordning, jämförelsetabeller, "
     "budstrategi – genereras alltid om vid varje körning. Objekt som utgår ur listan behåller sin post i "
     "cachen, så att ett objekt som kommer tillbaka inte räknas som nytt.",
     "Status vid denna körning: " + ", ".join("%s = %s" % (BY_SLUG[s_]["namn"], STATUS[s_]) for s_ in
                                              [o["slug"] for o in OBJ]) + ".",
-] + (["<b>Avvikelser mot källan:</b> " + "; ".join(KALLAVVIK) + ". En sådan rad betyder att objektets "
+] + (["<b>%d objekt står som <i>metoden ändrad</i>.</b> Underlaget för dem är oförändrat och siffrorna i "
+      "tabellerna är räknade med den nuvarande modellen – det som inte är kontrollerat är den löpande "
+      "texten, som skrevs mot en tidigare version av den. Till skillnad från de övriga statusarna slocknar "
+      "den här inte av att rapporten byggs en gång till: den står kvar tills texten lästs om och "
+      "kvitterats med <i>python metod_fp.py --kvittera</i>. En flagga som släcker sig själv har inte sagt "
+      "något." % sum(1 for s_ in STATUS.values() if s_ == "metoden ändrad")]
+     if any(s_ == "metoden ändrad" for s_ in STATUS.values()) else [])
+  + (["<b>Avvikelser mot källan:</b> " + "; ".join(KALLAVVIK) + ". En sådan rad betyder att objektets "
       "fingerprint mot källan inte går att lita på, och ska åtgärdas innan siffrorna används skarpt."]
      if KALLAVVIK else [])))
 
@@ -1966,39 +2099,36 @@ for s_ in RANK:
 # ---- Sålda sedan underlaget samlades in
 A(bandrubrik("Sålda sedan underlaget samlades in", str(NR_SALD)))
 A(Spacer(1, 5 * mm))
-A(P("Sju av de sjutton bostäderna gick ur marknaden mellan den 2 och den 9 september 2026, "
-    "alltså efter att underlaget till den förra versionen samlades in och innan den här "
-    "kördes. De går inte längre att köpa och ligger därför inte kvar i rangordningen. "
-    "Deras underlag är behållet, och det av två skäl: de är numera slutpriser i precis de "
-    "kvarter vi jämför mot och ingår i jämförelseunderlaget för de bostäder som är kvar, "
-    "och de är det enda facit vi har på hur väl bedömningarna faktiskt träffar.", "lead"))
+A(P("%s av de %s bostäderna gick ur marknaden %s, alltså efter att underlaget till den "
+    "förra versionen samlades in och innan den här kördes. De går inte längre att köpa och "
+    "ligger därför inte kvar i rangordningen. Deras underlag är behållet, och det av två "
+    "skäl: de är numera slutpriser i precis de kvarter vi jämför mot och ingår i "
+    "jämförelseunderlaget för de bostäder som är kvar, och de är det enda facit vi har på "
+    "hur väl bedömningarna faktiskt träffar."
+    % (ORD(len(SALD)).capitalize(), ORD(len(OBJ)), SALD_PERIOD), "lead"))
 _sa = [["Objekt", "Utgångspris", "Slutpris", "Mot utgång", "Modellens median", "Modellfel", "Såld"]]
-_fel = []
 for s_ in SALD:
     o = BY_SLUG[s_]
     f = VL.OBJ[s_]
-    e = (o["pris_med"] - f["slutpris"]) / f["slutpris"] * 100
-    _fel.append(abs(e))
+    b = _B["per"][s_]
     _sa.append([o["namn"], kr(f["utgangspris"]), kr(f["slutpris"]),
-                salda.fakta(s_)["diff"] or "–", kr(o["pris_med"]),
-                "%+.0f %%" % e, salda.fakta(s_)["borttagen"]])
+                salda.fakta(s_)["diff"] or "–", kr(b["median"]),
+                "%+.0f %%" % b["fel"], salda.fakta(s_)["borttagen"]])
 A(tabell(_sa, [W * 0.21, W * 0.13, W * 0.13, W * 0.11, W * 0.15, W * 0.12, W * 0.12],
          align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "CENTER"}))
 A(Spacer(1, 3 * mm))
-A(P("Kolumnen längst till höger är rapportens eget prov. Modellens median ligger i snitt "
-    "%.0f %% från det som faktiskt betalades, och felen går åt båda håll. Det säger två "
-    "saker. Att prisbilden i de här kvarteren går att räkna fram med rimlig träffsäkerhet, "
-    "och att en enskild budgivning ändå kan sluta var som helst: <b>Johannes Plan 1</b> gick "
-    "31,6 %% över utgångspriset och 26 %% över vad både modellen och den förra versionens "
-    "handbedömning trodde. Ett intervall är en förväntan om ett normalutfall, inte ett tak "
-    "för vad någon annan är beredd att betala."
-    % (sum(_fel) / len(_fel)), "p"))
+A(P("Kolumnen längst till höger är rapportens eget prov, och medianen i kolumnen bredvid är "
+    "räknad <i>utan</i> bostadens egen affär i poolen — annars hade modellen fått se facit "
+    "innan den gissade, och provet vore inget prov. %s Det säger två saker. Att prisbilden i "
+    "de här kvarteren går att räkna fram med rimlig träffsäkerhet, och att en enskild "
+    "budgivning ändå kan sluta var som helst: %s. Ett intervall är en förväntan om ett "
+    "normalutfall, inte ett tak för vad någon annan är beredd att betala."
+    % (BACKTEST_MENING, YTTERFALL_MENING), "p"))
 A(Spacer(1, 2 * mm))
-A(P("Att fem av sju gick över utgångspriset med 9–32 %% är i sig en upplysning inför de "
-    "bostäder som är kvar: utgångspriserna i det här segmentet är satta för att dra folk "
-    "till visning, inte för att beskriva vad bostaden kostar. Räkna med att betala över "
-    "utgång, och läs modellens intervall och inte annonsen som utgångspunkt för vad som "
-    "är rimligt.", "p"))
+A(P("%s Utgångspriserna i det här segmentet är satta för att dra folk till visning, inte för "
+    "att beskriva vad bostaden kostar. Räkna med att betala över utgång, och läs modellens "
+    "intervall och inte annonsen som utgångspunkt för vad som är rimligt."
+    % OVER_UTGANG_MENING, "p"))
 A(PageBreak())
 
 A(PageBreak())
@@ -2006,16 +2136,18 @@ A(PageBreak())
 # ---- 13. Rekommendation och budstrategi
 A(bandrubrik("Rekommendation och budstrategi", str(NR_REK)))
 A(Spacer(1, 5 * mm))
-A(P("Utgångsläget är ett annat än i förra versionen. Sju av sjutton bostäder såldes mellan "
-    "den 2 och 9 september, däribland Folkungagatan 118 som låg först i rangordningen. Tio "
-    "återstår, och av dem faller en bort på formell grund: Katarina Bangata 33 innehas med "
-    "tomträtt, vilket bryter mot ert grundkrav.", "lead"))
+A(P("Utgångsläget är ett annat än i förra versionen. %s av %s bostäder såldes %s, däribland "
+    "Folkungagatan 118 som låg först i rangordningen. %s återstår, och av dem faller en bort "
+    "på formell grund: Katarina Bangata 33 innehas med tomträtt, vilket bryter mot ert "
+    "grundkrav."
+    % (ORD(len(SALD)).capitalize(), ORD(len(OBJ)), SALD_PERIOD,
+       ORD(len(RANK)).capitalize()), "lead"))
 A(P("Prisbilderna nedan kommer ur modellen och inte ur en handbedömning. Den räknar om "
     "jämförbara slutpriser i bostadens eget kvarter till dess storlek, byggnadsepok, "
     "våningsplan och utrustning, och redovisar intervallet som 25:e till 75:e percentilen. "
-    "Mot de sju sålda objekten träffar den i snitt inom 9 %, vilket är i nivå med den "
-    "handbedömning den ersätter — men varje siffra går att spåra tillbaka till namngivna "
-    "försäljningar."))
+    "Mot de %s sålda objekten träffar den i snitt inom %s %%, och varje siffra går att spåra "
+    "tillbaka till namngivna försäljningar."
+    % (ORD(_B["n"]), num(_B["medelfel"], 1))))
 A(Spacer(1, 2 * mm))
 
 A(P("Om ni bara ska lägga bud på ett objekt", "h2"))

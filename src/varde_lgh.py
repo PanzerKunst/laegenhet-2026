@@ -219,8 +219,10 @@ def preferenspaslag(o):
 #   9,1 % over utgangspriset, sa marknaden tog uppenbart inte betalt for den.
 #   Att lagga ett avdrag hade varit att overpronsa det enda utfall vi har.
 #
-#   Torstenssonsgatan 8:s gatuplan ligger redan i vaningstermen (-6 %) och ska
-#   inte dras en gang till.
+#   Torstenssonsgatan 8:s gatuplan ligger redan i vaningstermen och ska inte dras
+#   en gang till. Avdragets storlek stod har som -6 % tills materialet sade 3,6 %:
+#   ett tal avskrivet ur en korning aldras utan att nagot gar sonder. Det star
+#   numera bara i metod_tal.vaning(), som raknar fram det ur poolernas medianer.
 OBJEKTSFAKTOR = {
  "kvarngatan22": (-0.12,
                   "2 rok på 91 kvm med stor del under snedtak, och direktverkande "

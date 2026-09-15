@@ -2,86 +2,103 @@
  "folkungagatan118": {
   "fp_underlag": "8997ea9b2da4f0ee10319155e4c64444909695c51b19cd59728bd72bdb99ed0b",
   "fp_kalla": "f9ee0c8e353e6a4afa9e42accb7c0fd0de79605e42645fe5b7a74580d944060c",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "mjolnarvagen26": {
   "fp_underlag": "d941306f4af241192f28f7edd411d228edb08ce11aba329967cbfbd75c6e33ec",
   "fp_kalla": "753490e3f4adda46961e3fa02a30f322460b562413d54ed713d58b5d19fe1d28",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "atlasgatan11": {
   "fp_underlag": "1dd5b8f800692993c404de3840707008ed64c5ef82b96feac980e6e814b31a3c",
   "fp_kalla": "81b4661aeef78141ff98e122b11e0a418b5dd9319547546cdf8e7e71d5cdc10b",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "robertalmstromsgatan10": {
   "fp_underlag": "2d883c22d585bf4c74ce880adf6674ade7970879c0280b63eba40f85adcad434",
   "fp_kalla": "104493bb0ef1a2209a4980ad3676a6d67c9f4269e2585fd072cf0957973dfd40",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "katarinabangata33": {
   "fp_underlag": "3f1801700698a82d096eaddf5c37e5bb3cf5d21f75ac829743b099a4b50f708f",
   "fp_kalla": "2eb941de65815148f3864766b3ad945cdb878bc5ce07d4aab766d3ed6daed83a",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "johannesplan1": {
   "fp_underlag": "39f8d07d87a5cb696197ac091201183c5c5190b0bcd1fb3ef63ff59beb425e0f",
   "fp_kalla": "73db8f5363b71e56aba21ef185a5e9997937b8494d7fad2f4bf51a2715db75f7",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "bastugatan55": {
   "fp_underlag": "1e41aefecc8d118fff7a97298585f1d1f5094ff9629ddd1d7f0d4de81a07ec4f",
   "fp_kalla": "af7825607fe12c23156af0e8ffbefc29f7c8ddacbc0eb8c8a1028b3cc6bfafe9",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "kvarngatan22": {
   "fp_underlag": "c2800bf852dda25c4d08b67aa05410165d9a6e63b72c6e60ba1167b65155d116",
   "fp_kalla": "ce9012e0b0711555f6e71cb36a56aa00a4692d023b4485339d027b51dca292a8",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "frejgatan37": {
   "fp_underlag": "cb234f5d168f461ff70cf70f049b5176b3be80853013597c3b11a67f1d765a9b",
   "fp_kalla": "ba2da71c03f7b6e34018ee03419b396e161c9629871ad8ea6a6ebadf7b4709df",
+  "fp_metod": null,
   "analyserad": "2026-09-01"
  },
  "nybrogatan73a": {
   "fp_underlag": "48e584fc3cf6e2ec7732a11d6842ddb821d3cafd3f247f8b7c2317a58622372f",
   "fp_kalla": "9e39dfd435f3a6f1a7e62445d3cc80adfed10f67fcd75ae7af52013dadbfa8d6",
+  "fp_metod": null,
   "analyserad": "2026-09-02"
  },
  "heleneborgsgatan38": {
   "fp_underlag": "63d08ede29a26c52ffe764f18fa8e5455aa991d6c2978050594495c036296f25",
   "fp_kalla": "c83552277839d5f18ae88ce2646496c207a32cd0dbe2c49b2a9951ba0a833fb3",
+  "fp_metod": null,
   "analyserad": "2026-09-14"
  },
  "tulegatan25": {
   "fp_underlag": "10d1993f3cf336f724be08bb45d92797bbf868e9853385b0c67df35aff843f5b",
   "fp_kalla": "26fdc0517f9b1058781af263659b69a96ded8a10e6c0672cb3919d70ced0ac5d",
+  "fp_metod": null,
   "analyserad": "2026-09-03"
  },
  "bellmansgatan15": {
   "fp_underlag": "0bed7b98284d28f562c43ad9e58aef8dc789473b9780de02a6e443f2dd604833",
   "fp_kalla": "97c70685971b73223dd82c6c0f589ef8d73dfc26636686ea67499b15d177aa3a",
+  "fp_metod": null,
   "analyserad": "2026-09-04"
  },
  "hantverkargatan81": {
   "fp_underlag": "99edf796d8aca4b67c56dbb74389e7c2942f9c68c2fdb78a98cf53acc48faa70",
   "fp_kalla": "8d523f3b906a5af5b1a6d50cbbc91c25efb14cd35da43570698df932d16c7045",
+  "fp_metod": null,
   "analyserad": "2026-09-05"
  },
  "torstenssonsgatan8": {
   "fp_underlag": "1e600477bf3a895b01e9f4c138b6f726ceb1da4e1c490b058c56f0b1f3ef5725",
   "fp_kalla": "ec0f7962d0b8fe167844804711c07478b851f3276f160b0ccf93f98a341bb0d1",
+  "fp_metod": null,
   "analyserad": "2026-09-05"
  },
  "pipersvag165": {
   "fp_underlag": "6ec92b14cbd3af172599151cd9fc0ee7b47c3bd0af4505f5ad432046029bd74f",
   "fp_kalla": "6fa43ea6d43172126e4d22960b2076b09b560d82aa8e3405aeaed9b3bd576d6d",
+  "fp_metod": null,
   "analyserad": "2026-09-13"
  },
  "disponentgatan6": {
   "fp_underlag": "9de8344101c1319d3e52c458678510eea43487d5a5d015b6f68b46f4294e38c1",
   "fp_kalla": "34f4db5775c549393f39c4e751e8f6196900137e5d138131cf1853692b47070d",
+  "fp_metod": null,
   "analyserad": "2026-09-08"
  }
 }

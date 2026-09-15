@@ -232,6 +232,14 @@ def backtest():
 
     Importen av varde_lgh ar medvetet uppskjuten: varde_lgh laser sina konstanter
     ur den har modulen, sa en import i toppen hade blivit cirkular.
+
+    Per objekt ingar bade medianen och felet, och inte bara medelfelet. Skalet ar
+    att rapporten forut raknade tabellens felkolumn sjalv, pa o["pris_med"] - det
+    vill saga med bostadens egen affar kvar i poolen. Samma mening, "modellens
+    median ligger i snitt X % fran det som faktiskt betalades", stod darfor med 8 %
+    vid tabellen och 9,3 % i metodrutan, och lasaren hade ingen chans att se att
+    det var tva olika mattstockar. En modell som far se facit innan den gissar ar
+    dessutom inte ett prov, sa det var den lagre siffran som var fel.
     """
     def gor():
         import varde_lgh as VL
@@ -239,7 +247,7 @@ def backtest():
         from data_objekt import OBJEKT
         pd = VL.las_pool()
         sd = salda.alla([o["slug"] for o in OBJEKT])
-        fel = []
+        per = {}
         for slug, f in sd.items():
             if not f["sald"]:
                 continue
@@ -250,8 +258,11 @@ def backtest():
                                              and abs(r["pris"] - f["slutpris"]) < 1000)])
                    for k, v in pd.items()}
             med = VL.varde(slug, ren)[2]
-            fel.append(abs((med - f["slutpris"]) / f["slutpris"] * 100))
-        return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None)
+            per[slug] = dict(median=med, slutpris=f["slutpris"],
+                             fel=(med - f["slutpris"]) / f["slutpris"] * 100)
+        fel = [abs(v["fel"]) for v in per.values()]
+        return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None,
+                    per=per)
     return _minne("backtest", gor)
 
 

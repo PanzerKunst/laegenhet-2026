@@ -436,8 +436,9 @@ OBJEKT = [
   ],
   pris_motiv="Utgångspriset 148 688 kr/kvm ligger i toppskiktet för Södermalm, där jämförbara objekt i "
              "samma storleksklass gått på 130 000–148 500 kr/kvm och där bara riktiga toppvåningar med "
-             "utsikt nått 173 000. Räknat på mätbevisets 80 kvm motsvarar ett marknadsmässigt pris "
-             "130 000–140 000 kr/kvm. Från det ska dras dels att den ena hälften av "
+             "utsikt nått 173 000. Kvadratmeterpriset ska räknas på mätbevisets 80 kvm och inte på "
+             "annonsens 90 – utgångspriset ovan är satt på den högre siffran och ser därför billigare ut "
+             "än det är. Från prisbilden ska dras dels att den ena hälften av "
              "ytan är loft och ett rum saknar fönster, dels tomträttsrisken inför 2028. En rabatt på "
              "5–10 % för tomträtten är rimlig. Objektet uppfyller dock "
              "inte ert krav på att föreningen ska äga marken och redovisas därför endast kortfattat.",
@@ -758,8 +759,10 @@ OBJEKT = [
              "veckorna, med tyngdpunkt kring 115 000–135 000. Takterrassen, de två balkongerna, den öppna "
              "spisen, bastun och vindskaraktären motiverar den övre halvan av det spannet. Emot talar tre "
              "konkreta saker: ingen hiss, endast två rum på 91 kvm, och direktverkande el i ett hus från "
-             "1840. Räknat på hela golvytan om 105 kvm ger vårt intervall 100 000–110 000 kr/kvm, vilket "
-             "är rimligt för Södermalm. Eftersom inget utgångspris finns bör ni själva sätta taket "
+             "1840. Räknat på hela golvytan om {golvyta} kvm i stället för på boarean motsvarar "
+             "prisbilden {j_golv}, vilket är rimligt för Södermalm — och det är det talet som är "
+             "jämförbart med raderna ovan, eftersom en snedtaksvåning betalas efter vad man faktiskt "
+             "går omkring på. Eftersom inget utgångspris finns bör ni själva sätta taket "
              "före första kontakten och hålla det.",
   renovering="Ingen kritisk renovering – bostaden är genomarbetad och inflyttningsklar. Den post som kan "
              "bli aktuell på sikt är uppvärmningen: att komplettera direktverkande el med luft-luftvärme "
@@ -881,9 +884,9 @@ OBJEKT = [
              "jämförbara treor på 95–110 kvm har gått på 125 500–164 900 kr/kvm de senaste månaderna, med "
              "tyngdpunkt kring 132 000–138 000. Tre faktorer förklarar rabatten och ska räknas av: "
              "tomträtten med omförhandling 2028 (normalt 5–10 %), byggåret 1980 i ett kvarter där priset "
-             "bärs av sekelskiftesbestånd, och ett uttalat renoveringsbehov. Från en normalnivå på "
-             "132 000 kr/kvm ger det ungefär 105 000–115 000 kr/kvm. Marknaden har "
-             "redan bekräftat den bedömningen: högsta bud 11 540 000 kr (110 962 kr/kvm). För er är det "
+             "bärs av sekelskiftesbestånd, och ett uttalat renoveringsbehov. Tillsammans drar de ned "
+             "kvadratmeterpriset långt under kvarterets normalnivå på 132 000 kr/kvm, och marknaden har "
+             "redan visat hur långt: högsta bud 11 540 000 kr, alltså 110 962 kr/kvm. För er är det "
              "praktiska taket lägre än det marknadsmässiga, eftersom renoveringen ska rymmas i samma ram "
              "om 12,0 Mkr. Objektet uppfyller dessutom inte ert krav på att "
              "föreningen ska äga marken och redovisas därför kortfattat.",
