@@ -21,7 +21,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, pooler, normalisera as N
 
-IDAG = datetime.date(2026, 9, 13)
+# Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
+# datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
+# behover ga just nu, och den avgors med natverket oppet.
+IDAG = datetime.date.today()
 UT = os.path.join(booli.RAW, "slutpriser.json")
 SIDSTORLEK = 35
 TAK_SIDOR = 40          # sparr sa att en felstalld fraga inte kan skena

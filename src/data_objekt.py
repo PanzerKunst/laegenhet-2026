@@ -75,7 +75,7 @@ OBJEKT = [
              "har gått på 106 000–143 000 kr/kvm de senaste veckorna, med tyngdpunkt kring 116 000–136 000. "
              "Kombinationen översta våningen med hiss, balkong, fungerande öppen spis, mycket låg avgift och "
              "en finansiellt stark förening motiverar den övre halvan av intervallet; energiklass F och "
-             "gatuläget drar ned. Rimligt slutpris 9,3–9,8 Mkr (127 000–134 000 kr/kvm).",
+             "gatuläget drar ned.",
   renovering="Ingen kritisk renovering. Badrummet är renoverat. Köket är funktionellt men omodernt – "
              "en köksrenovering i egen regi kostar 250–400 tkr och är ren uppsida, inte ett måste.",
  ),
@@ -170,8 +170,7 @@ OBJEKT = [
              "handlas på 85 000–92 000 kr/kvm. Räknat på hela golvytan om 115 kvm blir utgångspriset "
              "86 900 kr/kvm, vilket är i linje med områdets bättre objekt – men biarea betalas normalt inte "
              "fullt ut. Lägenheten är unik (tornrum, terrass, sjöutsikt) och förtjänar ett tydligt påslag, "
-             "men den lilla föreningens svaga likviditet och höga belåning drar åt andra hållet. Rimligt "
-             "slutpris 8,3–8,8 Mkr, dvs. 104 000–110 000 kr/kvm på boarean.",
+             "men den lilla föreningens svaga likviditet och höga belåning drar åt andra hållet.",
   renovering="Ingen kritisk renovering. Kontrollera dock terrassens tätskikt och takanslutningar före bud – "
              "det är den enskilt dyraste posten om något är fel (150–400 tkr).",
  ),
@@ -259,8 +258,7 @@ OBJEKT = [
              "+10,3 % på tolv månader). Jämförbara 67–72 kvm i Vasastan har gått på 121 900–142 000 kr/kvm, "
              "med toppnoteringar upp mot 177 000 för prime-adresser. Utgångspriset 124 900 kr/kvm ligger "
              "under snittet. Den låga våningen drar ned; den exceptionellt starka föreningen, den låga "
-             "räntekänsligheten, söderbalkongen och möjligheten att göra tre rum drar upp. Rimligt "
-             "slutpris 9,4–9,9 Mkr (131 000–137 500 kr/kvm), med 10,1 Mkr som absolut tak.",
+             "räntekänsligheten, söderbalkongen och möjligheten att göra tre rum drar upp.",
   renovering="Ingen kritisk renovering. Ombyggnad till tre rum: 150–300 tkr beroende på om ventilation och "
              "el behöver dras om. Räkna den som frivillig uppsida, inte som ett måste.",
  ),
@@ -353,8 +351,7 @@ OBJEKT = [
              "boarean är därmed marknadsmässigt satt, inte ett lockpris – och räknat på hela golvytan om "
              "72 kvm blir det 124 900 kr/kvm, vilket är billigt för Birkastan. Skicket och den låga "
              "avgiften motiverar en premie; vindskonverteringsrisken och den låga boarean motiverar en "
-             "rabatt. Rimligt slutpris 9,2–9,7 Mkr (170 000–180 000 kr/kvm boarea, 128 000–135 000 kr/kvm "
-             "golvyta).",
+             "rabatt.",
   renovering="Ingen kritisk renovering – bostaden är nyproducerad. Budgetera i stället 30–50 tkr för en "
              "oberoende överlåtelsebesiktning med fuktkontroll av tak och takfönster.",
  ),
@@ -440,9 +437,9 @@ OBJEKT = [
   pris_motiv="Utgångspriset 148 688 kr/kvm ligger i toppskiktet för Södermalm, där jämförbara objekt i "
              "samma storleksklass gått på 130 000–148 500 kr/kvm och där bara riktiga toppvåningar med "
              "utsikt nått 173 000. Räknat på mätbevisets 80 kvm motsvarar ett marknadsmässigt pris "
-             "130 000–140 000 kr/kvm, dvs. 10,4–11,2 Mkr. Från det ska dras dels att den ena hälften av "
+             "130 000–140 000 kr/kvm. Från det ska dras dels att den ena hälften av "
              "ytan är loft och ett rum saknar fönster, dels tomträttsrisken inför 2028. En rabatt på "
-             "5–10 % för tomträtten är rimlig. Rimligt slutpris 9,6–10,3 Mkr. Objektet uppfyller dock "
+             "5–10 % för tomträtten är rimlig. Objektet uppfyller dock "
              "inte ert krav på att föreningen ska äga marken och redovisas därför endast kortfattat.",
   renovering="Ingen kritisk renovering – bostaden är genomrenoverad.",
  ),
@@ -536,7 +533,7 @@ OBJEKT = [
              "128 829 kr/kvm i genomsnitt för de senaste noteringarna, medan de bättre adresserna når "
              "140 000–160 000. Priset är alltså varken lockpris eller övervärderat – det är realistiskt "
              "satt. Radonfrågan, det kommande balkongarbetet och den höga avgiften motiverar att lägga sig "
-             "i den nedre delen av intervallet. Rimligt slutpris 10,0–10,5 Mkr.",
+             "i den nedre delen av intervallet.",
   renovering="Ingen kritisk renovering av ytskikt. En frivillig avskiljning av ett tredje rum kostar "
              "50–150 tkr, men den ska i så fall göras utan att något rum blir utan eget fönster – de "
              "två högresta fönstren är bostadens främsta kvalitet. Avsätt därutöver en reserv om "
@@ -637,9 +634,8 @@ OBJEKT = [
              "129 500–155 400 kr/kvm, men föreningens finansiella läge gör det motsatta: negativt eget "
              "kapital, 4 279 kr/kvm i skuld, 4,15 % snittränta, en avgift som redan höjts 11,7 % och en "
              "stambytesförstudie som startar 2026. Den framtida stambyteskostnaden på uppskattningsvis "
-             "1,15–1,7 Mkr för denna andel ska dras av från vad man är beredd att betala i dag. Rimligt "
-             "slutpris 9,8–10,4 Mkr (153 000–162 500 kr/kvm). Budet ligger redan på 10,4 Mkr – vilket "
-             "innebär att taket är nått.",
+             "1,15–1,7 Mkr för denna andel ska dras av från vad man är beredd att betala i dag. "
+             "Budet låg vid insamlingen redan i nivå med modellens övre gräns.",
   renovering="Ingen kritisk renovering av bostaden. Men avsätt mentalt 1,15–1,7 Mkr för andelen i ett "
              "kommande stambyte – den kostnaden är reell även om den kommer som avgiftshöjning i stället "
              "för som faktura.",
@@ -702,8 +698,8 @@ OBJEKT = [
         "plus ett flexibelt rum som kan användas som extra sovrum, arbetsrum eller gästrum. Rymligt "
         "badrum med dusch, kommod och tvättmaskin, separat gäst-wc samt bastu.",
   risker=[
-    ("Inget utgångspris publicerat – och 75 dagar på marknaden", "Medel", "Varken Booli eller byråns annonssida "
-     "anger något utgångspris; objektet har legat 75 dagar med 4 244 sidvisningar och inga registrerade "
+    ("Inget utgångspris publicerat – och {dagar} dagar på marknaden", "Medel", "Varken Booli eller byråns annonssida "
+     "anger något utgångspris; objektet har legat {dagar} dagar med 4 244 sidvisningar och inga registrerade "
      "bud. En bostad som marknadsförs utan pris under så lång tid signalerar antingen en säljare med hög "
      "reservationsnivå eller en osäker prisbild. Begär säljarens prisförväntan skriftligen innan ni "
      "lägger tid på objektet."),
@@ -763,9 +759,8 @@ OBJEKT = [
              "spisen, bastun och vindskaraktären motiverar den övre halvan av det spannet. Emot talar tre "
              "konkreta saker: ingen hiss, endast två rum på 91 kvm, och direktverkande el i ett hus från "
              "1840. Räknat på hela golvytan om 105 kvm ger vårt intervall 100 000–110 000 kr/kvm, vilket "
-             "är rimligt för Södermalm. Rimligt slutpris 10,5–11,5 Mkr (115 000–126 000 kr/kvm boarea). "
-             "Eftersom inget utgångspris finns bör ni själva sätta taket före första kontakten och hålla "
-             "det.",
+             "är rimligt för Södermalm. Eftersom inget utgångspris finns bör ni själva sätta taket "
+             "före första kontakten och hålla det.",
   renovering="Ingen kritisk renovering – bostaden är genomarbetad och inflyttningsklar. Den post som kan "
              "bli aktuell på sikt är uppvärmningen: att komplettera direktverkande el med luft-luftvärme "
              "eller förbättra isoleringen i snedtaken kostar 50–150 tkr och sänker den rörliga kostnaden. "
@@ -887,10 +882,10 @@ OBJEKT = [
              "tyngdpunkt kring 132 000–138 000. Tre faktorer förklarar rabatten och ska räknas av: "
              "tomträtten med omförhandling 2028 (normalt 5–10 %), byggåret 1980 i ett kvarter där priset "
              "bärs av sekelskiftesbestånd, och ett uttalat renoveringsbehov. Från en normalnivå på "
-             "132 000 kr/kvm ger det ungefär 105 000–115 000 kr/kvm, dvs. 11,0–11,8 Mkr. Marknaden har "
+             "132 000 kr/kvm ger det ungefär 105 000–115 000 kr/kvm. Marknaden har "
              "redan bekräftat den bedömningen: högsta bud 11 540 000 kr (110 962 kr/kvm). För er är det "
              "praktiska taket lägre än det marknadsmässiga, eftersom renoveringen ska rymmas i samma ram "
-             "om 12,0 Mkr – vi sätter det till 11,5 Mkr. Objektet uppfyller dessutom inte ert krav på att "
+             "om 12,0 Mkr. Objektet uppfyller dessutom inte ert krav på att "
              "föreningen ska äga marken och redovisas därför kortfattat.",
   renovering="Ingen renovering är kritisk för att kunna flytta in – badrummet är helkaklat och köket "
              "fungerar – men bostaden säljs uttalat som ett renoveringsobjekt. Räkna med 0,8–1,8 Mkr för "
@@ -1040,8 +1035,7 @@ OBJEKT = [
              "sekelskiftesinteriör. Nedåt talar våning 1 med fönster åt ett enda väderstreck, "
              "energiklass F, ett stambyte från 1997 som ännu inte är planerat, lokalberoendet med fyra "
              "kontrakt som löper ut i september 2026, och att föreningen är en bostadsförening och inte "
-             "en bostadsrättsförening. Sammantaget landar vi på 154 000–167 000 kr/kvm, dvs. ett rimligt "
-             "slutpris på 9,4–10,2 Mkr.",
+             "en bostadsrättsförening.",
   renovering="Ingen kritisk och ingen önskvärd renovering. Kök 2025 och badrum 2026 är de två dyra "
              "posterna och båda är gjorda. Det som återstår är smakfrågor. För ett händigt par är det "
              "här objektet paradoxalt nog det minst intressanta i urvalet: det finns ingenting kvar att "
@@ -1057,7 +1051,7 @@ OBJEKT = [
   url_booli="https://www.booli.se/annons/6245717",
   url_byra="https://www.bjurfors.se/sv/tillsalu/stockholm/stockholm/sodermalm-hogalid/"
            "heleneborgsgatan-38",
-  utgangspris=None, boarea=85, biarea=0, rum="3", avgift=3893, drift=700,
+  utgangspris=10200000, boarea=85, biarea=0, rum="3", avgift=3893, drift=700,
   vaning="4 av 5", hiss="Ja", balkong="Ja", byggar="1929 (värdeår 1944)",
   energi="F – 158 kWh/kvm/år",
   forening="Brf Borren 350", orgnr="716419-2382",
@@ -1107,13 +1101,15 @@ OBJEKT = [
         "för både badkar och tvättmaskin. Tapeter, sättningssprickor i takvinklar och elinstallationer "
         "är omoderna men i ordning.",
   risker=[
-    ("Priset kolliderar med er ram", "Hög", "Heleneborgsgatan är ett premiumstråk även med Södermalmsmått. "
-     "Treor och fyror på 74–95 kvm har det senaste halvåret gått på 137 500–161 900 kr/kvm på samma "
-     "gata, mot 114 207 kr/kvm för Södermalm som helhet. På 85 kvm motsvarar medianen omkring "
-     "12,5 Mkr. Vår bedömning på 11,3–12,2 Mkr ligger under den nivån just på grund av "
-     "renoveringsbehovet – men den övre halvan av intervallet äter upp hela er ram på 12,0 Mkr och "
-     "lämnar noll kronor till badrummet. Detta är det första objektet i urvalet där budgeten, och "
-     "inte objektet, är den bindande restriktionen."),
+    ("Utgångspriset är satt under marknaden – budgivningen avgör", "Hög", "Utgångspriset om "
+     "10,2 Mkr ({publicerad}) motsvarar 120 000 kr/kvm. Heleneborgsgatan är ett premiumstråk även "
+     "med Södermalmsmått: treor och fyror på 74–95 kvm har det senaste halvåret gått på "
+     "137 500–161 900 kr/kvm på samma gata, mot 114 207 kr/kvm för Södermalm som helhet. "
+     "Utgångspriset ligger alltså en bit under vad kvarteret betalar, och under modellens egen "
+     "nedre gräns. Räkna med att det budas upp, och att den övre halvan av intervallet äter upp "
+     "hela er ram på 12,0 Mkr och lämnar noll kronor till badrummet. Detta är det objekt i urvalet "
+     "där budgeten, och inte objektet, tydligast är den bindande restriktionen – men det är "
+     "budgivningen och inte annonsen som avgör var det landar."),
     ("Badrumsstammarna är från 1991", "Hög", "Köksstammarna byttes 2019 och elstammarna 1995, men "
      "badrumsstammarna är 35 år gamla och är den sista stora posten som återstår. Ett stambyte med "
      "badrumsrenovering i ett hus på 2 662 kvm ligger i storleksordningen 10–16 Mkr, mot en kassa på "
@@ -1172,26 +1168,25 @@ OBJEKT = [
     ("Heleneborgsgatan 14", "3 rok", "74 kvm", "10 175 000 kr", "137 500 kr/kvm", "2026-06-03"),
     ("Heleneborgsgatan 3", "2,5 rok", "75 kvm", "9 585 000 kr", "127 800 kr/kvm", "2026-06-25"),
   ],
-  pris_motiv="Inget utgångspris är publicerat – objektet ligger ute som 'på förhand' hos Bjurfors och "
-             "som 'snart till salu' på Booli. Bedömningen får därför bäras helt av jämförelserna, och "
-             "de är ovanligt bra: samtliga sex referensobjekt ligger på samma gata. Södermalm som "
+  pris_motiv="Utgångspriset om 10,2 Mkr publicerades {publicerad}, efter att underlaget till den "
+             "förra versionen samlats in – objektet låg dessförinnan som 'på förhand' hos Bjurfors. "
+             "Jämförelserna är ovanligt bra: samtliga sex referensobjekt ligger på samma gata. Södermalm som "
              "helhet ligger på 114 207 kr/kvm, men Heleneborgsgatan gör inte det. Treor och fyror på "
              "74–95 kvm har de senaste sex månaderna gått på 127 800–161 900 kr/kvm, med medianen för "
              "de fyra jämförbara treorna och trerumshalvorna kring 147 000. Uppåt talar utsikten, som "
              "på den här gatan är en prissättande faktor i sig, våning 4 av 5 med hiss, balkong, "
              "85 kvm med riktiga tre rum och 2,8 m takhöjd – och framför allt en helt skuldfri "
              "förening som äger marken. Nedåt talar badrummet från 1991, omoderna ytskikt, "
-             "energiklass F, självdrag och att huvudutblicken vetter mot norr. Vi landar på "
-             "133 000–143 500 kr/kvm, alltså ett rimligt slutpris på 11,3–12,2 Mkr. Notera att vårt "
-             "takbud sätts lägre än intervallets övre ände: vid 12,0 Mkr är hela er ram förbrukad, och "
-             "badrummet måste då vänta.",
+             "energiklass F, självdrag och att huvudutblicken vetter mot norr. Utgångspriset på "
+             "120 000 kr/kvm ligger under båda ändarna av det spannet och är satt för att dra "
+             "budgivare, inte för att spegla vad bostaden kostar.",
   renovering="Ingen kritisk renovering – bostaden är fullt beboelig som den är, och köket, den dyraste "
              "posten, är redan gjort. Två poster ligger nära i tid. Badrummet är från stambytet 1991 "
              "och bör göras om; i egen regi med anlitad tätskikts- och elentreprenör kostar det "
              "250–350 tkr, på totalentreprenad 350–500 tkr. Ytskikt – tapeter, målning, slipning av "
              "furugolven, eventuellt eluttag och belysning – ligger på 150–250 tkr om ni gör det "
-             "själva. Sammanlagt 400–600 tkr som är ren uppsida snarare än ett måste, men som inte "
-             "ryms om budet går över 11,4 Mkr.",
+             "själva. Sammanlagt 400–600 tkr som är ren uppsida snarare än ett måste – men de ryms "
+             "bara om budet stannar en bra bit under er ram, och budtaket nedan gör det inte.",
  ),
 
  dict(
@@ -1345,10 +1340,8 @@ OBJEKT = [
              "150 000–155 000 kr/kvm, vilket Upplandsgatan 24B och Frejgatan 101 visar. Nedåt talar "
              "avgiften på 1 089 kr/kvm och år, urvalets högsta, och en förening med 8 421 kr/kvm i "
              "skuld där hela lånestocken sätts om i år – tillsammans motsvarar det en "
-             "kapitaliserad merkostnad på 0,5–0,8 Mkr jämfört med en normalt belånad förening. Vi "
-             "landar på 132 000–144 000 kr/kvm boarea, alltså 8,3–9,1 Mkr, vilket räknat på "
-             "golvytan om 71 kvm motsvarar 117 000–128 000 kr/kvm. Takbudet sätts till 9,4 Mkr: "
-             "över den nivån betalar ni terrassen två gånger.",
+             "kapitaliserad merkostnad på 0,5–0,8 Mkr jämfört med en normalt belånad förening. "
+             "Terrassen är värd mycket för er, men den ligger redan i jämförelseobjekten.",
   renovering="Ingen renovering krävs, och det är i det här fallet lika mycket en invändning som en "
              "fördel. Kök, badrum och ytskikt är gjorda, planlösningen är öppen och redan "
              "utnyttjad, och takstolarna är bärande – det finns ingen ombyggnadsuppsida att skapa "
@@ -1513,9 +1506,8 @@ OBJEKT = [
              "och lägsta räntekänsligheten bland de belånade – och själva adressen, som handlas i den "
              "övre halvan av Södermalm. Nedåt talar att bostaden i dag ger ett enda sovrum, att "
              "stammarna aldrig bytts i ett hus från 1929, att fasaden ska göras 2027 utan synlig "
-             "finansiering och att avgiften redan höjts 6 %. Vi landar på 131 000–141 000 kr/kvm, "
-             "alltså 9,2–9,9 Mkr. Takbudet sätts till 10,2 Mkr – över den nivån betalar ni för ett "
-             "tredje rum som ännu inte finns.",
+             "finansiering och att avgiften redan höjts 6 %. Det tredje rummet finns ännu inte, "
+             "och ska inte betalas som om det gjorde det.",
   renovering="Ingen kritisk eller omedelbar renovering. Kök och badrum är från omkring 2013 och "
              "fungerar, men börjar närma sig halva livslängden – räkna med en köksuppgradering inom "
              "fem till tio år. Den enda åtgärd vi rekommenderar på kort sikt är just den ni själva är "
@@ -1587,7 +1579,7 @@ OBJEKT = [
     ("Priset är hela er ram – och kommer att passeras", "Hög", "Utgångspriset på 12,0 Mkr motsvarar "
      "142 900 kr/kvm och är satt på marknadsnivå, inte som lockpris. Jämförbara treor på centrala "
      "Kungsholmen har gått på 141 000–155 000 kr/kvm sedan juni. En normal budgivning landar därmed "
-     "på 12,3–13,0 Mkr, alltså 0,3–1,0 Mkr över er ram, och då är ingenting avsatt för köket. Detta "
+     "över er ram – se prisbilden nedan – och då är ingenting avsatt för köket. Detta "
      "är objektets avgörande invändning och den enda som inte går att förhandla bort."),
     ("Lokalhyrorna är större än årsavgifterna", "Hög", "Föreningens nio lokaler gav 2 524 tkr i hyra 2025 "
      "mot 2 023 tkr i samtliga årsavgifter. Årsavgifterna står för 38 % av intäkterna – lägst i hela "
@@ -1644,11 +1636,10 @@ OBJEKT = [
              "sedan juni; Kronobergsgatan 18 på 120 200 kr/kvm är undantaget som visar spridningen "
              "inom stadsdelen. Bostaden hör hemma i den övre delen av det spannet: låg avgift, stark "
              "förening, söderbalkong, fungerande kakelugn och två riktiga sovrum. Nedåt talar att den "
-             "inte ligger högst upp, att gården saknar grönska och att köket är enkelt. Rimligt "
-             "slutpris blir 12,3–13,0 Mkr (146 000–155 000 kr/kvm). Vårt takbud sätts till 12,0 Mkr – "
-             "inte för att bostaden inte är värd mer, utan för att er ram tar slut där. Det är i "
-             "praktiken samma sak som att avstå: sannolikheten att vinna budgivningen på 12,0 Mkr är "
-             "låg.",
+             "inte ligger högst upp, att gården saknar grönska och att köket är enkelt. Budtaket "
+             "nedan går över er ram – inte för att bostaden inte är värd det, utan för att ramen "
+             "tar slut först. Att bjuda till ramen och inte längre är i praktiken samma sak som "
+             "att avstå.",
   renovering="Ingen kritisk renovering. Badrummet är helkaklat med fönster, badkar och tvättpelare och "
              "fungerar. Köket är fullt användbart men enkelt – en köksrenovering i egen regi kostar "
              "250–400 tkr och är ren uppsida. Problemet är att det inte finns någon plats för den "
@@ -1780,10 +1771,9 @@ OBJEKT = [
              "skillnaden är inte ett misstag – den är priset för gatuplanet, för ett badrum med "
              "våtrumsmatta, för ett kök med vinylmatta och gasspis, och för en förening mitt i ett "
              "tvåårigt ombyggnadsprogram. En rimlig rabatt mot normalplan i gott skick är 20–25 %, "
-             "vilket ger 136 000–147 000 kr/kvm eller 10,5–11,3 Mkr. Budgivningen stod på 10,05 Mkr "
-             "efter sexton dagar. Takbudet sätts till 11,3 Mkr och inte högre: över den nivån ryms "
-             "inte längre den ombyggnad som annonsen själv bygger hela sitt värdeargument på inom er "
-             "ram på 12,0 Mkr.",
+             "vilket är den rabatt jämförelserna bär. Budgivningen stod på 10,05 Mkr efter sexton "
+             "dagar. Notera att den ombyggnad annonsen bygger hela sitt värdeargument på ska rymmas "
+             "inom samma ram som budet.",
   renovering="Ingen kritisk eller omedelbar renovering – bostaden är fullt beboelig som den är. Men "
              "annonsen säljer en potential, inte ett färdigt hem, och den potentialen kostar: att "
              "flytta köket till rummet intill vardagsrummet, bygga ett större badrum i hallens "
@@ -1914,9 +1904,7 @@ OBJEKT = [
              "förening gick på 83 300 kr/kvm i juli 2025, och stora lägenheter handlas normalt något "
              "lägre per kvadratmeter än små. Pipers väg 6 på 112 100 kr/kvm är den enda noteringen "
              "över 100 000 och gick samtidigt 11,1 % under utgångspriset – vi lutar oss inte mot den. "
-             "Rimligt slutpris blir 79 000–88 000 kr/kvm på boarean, alltså 8,8–9,8 Mkr, vilket "
-             "motsvarar 71 000–79 000 kr/kvm räknat på hela golvytan om 124 kvm. Takbudet sätts till "
-             "10,0 Mkr. <b>Det intervallet är inte längre aktuellt.</b> Bedömningen gjordes under "
+             "<b>Den tidigare bedömningen är inte längre aktuell.</b> Den gjordes under "
              "förutsättningen att avgiften låg kring den härledda nivån, med den uttryckliga "
              "reservationen att en väsentligt högre avgift drar hela intervallet nedåt. Den "
              "publicerade avgiften är 6 721 kr mot antagna 5 100, alltså 1 621 kr i månaden mer – "
@@ -2090,8 +2078,7 @@ OBJEKT = [
              "Stambytet är gjort 1986, föreningen har urvalets högsta sparande och en soliditet på "
              "83,7 % utan uppskrivning, och den höga avgiften visar sig finansiera 1,0 Mkr i årlig "
              "amortering. Kvar som prisdämpare står avgiften i sig – 2 950 kr/mån mer än "
-             "Folkungagatan 118 tar för 73 kvm – och ränteomsättningen i januari 2026. Rimligt "
-             "slutpris blir 108 100–118 600 kr/kvm, alltså 9,3–10,2 Mkr, med takbud 10,5 Mkr.",
+             "Folkungagatan 118 tar för 73 kvm – och ränteomsättningen i januari 2026.",
   renovering="Ingen kritisk och ingen omedelbar renovering. Köket och ytskikten är från 2015 och "
              "badrumsinredningen från 2016 – båda har alltså ett drygt decennium kvar innan de "
              "ens är aktuella. För ett händigt par finns här ingen uppenbar uppsida att renovera "

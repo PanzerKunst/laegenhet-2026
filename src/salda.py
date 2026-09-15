@@ -76,7 +76,12 @@ def ur_html(html, slug=None):
         boarea=_raw(post.get("livingArea")),
         biarea=_raw(post.get("additionalArea")),
         rum=_raw(post.get("rooms")),
+        vaning=_raw(post.get("floor")),
         vaningar=post.get("buildingFloors"),
+        # Publiceringsdatum. Det ar enda kallan till hur lange en annons legat
+        # ute, och "75 dagar pa marknaden" ar ett pastaende som aldras en dag i
+        # taget - det ska raknas fram och inte skrivas.
+        publicerad=(post.get("published") or "")[:10] or None,
         amenities=amen,
     )
 

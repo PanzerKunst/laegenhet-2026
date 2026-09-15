@@ -13,7 +13,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, pooler
 
-IDAG = datetime.date(2026, 9, 13)
+# Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
+# datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
+# behover ga just nu, och den avgors med natverket oppet.
+IDAG = datetime.date.today()
 FONSTER_MAN = 6
 UT = os.path.join(booli.RAW, "pooldjup.json")
 

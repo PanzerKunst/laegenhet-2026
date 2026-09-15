@@ -16,19 +16,33 @@ För varje lägenhet ska du analysera:
 
      Ordningen är inte godtycklig: ett äldre slutpris går att räkna upp med tidsfaktorn och kostar bara precision, medan ett bredare band tar in bostäder som faktiskt är något annat än den vi värderar. Tid före storlek därför.
 
+     När storleksbandet väl vidgas börjar tidsfönstret om på sex månader. Ordningen tid-före-storlek gäller inom varje band, inte över hela sökningen. Har bandet väl släppts efter är ett smalt fönster på det bredare bandet bättre än ett brett fönster på båda: bandet har då redan kostat det det kostar i jämförbarhet, och det finns ingen anledning att betala för åldern också.
+
      I en tunn delmarknad är det ofta bandet och inte fönstret som binder – där tar hela beståndet slut långt innan arton månader är nådda, och att vidga tiden hjälper då inte alls. Varje vidgning, av vilket slag det än är, ska flaggas i rapporten.
+
+     **Tak på antalet jämförelseobjekt.** En pool kan ge tvåhundra träffar inom bandet, och de som ligger längst bort i storlek tillför mer brus än upplysning. Ta de närmaste – i första hand i storlek, i andra hand i tid – och inte fler än femton.
+
+     **Försäljningar i samma hus.** En affär i samma trapphus har samma läge, hus, förening, epok och hiss som bostaden vi värderar; bara lägenheten skiljer. Finns minst två sådana väger de fyra gånger så tungt som en rad ur poolen i övrigt. Finns bara en redovisas den vid sidan av prisbilden utan att styra den: en enskild affär kan lika gärna spegla en ovanligt fin bostad som en ovanligt ivrig köpare, och underlaget säger inte vilket.
 
      Ger inte heller 18 månader och ±35 % minst 3 objekt, använd medianen ±5 % och skriv ut att underlaget är tunt.
 
   4. **Justering.** Varje jämförelseobjekt räknas om till bostadens egenskaper:
 
-     **justerat pris = [ slutpris + Δboarea × k_boa ] × tidsfaktor × våningsfaktor × avgiftsfaktor × objektsfaktor**
+     **justerat pris = [ slutpris + Δboarea × k_boa + Δbyggnadsepok + Δutrustning ] × tidsfaktor × våningsfaktor × avgiftsfaktor × objektsfaktor**
 
      k_boa skattas med minstakvadratmetod på en poolad regression över jämförbara fina pooler – gemensamma lutningar, en konstant per pool – och inte per pool var för sig. Redovisa k-värdet, förklaringsgraden och hur stabil lutningen är när en pool i taget utelämnas.
 
-     Våningsfaktorn fångar det kravlistan sätter högst och som inte går att renovera bort: högt upp, gärna överst. Avgiftsfaktorn kapitaliserar skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en dokumenterad procentsats för bestående egenskaper, skick och karaktär som inte ligger i någon annan term.
+     **Byggnadsepok** läses av ur materialets egna medianer per epok och tillämpas i steg, inte som en rät linje genom åren. Fallet är monotont men ojämnt: nästan platt mellan 1900 och 1960, brant mellan 1930 och 1990. En rät linje lägger därför på värde för varje år bakåt även inom en epok där marknaden inte gör någon skillnad alls, och ger ett hus från 1840 över en miljon mer än ett från 1889 fast båda handlas likadant.
+
+     **Utrustning** – hiss, balkong, öppen spis – skattas ur de jämförelseobjekt där annonssidan redovisar den. Justeringen görs bara när både bostaden och jämförelseobjektet har en redovisad lista: källan anger vad som finns, inte vad som saknas, så en tom lista betyder *vet ej* och inte *inget*. Redovisa hur väl varje term är underbyggd – en egenskap som nästan alla objekt har identifieras ur ett fåtal motexempel och är därmed instabil.
+
+     Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i det här materialet är ett avdrag för gatuplan och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en dokumenterad procentsats för bestående egenskaper, skick och karaktär som inte ligger i någon annan term.
+
+     **Alla konstanter i formeln skattas ur underlaget vid körning och skrivs inte som tal i koden eller i rapporttexten.** Ett tal som skattats en gång och sedan skrivits av åldras utan att något går sönder: nästa gång underlaget hämtas om säger koden en sak och materialet en annan, och ingenting säger ifrån.
 
   5. **Intervall.** J_låg = 25:e percentilen och J_hög = 75:e percentilen av de justerade beloppen; medianen redovisas som förväntat slutpris.
+
+     Modellen är enda källan till J och till budtaket. Den löpande texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte innehålla egna prisintervall eller egna takbud. Annars trycker rapporten två olika svar på samma fråga i samma dokument, och det syns inte vid genomläsning. Kostnader i kronor (renovering, stambyte, underhåll) är inte prisbedömningar och berörs inte av regeln.
 
   6. **Preferenspåslag – en utsaga om oss, inte om bostaden.** J säger vad marknaden betalar. Högt läge är värt mer än så för oss, och vi är beredda att bjuda över marknaden för det: **+4 % på budtaket för översta våningen, +2 % för näst översta.**
 

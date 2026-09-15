@@ -19,12 +19,50 @@ import os, sys, json, re, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pooler, salda
+import pooler, salda, metod_tal
 import normalisera as N
 from data_objekt import OBJEKT
 
-IDAG = datetime.date(2026, 9, 13)
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
+
+
+# ---------------------------------------------------------------- datahorisont
+# Urvalsfonstret mats mot underlagets senaste slutpris och aldrig mot klockan.
+#
+# Skalet ar inte prydlighet utan ett fellage. Foljer ankaret klockan svalter
+# fonstret nar hamtningen blir gammal: sex manader raknade fran ett framtida
+# datum behaller bara den sista manadens rader, jamforelseurvalet blandas om
+# till den skivan, och medianen av den blir ett annat tal. Provkort pa det har
+# underlaget sex manader fram rorde sig Folkungagatan 118 -28 % - och tidsfaktorn
+# kan bara trycka UPP (+3,7 % pa sex manader), sa hela rorelsen var
+# urvalsomblandning. Sju objekt eskalerade samtidigt fran 6- till
+# 12-manadersfonster, sa stegflaggan hade tants och pekat pa en tunn delmarknad
+# nar orsaken i sjalva verket var en gammal hamtning. Inaktualitet forkladd till
+# marknadsrorelse ar det varsta fellage som star till buds.
+#
+# Mot datahorisonten kan inaktualitet inte flytta J alls: samma dataset ger samma
+# J oavsett nar rapporten byggs. Kvar blir ett dokumentationsproblem - alltsa den
+# sort man kan se - och det hanteras av DATA_ALDER_MAN nedan.
+#
+# Global max och inte per pool: en pool vars hamtning misslyckats ska synas som
+# tunn, inte tyst fa ett bredare effektivt fonster.
+def datahorisont(pooldata=None):
+    """Senaste slutprisdatum i underlaget."""
+    if pooldata is None:
+        with open(KALLA, encoding="utf-8") as f:
+            pooldata = json.load(f)
+    datum = max(r["datum"] for v in pooldata.values() for r in v["rader"])
+    return datetime.date(*[int(x) for x in datum.split("-")])
+
+
+IDAG = datahorisont()
+VARDERINGSDAG = datetime.date.today()
+# Glappet mellan underlaget och byggdatumet. Under en manad ar det omojligt att
+# skilja fran bruset (0,6 %/man); over den flaggas det, for da ar svaret att
+# hamta om och inte att valja en battre formel.
+DATA_ALDER_MAN = ((VARDERINGSDAG.year - IDAG.year) * 12
+                  + (VARDERINGSDAG.month - IDAG.month))
+DATA_ALDER_FLAGG = 1
 
 # Svensk Maklarstatistik, bostadsratter Stor-Stockholm: +8,6 % pa tolv manader
 # for Sodermalm, +10,3 % Vasastan/Norrmalm. 0,6 %/man ar mitt i det spannet.
@@ -44,25 +82,19 @@ MAL_JMF = 5          # niva dar P25/P75 borjar betyda nagot
 MIN_JMF = 3          # under denna overges percentilregeln helt
 TUNT_SPANN = 0.05
 
-# Vaningsfaktor, avlast ur poolernas egna medianer i stallet for antagen:
+# Vaningsfaktor, avlast ur poolernas egna medianer i stallet for antagen - och
+# avlast vid korning i stallet for en gang: se metod_tal. Nivaerna sitter darfor
+# inte har som tal, utan hamtas ur materialet varje gang modellen kors.
 #
-#   van 0   n=101   122 283 kr/m2
-#   van 1   n=485   129 167
-#   van 2   n=526   132 979
-#   van 3   n=498   129 442
-#   van 4   n=402   130 732
-#   van 5   n=264   130 309
-#   van 6   n=115   131 429
-#
-# Det som syns ar ett bottenvaningsavdrag, inte en premie for att komma hogre
-# upp: over plan ett ar kurvan platt inom bruset. Det gar emot bade den forra
-# modellens linjara steg och rapportens aterkommande resonemang om att oversta
-# vaningen betalas extra - marknaden i det har materialet betalar for att slippa
-# gatuplan, inte for att komma narmare taket.
+# Det materialet visar ar ett bottenvaningsavdrag, inte en premie for att komma
+# hogre upp: over plan ett ar kurvan platt inom bruset. Det gar emot bade den
+# forra modellens linjara steg och rapportens aterkommande resonemang om att
+# oversta vaningen betalas extra - marknaden i det har materialet betalar for att
+# slippa gatuplan, inte for att komma narmare taket.
 #
 # Hogt lage har alltsa ett varde for er utan att ha ett pris. Det hor da hemma i
 # rangordningen och i OBJEKTSFAKTOR, inte i en term som latsas avlasa marknaden.
-VANING_NIVA = {0: -0.06, 1: -0.02}   # relativt plan 2 och uppat
+VANING_NIVA = metod_tal.vaning()["niva"]   # relativt plan 2 och uppat
 
 
 def vaningsniva(v):
@@ -71,19 +103,16 @@ def vaningsniva(v):
     return VANING_NIVA.get(int(v), 0.0) if v >= 0 else VANING_NIVA[0]
 
 
-# Byggnadsepok, avlast ur poolernas medianer i stallet for en rat linje:
-#
-#   <=1899   n=45   155 833 kr/m2      1960-89  n=43   105 442
-#   1900-29  n=81   137 324            1990+    n=15   104 375
-#   1930-59  n=29   133 735
+# Byggnadsepok, avlast ur poolernas medianer i stallet for en rat linje - och
+# avlast vid korning, se metod_tal.epok(). Nivaerna ar medianerna normerade mot
+# 1900-29.
 #
 # Fallet ar monotont men allt annat an jamnt. Mellan 1900 och 1960 ar kurvan
 # nastan platt, och mellan 1930 och 1990 faller den brant. En rat linje - forsta
 # forsoket gav -21 809 kr per ar - lagger darfor pa varde for varje ar bakat
 # aven inom en epok dar marknaden inte gor nagon skillnad alls: ett hus fran
 # 1840 fick over en miljon mer an ett fran 1889, fast bada handlas likadant.
-# Niverna nedan ar medianerna normerade mot 1900-29.
-EPOK = ((1900, 1.135), (1930, 1.000), (1960, 0.974), (1990, 0.768), (9999, 0.760))
+EPOK = metod_tal.epok()["tabell"]
 EPOK_CAP = 0.40          # tak pa sammanlagd epokjustering
 
 
@@ -97,24 +126,34 @@ def epoknivа(ar):
 
 
 # Avgiftsfaktor: en lag avgift kapitaliseras in i priset, ca 200 kr i pris per
-# krona manadsavgift. Den siffran ar ANTAGEN, inte skattad, och det ar med
-# avsikt: regressionen ger avgiften positivt tecken (+237 kr/kr), alltsa att hog
-# avgift foljer med hogt pris. Det ar sant som samvariation - storre och battre
-# lagenheter har hogre avgift - men det ar inte den kausala effekt vi vill
-# justera for, och att anvanda den skattningen hade vant justeringen at fel
-# hall. Samma sorts carve-out som k_tomt i husanalysen.
+# krona manadsavgift. Siffran ar ANTAGEN och inte skattad, och den ska forbli
+# det aven nar skattningen rakar peka at ratt hall.
+#
+# Skalet ar att regressionens avgiftskoefficient inte ar den effekt vi vill
+# justera for. Den bar samvariationen - storre och battre lagenheter har hogre
+# avgift - och inte avgiftens egen inverkan pa vad en kopare betalar. Hur
+# opalitlig den ar syns pa att den byter tecken med underlaget: pa det forra
+# materialet gav den +237 kr/kr, alltsa att hog avgift foljer med HOGT pris, och
+# pa det nuvarande -238 kr/kr. Hade modellen foljt skattningen hade justeringen
+# vant at fel hall i den forra korningen och at ratt hall i den har, av skal som
+# inget har med avgifter att gora. Samma sorts carve-out som k_tomt i
+# husanalysen: prova_termer.py redovisar skattningen, modellen anvander den inte.
 AVGIFT_KAPITAL = 200.0   # kr i pris per krona manadsavgift
 AVGIFT_CAP = 0.08
 
-# Utrustning, skattad ur de berikade jamforelseobjekten (n=200, R2 0,701 -> 0,731):
-#   hiss        +746 384
-#   balkong     +762 956
-#   oppen spis  +525 448
-# Beloppen ar rimliga mot en prisniva kring 9-10 Mkr, och tecknen ar vad man
-# vantar sig. Tank pa att Booli listar vad som finns, inte vad som saknas: en tom
-# lista betyder "vet ej" och inte "inget av det har". Justeringen gors darfor
-# bara nar bada sidor har en lista att jamfora.
-UTRUSTNING = {"elevator": 746_384, "balcony": 762_956, "fireplace": 525_448}
+# Utrustning, skattad ur de berikade jamforelseobjekten vid korning - se
+# metod_tal.utrustning() for specifikationen.
+#
+# Tecknen ar vad man vantar sig och beloppen rimliga mot en prisniva kring
+# 9-10 Mkr, men de tre termerna ar inte lika val underbyggda. Hiss finns i nastan
+# nio av tio berikade rader, sa den skattas ur ett fatal motexempel och ror sig
+# darefter kraftigt mellan korningar. Det ska lasas ut i rapporten i stallet for
+# att gommas.
+#
+# Tank pa att Booli listar vad som finns, inte vad som saknas: en tom lista
+# betyder "vet ej" och inte "inget av det har". Justeringen gors darfor bara nar
+# bada sidor har en lista att jamfora.
+UTRUSTNING = metod_tal.utrustning()["koef"]
 
 
 def _utrustning(o_am, r_am):
