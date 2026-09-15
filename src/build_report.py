@@ -9,7 +9,7 @@ Inkrementell körning:
     - ändrad/ny   -> objektet markeras som uppdaterat och bör analyseras om
   Avsnitt som spänner över flera objekt (jämförelser, rangordning, budstrategi) genereras alltid om.
 """
-import os, sys, json, hashlib, datetime
+import os, sys, json, hashlib, datetime, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -135,6 +135,7 @@ def bullets(items, style="li", color=None):
 # - se Task.md steg 6.
 import varde_lgh as VL  # noqa: E402
 import salda  # noqa: E402
+import vakt  # noqa: E402
 
 _POOL = VL.las_pool()
 # Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
@@ -232,9 +233,15 @@ _U = M.underlag()
 # Annonssidornas hamtdatum, last ur filerna sjalva. Slutpriserna och annonserna
 # hamtas vid olika tillfallen, och omslaget ska inte pasta att de ar samma sak.
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
-_ANNONSDATUM = max(
-    (datetime.date.fromtimestamp(os.path.getmtime(os.path.join(_OBJ_DIR, f)))
-     for f in os.listdir(_OBJ_DIR) if f.endswith(".html")),
+# ALDSTA filen och inte den nyaste. En max() later en enda omhamtad annons pasta
+# farskhet for hela underlaget: just nu ar sexton av sjutton sidor hamtade den
+# 13:e och en den 14:e, och max() hade tryckt den 14:e pa omslaget. Skillnaden ar
+# i dag ett dygn, men mekanismen ar obegransad - hamta om en annons och omslaget
+# pastar att alla sjutton ar farska. Aldsta filen ar det som faktiskt ar sant:
+# allt har kontrollerats atminstone sa sent.
+_ANNONSFILER = [os.path.join(_OBJ_DIR, f) for f in os.listdir(_OBJ_DIR) if f.endswith(".html")]
+_ANNONSDATUM = min(
+    (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _ANNONSFILER),
     default=_U["horisont"]).isoformat()
 _R = M.regr()
 _E = M.epok()
@@ -385,10 +392,70 @@ def fyll(text, o):
                 .replace("{publicerad}", o["publicerad"] or "?"))
 
 
-def fingerprint(o):
-    kant = {k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift", "drift",
-                              "vaning", "byggar", "energi", "forening", "orgnr", "mark")}
-    return hashlib.sha256(json.dumps(kant, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+def _sha(d):
+    return hashlib.sha256(
+        json.dumps(d, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
+    ).hexdigest()
+
+
+# Tva fingerprints per objekt, som i husanalysens cache.py. Den ena over var egen
+# avskrift i data_objekt.py, den andra over vad annonssidan sjalv sager.
+#
+# Skalet ar ett fel den har rapporten redan bar: sju av sjutton objekt hade
+# salts - Folkungagatan 118 for 9,58 Mkr, Johannesplan 1 for 13,82 Mkr - och
+# avsnittet "Salda sedan underlaget samlades in" listade dem med slutpris, medan
+# metodrutan i samma dokument rapporterade dem "oforandrad". Bada pastaendena var
+# formellt sanna: avskriften hade inte andrats. Men en summa enbart over
+# avskriften jamfor tva versioner av samma sida av muren och kan aldrig upptacka
+# att kallan rort sig. Det ar precis den sorts motsagelse vakten ovan sager inte
+# far vara mojlig att gora.
+def fp_underlag(o):
+    """Var egen avskrift. Analysen ingar inte - den ska inte trigga sig sjalv."""
+    return _sha({k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift",
+                                   "drift", "vaning", "byggar", "energi", "forening",
+                                   "orgnr", "mark")})
+
+
+def fp_kalla(f):
+    """Kallans egna falt. None nar annonssidan inte ar hamtad eller tolkbar.
+
+    sald, slutpris och borttagen ar poangen: de ar det enda i underlaget som vet
+    om bostaden fortfarande gar att kopa, och de star inte i var avskrift.
+    """
+    if f is None:
+        return None
+    d = {k: f.get(k) for k in ("typ", "sald", "slutpris", "utgangspris", "borttagen",
+                               "publicerad", "avgift", "drift", "byggar", "boarea",
+                               "biarea", "rum", "vaning")}
+    d["amenities"] = sorted(f.get("amenities") or [])
+    return _sha(d)
+
+
+def _fp_gammal(o):
+    """Faltuppsattningen fore uppdelningen. Se husanalysens cache.py: finns bara
+    for att overgangen ska bli arlig, och kan tas bort nar alla poster skrivits
+    om en gang."""
+    return fp_underlag(o)
+
+
+def _norm(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    return "".join(c for c in s if c.isalnum())
+
+
+def identitet(o, f):
+    """Pekar kallan pa den bostad vi tror? None om allt stammer.
+
+    En fingerprint over fel sida ar samre an ingen alls: den rapporterar troget
+    att ingenting har andrats hos nagon annans bostad.
+    """
+    if f is None:
+        return None
+    namn = (o.get("namn") or "").split(",")[0]
+    a, b = _norm(namn), _norm(f.get("adress"))
+    if a and b and (a.startswith(b) or b.startswith(a)):
+        return None
+    return "%s pekar på %s" % (namn, f.get("adress") or "okänd adress")
 
 
 def las_cache():
@@ -407,18 +474,53 @@ def skriv_cache(d):
 
 CACHE = las_cache()
 FORST_KORNING = not os.path.exists(OUT)
-NY_CACHE = {}
+# Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
+# fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
+# det kommer tillbaka. Tidigare startade den har raden som ett tomt dict och
+# tappade dem tyst.
+NY_CACHE = dict(CACHE)
 STATUS = {}
+KALLAVVIK = []
+_IDAG_ISO = datetime.date.today().isoformat()
 for o in OBJ:
-    fp = fingerprint(o)
-    NY_CACHE[o["slug"]] = {"fingerprint": fp, "analyserad": datetime.date.today().isoformat()}
-    if FORST_KORNING or o["slug"] not in CACHE:
-        STATUS[o["slug"]] = "ny"
-    elif CACHE[o["slug"]].get("fingerprint") != fp:
-        STATUS[o["slug"]] = "uppdaterad"
+    s_ = o["slug"]
+    f_ = _BOOLI.get(s_)
+    fu, fk = fp_underlag(o), fp_kalla(f_)
+    g_ = CACHE.get(s_)
+    if g_ and "fp_underlag" not in g_ and "fingerprint" in g_:
+        g_ = dict(g_, fp_underlag=(fu if g_["fingerprint"] == _fp_gammal(o) else None),
+                  fp_kalla=None)
+    if FORST_KORNING or not g_:
+        STATUS[s_] = "ny"
+        analyserad = _IDAG_ISO
+    elif g_.get("fp_underlag") != fu:
+        STATUS[s_] = "uppdaterad"
+        analyserad = _IDAG_ISO
+    elif fk is not None and g_.get("fp_kalla") is not None and g_.get("fp_kalla") != fk:
+        # Kallan har rort sig men ingen har fort in det. Analysen star kvar tills
+        # nagon last om sidan, sa analyserad-datumet ror sig inte.
+        STATUS[s_] = "källan ändrad"
+        analyserad = g_.get("analyserad", _IDAG_ISO)
     else:
-        STATUS[o["slug"]] = "oförändrad"
-        NY_CACHE[o["slug"]]["analyserad"] = CACHE[o["slug"]].get("analyserad")
+        STATUS[s_] = "oförändrad"
+        analyserad = g_.get("analyserad", _IDAG_ISO)
+    if f_ is None:
+        KALLAVVIK.append("%s: ingen tolkbar annonssida i raw/obj/" % s_)
+    else:
+        _fel = identitet(o, f_)
+        if _fel:
+            KALLAVVIK.append("%s: %s" % (s_, _fel))
+    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "analyserad": analyserad}
+
+# Underlagskontroll fore bygget - se vakt.py.
+_HAMTDATUM = datetime.date(*[int(x) for x in _ANNONSDATUM.split("-")])
+FORBIGA_VAKT = "--forbiga-vakt" in sys.argv
+VAKT_STOPP, VAKT_VARNING = vakt.kontrollera(
+    KALLAVVIK, _HAMTDATUM, datetime.date.today(),
+    salda=[o["namn"] for o in OBJ if (_BOOLI.get(o["slug"]) or {}).get("sald")])
+if vakt.rapportera(VAKT_STOPP, VAKT_VARNING, FORBIGA_VAKT):
+    sys.exit(1)
+VAKT_FORBIGANGEN = bool(VAKT_STOPP) and FORBIGA_VAKT
 
 
 # ---------------------------------------------------------------- sidmallar
@@ -813,7 +915,14 @@ A(Spacer(1, 7 * mm))
 A(Paragraph("Sjutton bostadsrätter granskade: risker, föreningsekonomi och rimligt pris",
             ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
 A(Spacer(1, 4 * mm))
-A(Paragraph(OMSLAGSDATUM,
+_VAKT_OMSLAG = ""
+if VAKT_VARNING:
+    _VAKT_OMSLAG += " " + ". ".join(v[0].upper() + v[1:] for v in VAKT_VARNING) + "."
+if VAKT_FORBIGANGEN:
+    _VAKT_OMSLAG += (" <b>Rapporten är byggd trots att underlagskontrollen sa ifrån:</b> "
+                     + "; ".join(VAKT_STOPP) + ". Bygget kördes med --forbiga-vakt, alltså "
+                     "som ett medvetet undantag. Åtgärda innan siffrorna används skarpt.")
+A(Paragraph(OMSLAGSDATUM + _VAKT_OMSLAG,
             ParagraphStyle("t4", parent=S["pS"], textColor=colors.HexColor("#9FBAAB"),
                            fontSize=9)))
 A(Spacer(1, 42 * mm))
@@ -1129,16 +1238,29 @@ A(P("Varje risk är graderad i fyra steg. I en bostadsrätt äger man ytskiktet 
 A(Spacer(1, 3 * mm))
 
 A(faktaruta("Inkrementell körning", [
-    "Varje objekt har en fingerprint över annonsens hårddata (pris, ytor, rum, avgift, drift, våning, "
-    "byggår, energiklass, förening, markupplåtelse). Fingerprints sparas i "
+    "Varje objekt har <i>två</i> fingerprints, och det är skillnaden mellan dem som bär signalen. Den ena "
+    "tas över vår egen avskrift (pris, ytor, rum, avgift, drift, våning, byggår, energiklass, förening, "
+    "markupplåtelse). Den andra tas över vad annonssidan själv säger – i första hand om bostaden är såld, "
+    "till vilket pris och när den togs bort. Båda sparas i "
     "<i>Resources/cache/objekt_fingerprints.json</i>.",
-    "Vid en ny körning jämförs fingerprint mot cachen. Objekt vars data är oförändrade återanvänds som de "
-    "är och analyseras inte om. Objekt som är nya eller vars data ändrats flaggas för omanalys.",
+    "Uppdelningen finns därför att en fingerprint enbart över avskriften jämför två versioner av samma "
+    "sida av muren. Den svarar sant på frågan <i>har faktabasen ändrats?</i> – men det är inte den fråga "
+    "läsaren ställer. Ordet <i>oförändrad</i> läses som <i>kontrollerad</i>, och med bara den ena summan "
+    "kunde ett objekt stå som oförändrat i den här rutan samtidigt som det låg med slutpris i avsnittet "
+    "om sålda bostäder.",
+    "Med båda summorna betyder statusen det man tror att den betyder: <b>oförändrad</b> att både källan "
+    "och avskriften står still, <b>uppdaterad</b> att vi fört in något nytt, och <b>källan ändrad</b> att "
+    "annonssidan rört sig utan att avskriften följt med – det objektet behöver läsas om. Riskbedömningar "
+    "och renoveringsposter ingår inte i någon av summorna: de är vår bedömning av underlaget och ska inte "
+    "utlösa en omanalys av sig själva.",
     "Avsnitt som spänner över flera fastigheter – sammanfattning, rangordning, jämförelsetabeller, "
-    "budstrategi – genereras alltid om vid varje körning.",
+    "budstrategi – genereras alltid om vid varje körning. Objekt som utgår ur listan behåller sin post i "
+    "cachen, så att ett objekt som kommer tillbaka inte räknas som nytt.",
     "Status vid denna körning: " + ", ".join("%s = %s" % (BY_SLUG[s_]["namn"], STATUS[s_]) for s_ in
                                              [o["slug"] for o in OBJ]) + ".",
-]))
+] + (["<b>Avvikelser mot källan:</b> " + "; ".join(KALLAVVIK) + ". En sådan rad betyder att objektets "
+      "fingerprint mot källan inte går att lita på, och ska åtgärdas innan siffrorna används skarpt."]
+     if KALLAVVIK else [])))
 
 A(PageBreak())
 
@@ -2394,3 +2516,5 @@ skriv_cache(NY_CACHE)
 print("Skrev %s" % OUT)
 for _s in [o["slug"] for o in OBJ]:
     print("  %-26s %s" % (_s, STATUS[_s]))
+for _a in KALLAVVIK:
+    print("  AVVIKELSE  %s" % _a)
