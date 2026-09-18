@@ -44,25 +44,35 @@ HOPPA = {"slug", "adress"}
 URL = {o["slug"]: o["url_booli"] for o in OBJEKT}
 
 
-def _hamta(url):
-    """Sidans text, eller None om kallan inte gav nagot lasbart."""
+def _hamta(url, minsta=MINSTA, ref=None):
+    """Sidans rabytes, eller None om kallan inte gav nagot lasbart.
+
+    Returnerar bytes och inte text darfor att handlingar.py hamtar maklarsidor med
+    samma artighet och samma backoff, och de ar inte alltid utf-8. Avkodningen hor
+    darfor hemma hos den som vet vad sidan ar - se kallor.avkoda().
+
+    minsta ar lagre for maklarsidor an for Booli: de varierar fran nagra tiotal kB
+    till nara en megabyte, och en tunn sida fran en liten byra ar inte samma sak som
+    ett felsvar. ref satts nar kallan kraver att man foljt en lank dit - se
+    handlingar._spara().
+    """
     for forsok, vanta in enumerate((0,) + booli.BACKOFF):
         if vanta:
             time.sleep(vanta)
         try:
-            d, _ct, _fu = get(url, timeout=45)
+            d, _ct, _fu = get(url, ref, timeout=45)
         except Exception as e:
             if forsok == len(booli.BACKOFF):
                 print("      uppgav efter %d forsok: %s" % (forsok + 1, type(e).__name__))
                 return None
             print("      retry (%s)" % type(e).__name__)
             continue
-        if len(d) < MINSTA:
+        if len(d) < minsta:
             if forsok == len(booli.BACKOFF):
                 print("      svaret ar bara %d byte - inte en annonssida" % len(d))
                 return None
             continue
-        return d.decode("utf-8", "replace")
+        return d
     return None
 
 
@@ -96,10 +106,11 @@ def uppdatera(slugar, torrkor=False):
         if i:
             time.sleep(booli.PAUS)
         fore = salda.fakta(s)
-        html = _hamta(url)
-        if html is None:
+        rb = _hamta(url)
+        if rb is None:
             print("  %-24s FEL - snapshotet i raw/obj/ lamnas orort" % s)
             continue
+        html = rb.decode("utf-8", "replace")
         try:
             efter = salda.ur_html(html, s)
         except Exception as e:

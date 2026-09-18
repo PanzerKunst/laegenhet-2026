@@ -4753,3 +4753,159 @@ ALLA = [
 # Rapporten bygger på den här listan; ALLA används av modellen och backtestet.
 OBJEKT = [o for o in ALLA if o.get("aktiv", True)]
 UTGANGNA = [o for o in ALLA if not o.get("aktiv", True)]
+
+
+# Vilket dokumentunderlag varje objekt vilar pa. Kolumnerna ar arsredovisning,
+# energideklaration, foreningsuppgifter i ovrigt och en anmarkning; rapporten
+# trycker tabellen under "Metod, kallor och forutsattningar".
+#
+# Tabellen bodde forst i build_report.py, bredvid den kod som renderar den. Den
+# flyttades hit darfor att den ar faktabas och inte rendering: den ar handskriven,
+# den beskriver underlaget och inte rapporten, och framfor allt ska den ga att
+# kontrollera mot katalogen utan att bygga en PDF. dokument.motsagelser() laser den
+# och sager ifran nar en kolumn sager "Saknas" om en handling som ligger i docs/ -
+# ett pastaende som annars ar tyst falskt och lutar at fel hall, eftersom det ar
+# den harledda bedomningen ur maklarens sammanfattning som blir kvar nar det finns
+# en reviderad arsredovisning att lasa i stallet.
+#
+# Poster behalls nar ett objekt faller ur listan, av samma skal som ALLA behaller
+# sina objekt. Det som raknas over rapporten raknas darfor over OBJEKT och aldrig
+# over hela tabellen.
+DOKUMENTLAGE = {
+
+ # -- tillkomna med listuppdateringen 18 september 2026
+ "sanktpaulsgatan18": ("2025, läst", "2018, läst",
+                       "Föreningens årsredovisning, energideklaration och stadgar (samma "
+                       "förening som Bellmansgatan 15) + annons",
+                       "<b>Föreningsunderlaget är fullständigt men bostadens är tunt.</b> "
+                       "Annonsen är en 'Kommande'-publicering: sju bilder, en planritning och en "
+                       "faktaruta, men inget utgångspris, ingen rumsbeskrivning och inga "
+                       "dokumentlänkar. Att bostaden tillhör Brf Magdalena 4 är bekräftat både "
+                       "av Boolis föreningskoppling och av att föreningens årsredovisning "
+                       "namnger fasadarbete mot S:t Paulsgatan"),
+ "kvarnholmsvagen126": ("Saknas – ingen årsredovisning publicerad",
+                        "Saknas – ej redovisad i annonsen",
+                        "Ekonomisk plan registrerad hos Bolagsverket 2024-05-27 + Boolis "
+                        "inläsning av lånebeloppet + annons",
+                        "<b>Föreningen har ingen årsredovisning.</b> Hela föreningsbedömningen "
+                        "vilar på den ekonomiska planen från maj 2024 och är därmed en prognos "
+                        "och inte ett utfall. Lånebeloppet 105,2 Mkr är bekräftat på två håll: "
+                        "planens finansieringsplan och Boolis föreningssida"),
+ "hornsbergsstrand21": ("Saknas – föreningen bildades i januari 2026", "2025, läst",
+                        "Ekonomisk plan registrerad hos Bolagsverket 2025-11-24 + "
+                        "energideklaration + stadgar + annons",
+                        "<b>Föreningen har ingen årsredovisning</b>, och mäklaren anger "
+                        "uttryckligen att nettoskulden inte gått att få fram. Den ekonomiska "
+                        "planen är läst i sin helhet; den är en skannad bild utan textlager och "
+                        "har lästs sida för sida. Planen utgår från 100 % anslutningsgrad och "
+                        "den faktiska graden är okänd"),
+ "sandelsgatan23a": ("2025, läst", "Läst",
+                     "Årsredovisning + energideklaration + stadgar + annons",
+                     "Fullständigt underlag. Energideklarationens sammanfattning anger "
+                     "primärenergital och nybyggnadskrav men inte energiklassens bokstav; "
+                     "klassen är beräknad av oss ur förhållandet dem emellan"),
+ "roslagsgatan37": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
+                    "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell och "
+                    "har avkodats tecken för tecken; talkolumnerna har stämts av mot noterna"),
+ "disponentgatan6": ("2025, läst (inskannad)", "2019, läst",
+                     "Årsredovisning + energideklaration + annons",
+                     "Fullständigt underlag. Årsredovisningen är en skannad bild och har lästs "
+                     "sida för sida; samtliga nyckeltal har stämts av mot resultaträkning, "
+                     "balansräkning och noter"),
+ "fleminggatan70": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
+                    "Fullständigt underlag"),
+ "heleneborgsgatan38": ("2025, läst", "2018, läst",
+                        "Årsredovisning + energideklaration + frågedokument",
+                        "Fullständigt underlag. Underhållsplanen och stadgarna är inskannade och "
+                        "gick inte att läsa maskinellt"),
+ "gotgatan69": ("2025, läst (inskannad)", "Läst",
+                "Årsredovisning + energideklaration + stadgar + annons",
+                "Fullständigt underlag. Årsredovisningen är en skannad bild och har lästs sida "
+                "för sida. Observera att föreningen är en bostadsförening u.p.a. och redovisar "
+                "andelsyta, inte bostadsrättsyta"),
+ "bellmansgatan15": ("2025, läst", "2018, läst",
+                     "Årsredovisning + energideklaration + mätbevis + annons",
+                     "Fullständigt underlag. Flerårsöversiktens rader ligger förskjutna i PDF:en "
+                     "och har radräknats om mot noterna; stadgarna är inskannade och gick inte "
+                     "att läsa maskinellt"),
+ "eknasvagen8b": ("2025, läst (inskannad)", "Läst",
+                  "Årsredovisning + energideklaration + stadgar + annons",
+                  "Årsredovisningen är en skannad bild där sifferkolumnerna är glesade tecken "
+                  "för tecken; nyckeltalen har lästs om manuellt. Lånesumman går inte att läsa ut"),
+ "kvarngatan22": ("2024, läst (inskannad)", "2020, läst", "Årsredovisning + stadgar + annons",
+                  "Årsredovisningen är en skannad bild och har lästs sida för sida"),
+ "pipersvag165": ("Ej publicerad", "Ej publicerad (klass E, 2020-12-18 anges)",
+                  "Byråns objektsdata + Booli + allabrf.se",
+                  "Urvalets tunnaste underlag. Varken pris, driftkostnad eller årsredovisning är "
+                  "publicerade; skuld, antal lägenheter, totalyta och avgift kommer från Boolis "
+                  "uppgifter"),
+ "teknologgatan7c": ("2025, läst", "2019, läst", "Årsredovisning + energideklaration + annons",
+                     "Fullständigt underlag. Mäklarens objektssida är renderad i webbläsaren och "
+                     "dokumenten hämtade ur byråns eget dokumentgränssnitt"),
+ "ekhagsvagen12": ("2025, läst", "2019, läst (inskannad)",
+                   "Årsredovisning + energideklaration + stadgar + annons",
+                   "Fullständigt underlag. Energideklarationen är en skannad bild och har lästs "
+                   "som bild; annonssidan redovisar två lägenhetsnummer och två andelstal"),
+ "artillerigatan85": ("2025, läst (inskannad)", "2019, uppgift ur annonsen",
+                      "Årsredovisning + stadgar + annons",
+                      "Årsredovisningen är en skannad bild och har lästs sida för sida. "
+                      "Energideklarationens sammanfattning fanns inte i läsbart original; "
+                      "primärenergitalet är byråns uppgift"),
+ "valhallavagen172": ("2025, läst", "2023, läst",
+                      "Årsredovisning + energideklaration + stadgar + byråns objektsdata",
+                      "Fullständigt underlag. Dokumenten är hämtade från föreningens egen "
+                      "hemsida, eftersom byrån inte publicerar dem; byråns strukturerade "
+                      "objektsdata har lästs ur annonssidans egen datapost"),
+ "lindvallsgatan2": ("<b>2024</b>, läst (inskannad)", "Läst",
+                     "Årsredovisning + energideklaration + stadgar + annons",
+                     "<b>Ingen årsredovisning för 2025 är publicerad.</b> Underlaget är alltså "
+                     "ett år äldre än för övriga objekt. Årsredovisningen är en skannad bild och "
+                     "har lästs sida för sida"),
+ "karlbergsvagen78": ("2025, läst", "2018, läst",
+                      "Årsredovisning + revisionsberättelse + budget 2026 + "
+                      "energideklaration + stadgar + annons",
+                      "Fullständigt underlag, och urvalets mest kompletta dokumentsamling. "
+                      "Föreningen redovisar en egen nyckeltalsuppsättning utan soliditet och "
+                      "sparande"),
+ "alstromergatan35": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
+                      "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell "
+                      "och har avkodats tecken för tecken; talkolumnerna har stämts av mot "
+                      "byråns egna uppgifter"),
+ "bellmansgatan19": ("2025, läst", "2025, läst",
+                     "Årsredovisning + energideklaration + stadgar + annons",
+                     "Fullständigt underlag. Flerårsöversiktens kolumner ligger förskjutna mot "
+                     "radrubrikerna i PDF:en och har radräknats om period för period. "
+                     "Mäklaren och årsredovisningen ger olika besked om avgiftshöjningen 2026"),
+ "tulegatan25": ("2025, läst", "2020, läst", "Årsredovisning + energideklaration + annons",
+                 "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell och "
+                 "har avkodats tecken för tecken; stadgarna är inskannade och gick inte att läsa "
+                 "maskinellt"),
+ "atlasgatan20": ("2025, läst", "2018, läst",
+                  "Årsredovisning + energideklaration + stadgar + ekonomisk plan + "
+                  "stämmoprotokoll 2026-05-07 + radonintyg + annons",
+                  "Fullständigt underlag. Stämmoprotokollet och byråns egen redovisning av "
+                  "stam- och reliningprojektet 2027 är avgörande för bedömningen"),
+ "mjolnarvagen26": ("2024, läst (inskannad)", "Saknas", "Årsredovisning + annons",
+                    "Årsredovisningen är en skannad bild och har lästs sida för sida"),
+ "ostgotagatan19": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
+                    "Fullständigt underlag. Föreningen redovisar soliditet som 0 % i "
+                    "flerårsöversikten, vilket är en redovisningsartefakt och inte ett "
+                    "förbrukat eget kapital"),
+ "danderydsgatan28b": ("2025, läst", "2019, läst (inskannad)",
+                       "Årsredovisning + energideklaration + stadgar + annons",
+                       "Föreningsdokumenten är fullständiga, men <b>mäklarens objektsbeskrivning "
+                       "är tunn</b>: rumsbeskrivning, utfört och planerat underhåll samt besked "
+                       "om avgiftsförändringar saknas helt"),
+ "dobelnsgatan87": ("2025, läst", "2023, läst",
+                    "Årsredovisning + energideklaration + stadgar + annons", "Fullständigt underlag"),
+ "riddargatan54": ("2025, läst", "Läst", "Årsredovisning + energideklaration + ordningsregler + annons",
+                   "Fullständigt underlag. Stadgarna är inskannade och gick inte att läsa "
+                   "maskinellt"),
+ "narkesgatan2": ("–", "–", "Boolis kvarvarande annonspost",
+                  "<b>Annonsen är borttagen efter avslutad affär.</b> Kvar finns slutpris, "
+                  "utgångspris, area, rum, avgift, driftkostnad, byggår och utrustning; "
+                  "förening, våningsplan och dokument går inte längre att nå"),
+ "katarinabangata33": ("Ej publik (kräver inloggning)", "Ej publik (klass E anges)",
+                       "Mäklarens objektsdata + styrelsesvar 2026-03-23",
+                       "Tomträtt bekräftad av styrelsen"),
+}

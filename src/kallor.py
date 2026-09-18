@@ -32,6 +32,7 @@ Kors direkt:
     python kallor.py --satt <fil> <url>  skriver in en adress for hand
 """
 import os, re, sys, glob, io, json, datetime, unicodedata
+from urllib.parse import urljoin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -44,6 +45,10 @@ MANIFEST = os.path.join(DOCS, "kallor.json")
 
 _A = re.compile(r'<a\b[^>]*href="([^"]+?\.pdf[^"]*)"[^>]*>(.*?)</a>', re.I | re.S)
 _TAG = re.compile(r'<[^>]+>')
+
+_CANON = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*>', re.I)
+_OGURL = re.compile(r'<meta[^>]+property=["\']og:url["\'][^>]*>', re.I)
+_ADRESS = re.compile(r'(?:href|content)=["\']([^"\']+)["\']', re.I)
 
 # Dokumenttyp <-> de ord kallan sjalv anvander i sin lanktext. Nyckeln ar det ord
 # vi sjalva satter i filnamnet, sa samma tabell tolkar bada hallen.
@@ -68,15 +73,24 @@ def _norm(s):
     return "".join(c for c in s if c.isalnum())
 
 
-def _las(p):
-    """Maklarsidor ar inte alltid utf-8. Prova i tur och ordning."""
-    b = io.open(p, "rb").read()
+def avkoda(b):
+    """Maklarsidor ar inte alltid utf-8. Prova i tur och ordning.
+
+    Gallde forst bara sidor lasta fran disk, men handlingar.py hamtar samma sidor
+    over natet och maste avkoda dem likadant - en lanktext som blir "FrÃ¥gelista"
+    for att svaret lastes som utf-8 nar det var cp1252 ar en lanktext typ_av()
+    inte langre kanner igen.
+    """
     for enc in ("utf-8", "cp1252", "latin-1"):
         try:
             return b.decode(enc)
         except UnicodeDecodeError:
             continue
     return b.decode("utf-8", "replace")
+
+
+def _las(p):
+    return avkoda(io.open(p, "rb").read())
 
 
 def typ_av(text):
@@ -132,17 +146,68 @@ def _objekt_av(filnamn, slugar):
     return p if p in slugar else None
 
 
+def kanon(html):
+    """Sidans egen adress, eller None.
+
+    Kanonadressen provas fore og:url darfor att den ar sidans utsaga om var den hor
+    hemma, medan og:url ar till for delning och nagon gang pekar pa en oversikt i
+    stallet for pa objektet. Trettiosex av trettiosju sparade maklarsidor bar
+    minst en av dem.
+
+    Bor har och inte i handlingar.py darfor att skorda() behover den: en sida som
+    inte vet var den sjalv ligger kan inte gora sina egna relativa lankar
+    absoluta.
+    """
+    for rx in (_CANON, _OGURL):
+        m = rx.search(html)
+        if m:
+            a = _ADRESS.search(m.group(0))
+            if a:
+                return a.group(1).strip()
+    return None
+
+
+def _bas(html, slug):
+    """Adressen en sidas relativa lankar ska tolkas mot.
+
+    url_byra gar fore sidans egen kanontagg av samma skal som galler overallt i
+    den har modulen: den ar nedskriven for hand av den som samlade underlaget, och
+    en handskriven adress skrivs aldrig over av en maskinell gissning. Till
+    urljoin spelar skillnaden sallan roll - bada bar samma varddatornamn - men nar
+    de gar isar ar det den handskrivna som ar kontrollerad.
+    """
+    from data_objekt import ALLA as OBJEKT
+    byra = {o["slug"]: o.get("url_byra") for o in OBJEKT}
+    return byra.get(slug) or kanon(html)
+
+
 def skorda(slugar):
-    """{(slug, typ): [url, ...]} ur sparade maklarsidor."""
+    """{(slug, typ): [url, ...]} ur sparade maklarsidor.
+
+    Adresserna gors absoluta mot sidans egen. Halften av byraerna skriver sina
+    dokumentlankar relativt - Bjurfors lagger dem under
+    /contentassets/<nyckel>/stadgar.pdf - och en relativ adress i manifestet ar
+    samre an ingen alls: den ser ut som tackning men gar varken att folja eller att
+    kontrollera, och manifestet finns till just for att en arsredovisning for fel
+    ar eller fel forening ser likadan ut i filsystemet som en riktig. Saknar sidan
+    bade url_byra och kanontagg lamnas de relativa lankarna darfor darhan, och
+    dokumentet redovisas som en lucka.
+    """
     ut = {}
     for p in sorted(glob.glob(os.path.join(RAW, "*.html"))):
         obj = _objekt_av(os.path.basename(p), slugar)
         if not obj:
             continue
-        for href, txt in _A.findall(_las(p)):
+        html = _las(p)
+        bas = _bas(html, obj)
+        for href, txt in _A.findall(html):
             t = typ_av(" ".join(_TAG.sub(" ", txt).split()))
             if not t:
                 continue
+            if not href.lower().startswith(("http://", "https://")):
+                if not bas:
+                    continue
+                href = urljoin(bas, href)
             rad = ut.setdefault((obj, t), {"urler": [], "sida": os.path.basename(p)})
             if href not in rad["urler"]:
                 rad["urler"].append(href)

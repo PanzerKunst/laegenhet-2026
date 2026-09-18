@@ -13,9 +13,33 @@ den galler underlaget lika val som konstanterna.
 
 Tva allvarsgrader:
 
-    STOPP     bygget avbryts. En annonssida i listan gick inte att lasa, eller sa
-              handlar sidan om nagon annans bostad.
+    STOPP     bygget avbryts. En annonssida i listan gick inte att lasa, sidan
+              handlar om nagon annans bostad, tackningstabellen sager att ett
+              dokument saknas som ligger i docs/, eller ett foreningsdokument har
+              tillkommit utan att annu vara inlast i faktabasen.
     VARNING   bygget fortsatter men rapporten skriver ut det.
+
+Att en tillkommen handling stoppar och inte bara varnar ar ett medvetet val. Den
+ar ju goda nyheter: underlaget har blivit battre. Men i en bostadsratt sitter de
+tunga posterna i foreningen, och arsredovisningen ar den handling som bar dem -
+soliditet, lanestock, ranteomsattning, underhallsplan. Ett last bokslut flyttar
+hela foreningsbedomningen fran maklarens sammanfattning till granskade tal, och
+det at ett bestamt hall: sammanfattningen ar skriven av den som ska salja. En
+rapport byggd dagen efter att arsredovisningen kom ar darfor inte bara aldre an
+katalogen, den ar sannolikt for optimistisk om just den forening dar den nyss
+slutade behova lita pa andrahandsuppgifter - och den trycker ett budtak rakt fram
+som vi redan vet vilar pa fel underlag.
+
+Skillnaden mot "kallan andrad" ar att den senare ar en enskild uppgift som kan ha
+rort sig at vilket hall som helst, ofta ett utgangspris eller en visningstid.
+Handlingen ar ett helt underlag som byter karaktar.
+
+Stoppet gar att lyfta pa tva satt, och de betyder olika saker. Att lasa dokumentet
+och fora in det i data_objekt.py andrar avskriften och gor objektet "uppdaterad" -
+det ar den avsedda vagen. `python dokument.py --kvittera <slug>` sager att
+handlingen ar last men inte foranledde nagon andring, vilket ar ett vanligt och
+riktigt utfall for stadgar som sager det stadgar brukar saga. Det som inte finns
+ar ett satt att sla av regeln utan att ha oppnat filen.
 
 Ett stopp gar att forbiga med --forbiga-vakt. Skalet star i husprojektets vakt.py:
 en vakt som laser bygget helt tas bort i stallet for att atlydas, och ett
@@ -31,10 +55,23 @@ HAMTNING_VARNING_DAGAR = 2
 HAMTNING_STOPP_DAGAR = 14
 
 
-def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None):
-    """Returnerar (stopp, varningar) - tva listor med fardiga meningar."""
+def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
+                dokavvik=None):
+    """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
+
+    nydok ar {bostadens namn: "årsredovisning och stadgar"} for det som tillkommit
+    i docs/ sedan forra korningen, dokavvik fardiga meningar fran
+    dokument.motsagelser().
+    """
     stopp, varning = [], []
     stopp.extend(kallavvik)
+    stopp.extend(dokavvik or [])
+
+    for namn in sorted(nydok or {}):
+        stopp.append("%s: %s har tillkommit i docs/ men är ännu inte införd i "
+                     "faktabasen — läs handlingen och för in den, eller kvittera "
+                     "den med \"python dokument.py --kvittera\" om den inte "
+                     "föranleder någon ändring" % (namn, nydok[namn]))
 
     alder = (byggdatum - hamtdatum).days
     if alder >= HAMTNING_STOPP_DAGAR:

@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from data_objekt import OBJEKT  # noqa: E402
+from data_objekt import OBJEKT, DOKUMENTLAGE  # noqa: E402
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -29,8 +29,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 OUT = os.path.join(ROOT, "Analys Lägenheter.pdf")
-CACHE_DIR = os.path.join(HERE, "cache")
-CACHE_FILE = os.path.join(CACHE_DIR, "objekt_fingerprints.json")
 IMG_DIR = os.path.join(HERE, "images")
 
 BUDGET = 12_000_000
@@ -148,6 +146,8 @@ def bullets(items, style="li", color=None):
 import varde_lgh as VL  # noqa: E402
 import salda  # noqa: E402
 import vakt  # noqa: E402
+import cachefil  # noqa: E402
+import dokument  # noqa: E402
 
 _POOL = VL.las_pool()
 # Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
@@ -495,21 +495,7 @@ def identitet(o, f):
     return "%s pekar på %s" % (namn, f.get("adress") or "okänd adress")
 
 
-def las_cache():
-    if os.path.exists(CACHE_FILE):
-        try:
-            return json.load(open(CACHE_FILE, encoding="utf-8"))
-        except Exception:
-            return {}
-    return {}
-
-
-def skriv_cache(d):
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    json.dump(d, open(CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-
-
-CACHE = las_cache()
+CACHE = cachefil.las()
 FORST_KORNING = not os.path.exists(OUT)
 # Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
 # fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
@@ -518,18 +504,38 @@ FORST_KORNING = not os.path.exists(OUT)
 NY_CACHE = dict(CACHE)
 STATUS = {}
 KALLAVVIK = []
+NYA_DOK = {}
 _IDAG_ISO = datetime.date.today().isoformat()
+# Vilka foreningsdokument som ligger i docs/ just nu. Tredje axeln vid sidan av de
+# tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
+# inget spar i var avskrift forran nagon last den, och Booli redovisar inte
+# maklarens dokumentvalv. Se dokument.py.
+_DOK = dokument.per_objekt([o["slug"] for o in OBJ])
 for o in OBJ:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
     fu, fk = fp_underlag(o), fp_kalla(f_)
     g_ = CACHE.get(s_)
+    # Tillkomna handlingar redovisas oavsett vilken gren nedan som vinner. Lades
+    # dokumentet till och skrevs av i samma korning blir statusen "uppdaterad" -
+    # men att handlingen setts ar anda vart att skriva ut, och nasta korning tiger
+    # eftersom baslinjen da innehaller den.
+    _gdok = (g_ or {}).get("dokument")
+    _nya = dokument.tillkomna(_gdok, _DOK[s_])
+    if _nya:
+        NYA_DOK[s_] = _nya
     if FORST_KORNING or not g_:
         STATUS[s_] = "ny"
         analyserad = _IDAG_ISO
     elif g_.get("fp_underlag") != fu:
         STATUS[s_] = "uppdaterad"
         analyserad = _IDAG_ISO
+    elif _nya:
+        # Handlingen ligger i docs/ men ar inte inlast. Analysen star kvar tills
+        # nagon last den, sa analyserad-datumet ror sig inte - samma regel som for
+        # "kallan andrad" nedan.
+        STATUS[s_] = "nya dokument"
+        analyserad = g_.get("analyserad", _IDAG_ISO)
     elif fk is not None and g_.get("fp_kalla") is not None and g_.get("fp_kalla") != fk:
         # Kallan har rort sig men ingen har fort in det. Analysen star kvar tills
         # nagon last om sidan, sa analyserad-datumet ror sig inte.
@@ -544,14 +550,43 @@ for o in OBJ:
         _fel = identitet(o, f_)
         if _fel:
             KALLAVVIK.append("%s: %s" % (s_, _fel))
-    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "analyserad": analyserad}
+    # Dokumentlistan sparas som lista och inte som summa. Den ar ett par korta
+    # strangar per objekt, den gar att lasa rakt i cachefilen, och framfor allt
+    # later den nasta korning saga *vilken* handling som tillkommit.
+    #
+    # Baslinjen flyttas fram forst nar avskriften hunnit ikapp - den beskriver det
+    # dokumentunderlag texten ar skriven mot, inte vad som rakade ligga i katalogen
+    # sist vi byggde. Skrevs den fram varje gang blev "nya dokument" en
+    # engangssignal: forsta korningen efter att arsredovisningen kom sade "nya
+    # dokument", nasta sade "oforandrad" om en forening dar den fortfarande lag
+    # olast. Har skiljer den sig fran fp_kalla, som skrivs fram varje gang - en
+    # annonssida som rort sig blir lamnad bakom av nasta hamtning anda, medan ett
+    # olast dokument ligger kvar tills nagon gor nagot at det.
+    _bas = _DOK[s_] if _gdok is None or STATUS[s_] in ("ny", "uppdaterad") else _gdok
+    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "dokument": _bas,
+                    "analyserad": analyserad}
 
-# Underlagskontroll fore bygget - se vakt.py.
+# Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
+# dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
+# glida isar, och det enda som gar at ett hall dar rapporten blir tyst falsk.
+DOKAVVIK = dokument.motsagelser(_DOK, DOKUMENTLAGE,
+                                {o["slug"]: o["namn"].split(",")[0] for o in OBJ})
+
+# Underlagskontroll fore bygget - se vakt.py. BY_SLUG byggs forst langre ned, och
+# vakten ska kora innan nagot annat hinner anvanda underlaget.
+_NAMN_AV = {o["slug"]: o["namn"] for o in OBJ}
 _HAMTDATUM = datetime.date(*[int(x) for x in _ANNONSDATUM.split("-")])
 FORBIGA_VAKT = "--forbiga-vakt" in sys.argv
 VAKT_STOPP, VAKT_VARNING = vakt.kontrollera(
     KALLAVVIK, _HAMTDATUM, datetime.date.today(),
-    salda=[o["namn"] for o in OBJ if (_BOOLI.get(o["slug"]) or {}).get("sald")])
+    salda=[o["namn"] for o in OBJ if (_BOOLI.get(o["slug"]) or {}).get("sald")],
+    # Vakten stoppar bara pa de objekt vars status faktiskt ar "nya dokument".
+    # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
+    # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
+    # inte en sparr utan ett falsklarm.
+    nydok={_NAMN_AV[s_]: dokument.lista(NYA_DOK[s_])
+           for s_ in NYA_DOK if STATUS[s_] == "nya dokument"},
+    dokavvik=DOKAVVIK)
 if vakt.rapportera(VAKT_STOPP, VAKT_VARNING, FORBIGA_VAKT):
     sys.exit(1)
 VAKT_FORBIGANGEN = bool(VAKT_STOPP) and FORBIGA_VAKT
@@ -1505,143 +1540,9 @@ A(PageBreak())
 A(bandrubrik("Metod, källor och förutsättningar", "2"))
 A(Spacer(1, 5 * mm))
 _k = [["Objekt", "Årsredovisning", "Energideklaration", "Föreningsuppgifter", "Anmärkning"]]
-_kall = {
- # -- tillkomna med listuppdateringen 18 september 2026
- "sanktpaulsgatan18": ("2025, läst", "2018, läst",
-                       "Föreningens årsredovisning, energideklaration och stadgar (samma "
-                       "förening som Bellmansgatan 15) + annons",
-                       "<b>Föreningsunderlaget är fullständigt men bostadens är tunt.</b> "
-                       "Annonsen är en 'Kommande'-publicering: sju bilder, en planritning och en "
-                       "faktaruta, men inget utgångspris, ingen rumsbeskrivning och inga "
-                       "dokumentlänkar. Att bostaden tillhör Brf Magdalena 4 är bekräftat både "
-                       "av Boolis föreningskoppling och av att föreningens årsredovisning "
-                       "namnger fasadarbete mot S:t Paulsgatan"),
- "kvarnholmsvagen126": ("Saknas – ingen årsredovisning publicerad",
-                        "Saknas – ej redovisad i annonsen",
-                        "Ekonomisk plan registrerad hos Bolagsverket 2024-05-27 + Boolis "
-                        "inläsning av lånebeloppet + annons",
-                        "<b>Föreningen har ingen årsredovisning.</b> Hela föreningsbedömningen "
-                        "vilar på den ekonomiska planen från maj 2024 och är därmed en prognos "
-                        "och inte ett utfall. Lånebeloppet 105,2 Mkr är bekräftat på två håll: "
-                        "planens finansieringsplan och Boolis föreningssida"),
- "hornsbergsstrand21": ("Saknas – föreningen bildades i januari 2026", "2025, läst",
-                        "Ekonomisk plan registrerad hos Bolagsverket 2025-11-24 + "
-                        "energideklaration + stadgar + annons",
-                        "<b>Föreningen har ingen årsredovisning</b>, och mäklaren anger "
-                        "uttryckligen att nettoskulden inte gått att få fram. Den ekonomiska "
-                        "planen är läst i sin helhet; den är en skannad bild utan textlager och "
-                        "har lästs sida för sida. Planen utgår från 100 % anslutningsgrad och "
-                        "den faktiska graden är okänd"),
- "sandelsgatan23a": ("2025, läst", "Läst",
-                     "Årsredovisning + energideklaration + stadgar + annons",
-                     "Fullständigt underlag. Energideklarationens sammanfattning anger "
-                     "primärenergital och nybyggnadskrav men inte energiklassens bokstav; "
-                     "klassen är beräknad av oss ur förhållandet dem emellan"),
- "roslagsgatan37": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
-                    "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell och "
-                    "har avkodats tecken för tecken; talkolumnerna har stämts av mot noterna"),
- "disponentgatan6": ("2025, läst (inskannad)", "2019, läst",
-                     "Årsredovisning + energideklaration + annons",
-                     "Fullständigt underlag. Årsredovisningen är en skannad bild och har lästs "
-                     "sida för sida; samtliga nyckeltal har stämts av mot resultaträkning, "
-                     "balansräkning och noter"),
- "fleminggatan70": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
-                    "Fullständigt underlag"),
- "heleneborgsgatan38": ("2025, läst", "2018, läst",
-                        "Årsredovisning + energideklaration + frågedokument",
-                        "Fullständigt underlag. Underhållsplanen och stadgarna är inskannade och "
-                        "gick inte att läsa maskinellt"),
- "gotgatan69": ("2025, läst (inskannad)", "Läst",
-                "Årsredovisning + energideklaration + stadgar + annons",
-                "Fullständigt underlag. Årsredovisningen är en skannad bild och har lästs sida "
-                "för sida. Observera att föreningen är en bostadsförening u.p.a. och redovisar "
-                "andelsyta, inte bostadsrättsyta"),
- "bellmansgatan15": ("2025, läst", "2018, läst",
-                     "Årsredovisning + energideklaration + mätbevis + annons",
-                     "Fullständigt underlag. Flerårsöversiktens rader ligger förskjutna i PDF:en "
-                     "och har radräknats om mot noterna; stadgarna är inskannade och gick inte "
-                     "att läsa maskinellt"),
- "eknasvagen8b": ("2025, läst (inskannad)", "Läst",
-                  "Årsredovisning + energideklaration + stadgar + annons",
-                  "Årsredovisningen är en skannad bild där sifferkolumnerna är glesade tecken "
-                  "för tecken; nyckeltalen har lästs om manuellt. Lånesumman går inte att läsa ut"),
- "kvarngatan22": ("2024, läst (inskannad)", "2020, läst", "Årsredovisning + stadgar + annons",
-                  "Årsredovisningen är en skannad bild och har lästs sida för sida"),
- "pipersvag165": ("Ej publicerad", "Ej publicerad (klass E, 2020-12-18 anges)",
-                  "Byråns objektsdata + Booli + allabrf.se",
-                  "Urvalets tunnaste underlag. Varken pris, driftkostnad eller årsredovisning är "
-                  "publicerade; skuld, antal lägenheter, totalyta och avgift kommer från Boolis "
-                  "uppgifter"),
- "teknologgatan7c": ("2025, läst", "2019, läst", "Årsredovisning + energideklaration + annons",
-                     "Fullständigt underlag. Mäklarens objektssida är renderad i webbläsaren och "
-                     "dokumenten hämtade ur byråns eget dokumentgränssnitt"),
- "ekhagsvagen12": ("2025, läst", "2019, läst (inskannad)",
-                   "Årsredovisning + energideklaration + stadgar + annons",
-                   "Fullständigt underlag. Energideklarationen är en skannad bild och har lästs "
-                   "som bild; annonssidan redovisar två lägenhetsnummer och två andelstal"),
- "artillerigatan85": ("2025, läst (inskannad)", "2019, uppgift ur annonsen",
-                      "Årsredovisning + stadgar + annons",
-                      "Årsredovisningen är en skannad bild och har lästs sida för sida. "
-                      "Energideklarationens sammanfattning fanns inte i läsbart original; "
-                      "primärenergitalet är byråns uppgift"),
- "valhallavagen172": ("2025, läst", "2023, läst",
-                      "Årsredovisning + energideklaration + stadgar + byråns objektsdata",
-                      "Fullständigt underlag. Dokumenten är hämtade från föreningens egen "
-                      "hemsida, eftersom byrån inte publicerar dem; byråns strukturerade "
-                      "objektsdata har lästs ur annonssidans egen datapost"),
- "lindvallsgatan2": ("<b>2024</b>, läst (inskannad)", "Läst",
-                     "Årsredovisning + energideklaration + stadgar + annons",
-                     "<b>Ingen årsredovisning för 2025 är publicerad.</b> Underlaget är alltså "
-                     "ett år äldre än för övriga objekt. Årsredovisningen är en skannad bild och "
-                     "har lästs sida för sida"),
- "karlbergsvagen78": ("2025, läst", "2018, läst",
-                      "Årsredovisning + revisionsberättelse + budget 2026 + "
-                      "energideklaration + stadgar + annons",
-                      "Fullständigt underlag, och urvalets mest kompletta dokumentsamling. "
-                      "Föreningen redovisar en egen nyckeltalsuppsättning utan soliditet och "
-                      "sparande"),
- "alstromergatan35": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
-                      "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell "
-                      "och har avkodats tecken för tecken; talkolumnerna har stämts av mot "
-                      "byråns egna uppgifter"),
- "bellmansgatan19": ("2025, läst", "2025, läst",
-                     "Årsredovisning + energideklaration + stadgar + annons",
-                     "Fullständigt underlag. Flerårsöversiktens kolumner ligger förskjutna mot "
-                     "radrubrikerna i PDF:en och har radräknats om period för period. "
-                     "Mäklaren och årsredovisningen ger olika besked om avgiftshöjningen 2026"),
- "tulegatan25": ("2025, läst", "2020, läst", "Årsredovisning + energideklaration + annons",
-                 "Fullständigt underlag. Årsredovisningens teckensnitt saknar teckentabell och "
-                 "har avkodats tecken för tecken; stadgarna är inskannade och gick inte att läsa "
-                 "maskinellt"),
- "atlasgatan20": ("2025, läst", "2018, läst",
-                  "Årsredovisning + energideklaration + stadgar + ekonomisk plan + "
-                  "stämmoprotokoll 2026-05-07 + radonintyg + annons",
-                  "Fullständigt underlag. Stämmoprotokollet och byråns egen redovisning av "
-                  "stam- och reliningprojektet 2027 är avgörande för bedömningen"),
- "mjolnarvagen26": ("2024, läst (inskannad)", "Saknas", "Årsredovisning + annons",
-                    "Årsredovisningen är en skannad bild och har lästs sida för sida"),
- "ostgotagatan19": ("2025, läst", "Läst", "Årsredovisning + energideklaration + stadgar + annons",
-                    "Fullständigt underlag. Föreningen redovisar soliditet som 0 % i "
-                    "flerårsöversikten, vilket är en redovisningsartefakt och inte ett "
-                    "förbrukat eget kapital"),
- "danderydsgatan28b": ("2025, läst", "2019, läst (inskannad)",
-                       "Årsredovisning + energideklaration + stadgar + annons",
-                       "Föreningsdokumenten är fullständiga, men <b>mäklarens objektsbeskrivning "
-                       "är tunn</b>: rumsbeskrivning, utfört och planerat underhåll samt besked "
-                       "om avgiftsförändringar saknas helt"),
- "dobelnsgatan87": ("2025, läst", "2023, läst",
-                    "Årsredovisning + energideklaration + stadgar + annons", "Fullständigt underlag"),
- "riddargatan54": ("2025, läst", "Läst", "Årsredovisning + energideklaration + ordningsregler + annons",
-                   "Fullständigt underlag. Stadgarna är inskannade och gick inte att läsa "
-                   "maskinellt"),
- "narkesgatan2": ("–", "–", "Boolis kvarvarande annonspost",
-                  "<b>Annonsen är borttagen efter avslutad affär.</b> Kvar finns slutpris, "
-                  "utgångspris, area, rum, avgift, driftkostnad, byggår och utrustning; "
-                  "förening, våningsplan och dokument går inte längre att nå"),
- "katarinabangata33": ("Ej publik (kräver inloggning)", "Ej publik (klass E anges)",
-                       "Mäklarens objektsdata + styrelsesvar 2026-03-23",
-                       "Tomträtt bekräftad av styrelsen"),
-}
+# Tackningstabellen bor i data_objekt.py: den ar handskriven faktabas, och
+# dokument.py kontrollerar den mot docs/ utan att bygga rapporten.
+_kall = DOKUMENTLAGE
 # Raknat over de objekt som faktiskt star i rapporten och inte over hela _kall.
 # Dictet behaller sina poster nar ett objekt faller ur listan - underlaget ska
 # behallas - och en summa over det hade darfor raknat med bostader som inte
@@ -1838,6 +1739,20 @@ A(faktaruta("Inkrementell körning", [
     "Med båda betyder statusen det man tror att den betyder: <b>oförändrad</b> att källan och avskriften "
     "står still, <b>uppdaterad</b> att vi fört in något nytt, och <b>källan ändrad</b> att "
     "annonssidan rört sig utan att avskriften följt med – det objektet behöver läsas om.",
+    "Vid sidan av de två summorna bokförs <i>vilka föreningsdokument</i> som ligger i <i>src/docs</i> "
+    "för varje objekt. Det är en tredje fråga, och ingen av summorna kunde svara på den: en "
+    "årsredovisning som laddats ned men ännu inte lästs sätter inget spår i vår avskrift, och Booli "
+    "redovisar inte mäklarens dokumentvalv. Ett bokslut kunde därmed ligga oläst i katalogen medan "
+    "rapporten fortsatte trycka att föreningen saknar årsredovisning. Tillkommer ett dokument får "
+    "objektet status <b>nya dokument</b>, och <i>bygget stoppas</i> tills handlingen är läst. I en "
+    "bostadsrätt sitter de tunga posterna i föreningen, så ett läst bokslut flyttar hela "
+    "föreningsbedömningen från mäklarens sammanfattning till granskade tal – och den sammanfattningen "
+    "är skriven av den som ska sälja. Flaggan står kvar körning efter körning tills avskriften ändras "
+    "eller någon kvitterar dokumentet som läst utan följd.",
+    "Samma bokföring kontrolleras åt andra hållet: säger tabellen över dokumentunderlaget i det här "
+    "avsnittet att en handling saknas som faktiskt ligger i <i>src/docs</i>, avbryts bygget. Ett sådant "
+    "påstående är tyst falskt och lutar dessutom åt fel håll, eftersom det är den svagare bedömningen "
+    "som blir kvar när det finns en granskad handling att läsa i stället.",
     "Riskbedömningar och renoveringsposter ingår inte i någon av summorna: de är vår bedömning av "
     "underlaget och ska inte utlösa en omanalys av sig själva. Båda summorna frågar om underlaget rört "
     "sig, ingen av dem om metoden gjort det: en text kan alltså stå som oförändrad och ändå vara skriven "
@@ -3606,9 +3521,11 @@ A(Paragraph("Analys framtagen av Claude (Opus 5) den %s." %
 
 # ================================================================ BYGG
 doc.build(story)
-skriv_cache(NY_CACHE)
+cachefil.skriv(NY_CACHE)
 print("Skrev %s" % OUT)
 for _s in [o["slug"] for o in OBJ]:
-    print("  %-26s %s" % (_s, STATUS[_s]))
+    print("  %-26s %-14s %s"
+          % (_s, STATUS[_s],
+             dokument.lista(NYA_DOK[_s]) if _s in NYA_DOK else ""))
 for _a in KALLAVVIK:
     print("  AVVIKELSE  %s" % _a)
