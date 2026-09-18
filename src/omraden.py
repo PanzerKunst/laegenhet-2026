@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli
-from data_objekt import OBJEKT
+from data_objekt import ALLA as OBJEKT
 
 UT = os.path.join(booli.RAW, "omraden.json")
 

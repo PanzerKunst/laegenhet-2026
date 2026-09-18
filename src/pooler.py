@@ -22,6 +22,8 @@ GROV = {
  "vasastan":    ("Vasastan", 115349),
  "norrmalm":    ("Norrmalm", 115350),
  "ostermalm":   ("Östermalm", 115348),
+ "gardet":      ("Gärdet", 115347),
+ "norra_djurgarden": ("Norra Djurgården", 115354),
  "kungsholmen": ("Kungsholmen", 115353),
  "essingeoarna": ("Essingeöarna", 115345),
  "sicklaon":    ("Sicklaön", 398313),
@@ -44,27 +46,76 @@ FIN = {
  "lilla_essingen":   ("Lilla Essingen", 115344),
  "kvarnholmen":      ("Kvarnholmen", 416621),
  "sodra_bergshamra": ("Södra Bergshamra", 74086),
+ # Tillkomna med den nya annonslistan. Niva vald pa samma satt som ovan: den
+ # mest granulara av de namn Booli sjalv hanger pa objektet, sa lange den ger
+ # en pool som gar att hamta.
+ "hornstull":        ("Hornstull", 845555),
+ "katarina_mosebacke": ("Katarina/Mosebacke", 874675),
+ "medborgarplatsen": ("Medborgarplatsen", 378792),
+ "ovre_kungsholmen": ("Övre Kungsholmen", 880478),
+ "larkstaden":       ("Lärkstaden", 874696),
+ "karlaplan":        ("Karlaplan", 149545),
+ "nedre_gardet":     ("Nedre Gärdet", 874679),
+ "stora_essingen":   ("Stora Essingen", 115343),
+ "ekhagen":          ("Ekhagen", 2983),
+ # Tillkommen 2026-09-18 med Hornsbergs Strand 21. Booli har tva omraden med
+ # samma namn: 411448 ar gatan (33 rader pa 525 dagar, alla Hornsbergs Strand)
+ # och 232571 ar stadsdelen kring den (32 rader pa 68 dagar, Franzengatan,
+ # Warfvinges vag, Kellgrensgatan, Nordenflychtsvagen). Stadsdelen ar vald:
+ # FIN ligger pa kvartersniva i hela tabellen, aldrig pa gatuniva, och 411448
+ # skulle dessutom vara tunn. Gatans egna affarer faller anda in - de ligger i
+ # 232571 ocksa, och samma-hus-regeln plockar upp dem dar.
+ "hornsberg":        ("Hornsbergs Strand", 232571),
 }
 
 # objekt -> (fin pool, grov pool)
+#
+# Utgangna objekt star kvar. Faller en bostad ur annonslistan behalls dess
+# underlag (Task.md), och da maste den fortfarande kunna slas upp har - den
+# ingar i backtestet och i kallforteckningen aven nar den inte langre ingar i
+# rangordningen.
 OBJEKT_POOL = {
- "folkungagatan118":       ("katarina_sofia", "sodermalm"),
- "katarinabangata33":      ("tullgarden", "sodermalm"),
- "bastugatan55":           ("mariatorget", "sodermalm"),
- "kvarngatan22":           ("mariatorget", "sodermalm"),
+ # -- aktiva, ur den sparade listan pa Booli
+ "sanktpaulsgatan18":      ("mariatorget", "sodermalm"),
+ "kvarnholmsvagen126":     ("kvarnholmen", "sicklaon"),
+ "hornsbergsstrand21":     ("hornsberg", "kungsholmen"),
+ "sandelsgatan23a":        ("nedre_gardet", "gardet"),
+ "ekhagsvagen12":          ("ekhagen", "norra_djurgarden"),
+ "eknasvagen8b":           ("stora_essingen", "essingeoarna"),
+ "lindvallsgatan2":        ("hornstull", "sodermalm"),
+ "dobelnsgatan87":         ("sibirien", "vasastan"),
+ "artillerigatan85":       ("nedre_gardet", "gardet"),
+ "riddargatan54":          ("nedre_ostermalm", "ostermalm"),
+ "ostgotagatan19":         ("katarina_mosebacke", "sodermalm"),
+ "karlbergsvagen78":       ("birkastan", "vasastan"),
+ "alstromergatan35":       ("ovre_kungsholmen", "kungsholmen"),
+ "bellmansgatan19":        ("mariatorget", "sodermalm"),
+ "fleminggatan70":         ("ovre_kungsholmen", "kungsholmen"),
+ "danderydsgatan28b":      ("larkstaden", "ostermalm"),
+ "disponentgatan6":        ("lilla_essingen", "essingeoarna"),
+ "atlasgatan20":           ("sabbatsberg", "vasastan"),
+ "pipersvag165":           ("sodra_bergshamra", "bergshamra"),
  "bellmansgatan15":        ("mariatorget", "sodermalm"),
+ "gotgatan69":             ("medborgarplatsen", "sodermalm"),
+ "tulegatan25":            ("tule", "vasastan"),
  "heleneborgsgatan38":     ("zinkensdamm", "sodermalm"),
+ "teknologgatan7c":        ("tule", "vasastan"),
+ "roslagsgatan37":         ("sibirien", "vasastan"),
+ "kvarngatan22":           ("mariatorget", "sodermalm"),
+ "valhallavagen172":       ("karlaplan", "ostermalm"),
+ "mjolnarvagen26":         ("kvarnholmen", "sicklaon"),
+ "katarinabangata33":      ("tullgarden", "sodermalm"),
+ # -- utgangna ur listan, underlaget behallet
+ "narkesgatan2":           ("tullgarden", "sodermalm"),
+ "folkungagatan118":       ("katarina_sofia", "sodermalm"),
+ "bastugatan55":           ("mariatorget", "sodermalm"),
  "atlasgatan11":           ("sabbatsberg", "vasastan"),
  "robertalmstromsgatan10": ("birkastan", "vasastan"),
  "frejgatan37":            ("sibirien", "vasastan"),
- "tulegatan25":            ("tule", "vasastan"),
  "johannesplan1":          ("city", "norrmalm"),
  "nybrogatan73a":          ("ovre_ostermalm", "ostermalm"),
  "torstenssonsgatan8":     ("nedre_ostermalm", "ostermalm"),
  "hantverkargatan81":      ("nedre_kungsholmen", "kungsholmen"),
- "disponentgatan6":        ("lilla_essingen", "essingeoarna"),
- "mjolnarvagen26":         ("kvarnholmen", "sicklaon"),
- "pipersvag165":           ("sodra_bergshamra", "bergshamra"),
 }
 
 # Generost sokband. Objekten ligger pa 54-112 m2 och 2-3 rok; bandet tacker alla

@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import pooler, salda, metod_tal
 import normalisera as N
-from data_objekt import OBJEKT
+from data_objekt import ALLA as OBJEKT_ALLA
 
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -233,6 +233,11 @@ OBJEKTSFAKTOR = {
                  "tomträtt, avgälden omförhandlas 2028"),
  "katarinabangata33": (-0.04,
                        "tomträtt, avgälden omförhandlas 2028"),
+ "hornsbergsstrand21": (-0.04,
+                        "tomträtt, avgälden räknas om 2030-01-01 – enligt den ekonomiska "
+                        "planen från 2 536 till ca 2 868 tkr per år. Samma procentsats som de "
+                        "två övriga tomträtterna: upplåtelseformen är densamma och beloppet "
+                        "ligger i samma storleksordning per kvadratmeter"),
 }
 
 
@@ -269,10 +274,17 @@ def las_pool(med_berikning=True):
 
 
 def _subjekt():
-    """Bostadernas egna uppgifter, kompletterade med Boolis dar de finns."""
-    fakta = salda.alla([o["slug"] for o in OBJEKT])
+    """Bostadernas egna uppgifter, kompletterade med Boolis dar de finns.
+
+    Over ALLA och inte bara de aktiva. Ett objekt som fallit ur annonslistan
+    behaller sitt underlag (Task.md), och modellen maste kunna vardera det:
+    backtestet i metod_tal provas mot de salda, och flertalet av dem ar numera
+    utgangna ur listan. Byggdes OBJ bara over de aktiva skulle provet krympa
+    varje gang listan andras, utan att nagot gick sonder.
+    """
+    fakta = salda.alla([o["slug"] for o in OBJEKT_ALLA])
     ut = {}
-    for o in OBJEKT:
+    for o in OBJEKT_ALLA:
         f = fakta.get(o["slug"]) or {}
         # Samma tolkning som for jamforelseobjekten. Maklarnas fritext ar rorig
         # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") och ska

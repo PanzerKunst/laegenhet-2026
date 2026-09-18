@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, salda, varde_lgh as V, regression_lgh as R
-from data_objekt import OBJEKT
+from data_objekt import ALLA as OBJEKT
 
 BER = os.path.join(booli.RAW, "berikning.json")
 

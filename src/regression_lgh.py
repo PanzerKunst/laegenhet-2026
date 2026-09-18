@@ -25,9 +25,25 @@ KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpri
 # Innerstadens fina pooler delar lutning.
 INNERSTAD = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              "sabbatsberg", "birkastan", "sibirien", "tule", "city",
-             "ovre_ostermalm", "nedre_ostermalm", "nedre_kungsholmen"]
-# Utanfor: annan prisniva, egen skattning.
-EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra"]
+             "ovre_ostermalm", "nedre_ostermalm", "nedre_kungsholmen",
+             # Tillkomna med den nya annonslistan. Samma bestand och prisniva
+             # som ovriga innerstaden, alltsa samma lutning.
+             "hornstull", "katarina_mosebacke", "medborgarplatsen",
+             "ovre_kungsholmen", "larkstaden", "karlaplan", "nedre_gardet",
+             # Tillkommen 2026-09-18 med Hornsbergs Strand 21. Hornsberg ligger
+             # innanfor tullarna och pa Kungsholmen, sa gruppen hade anda blivit
+             # innerstad via GRUPP nedan - men da utan att poolens egna 133 rader
+             # bidrog till skattningen. Att skriva in den har gor placeringen till
+             # ett beslut i stallet for ett bifang av vilken annan pool som rakar
+             # dela grov niva. Prisnivan ar lagre an ovriga innerstadens, och den
+             # skillnaden bars av poolens egen konstant, inte av lutningen.
+             "hornsberg"]
+# Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
+# liksom Lilla Essingen och Kvarnholmen utanfor tullarna i prisbildningen, och
+# att lana innerstadens lutning dit vore att pasta att en kvadratmeter ar lika
+# mycket vard dar.
+EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
+        "stora_essingen", "ekhagen"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GRUPP = {g: ("innerstad" if any(pooler.OBJEKT_POOL[s][0] in INNERSTAD

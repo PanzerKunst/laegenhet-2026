@@ -184,10 +184,19 @@ def utrustning():
     fatal motexempel ar inte lika val underbyggd som de andra tva.
     """
     def gor():
-        nycklar = list(R.INNERSTAD)
-        obs = [(k, r) for k, v in rader().items() if k in nycklar
+        obs = [(k, r) for k, v in rader().items() if k in R.INNERSTAD
                for r in v["rader"]
                if r.get("amenities") is not None and r.get("byggar") and r.get("boa")]
+        # Bara pooler som faktiskt bidrar med berikade rader far en egen konstant.
+        # En pool utan observationer ger en dummykolumn som ar noll rakt igenom,
+        # och da blir normalekvationerna singulara - regressionen dor med en
+        # division med noll i stallet for att saga vad som saknas. Det intraffar
+        # sa fort en ny fin pool laggs till innan berika.py har hunnit hamta dess
+        # jamforelseobjekt, alltsa varje gang annonslistan vaxer.
+        med_obs = {k for k, _ in obs}
+        nycklar = [k for k in R.INNERSTAD if k in med_obs]
+        if not nycklar:
+            raise SystemExit("Inga berikade jamforelseobjekt - kor berika.py forst.")
         e = epok()["tabell"]
 
         def niva(ar):
@@ -221,7 +230,8 @@ def utrustning():
         finns = {a: sum(1 for _, r in obs if a in (r["amenities"] or []))
                  for a in UTRUSTNING_NYCKLAR}
         return dict(koef=koef, n=len(obs), r2_utan=r2_utan, r2_med=r2_med,
-                    k_boa=b1[len(nycklar)], finns=finns,
+                    k_boa=b1[len(nycklar)], finns=finns, pooler=len(nycklar),
+                    utan_berikning=[k for k in R.INNERSTAD if k not in med_obs],
                     svagast=min(finns, key=lambda a: min(finns[a], len(obs) - finns[a])))
     return _minne("utrustning", gor)
 
@@ -244,9 +254,11 @@ def backtest():
     def gor():
         import varde_lgh as VL
         import salda
-        from data_objekt import OBJEKT
+        from data_objekt import ALLA
         pd = VL.las_pool()
-        sd = salda.alla([o["slug"] for o in OBJEKT])
+        # ALLA och inte OBJEKT: de salda objekten ar till storsta delen sadana
+        # som fallit ur annonslistan, och det ar just de som ar facit.
+        sd = salda.alla([o["slug"] for o in ALLA])
         per = {}
         for slug, f in sd.items():
             if not f["sald"]:
