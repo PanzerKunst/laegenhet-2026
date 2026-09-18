@@ -1,35 +1,43 @@
 # -*- coding: utf-8 -*-
 """Underlagskontroll fore bygget. Samma vakt som husanalysens vakt.py.
 
-Husuppdragets Task.md bar regeln uttryckligen - *"Om du lyckas inte lasa datat
-fran en eller mera lankar i listan, avsluta arbetet och meddela varfor"* - och
-det har uppdragets Task.md gor det inte. Vakten hor anda hemma har, och starkare
-an dar: hamtningen i det har projektet gar genom booli.hamta(), som cachar utan
-utgangstid. En fil som en gang ligger i raw/ hamtas aldrig om, oavsett hur gammal
-den blir, sa ingenting i koden kan i dag marka att underlaget slutat vara
-aktuellt. Task.md:41 sager samtidigt att ett tal som skattats en gang och sedan
-skrivits av "aldras utan att nagot gar sonder" - det ar samma iakttagelse, och
-den galler underlaget lika val som konstanterna.
+Vakten hor hemma har, och starkare an i husprojektet: hamtningen i det har
+projektet gar genom booli.hamta(), som cachar utan utgangstid. En fil som en gang
+ligger i raw/ hamtas aldrig om, oavsett hur gammal den blir, sa ingenting i koden
+kan i dag marka att underlaget slutat vara aktuellt. Task.md:41 sager samtidigt
+att ett tal som skattats en gang och sedan skrivits av "aldras utan att nagot gar
+sonder" - det ar samma iakttagelse, och den galler underlaget lika val som
+konstanterna.
 
 Tva allvarsgrader:
 
-    STOPP     bygget avbryts. En annonssida i listan gick inte att lasa, sidan
-              handlar om nagon annans bostad, tackningstabellen sager att ett
-              dokument saknas som ligger i docs/, ett foreningsdokument har
-              tillkommit utan att annu vara inlast i faktabasen, eller rapportens
-              objektsurval ar inte langre den sparade listans.
-    VARNING   bygget fortsatter men rapporten skriver ut det.
+    STOPP     bygget avbryts. Tackningstabellen sager att ett dokument saknas som
+              ligger i docs/, ett foreningsdokument har tillkommit utan att annu
+              vara inlast i faktabasen, eller rapportens objektsurval ar inte
+              langre den sparade listans.
+    VARNING   bygget fortsatter men rapporten skriver ut det. En annonssida i
+              listan gick inte att lasa eller handlar om nagon annans bostad,
+              sidorna ar hamtade for lange sedan, eller en bostad i listan ar sald
+              enligt sin egen sida.
 
-Att en tillkommen handling stoppar och inte bara varnar ar ett medvetet val. Den
-ar ju goda nyheter: underlaget har blivit battre. Men i en bostadsratt sitter de
-tunga posterna i foreningen, och arsredovisningen ar den handling som bar dem -
-soliditet, lanestock, ranteomsattning, underhallsplan. Ett last bokslut flyttar
-hela foreningsbedomningen fran maklarens sammanfattning till granskade tal, och
-det at ett bestamt hall: sammanfattningen ar skriven av den som ska salja. En
-rapport byggd dagen efter att arsredovisningen kom ar darfor inte bara aldre an
-katalogen, den ar sannolikt for optimistisk om just den forening dar den nyss
-slutade behova lita pa andrahandsuppgifter - och den trycker ett budtak rakt fram
-som vi redan vet vilar pa fel underlag.
+Att en olasbar annonssida varnar och inte stoppar ar ett medvetet val. Husprojektets
+Task.md bar forut regeln uttryckligen - arbetet skulle avslutas om en lank inte gick
+att lasa - och den regeln arvdes hit. Den ar borttagen nu, och det ar ratt: bygget
+trycker anda "Avvikelser mot kallan" i klartext, sa lasaren far veta exakt vilken
+bostad som star pa osakert underlag och kan vaga det sjalv. En enda trasig sida ska
+inte lasa hela rapporten for de ovriga, och en bostad vars sida inte svarar bar
+dessutom kvar allt annat underlag vi har om den.
+
+Att en tillkommen handling stoppar ar daremot inte sjalvklart. Den ar ju goda
+nyheter: underlaget har blivit battre. Men i en bostadsratt sitter de tunga posterna
+i foreningen, och arsredovisningen ar den handling som bar dem - soliditet,
+lanestock, ranteomsattning, underhallsplan. Ett last bokslut flyttar hela
+foreningsbedomningen fran maklarens sammanfattning till granskade tal, och det at ett
+bestamt hall: sammanfattningen ar skriven av den som ska salja. En rapport byggd
+dagen efter att arsredovisningen kom ar darfor inte bara aldre an katalogen, den ar
+sannolikt for optimistisk om just den forening dar den nyss slutade behova lita pa
+andrahandsuppgifter - och den trycker ett budtak rakt fram som vi redan vet vilar pa
+fel underlag.
 
 Skillnaden mot "kallan andrad" ar att den senare ar en enskild uppgift som kan ha
 rort sig at vilket hall som helst, ofta ett utgangspris eller en visningstid.
@@ -65,19 +73,41 @@ HAMTNING_STOPP_DAGAR = 14
 
 
 def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
-                dokavvik=None, listavvik=None, listvarning=None):
+                dokavvik=None, listavvik=None, listvarning=None, utfall_okant=None):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
 
     nydok ar {bostadens namn: "årsredovisning och stadgar"} for det som tillkommit
     i docs/ sedan forra korningen, dokavvik fardiga meningar fran
     dokument.motsagelser(), listavvik och listvarning de tva listorna fran
-    lista.avvikelser().
+    lista.avvikelser(), utfall_okant {namn: skal} for de utgangna vars annonssida
+    inte gar att knyta till adressen.
     """
     stopp, varning = [], []
-    stopp.extend(kallavvik)
+    # En olasbar eller felpekande annonssida varnar, den stoppar inte - se
+    # modulens inledning. Raderna gar anda vidare till rapporten, som trycker
+    # dem under "Avvikelser mot kallan".
+    varning.extend(kallavvik)
     stopp.extend(dokavvik or [])
     stopp.extend(listavvik or [])
     varning.extend(listvarning or [])
+
+    # En utgangen bostad vars sida pekar nagon annanstans varnar liksom en bostad
+    # i listan, men raden formuleras annorlunda, och skillnaden foljer av vad
+    # rapporten pastar om vad slags bostad.
+    #
+    # For en bostad i listan ar sidan den levande kallan till skede och pris, sa en
+    # sida om nagon annans bostad betyder att objektets siffror star pa osakert
+    # underlag - och det ar vad "Avvikelser mot kallan" sager om dem.
+    #
+    # En utgangen bostad trycks pa sitt bevarade underlag och behover sidan bara
+    # for att svara pa vad som hande sedan. Dar ar det inte siffrorna som ar
+    # osakra utan utfallet, och ett obesvarat "vad hande sedan" ar en uppgift
+    # rapporten kan redovisa rakt ut i stallet for att gissa.
+    for namn in sorted(utfall_okant or {}):
+        varning.append("%s har fallit ur listan och utfallet går inte att styrka: "
+                       "%s. Rapporten redovisar bostaden som utgången med okänt "
+                       "utfall och påstår ingen försäljning"
+                       % (namn, utfall_okant[namn]))
 
     for namn in sorted(nydok or {}):
         stopp.append("%s: %s har tillkommit i docs/ men är ännu inte införd i "
@@ -109,8 +139,8 @@ def rapportera(stopp, varning, forbiga):
               "skriver ut att det skedde trots vaktens invändning.")
         return False
     if stopp:
-        print("\nBygget avbryts: underlaget går inte att lita på för samtliga objekt "
-              "i listan.\nÅtgärda ovanstående, eller kör med --forbiga-vakt om "
+        print("\nBygget avbryts: rapporten skulle påstå något som underlaget "
+              "inte bär.\nÅtgärda ovanstående, eller kör med --forbiga-vakt om "
               "rapporten måste byggas ändå.")
         return True
     return False

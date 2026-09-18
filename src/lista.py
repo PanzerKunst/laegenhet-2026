@@ -90,6 +90,12 @@ def avvikelser(lst, alla, byggdatum):
     kommit tillbaka in i listan ar nagot annat an en vi aldrig sett, och de tva
     kraver olika atgarder.
 
+    Notera att fragan ar om objektet star som AKTIVT i faktabasen, inte om det
+    trycks i rapporten. Sedan de utgangna bostaderna behoell sin plats i
+    rangordningen ar de tva olika saker: en utgangen bostad trycks, men dess egen
+    text sager att den fallit ur listan, sa att den saknas dar ar vad rapporten
+    pastar och inte en motsagelse mot den.
+
     Lasdagen behover inte skickas in och kontrolleras: build_report laser den ur
     samma avskrift (LISTDATUM), sa den kan inte sta mot ett annat datum.
     """
@@ -119,9 +125,11 @@ def avvikelser(lst, alla, byggdatum):
 
     for o in alla:
         if o.get("aktiv", True) and o["slug"] not in i_listan:
-            stopp.append("%s ingår i rapporten men står inte längre i den sparade "
-                         "listan — sätt aktiv=False och ur_listan=<datum>, så "
-                         "behålls underlaget utan att bostaden trycks" % o["namn"])
+            stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
+                         "sparade listan — sätt aktiv=False och ur_listan=<datum>. "
+                         "Bostaden behåller sin plats i rangordningen och trycks "
+                         "nedtonad; det som ändras är att den inte längre räknas som "
+                         "något ni kan buda på" % o["namn"])
 
     alder = (byggdatum - datum(lst)).days
     if alder >= LAST_VARNING_DAGAR:

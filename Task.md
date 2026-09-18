@@ -61,7 +61,7 @@ Mer kontext:
 
 Skriv analysen på svenska i PDF dokument `Analys Lägenheter.pdf`. ReportLab libbet finns. Fastigheterna bör listas enligt deras slutliga rangordning.. Inkludera 3 bilder för varje fastighet, hämtat från byråns annonssida. Claude-in-chrome tillägget finns.
 
-Om uppgiften kördes redan (PDF dokumenten existerar), ska analysen inte köras om för fastigheter som har ingen ändring i datat - använd befintlig data istället. De fastigheter som togs bort från listan bör inte längre inkluderas i rapporten, men deras underliggande data bör behållas. Rapportavsnitt som involverar flera fastigheter (t.ex. jämförelser) bör genereras på nytt.
+Om uppgiften kördes redan (PDF dokumenten existerar), ska analysen inte köras om för fastigheter som har ingen ändring i datat - använd befintlig data istället. De fastigheter som togs bort från listan behåller sin plats i rangordningen och redovisas med ett kortare avsnitt — bilder, fakta, prisbedömning och vad som hände — men nedtonade och utan budtak. Syftet är att se vad de kvarvarande hade behövt mäta sig mot; en bostad som gick till någon annan är det enda facit vi har på prisnivån. Deras underliggande data bevaras oavsett. Avsnitt som handlar om vad vi ska göra — jämförelser, föreningsekonomi, budstrategi och rekommendation — omfattar bara de bostäder som fortfarande går att köpa. En såld bostads egen affär rensas ur jämförelseunderlaget när dess pris skattas, annars får modellen se facit innan den gissar. Rapportavsnitt som involverar flera fastigheter (t.ex. jämförelser) bör genereras på nytt.
 
 
 # Annonser

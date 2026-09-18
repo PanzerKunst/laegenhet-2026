@@ -263,14 +263,13 @@ def backtest():
         for slug, f in sd.items():
             if not f["sald"]:
                 continue
-            o = VL.OBJ[slug]
-            stam = o["namn"].split(",")[0].lower()[:12]
-            ren = {k: dict(v, rader=[r for r in v["rader"]
-                                     if not (r["adress"].lower().startswith(stam)
-                                             and abs(r["pris"] - f["slutpris"]) < 1000)])
-                   for k, v in pd.items()}
-            med = VL.varde(slug, ren)[2]
-            per[slug] = dict(median=med, slutpris=f["slutpris"],
+            # Filtreringen ligger i varde_lgh.utan_egen(): rapporten behover
+            # numera samma sak nar en sald bostad ska trycka en prisbedomning i
+            # rangordningen, och tva kopior hade forr eller senare gett tva olika
+            # tal for samma bostad utan att nagot gick sonder.
+            ren = VL.utan_egen(slug, f["slutpris"], pd)
+            lo, med, hi = VL.varde(slug, ren)[1:4]
+            per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100)
         fel = [abs(v["fel"]) for v in per.values()]
         return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None,

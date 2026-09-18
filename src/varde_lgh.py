@@ -273,6 +273,33 @@ def las_pool(med_berikning=True):
     return pd
 
 
+def utan_egen(slug, slutpris, pooldata):
+    """Poolen med bostadens egen affar borttagen.
+
+    En bostad som salts hamnar forr eller senare i slutprisunderlaget for sitt
+    eget kvarter, och da varderar modellen den delvis mot sig sjalv. Det ar
+    harmlost sa lange den inte trycks: prisbilden anvands da bara som
+    jamforelsetal for de ovriga. Men i samma stund som den salda bostaden star
+    kvar i rangordningen med en egen prisbedomning blir det ett cirkelresonemang -
+    modellen far se facit innan den gissar - och det ar just den bedomningen
+    lasaren anvander for att bedoma hur de kvarvarande star sig.
+
+    Matchningen gar pa adressens forsta tolv tecken plus priset pa tusenlappen
+    nar. Enbart adress hade tagit med grannens affar i samma hus, vilket ar en
+    riktig jamforelse och ska vara kvar; enbart pris hade tagit bort en obeslaktad
+    bostad som rakade ga for samma summa.
+
+    Funktionen bodde forut i metod_tal.backtest(). Den flyttades hit nar rapporten
+    borjade behova samma filtrering: tva kopior hade forr eller senare gett tva
+    olika tal for samma bostad, och skillnaden hade varit osynlig.
+    """
+    stam = OBJ[slug]["namn"].split(",")[0].lower()[:12]
+    return {k: dict(v, rader=[r for r in v["rader"]
+                              if not (r["adress"].lower().startswith(stam)
+                                      and abs(r["pris"] - slutpris) < 1000)])
+            for k, v in pooldata.items()}
+
+
 def _subjekt():
     """Bostadernas egna uppgifter, kompletterade med Boolis dar de finns.
 

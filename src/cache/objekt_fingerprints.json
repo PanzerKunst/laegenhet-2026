@@ -2,6 +2,10 @@
  "folkungagatan118": {
   "fp_underlag": "8997ea9b2da4f0ee10319155e4c64444909695c51b19cd59728bd72bdb99ed0b",
   "fp_kalla": "f9ee0c8e353e6a4afa9e42accb7c0fd0de79605e42645fe5b7a74580d944060c",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration"
+  ],
   "analyserad": "2026-09-01"
  },
  "mjolnarvagen26": {
@@ -15,11 +19,16 @@
  "atlasgatan11": {
   "fp_underlag": "1dd5b8f800692993c404de3840707008ed64c5ef82b96feac980e6e814b31a3c",
   "fp_kalla": "81b4661aeef78141ff98e122b11e0a418b5dd9319547546cdf8e7e71d5cdc10b",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration"
+  ],
   "analyserad": "2026-09-01"
  },
  "robertalmstromsgatan10": {
   "fp_underlag": "2d883c22d585bf4c74ce880adf6674ade7970879c0280b63eba40f85adcad434",
   "fp_kalla": "104493bb0ef1a2209a4980ad3676a6d67c9f4269e2585fd072cf0957973dfd40",
+  "dokument": [],
   "analyserad": "2026-09-01"
  },
  "katarinabangata33": {
@@ -31,11 +40,19 @@
  "johannesplan1": {
   "fp_underlag": "39f8d07d87a5cb696197ac091201183c5c5190b0bcd1fb3ef63ff59beb425e0f",
   "fp_kalla": "73db8f5363b71e56aba21ef185a5e9997937b8494d7fad2f4bf51a2715db75f7",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration"
+  ],
   "analyserad": "2026-09-01"
  },
  "bastugatan55": {
   "fp_underlag": "1e41aefecc8d118fff7a97298585f1d1f5094ff9629ddd1d7f0d4de81a07ec4f",
   "fp_kalla": "af7825607fe12c23156af0e8ffbefc29f7c8ddacbc0eb8c8a1028b3cc6bfafe9",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration"
+  ],
   "analyserad": "2026-09-01"
  },
  "kvarngatan22": {
@@ -51,11 +68,17 @@
  "frejgatan37": {
   "fp_underlag": "cb234f5d168f461ff70cf70f049b5176b3be80853013597c3b11a67f1d765a9b",
   "fp_kalla": "ba2da71c03f7b6e34018ee03419b396e161c9629871ad8ea6a6ebadf7b4709df",
+  "dokument": [],
   "analyserad": "2026-09-01"
  },
  "nybrogatan73a": {
   "fp_underlag": "48e584fc3cf6e2ec7732a11d6842ddb821d3cafd3f247f8b7c2317a58622372f",
   "fp_kalla": "9e39dfd435f3a6f1a7e62445d3cc80adfed10f67fcd75ae7af52013dadbfa8d6",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
   "analyserad": "2026-09-02"
  },
  "heleneborgsgatan38": {
@@ -93,11 +116,21 @@
  "hantverkargatan81": {
   "fp_underlag": "99edf796d8aca4b67c56dbb74389e7c2942f9c68c2fdb78a98cf53acc48faa70",
   "fp_kalla": "8d523f3b906a5af5b1a6d50cbbc91c25efb14cd35da43570698df932d16c7045",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
   "analyserad": "2026-09-05"
  },
  "torstenssonsgatan8": {
   "fp_underlag": "1e600477bf3a895b01e9f4c138b6f726ceb1da4e1c490b058c56f0b1f3ef5725",
   "fp_kalla": "ec0f7962d0b8fe167844804711c07478b851f3276f160b0ccf93f98a341bb0d1",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
   "analyserad": "2026-09-05"
  },
  "pipersvag165": {
@@ -239,6 +272,7 @@
  "narkesgatan2": {
   "fp_underlag": "84293b30fbf3a9a5c8da3ee1b0cdb43262228977871034a425893a05b046894e",
   "fp_kalla": "b3f341493a920c57faeca76ec384bc3720a7100fd0f9c0ce98457378571d42e0",
+  "dokument": [],
   "analyserad": "2026-09-17"
  },
  "atlasgatan20": {
