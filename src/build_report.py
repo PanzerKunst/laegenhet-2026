@@ -146,6 +146,8 @@ def bullets(items, style="li", color=None):
 import varde_lgh as VL  # noqa: E402
 import salda  # noqa: E402
 import vakt  # noqa: E402
+import lista  # noqa: E402
+from data_objekt import ALLA as ALLA_OBJ  # noqa: E402
 import cachefil  # noqa: E402
 import dokument  # noqa: E402
 
@@ -576,6 +578,15 @@ DOKAVVIK = dokument.motsagelser(_DOK, DOKUMENTLAGE,
 # vakten ska kora innan nagot annat hinner anvanda underlaget.
 _NAMN_AV = {o["slug"]: o["namn"] for o in OBJ}
 _HAMTDATUM = datetime.date(*[int(x) for x in _ANNONSDATUM.split("-")])
+
+# Sjalva objektslistan. Den bor pa Booli och inte i repot, sa den kan ha rort sig
+# utan att en enda fil har andrats - se lista.py. Avskriften lases har uppe darfor
+# att bade vakten och LISTDATUM behover den, och ALLA och inte OBJEKT skickas in:
+# en bostad som kommit tillbaka in i listan ar nagot annat an en vi aldrig sett.
+LISTA = lista.las()
+LISTA_STOPP, LISTA_VARNING = lista.avvikelser(
+    LISTA, ALLA_OBJ, datetime.date.today())
+
 FORBIGA_VAKT = "--forbiga-vakt" in sys.argv
 VAKT_STOPP, VAKT_VARNING = vakt.kontrollera(
     KALLAVVIK, _HAMTDATUM, datetime.date.today(),
@@ -586,7 +597,7 @@ VAKT_STOPP, VAKT_VARNING = vakt.kontrollera(
     # inte en sparr utan ett falsklarm.
     nydok={_NAMN_AV[s_]: dokument.lista(NYA_DOK[s_])
            for s_ in NYA_DOK if STATUS[s_] == "nya dokument"},
-    dokavvik=DOKAVVIK)
+    dokavvik=DOKAVVIK, listavvik=LISTA_STOPP, listvarning=LISTA_VARNING)
 if vakt.rapportera(VAKT_STOPP, VAKT_VARNING, FORBIGA_VAKT):
     sys.exit(1)
 VAKT_FORBIGANGEN = bool(VAKT_STOPP) and FORBIGA_VAKT
@@ -1296,19 +1307,30 @@ RANK_OBJ = [BY_SLUG[s_] for s_ in RANK]
 # att inga i rapporten.
 from data_objekt import UTGANGNA as UTGANGNA_OBJ  # noqa: E402
 
-# Datumet da den sparade listan pa Booli lastes senast. Det ar den enda
-# handskrivna datumuppgiften i rapporten och det ar med avsikt: koden kan se att
-# ett objekt bar tillkom=<datum>, men inte vilken av flera listlasningar som ar
-# den aktuella. Allt annat som handlar om listans rorelse raknas ur faltet.
+# Datumet da den sparade listan pa Booli lastes senast. Det stod forut skrivet for
+# hand har, med motiveringen att koden kunde se att ett objekt bar tillkom=<datum>
+# men inte vilken av flera listlasningar som var den aktuella. Den luckan ar
+# stangd: lista.json ar en daterad avskrift av just den lasning rapporten vilar pa.
+# Ett handskrivet datum hade dessutom kunnat sta kvar nar listan lastes om, och da
+# hade rapporten beskrivit en annan lasning an den vakten kontrollerat.
 #
 # ANTAL_NYA raknar bara den SENASTE omgangen. Tidigare summerades faltet tillkom
 # rakt av, vilket var ratt sa lange det bara funnits en listuppdatering - men vid
 # den andra hade rapporten pastatt att tjugofem av tjugonio objekt var nya, och
 # meningen "listan ar kraftigt omsatt sedan den forra versionen" hade blivit
 # falsk precis nar den slutade vara det.
-LISTDATUM = "2026-09-18"
-LISTDATUM_TEXT = "18 september 2026"
-FORRA_LISTDATUM_TEXT = "17 september 2026"
+#
+# FORRA_LISTDATUM harleds ur faktabasen av samma skal: den forra lasningen ar den
+# senaste dag da nagot tillkom eller foll ur listan fore den har. Star ingen sadan
+# dag i materialet anvands den tidigaste som finns - formuleringen "sedan den
+# förra versionen den ..." ska inte kunna peka pa ingenting.
+LISTDATUM = LISTA["last"]
+LISTDATUM_TEXT = _datum_text(LISTDATUM)[len("den "):]
+_LISTDAGAR = sorted({d for o in OBJ + UTGANGNA_OBJ
+                     for d in (o.get("tillkom"), o.get("ur_listan")) if d})
+_FORE = [d for d in _LISTDAGAR if d < LISTDATUM]
+FORRA_LISTDATUM_TEXT = _datum_text(
+    _FORE[-1] if _FORE else (_LISTDAGAR[0] if _LISTDAGAR else LISTDATUM))[len("den "):]
 ANTAL_NYA = sum(1 for o in OBJ if o.get("tillkom") == LISTDATUM)
 NYA_OBJ = [o for o in OBJ if o.get("tillkom") == LISTDATUM]
 UTGANGNA_NU = [o for o in UTGANGNA_OBJ if o.get("ur_listan") == LISTDATUM]

@@ -15,8 +15,9 @@ Tva allvarsgrader:
 
     STOPP     bygget avbryts. En annonssida i listan gick inte att lasa, sidan
               handlar om nagon annans bostad, tackningstabellen sager att ett
-              dokument saknas som ligger i docs/, eller ett foreningsdokument har
-              tillkommit utan att annu vara inlast i faktabasen.
+              dokument saknas som ligger i docs/, ett foreningsdokument har
+              tillkommit utan att annu vara inlast i faktabasen, eller rapportens
+              objektsurval ar inte langre den sparade listans.
     VARNING   bygget fortsatter men rapporten skriver ut det.
 
 Att en tillkommen handling stoppar och inte bara varnar ar ett medvetet val. Den
@@ -33,6 +34,14 @@ som vi redan vet vilar pa fel underlag.
 Skillnaden mot "kallan andrad" ar att den senare ar en enskild uppgift som kan ha
 rort sig at vilket hall som helst, ofta ett utgangspris eller en visningstid.
 Handlingen ar ett helt underlag som byter karaktar.
+
+Att objektsurvalet glidit ifran den sparade listan pa Booli (lista.py) stoppar av
+ett narbeslaktat skal. Uppdraget ar definierat av listan, sa en bostad som star
+dar utan att ha analyserats ar inte en lucka i underlaget utan en lucka i
+uppdraget, och en bostad som analyserats efter att ni tagit bort den ar arbete ni
+bett om att slippa. Skillnaden mot en trasig annonssida ar att inget
+felmeddelande uppstar av sig sjalvt har: listan ligger utanfor repot och ror sig
+utan att en enda fil andras.
 
 Stoppet gar att lyfta pa tva satt, och de betyder olika saker. Att lasa dokumentet
 och fora in det i data_objekt.py andrar avskriften och gor objektet "uppdaterad" -
@@ -56,16 +65,19 @@ HAMTNING_STOPP_DAGAR = 14
 
 
 def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
-                dokavvik=None):
+                dokavvik=None, listavvik=None, listvarning=None):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
 
     nydok ar {bostadens namn: "årsredovisning och stadgar"} for det som tillkommit
     i docs/ sedan forra korningen, dokavvik fardiga meningar fran
-    dokument.motsagelser().
+    dokument.motsagelser(), listavvik och listvarning de tva listorna fran
+    lista.avvikelser().
     """
     stopp, varning = [], []
     stopp.extend(kallavvik)
     stopp.extend(dokavvik or [])
+    stopp.extend(listavvik or [])
+    varning.extend(listvarning or [])
 
     for namn in sorted(nydok or {}):
         stopp.append("%s: %s har tillkommit i docs/ men är ännu inte införd i "
