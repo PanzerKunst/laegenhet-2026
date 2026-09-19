@@ -16,6 +16,7 @@ Kors direkt:  python regression_lgh.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common.regression import ols, r2
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pooler
@@ -63,23 +64,6 @@ GRUPP = {g: ("innerstad" if any(pooler.OBJEKT_POOL[s][0] in INNERSTAD
          for g in pooler.GROV}
 
 
-def ols(X, y):
-    n, k = len(y), len(X[0])
-    XtX = [[sum(X[i][a] * X[i][b] for i in range(n)) for b in range(k)] for a in range(k)]
-    Xty = [sum(X[i][a] * y[i] for i in range(n)) for a in range(k)]
-    M = [row[:] + [Xty[i]] for i, row in enumerate(XtX)]
-    for c in range(k):
-        p = max(range(c, k), key=lambda r: abs(M[r][c]))
-        M[c], M[p] = M[p], M[c]
-        for r in range(k):
-            if r == c:
-                continue
-            f = M[r][c] / M[c][c]
-            for j in range(c, k + 1):
-                M[r][j] -= f * M[c][j]
-    return [M[i][k] / M[i][i] for i in range(k)]
-
-
 def regression(pooler_nycklar, pooldata=None):
     """Gemensam lutning, en konstant per pool."""
     pd = pooldata if pooldata is not None else json.load(open(KALLA, encoding="utf-8"))
@@ -94,13 +78,9 @@ def regression(pooler_nycklar, pooldata=None):
     if len(y) < len(nycklar) + 2:
         return None
     b = ols(X, y)
-    yhat = [sum(X[i][j] * b[j] for j in range(len(b))) for i in range(len(y))]
-    ybar = sum(y) / len(y)
-    ss_res = sum((y[i] - yhat[i]) ** 2 for i in range(len(y)))
-    ss_tot = sum((v - ybar) ** 2 for v in y)
     return dict(n=len(y), pooler=len(nycklar), k_boa=b[-1],
                 konst={k: b[i] for i, k in enumerate(nycklar)},
-                r2=1 - ss_res / ss_tot if ss_tot else 0.0)
+                r2=r2(X, y, b))
 
 
 _cache = {}

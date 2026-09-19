@@ -83,6 +83,16 @@ def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
     inte gar att knyta till adressen.
     """
     stopp, varning = [], []
+
+    # Har src/common drivit isar mellan de tva repona? Fragan stalls har och inte
+    # i bygget darfor att den ar av samma slag som den om den sparade listan:
+    # bada kallorna ligger utanfor det den har korningen kan se, och bada ror sig
+    # utan att en enda fil i det har repot andras. Ett stopp och inte en varning,
+    # eftersom delad kod som skiljer sig betyder att en av de tva rapporterna ar
+    # byggd pa nagot ingen granskat pa den sidan.
+    from common import mirror
+    stopp.extend(mirror.check())
+
     # En olasbar eller felpekande annonssida varnar, den stoppar inte - se
     # modulens inledning. Raderna gar anda vidare till rapporten, som trycker
     # dem under "Avvikelser mot kallan".

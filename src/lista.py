@@ -46,6 +46,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from common.text import booli_id
 
 # Adressen till den delade listan. Den ags av den har modulen darfor att den ar
 # hamtningens adress och inte en uppgift om nagon bostad.
@@ -70,12 +71,6 @@ def datum(lst):
     """Lasdagen som date."""
     import datetime
     return datetime.date.fromisoformat(lst["last"])
-
-
-def booli_id(url):
-    """Sista taljen i en Booli-adress. '.../annons/6259941' -> 6259941."""
-    m = re.search(r"(\d+)\s*$", (url or "").rstrip("/"))
-    return int(m.group(1)) if m else None
 
 
 def per_id(objekt):

@@ -17,6 +17,7 @@ Kors direkt:  python varde_lgh.py [slug]
 """
 import os, sys, json, re, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common.numbers import percentiles
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pooler, salda, metod_tal
@@ -419,17 +420,6 @@ def kapa(urval, o, cap=None):
                   key=lambda r: (abs(r["boa"] - o["boa"]), manader(r["datum"])))[:cap]
 
 
-def _pct(v):
-    q = sorted(v)
-
-    def p(x):
-        i = (len(q) - 1) * x
-        lo = int(i)
-        hi = min(lo + 1, len(q) - 1)
-        return q[lo] * (1 - (i - lo)) + q[hi] * (i - lo)
-    return p(0.25), p(0.50), p(0.75)
-
-
 def justera(r, o, k_boa):
     """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
@@ -471,7 +461,7 @@ def varde(slug, pooldata=None, k_boa=None):
 
     # Salda i samma hus, aven de som faller utanfor storleksbandet.
     hus = [justera(r, o, k_boa) for r in samma_hus(o, rader)]
-    hus_med = _pct([h["just"] for h in hus])[1] if hus else None
+    hus_med = percentiles([h["just"] for h in hus])[1] if hus else None
 
     # Vikta bara nar det finns tillrackligt manga - se SAMMA_HUS_MIN.
     just = [r["just"] for r in rows]
@@ -482,10 +472,10 @@ def varde(slug, pooldata=None, k_boa=None):
                 if (r["adress"], r["datum"], r["pris"]) not in i_urval]
         just += [h["just"] for h in hus] * SAMMA_HUS_VIKT
     if len(just) >= MIN_JMF:
-        lo, med, hi = _pct(just)
+        lo, med, hi = percentiles(just)
         fallback = False
     else:
-        med = _pct(just)[1] if just else 0.0
+        med = percentiles(just)[1] if just else 0.0
         lo, hi = med * (1 - TUNT_SPANN), med * (1 + TUNT_SPANN)
         fallback = True
     meta = dict(fonster=fonster, band=band, n=len(rows), fallback=fallback,

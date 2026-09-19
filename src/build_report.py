@@ -14,6 +14,8 @@ import os, sys, json, hashlib, datetime, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+from common.fingerprint import sha
+from common.text import normalise
 
 from data_objekt import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
 
@@ -476,32 +478,9 @@ def fyll(text, o):
                                                        num(round(o["pris_hog"] / golv, -2)))))
 
 
-def _sha(d):
-    return hashlib.sha256(
-        json.dumps(d, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
-    ).hexdigest()
-
-
-# Tva fingerprints per objekt, som i husanalysens cache.py. Den ena over var egen
-# avskrift i data_objekt.py, den andra over vad annonssidan sjalv sager.
-#
-# Skalet ar ett fel den har rapporten redan bar: sju av sjutton objekt hade
-# salts - Folkungagatan 118 for 9,58 Mkr, Johannesplan 1 for 13,82 Mkr - och
-# avsnittet "Salda sedan underlaget samlades in" listade dem med slutpris, medan
-# metodrutan i samma dokument rapporterade dem "oforandrad". Bada pastaendena var
-# formellt sanna: avskriften hade inte andrats. Men en summa enbart over
-# avskriften jamfor tva versioner av samma sida av muren och kan aldrig upptacka
-# att kallan rort sig. Det ar precis den sorts motsagelse vakten ovan sager inte
-# far vara mojlig att gora.
-#
-# Bada summorna fragar om underlaget rort sig, ingen av dem om metoden gjort det.
-# Har funnits en tredje, fp_metod, over uppgiften och den raknande koden. Den togs
-# bort: den flaggade samtliga objekt vid varje korning fran den dag den infordes
-# och kvitterades aldrig en enda gang, och en flagga som star pa jamt sager inte
-# mer an ingen flagga alls.
 def fp_underlag(o):
     """Var egen avskrift. Analysen ingar inte - den ska inte trigga sig sjalv."""
-    return _sha({k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift",
+    return sha({k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift",
                                    "drift", "vaning", "byggar", "energi", "forening",
                                    "orgnr", "mark")})
 
@@ -518,12 +497,10 @@ def fp_kalla(f):
                                "publicerad", "avgift", "drift", "byggar", "boarea",
                                "biarea", "rum", "vaning")}
     d["amenities"] = sorted(f.get("amenities") or [])
-    return _sha(d)
+    return sha(d)
 
 
-def _norm(s):
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
-    return "".join(c for c in s if c.isalnum())
+_norm = normalise
 
 
 def identitet(o, f):
