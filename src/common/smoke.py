@@ -27,6 +27,7 @@ exclusion list below is the fix.
     python common/smoke.py          run everything
     python common/smoke.py -v       show each check as it passes
 """
+import io
 import os
 import sys
 import glob
@@ -125,6 +126,55 @@ def checks():
     return out
 
 
+def unresolved(path):
+    """Global names a module loads but nothing ever binds. A list of strings.
+
+    This is the half of the job importing cannot do. Modules that touch the
+    network are excluded from import -- importing one runs it -- so a helper
+    deleted out from under its only caller in handlingar.py or uppdatera.py
+    would go unnoticed until someone next ran the fetch by hand, which may be
+    weeks. Exactly that happened twice, to kallor._bas and to
+    handlingar._jamforbar, both lost to the same careless edit.
+
+    Names bound ANYWHERE in the module count as bound, in any scope. That
+    deliberately under-reports -- it will not notice a name that is only bound
+    inside some other function -- in exchange for no false positives at all,
+    which is the property that decides whether a check like this gets kept or
+    switched off. It catches the case it was written for: the definition is
+    gone and the call site is still there.
+    """
+    import ast
+    import builtins
+
+    tree = ast.parse(io.open(path, encoding="utf-8").read(), path)
+    bound, loaded = set(dir(builtins)), set()
+    bound.update(("__name__", "__file__", "__doc__", "__spec__", "__package__"))
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            bound.add(node.name)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            if not isinstance(node, ast.Lambda):
+                bound.add(node.name)
+            for a in node.args.args + node.args.kwonlyargs + node.args.posonlyargs:
+                bound.add(a.arg)
+            if node.args.vararg:
+                bound.add(node.args.vararg.arg)
+            if node.args.kwarg:
+                bound.add(node.args.kwarg.arg)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for a in node.names:
+                bound.add((a.asname or a.name).split(".")[0])
+        elif isinstance(node, ast.Name):
+            (bound if isinstance(node.ctx, (ast.Store, ast.Del)) else loaded).add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            bound.update(node.names)
+
+    return sorted(loaded - bound)
+
+
 def run(verbose=False):
     sys.path.insert(0, HERE)
     failures = []
@@ -145,14 +195,35 @@ def run(verbose=False):
         except Exception:
             failures.append((label, traceback.format_exc()))
 
+    # The modules that were too dangerous to import still get read -- and so
+    # does common/ itself, including this file. A checker exempt from its own
+    # rule is a checker nobody trusts.
+    static = [(n, os.path.join(HERE, n + ".py")) for n in sorted(FETCHES | BUILDS)]
+    static += [(os.path.join("common", os.path.basename(p)), p)
+               for p in sorted(glob.glob(os.path.join(HERE, "common", "*.py")))]
+    for name, path in static:
+        if not os.path.exists(path):
+            continue
+        try:
+            missing = unresolved(path)
+        except SyntaxError:
+            failures.append(("parse %s" % name, traceback.format_exc()))
+            continue
+        if missing:
+            failures.append(("undefined in %s" % name,
+                             '    loads names nothing binds: %s\n'
+                             % ", ".join(missing)))
+        elif verbose:
+            print("  names   %s" % name)
+
     if failures:
         for label, tb in failures:
             print("\nFAIL  %s\n%s" % (label, tb))
         print("%d of %d checks failed." % (len(failures), len(modules()) + len(checks())))
         return 1
 
-    print("  %d modules imported, %d entry points run, all clean."
-          % (len(modules()), len(checks())))
+    print("  %d modules imported, %d entry points run, %d read statically, all clean."
+          % (len(modules()), len(checks()), len(static)))
     return 0
 
 

@@ -37,13 +37,28 @@ from urllib.parse import urljoin
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common.text import normalise, decode_html, document_type, canonical_url
+from common import sources
+
+
+def _handskriven(post):
+    """Likhet och inte prefix: posterna har bar bara "hand". hus-2026 provar
+    prefix - dess poster kan bara med sig varifran handen tog adressen - och
+    det ar darfor testet skickas in i stallet for att delas."""
+    return post.get("kalla") == "hand"
+
+
+# Meningen bor har och inte i common/: den nar lasaren.
+KROCK = ("samma adress som %s — källan skiljer dem inte åt, välj för hand")
+
 
 DOCS = os.path.join(HERE, "docs")
 RAW = os.path.join(HERE, "raw")
 MANIFEST = os.path.join(DOCS, "kallor.json")
 
-_A = re.compile(r'<a\b[^>]*href="([^"]+?\.pdf[^"]*)"[^>]*>(.*?)</a>', re.I | re.S)
-_TAG = re.compile(r'<[^>]+>')
+# Regexen bor i common/sources.py; namnen star kvar eftersom
+# handlingar.py nar dem genom den har modulen.
+_A = sources.LINK
+_TAG = sources.TAG
 
 # Dokumenttyp <-> de ord kallan sjalv anvander i sin lanktext. Nyckeln ar det ord
 # vi sjalva satter i filnamnet, sa samma tabell tolkar bada hallen.
@@ -108,44 +123,14 @@ def _bas(html, slug):
 def skorda(slugar):
     """{(slug, typ): [url, ...]} ur sparade maklarsidor.
 
-    Adresserna gors absoluta mot sidans egen. Halften av byraerna skriver sina
-    dokumentlankar relativt - Bjurfors lagger dem under
-    /contentassets/<nyckel>/stadgar.pdf - och en relativ adress i manifestet ar
-    samre an ingen alls: den ser ut som tackning men gar varken att folja eller att
-    kontrollera, och manifestet finns till just for att en arsredovisning for fel
-    ar eller fel forening ser likadan ut i filsystemet som en riktig. Saknar sidan
-    bade url_byra och kanontagg lamnas de relativa lankarna darfor darhan, och
-    dokumentet redovisas som en lucka.
+    Adresserna gors absoluta mot sidans egen - se common/sources.py for varfor
+    en relativ adress i manifestet ar samre an ingen alls.
     """
-    ut = {}
-    for p in sorted(glob.glob(os.path.join(RAW, "*.html"))):
-        obj = _objekt_av(os.path.basename(p), slugar)
-        if not obj:
-            continue
-        html = _las(p)
-        bas = _bas(html, obj)
-        for href, txt in _A.findall(html):
-            t = typ_av(" ".join(_TAG.sub(" ", txt).split()))
-            if not t:
-                continue
-            if not href.lower().startswith(("http://", "https://")):
-                if not bas:
-                    continue
-                href = urljoin(bas, href)
-            rad = ut.setdefault((obj, t), {"urler": [], "sida": os.path.basename(p)})
-            if href not in rad["urler"]:
-                rad["urler"].append(href)
-    return ut
+    return sources.harvest(RAW, slugar, _objekt_av, typ_av, _las, _bas)
 
 
 def las_manifest():
-    if os.path.exists(MANIFEST):
-        try:
-            with open(MANIFEST, encoding="utf-8") as f:
-                return json.load(f)
-        except (ValueError, OSError):
-            return {}
-    return {}
+    return sources.read_manifest(MANIFEST)
 
 
 def bygg():
@@ -185,41 +170,21 @@ def bygg():
                     len(rad["urler"]), rad["sida"])
         ut[fil] = post
 
-    # En adress far inte goras anspark pa av tva filer. Att ge tva olika
-    # dokument samma adress vore att pasta att de ar samma dokument, vilket vi
-    # inte vet. Da lyfts adressen bort fran bada och luckan far synas.
-    krock = {}
-    for fil, post in ut.items():
-        if post["url"] and post.get("kalla") != "hand":
-            krock.setdefault(post["url"], []).append(fil)
-    for url, filer in krock.items():
-        if len(filer) > 1:
-            for fil in filer:
-                ut[fil]["url"] = None
-                ut[fil]["kalla"] = ("samma adress som %s — källan skiljer dem inte åt, "
-                                    "välj för hand"
-                                    % ", ".join(f for f in filer if f != fil))
+    # Att ge tva olika dokument samma adress vore att pasta att de ar samma
+    # dokument, vilket vi inte vet - se common/sources.py.
+    sources.resolve_collisions(ut, _handskriven, KROCK)
 
     luckor = [f for f in sorted(ut) if not ut[f]["url"]]
     return ut, luckor
 
 
 def skriv(m):
-    with open(MANIFEST, "w", encoding="utf-8") as f:
-        json.dump(m, f, ensure_ascii=False, indent=1, sort_keys=True)
+    sources.write_manifest(MANIFEST, m)
 
 
 def satt(fil, url):
     """Skriver in en adress for hand. Returnerar False om filen inte finns."""
-    if not os.path.exists(os.path.join(DOCS, fil)):
-        return False
-    m = las_manifest() or bygg()[0]
-    post = m.get(fil, {})
-    post["url"] = url
-    post["kalla"] = "hand"
-    m[fil] = post
-    skriv(m)
-    return True
+    return sources.set_by_hand(DOCS, MANIFEST, fil, url, lambda: bygg()[0])
 
 
 if __name__ == "__main__":
