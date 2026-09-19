@@ -139,44 +139,80 @@ def checks():
     # Both spellings, because the two repositories are mid-rename. has()
     # returns None for anything absent, so listing a name that does not exist
     # here costs nothing.
-    def first(names, *attrs):
+    def first(names):
         for n in names:
-            m = has(n, *attrs)
+            m = has(n)
             if m:
                 return n, m
         return None, None
 
-    src_name, sources = first(("source_manifest", "kallor"), "bygg", "skorda", "_slugar")
+    def attr(m, *names):
+        """The first of `names` this module actually has, or None.
+
+        The two repositories are renamed one at a time, so both spellings are
+        offered. A probe that silently finds nothing is worse than no probe:
+        it reports success over an empty list, which is how this file once
+        reported "1 entry point run" and looked fine.
+        """
+        for n in names:
+            f = getattr(m, n, None)
+            if f is not None:
+                return f
+        return None
+
+    src_name, sources = first(("source_manifest", "kallor"),)
     if sources:
-        add("%s.bygg()" % src_name, lambda: sources.bygg())
-        add("%s.skorda()" % src_name, lambda: sources.skorda(sources._slugar()))
+        build = attr(sources, "build", "bygg")
+        harvest = attr(sources, "harvest", "skorda")
+        slugs = attr(sources, "_slugs", "_slugar")
+        if build:
+            add("%s.build()" % src_name, lambda f=build: f())
+        if harvest and slugs:
+            add("%s.harvest()" % src_name, lambda f=harvest, g=slugs: f(g()))
 
-    doc_name, docs = first(("document_set", "dokument"), "per_objekt")
+    doc_name, docs = first(("document_set", "dokument"),)
     if docs and sources:
-        add("%s.per_objekt()" % doc_name,
-            lambda: docs.per_objekt(list(sources._slugar())))
+        present = attr(docs, "present", "per_objekt")
+        slugs = attr(sources, "_slugs", "_slugar")
+        if present and slugs:
+            add("%s.present()" % doc_name, lambda f=present, g=slugs: f(list(g())))
 
-    list_name, saved = first(("booli_list", "lista"), "las", "datum")
+    list_name, saved = first(("booli_list", "lista"),)
     if saved:
-        add("%s.las()" % list_name, lambda: saved.las())
-        add("%s.datum()" % list_name, lambda: saved.datum(saved.las()))
+        read = attr(saved, "read", "las")
+        read_date = attr(saved, "read_date", "datum")
+        if read:
+            add("%s.read()" % list_name, lambda f=read: f())
+        if read and read_date:
+            add("%s.read_date()" % list_name, lambda f=read_date, g=read: f(g()))
 
-    fp_name, fp = first(("fingerprints", "cache", "cachefil"), "las")
+    fp_name, fp = first(("fingerprints", "cache", "cachefil"),)
     if fp:
-        add("%s.las()" % fp_name, lambda: fp.las())
+        read = attr(fp, "read", "las")
+        if read:
+            add("%s.read()" % fp_name, lambda f=read: f())
 
-    pages_name, pages = first(("listing_pages", "kalla"), "alla", "URL")
+    pages_name, pages = first(("listing_pages", "kalla"),)
     if pages:
-        add("%s.alla()" % pages_name, lambda: pages.alla(list(pages.URL)))
+        all_of = attr(pages, "all_of", "alla")
+        urls = getattr(pages, "URL", None)
+        if all_of and urls:
+            add("%s.all_of()" % pages_name, lambda f=all_of, u=urls: f(list(u)))
 
-    val_name, val = first(("valuation", "varde", "varde_lgh"), "datahorisont")
+    val_name, val = first(("valuation", "varde", "varde_lgh"),)
     if val:
-        add("%s.datahorisont()" % val_name, lambda: val.datahorisont())
+        horizon = attr(val, "data_horizon", "datahorisont")
+        if horizon:
+            add("%s.data_horizon()" % val_name, lambda f=horizon: f())
 
-    mt_name, mt = first(("method_figures", "metod_tal"), "underlag", "regr")
+    mt_name, mt = first(("method_figures", "metod_tal"),)
     if mt:
-        add("%s.underlag()" % mt_name, lambda: mt.underlag())
-        add("%s.regr()" % mt_name, lambda: mt.regr())
+        evidence = attr(mt, "evidence", "underlag")
+        regr = attr(mt, "regression", "regr")
+        if evidence:
+            add("%s.evidence()" % mt_name, lambda f=evidence: f())
+        if regr:
+            add("%s.regression()" % mt_name, lambda f=regr: f())
 
     from common import mirror
     add("common.mirror.check()", lambda: mirror.check() or True)
