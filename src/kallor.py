@@ -37,8 +37,6 @@ from urllib.parse import urljoin
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-ROT = os.path.dirname(HERE)
-TASK = os.path.join(ROT, "Task.md")
 DOCS = os.path.join(HERE, "docs")
 RAW = os.path.join(HERE, "raw")
 MANIFEST = os.path.join(DOCS, "kallor.json")
@@ -98,41 +96,6 @@ def typ_av(text):
     n = _norm(text)
     traff = [(len(o), t) for t, ord_ in TYPER.items() for o in ord_ if o in n]
     return max(traff)[1] if traff else None
-
-
-# Uppgiftens egen annonslista ar den bast underbyggda kallan vi har: adresserna
-# dar ar nedskrivna for hand av den som samlade underlaget, inte utlasta ur en
-# sparad sida. Darfor lases den forst, och bara det den inte tacker skordas ur
-# maklarsidorna i raw/.
-#
-# Det har uppdragets Task.md bar annu inga dokumentrader - bara annonslankarna -
-# sa funktionen hittar ingenting i dag. Husanalysens Task.md skriver dem som
-# "- Energideklaration: https://..." under varje adress, och skrivs de sa aven
-# har borjar de tas upp utan vidare andring.
-_RUBRIK = re.compile(r"^##\s+(.+?)\s*$", re.M)
-_DOKRAD = re.compile(r"^-\s*([^:\r\n]+?)\s*:\s*(https?://\S+)\s*$", re.M)
-
-
-def task_dokument(nyckel_av_rubrik):
-    """{(slug, typ): url} ur Task.mds annonslista."""
-    if not os.path.exists(TASK):
-        return {}
-    text = io.open(TASK, encoding="utf-8").read()
-    i = text.find("# Annonser")
-    if i < 0:
-        return {}
-    ut = {}
-    delar = _RUBRIK.split(text[i:])
-    # split ger [fore, rubrik1, kropp1, rubrik2, kropp2, ...]
-    for rubrik, kropp in zip(delar[1::2], delar[2::2]):
-        slug = nyckel_av_rubrik(rubrik)
-        if not slug:
-            continue
-        for etikett, url in _DOKRAD.findall(kropp):
-            t = typ_av(etikett)
-            if t:
-                ut.setdefault((slug, t), url)
-    return ut
 
 
 def _slugar():
@@ -226,12 +189,7 @@ def las_manifest():
 
 def bygg():
     """Manifestet, med handskrivna adresser bevarade. Returnerar (manifest, luckor)."""
-    from data_objekt import ALLA as OBJEKT
     slugar = _slugar()
-    # Task.mds rubrik bar stadsdelen ("Folkungagatan 118, Sodermalm") men namnet i
-    # data_objekt.py gor det inte, sa jamforelsen gors pa ledet fore kommatecknet.
-    _namn = {_norm(o["namn"].split(",")[0]): o["slug"] for o in OBJEKT}
-    ur_task = task_dokument(lambda r: _namn.get(_norm(r.split(",")[0])))
     skord = skorda(slugar)
     gammalt = las_manifest()
     ut, luckor = {}, []
@@ -241,8 +199,8 @@ def bygg():
         rest = fil.split("_", 1)[1] if "_" in fil else fil
         typ = typ_av(rest)
         g = gammalt.get(fil, {})
-        # Bara en handskriven adress bars over. Ovriga harleds ur Task.md eller ur
-        # en sparad sida och maste harledas om varje gang, annars star manifestet
+        # Bara en handskriven adress bars over. Ovriga harleds ur en sparad
+        # sida och maste harledas om varje gang, annars star manifestet
         # kvar och pastar en adress som kallan slutat ge.
         _hand = g.get("kalla") == "hand"
         post = {
@@ -253,11 +211,7 @@ def bygg():
             "hamtad": g.get("hamtad") or datetime.date.fromtimestamp(
                 os.path.getmtime(p)).isoformat(),
         }
-        # En handskriven adress skrivs aldrig over av en maskinell gissning, och
-        # Task.mds egen lista gar fore det som skordats ur en sparad sida.
-        if not post["url"] and objekt and typ and (objekt, typ) in ur_task:
-            post["url"] = ur_task[(objekt, typ)]
-            post["kalla"] = "Task.md"
+        # En handskriven adress skrivs aldrig over av en maskinell gissning.
         if not post["url"] and objekt and typ:
             rad = skord.get((objekt, typ))
             if rad and len(rad["urler"]) == 1:

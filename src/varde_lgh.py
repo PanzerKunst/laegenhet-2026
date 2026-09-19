@@ -116,7 +116,7 @@ EPOK = metod_tal.epok()["tabell"]
 EPOK_CAP = 0.40          # tak pa sammanlagd epokjustering
 
 
-def epoknivа(ar):
+def epokniva(ar):
     if not ar:
         return None
     for grans, niva in EPOK:
@@ -434,7 +434,7 @@ def justera(r, o, k_boa):
     """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_byggar = 0.0
-    e_o, e_r = epoknivа(o.get("byggar")), epoknivа(r.get("byggar"))
+    e_o, e_r = epokniva(o.get("byggar")), epokniva(r.get("byggar"))
     if e_o and e_r:
         kvot = max(1 - EPOK_CAP, min(1 + EPOK_CAP, e_o / e_r))
         d_byggar = r["pris"] * (kvot - 1)
