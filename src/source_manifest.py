@@ -203,9 +203,9 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) > 3 and sys.argv[1] == "--satt":
         if set_by_hand(sys.argv[2], sys.argv[3]):
-            print("Skrev adress för %s" % sys.argv[2])
+            print("Wrote an address for %s" % sys.argv[2])
         else:
-            print("Finns ingen sådan fil i docs/: %s" % sys.argv[2])
+            print("No such file in docs/: %s" % sys.argv[2])
         sys.exit(0)
     m, gaps = build()
     write(m)
@@ -217,5 +217,5 @@ if __name__ == "__main__":
     har = len(m) - len(gaps)
     print("docs/kallor.json: %d dokument, %d med adress, %d utan\n" % (len(m), har, len(gaps)))
     for fil, p in sorted(m.items()):
-        print("  %-52s %-18s %s" % (fil, p["typ"] or "(okänd typ)",
-                                    p["url"] or "— " + (p.get("kalla") or "ingen adress")))
+        print("  %-52s %-18s %s" % (fil, p["typ"] or "(unknown type)",
+                                    p["url"] or "— " + (p.get("kalla") or "no address")))

@@ -17,14 +17,18 @@ being valued.
 
 Run directly:  python valuation.py [slug]
 """
-import os, sys, json, re, datetime
+import os
+import sys
+import json
+import re
+import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.stats import percentiles
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pools, sold, method_figures
 import normalise as N
-from facts import ALL as OBJEKT_ALLA
+from facts import ALL as ALL_OBJECTS
 
 SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -52,7 +56,7 @@ SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "s
 # A global max and not per pool: a pool whose fetch failed should show as thin,
 # not quietly get a wider effective window.
 def data_horizon(pooldata=None):
-    """Senaste slutprisdatum i underlaget."""
+    """The latest final-sale date in the material."""
     if pooldata is None:
         with open(SOURCE_FILE, encoding="utf-8") as f:
             pooldata = json.load(f)
@@ -73,7 +77,7 @@ DATA_AGE_FLAG = 1
 # for Sodermalm, +10.3 % for Vasastan/Norrmalm. 0.6 %/month is mid-range.
 TREND = 0.006
 
-# Stegarna. Tid fore storlek - se modulens inledning.
+# The ladders. Time before size -- see the module docstring.
 WINDOW_LADDER = (6, 12, 18)
 BAND_LADDER = (0.15, 0.25, 0.35)
 ROOM_SPREAD = 1.0
@@ -340,9 +344,9 @@ def _subjekt():
     the active objects the test would shrink every time the list changes,
     without anything breaking.
     """
-    facts_of = sold.all_of([o["slug"] for o in OBJEKT_ALLA])
+    facts_of = sold.all_of([o["slug"] for o in ALL_OBJECTS])
     ut = {}
-    for o in OBJEKT_ALLA:
+    for o in ALL_OBJECTS:
         f = facts_of.get(o["slug"]) or {}
         # The same parsing as for the comparables. The brokers' free text is messy
         # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") and must not
@@ -376,10 +380,10 @@ def months_since(iso):
     return (HORIZON.year - y) * 12 + (HORIZON.month - m)
 
 
-def _traffar(comparable_rows, o, fonster, band):
+def _hits(comparable_rows, o, window, band):
     ut = []
     for r in comparable_rows:
-        if months_since(r["datum"]) > fonster:
+        if months_since(r["datum"]) > window:
             continue
         if abs(r["boa"] - o["boa"]) > band * o["boa"]:
             continue
@@ -397,18 +401,18 @@ def select(comparable_rows, o):
     the first that at least reaches MIN_COMPARABLES is taken; if that fails too
     the widest step is returned and value_of() falls back on median +/- 5 %.
     """
-    minsta_dugliga = None
+    smallest_usable = None
     for band in BAND_LADDER:
-        for fonster in WINDOW_LADDER:
-            sub = _traffar(comparable_rows, o, fonster, band)
+        for window in WINDOW_LADDER:
+            sub = _hits(comparable_rows, o, window, band)
             if len(sub) >= TARGET_COMPARABLES:
-                return fonster, band, sub
-            if len(sub) >= MIN_COMPARABLES and minsta_dugliga is None:
-                minsta_dugliga = (fonster, band, sub)
-    if minsta_dugliga:
-        return minsta_dugliga
+                return window, band, sub
+            if len(sub) >= MIN_COMPARABLES and smallest_usable is None:
+                smallest_usable = (window, band, sub)
+    if smallest_usable:
+        return smallest_usable
     f, b = WINDOW_LADDER[-1], BAND_LADDER[-1]
-    return f, b, _traffar(comparable_rows, o, f, b)
+    return f, b, _hits(comparable_rows, o, f, b)
 
 
 # ---------------------------------------------------------------- same building
@@ -487,7 +491,7 @@ def value_of(slug, pooldata=None, k_boa=None):
     if k_boa is None:
         from pool_regression import k_for_group
         k_boa = k_for_group(o["grov"])
-    fonster, band, selection = select(comparable_rows, o)
+    window, band, selection = select(comparable_rows, o)
     selection = cap_to(selection, o)
     rows = [adjust(r, o, k_boa) for r in selection]
 
@@ -510,13 +514,13 @@ def value_of(slug, pooldata=None, k_boa=None):
         med = percentiles(just)[1] if just else 0.0
         lo, hi = med * (1 - THIN_SPREAD), med * (1 + THIN_SPREAD)
         fallback = True
-    meta = dict(fonster=fonster, band=band, n=len(rows), fallback=fallback,
+    meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
                 hus=same_building_hits, hus_n=len(same_building_hits), hus_med=same_building_median, hus_viktat=weighted,
-                kapat=len(_traffar(comparable_rows, o, fonster, band)) > len(rows),
-                n_inom=len(_traffar(comparable_rows, o, fonster, band)),
-                vidgat_tid=fonster > WINDOW_LADDER[0],
-                vidgat_band=band > BAND_LADDER[0],
-                tunt=fallback or fonster > WINDOW_LADDER[0]
+                capped=len(_hits(comparable_rows, o, window, band)) > len(rows),
+                n_within=len(_hits(comparable_rows, o, window, band)),
+                widened_time=window > WINDOW_LADDER[0],
+                widened_band=band > BAND_LADDER[0],
+                tunt=fallback or window > WINDOW_LADDER[0]
                 or band > BAND_LADDER[0] or len(rows) < TARGET_COMPARABLES,
                 k_boa=k_boa)
     return rows, lo, med, hi, meta
@@ -532,14 +536,14 @@ if __name__ == "__main__":
     for slug in valda:
         rows, lo, med, hi, meta = value_of(slug, pd)
         o = SUBJECTS[slug]
-        flagg = []
-        if meta["vidgat_tid"]:
-            flagg.append("fönster %d mån" % meta["fonster"])
-        if meta["vidgat_band"]:
-            flagg.append("band ±%d %%" % round(meta["band"] * 100))
+        flags = []
+        if meta["widened_time"]:
+            flags.append("window %d mo" % meta["window"])
+        if meta["widened_band"]:
+            flags.append("band +/-%d %%" % round(meta["band"] * 100))
         if meta["fallback"]:
-            flagg.append("median ±5 %")
+            flags.append("median ±5 %")
         print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
-                 ("← " + ", ".join(flagg)) if flagg else ""))
+                 ("← " + ", ".join(flags)) if flags else ""))

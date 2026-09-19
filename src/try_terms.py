@@ -90,7 +90,7 @@ if __name__ == "__main__":
         sys.exit("kor berika.py forst")
     pdb = with_enrichment(pd, ber)
     rows = [r for v in pdb.values() for r in v["rader"] if r.get("byggar")]
-    print("poolrader med byggar: %d\n" % len(rows))
+    print("pool rows with a build year: %d\n" % len(rows))
 
     print("REGRESSION pa de berikade raderna")
     for name, bg, av in (("boarea", False, False),
@@ -110,4 +110,4 @@ if __name__ == "__main__":
 
     print("\nBACKTEST (medelfel mot de sju salda)")
     print("  utan berikning:  %.1f %%" % backtest(pd))
-    print("  med avgiftsterm: %.1f %%" % backtest(pdb))
+    print("  with a fee term: %.1f %%" % backtest(pdb))

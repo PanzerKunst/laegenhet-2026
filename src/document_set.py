@@ -167,10 +167,10 @@ if __name__ == "__main__":
         _ut = acknowledge(_s)
         for _o in _s:
             if _o not in _ut:
-                print("  Okänt objekt (eller inte i cachen ännu): %s" % _o)
+                print("  Unknown object (or not in the cache yet): %s" % _o)
             else:
-                print("  %-26s kvitterad%s"
-                      % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", inget nytt att kvittera"))
+                print("  %-26s acknowledged%s"
+                      % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", nothing new to acknowledge"))
         sys.exit(0)
     _slugar = [o["slug"] for o in ALL]
     dok = present(_slugar)
@@ -185,7 +185,7 @@ if __name__ == "__main__":
     print("\n  * = utgånget ur listan; underlaget behålls men objektet bygger inte rapporten")
     _name = {o["slug"]: o["name"].split(",")[0] for o in ALL}
     for f in contradictions(dok, DOCUMENT_COVERAGE, _name):
-        print("\n  MOTSÄGELSE  %s" % f)
+        print("\n  CONTRADICTION  %s" % f)
     _utan = without_extract(_slugar)
     if _utan:
         print("\n  %d objekt har dokument i docs/ utan utdrag i text/:" % len(_utan))

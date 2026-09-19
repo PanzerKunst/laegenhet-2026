@@ -73,7 +73,7 @@ def _fetch(url, minsta=MINSTA, ref=None):
             continue
         if len(d) < minsta:
             if forsok == len(booli.BACKOFF):
-                print("      svaret ar bara %d byte - inte en annonssida" % len(d))
+                print("      the answer is only %d bytes - not a listing page" % len(d))
                 return None
             continue
         return d
@@ -102,7 +102,7 @@ def uppdatera(slugar, dry_run=False):
     for i, s in enumerate(slugar):
         url = URL.get(s)
         if not url:
-            print("  %-24s ingen url_booli i data_objekt.py - hoppas over" % s)
+            print("  %-24s no url_booli in facts.py - skipped" % s)
             continue
         if dry_run:
             print("  %-24s %s" % (s, url))
@@ -119,9 +119,9 @@ def uppdatera(slugar, dry_run=False):
             efter = sold.from_html(html, s)
         except Exception as e:
             efter = None
-            print("  %-24s gick inte att tolka (%s)" % (s, type(e).__name__))
+            print("  %-24s could not be parsed (%s)" % (s, type(e).__name__))
         if efter is None:
-            print("  %-24s FEL - svaret gick inte att tolka, snapshotet lamnas orort" % s)
+            print("  %-24s FAILED - the answer could not be parsed, snapshot untouched" % s)
             continue
         # Only now, with the answer demonstrably a readable listing, is the old one
         # overwritten.
@@ -132,11 +132,11 @@ def uppdatera(slugar, dry_run=False):
         skillnad = _diff(fore, efter)
         if skillnad:
             rorda[s] = skillnad
-            print("  %-24s ÄNDRAD" % s)
+            print("  %-24s CHANGED" % s)
             for falt, a, b in skillnad:
                 print("       %-14s %s  ->  %s" % (falt, a, b))
         else:
-            print("  %-24s oförändrad" % s)
+            print("  %-24s unchanged" % s)
     return rorda
 
 
@@ -146,29 +146,29 @@ if __name__ == "__main__":
     dry_run = "--torrkor" in sys.argv
     slugar = arg or [o["slug"] for o in OBJEKT]
     for s in [s for s in slugar if s not in URL]:
-        print("Okänt objekt: %s" % s)
+        print("Unknown object: %s" % s)
     slugar = [s for s in slugar if s in URL]
     if "--osalda" in sys.argv:
         kvar = []
         for s in slugar:
             f = sold.facts_of(s)
             if f and f.get("sald"):
-                print("  %-24s redan såld - hoppas över" % s)
+                print("  %-24s already sold - skipped" % s)
             else:
                 kvar.append(s)
         slugar = kvar
     print("%s %d objekt (%s)\n"
-          % ("Torrkör" if dry_run else "Hämtar om", len(slugar),
+          % ("Dry run over" if dry_run else "Re-fetching", len(slugar),
              datetime.date.today().isoformat()))
     rorda = uppdatera(slugar, dry_run)
     if dry_run:
         sys.exit(0)
     print()
     if rorda:
-        print("%d objekt har rört sig hos källan och behöver läsas om:" % len(rorda))
+        print("%d objects have moved at the source and need re-reading:" % len(rorda))
         for s in sorted(rorda):
             print("  %s" % s)
         print("\nFör in ändringarna i data_objekt.py. Nästa körning av build_report.py")
-        print("visar dem annars som \"källan ändrad\" tills avskriften följt med.")
+        print("shows them as \"källan ändrad\" until the transcription has caught up.")
     else:
-        print("Ingenting har rört sig hos källan.")
+        print("Nothing has moved at the source.")

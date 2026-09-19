@@ -190,22 +190,22 @@ def _spara(url, mal, ref):
     return pdf_tools.save(_fetch, url, mal, ref, PDF_MESSAGES)
 
 
-def sweep(slugar, dry_run=False, list_only=False):
+def sweep(slugs, dry_run=False, list_only=False):
     """Re-fetch the broker pages and download what is missing.
 
     Returns (downloaded, uncheckable, failed):
     {slug: [type, ...]}, [(slug, url), ...], [(slug, reason), ...].
     """
-    kanda = pages(slugar)
-    har = document_set.present(list(slugar))
+    kanda = pages(slugs)
+    har = document_set.present(list(slugs))
     nedladdat, okontrollerbara, fel = {}, [], []
     forst = True
 
-    for s in slugar:
+    for s in slugs:
         rows = kanda.get(s)
         if not rows:
-            fel.append((s, "ingen sparad mäklarsida i raw/"))
-            print("  %-26s ingen sparad mäklarsida i raw/ — hoppas över" % s)
+            fel.append((s, "no saved broker page in raw/"))
+            print("  %-26s no saved broker page in raw/ - skipped" % s)
             continue
         for row in rows:
             if dry_run:
@@ -216,8 +216,8 @@ def sweep(slugar, dry_run=False, list_only=False):
             forst = False
             rb = _fetch(row["url"], minsta=MIN_BYTES)
             if rb is None:
-                fel.append((s, "sidan gick inte att hämta (%s)" % row["url"]))
-                print("  %-26s FEL — sidan i raw/ lämnas orörd" % s)
+                fel.append((s, "the page could not be fetched (%s)" % row["url"]))
+                print("  %-26s FAILED - the page in raw/ is left untouched" % s)
                 continue
             html = source_manifest.decode(rb)
             u = canonical(html)
@@ -225,8 +225,8 @@ def sweep(slugar, dry_run=False, list_only=False):
                 # The listing has moved, been withdrawn, or replaced by an interstitial.
                 # None of that can be interpreted automatically, and the saved page is the
                 # only thing we have left of it -- so we leave it alone.
-                fel.append((s, "svaret är en annan sida (%s)" % u))
-                print("  %-26s FEL — svaret är en annan sida (%s), raw/ lämnas orörd"
+                fel.append((s, "the answer is a different page (%s)" % u))
+                print("  %-26s FAILED - the answer is a different page (%s), raw/ untouched"
                       % (s, u))
                 continue
             with open(os.path.join(RAW, row["fil"]), "wb") as f:
@@ -235,11 +235,11 @@ def sweep(slugar, dry_run=False, list_only=False):
             funna = links(html, row["url"])
             if not funna:
                 okontrollerbara.append((s, row["url"]))
-                print("  %-26s inga dokumentlänkar i HTML — okontrollerbar utan webbläsare" % s)
+                print("  %-26s no document links in HTML - uncheckable without a browser" % s)
                 continue
             saknade = [t for t in sorted(funna) if t not in har[s]]
             if not saknade:
-                print("  %-26s %d handlingar, inga nya" % (s, len(funna)))
+                print("  %-26s %d documents, none new" % (s, len(funna)))
                 continue
             if list_only:
                 print("  %-26s NYTT: %s" % (s, document_set.describe(saknade)))
@@ -255,7 +255,7 @@ def sweep(slugar, dry_run=False, list_only=False):
                     # The type is missing from docs/ but the name is taken: the same type sits
                     # under a different filename than the one we would have chosen. Overwriting
                     # would throw away a document in order to guess a name.
-                    print("       %s finns redan som %s — hoppas över"
+                    print("       %s already exists as %s - skipped"
                           % (t, os.path.basename(mal)))
                     continue
                 time.sleep(booli.PAUSE)
@@ -263,7 +263,7 @@ def sweep(slugar, dry_run=False, list_only=False):
                     _txt(mal)
                     klara.append(t)
                     har[s].append(t)   # two vaults for one property must not fetch twice
-                    print("       hämtade %s" % os.path.basename(mal))
+                    print("       fetched %s" % os.path.basename(mal))
             if klara:
                 nedladdat.setdefault(s, []).extend(klara)
     return nedladdat, okontrollerbara, fel
@@ -271,43 +271,44 @@ def sweep(slugar, dry_run=False, list_only=False):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    arg = [a for a in sys.argv[1:] if not a.startswith("--")]
+    named = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry_run = "--torrkor" in sys.argv
     list_only = "--bara-lista" in sys.argv
     # Active objects only by default. An object that has fallen out of the list
     # keeps its evidence, but its advert is usually gone and the document vault
     # closed once the sale completes -- fetching them every time is a dozen
     # certain error responses.
-    alla = [o["slug"] for o in ACTIVE]
-    slugar = arg or alla
-    for s in slugar:
+    known = [o["slug"] for o in ACTIVE]
+    slugs = named or known
+    for s in slugs:
         if s not in {o["slug"] for o in ALL}:
-            print("Okänt objekt: %s" % s)
-    slugar = [s for s in slugar if s in {o["slug"] for o in ALL}]
-    print("%s %d objekt (%s)\n"
-          % ("Torrkör" if dry_run else "Hämtar om", len(slugar),
+            print("Unknown object: %s" % s)
+    slugs = [s for s in slugs if s in {o["slug"] for o in ALL}]
+    print("%s %d broker pages (%s)\n"
+          % ("Dry run over" if dry_run else "Re-fetching", len(slugs),
              datetime.date.today().isoformat()))
-    _pages = pages(slugar)
-    nytt, okontrollerbara, fel = sweep(slugar, dry_run, list_only)
+    _pages = pages(slugs)
+    new_docs, uncheckable, failed = sweep(slugs, dry_run, list_only)
     if dry_run:
         sys.exit(0)
     print()
-    if nytt:
-        print("%d objekt har fått nya handlingar:" % len(nytt))
-        for s in sorted(nytt):
-            print("  %-26s %s" % (s, document_set.describe(nytt[s])))
-        print("\nLäs dem och för in slutsatserna i data_objekt.py — risker, föreningsprosa")
-        print("och DOKUMENTLAGE. build_report.py vägrar bygga tills avskriften hunnit ikapp.")
+    if new_docs:
+        print("%d objects have gained new documents:" % len(new_docs))
+        for s in sorted(new_docs):
+            print("  %-26s %s" % (s, document_set.describe(new_docs[s])))
+        print("\nRead them and enter the conclusions in facts.py - risks,"
+              " association prose and DOCUMENT_COVERAGE. build_report.py"
+              " refuses to build until the transcription has caught up.")
     else:
-        print("Inga nya handlingar hos mäklarna.")
-    if okontrollerbara:
-        print("\n%d sidor bygger dokumentlistan med JavaScript eller lägger den bakom"
-              % len(okontrollerbara))
-        print("byråns egen dokumentserver, och kan inte kontrolleras härifrån. Öppna dem")
-        print("i Claude-in-Chrome för att se om något tillkommit:")
-        for s, u in sorted(okontrollerbara):
+        print("No new documents at the brokers.")
+    if uncheckable:
+        print('\n%d pages build their document list with JavaScript or put it'
+              % len(uncheckable))
+        print("the agency own document server, and cannot be checked from here. Open")
+        print("them in Claude-in-Chrome to see whether anything has arrived:")
+        for s, u in sorted(uncheckable):
             print("  %-26s %s" % (s, u))
-    if fel:
-        print("\n%d sidor gick inte att läsa:" % len(fel))
-        for s, skal in fel:
-            print("  %-26s %s" % (s, skal))
+    if failed:
+        print('\n%d pages could not be read:' % len(failed))
+        for s, reason in failed:
+            print("  %-26s %s" % (s, reason))

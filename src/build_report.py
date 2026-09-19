@@ -52,10 +52,10 @@ IMAGE_DIR = os.path.join(HERE, "images")
 
 BUDGET = 12_000_000
 CASH = 5_700_000
-INTEREST = 0.0375          # antagen nominell bolåneränta
-TAX_RELIEF = 0.30  # ränteavdrag upp till 100 tkr räntekostnad/person
+INTEREST = 0.0375          # assumed nominal mortgage rate
+TAX_RELIEF = 0.30  # interest relief up to 100 kSEK of interest per person
 
-# ---------------------------------------------------------------- färger / stilar
+# ---------------------------------------------------------- colours / styles
 DARK   = colors.HexColor("#1F3A2E")
 ACCENT = colors.HexColor("#2E6B4F")
 LIGHT   = colors.HexColor("#EAF1ED")
@@ -224,7 +224,7 @@ def model(o):
                 meta=meta, lage=VL.location(VL.SUBJECTS[o["slug"]]))
 
 
-# ---------------------------------------------------------------- härledda tal
+# ------------------------------------------------------- derived figures
 def enrich(o):
     o = dict(o)
     o.update(model(o))
@@ -379,9 +379,9 @@ def _widened_sentence():
     for o in OBJECTS:
         m = o["meta"]
         flags = []
-        if m["vidgat_tid"]:
-            flags.append("fönster %d mån" % m["fonster"])
-        if m["vidgat_band"]:
+        if m["widened_time"]:
+            flags.append("fönster %d mån" % m["window"])
+        if m["widened_band"]:
             flags.append("band ±%d %%" % round(m["band"] * 100))
         if m["fallback"]:
             flags.append("median ±5 %")
@@ -1885,7 +1885,7 @@ def _name_list(objects):
 # ================================================================ DOKUMENT
 
 def cover(A):
-    """omslag."""
+    """The cover page."""
     A(Spacer(1, 12 * mm))
     A(Paragraph("Lägenhetsanalys", ParagraphStyle("t1", parent=S["titel"], textColor=colors.white)))
     A(Paragraph("Stockholm 2026", ParagraphStyle("t2", parent=S["titel"], textColor=ACCENT)))
@@ -1940,7 +1940,7 @@ def cover(A):
 
 
 def summary_and_ranking(A):
-    """1. Sammanfattning."""
+    """Section 1, printed as "Sammanfattning och rangordning"."""
     A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s. Sedan förra körningen har "
@@ -2043,7 +2043,7 @@ def summary_and_ranking(A):
 
 
 def method_and_sources(A):
-    """2. Metod, källor och förutsättningar."""
+    """Section 2, printed as "Metod, källor och förutsättningar"."""
     A(band_heading("Metod, källor och förutsättningar", "2"))
     A(Spacer(1, 5 * mm))
     _k = [["Objekt", "Årsredovisning", "Energideklaration", "Föreningsuppgifter", "Anmärkning"]]
@@ -2304,7 +2304,7 @@ def method_and_sources(A):
 
 
 def financial_frame(A):
-    """3. Ekonomisk ram."""
+    """Section 3, printed as "Er ekonomiska ram"."""
     A(band_heading("Er ekonomiska ram", "3"))
     A(Spacer(1, 5 * mm))
 
@@ -2416,7 +2416,7 @@ def financial_frame(A):
 
 
 def compare_properties(A):
-    """4. Jämförelse: bostäderna."""
+    """Section 4, printed as "Jämförelse: bostäderna"."""
     A(band_heading("Jämförelse: bostäderna", "4"))
     A(Spacer(1, 5 * mm))
 
@@ -2711,7 +2711,7 @@ def compare_properties(A):
 
 
 def compare_associations(A):
-    """5. Jämförelse: föreningarna."""
+    """Section 5, printed as "Jämförelse: föreningarnas ekonomi"."""
     A(band_heading("Jämförelse: föreningarnas ekonomi", "5"))
     A(Spacer(1, 5 * mm))
     A(P("Detta är rapportens viktigaste tabell. Köpeskillingen betalar ni en gång; föreningens ekonomi "
@@ -2969,7 +2969,7 @@ def compare_associations(A):
 
 
 def property_sections(A):
-    """6..12  Objektsavsnitt."""
+    """Sections 6 onwards: one section per object, in ranking order."""
     def object_section(o, nr):
         out = []
         out.append(PageBreak())
@@ -2986,7 +2986,7 @@ def property_sections(A):
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 3.5 * mm))
 
-        # faktablock i två kolumner
+        # fact block in two columns
         v = [["Utgångspris", kr(o["asking_price"]) if o["asking_price"] else "Ej angivet i annonsen"],
              ["Pris per kvm boarea", (num(o["kvm_pris"]) + " kr") if o["kvm_pris"] else "–"],
              ["Boarea / biarea", "%s kvm%s" % (num(o["living_area"]),
@@ -3073,11 +3073,11 @@ def property_sections(A):
                      "öppen spis, våningsplan och tid. Tabellen visar de tio närmaste; "
                      "percentilerna nedan räknas på alla %d."
                      % (VL.read_pools()[VL.SUBJECTS[o["slug"]]["pool"]]["namn"],
-                        ("de senaste %d månaderna" % m["fonster"]),
+                        ("de senaste %d månaderna" % m["window"]),
                         round(m["band"] * 100),
                         ("Fönstret är vidgat från sex månader eftersom underlaget annars "
                          "inte räcker, och det ska läsas som en osäkerhetsmarkering. "
-                         if m["vidgat_tid"] else ""),
+                         if m["widened_time"] else ""),
                         m["n"]), "pS"))
         _j = [["Jämförelseobjekt", "Yta", "Våning", "Byggår", "Slutpris", "kr/kvm", "Justerat", "Datum"]]
         for r in sorted(o["jmf"], key=lambda r: abs(r["boa"] - o["living_area"]))[:10]:
@@ -3269,7 +3269,7 @@ def property_sections(A):
 
 
 def sold_properties(A):
-    """Sålda objekt: rapportens eget prov."""
+    """The sold objects -- the report's own test against outcomes."""
     #
     # The table shows every sold object we have evidence for, not only those in the
     # current list. The reason is that the backtest in method_figures is computed
@@ -3330,7 +3330,7 @@ def sold_properties(A):
 
 
 def recommendation(A):
-    """13. Rekommendation och budstrategi."""
+    """The recommendation and bid strategy."""
     A(band_heading("Rekommendation och budstrategi", str(NR_RECOMMENDATION)))
     A(Spacer(1, 5 * mm))
     A(P("Sedan förra versionen har %s objekt tillkommit — %s — och %s fallit ur. Rangordningen är "
@@ -3736,7 +3736,7 @@ def recommendation(A):
 
 
 def pre_bid_checklist(A):
-    """14. Att kontrollera före bud."""
+    """What to check before bidding."""
     A(band_heading("Att kontrollera före bud", str(NR_CHECKLIST)))
     A(Spacer(1, 5 * mm))
     A(P("Gemensamt för alla objekt", "h2"))
@@ -4112,7 +4112,7 @@ def pre_bid_checklist(A):
 
 
 def sources_section(A):
-    """15. Källor."""
+    """The source list, generated from docs/kallor.json."""
     A(band_heading("Källor", str(NR_SOURCES)))
     A(Spacer(1, 5 * mm))
     A(P("Annonser", "h3"))
@@ -4193,7 +4193,7 @@ def sources_section(A):
 
 
 def disclaimer(A):
-    """16. Förbehåll."""
+    """The closing disclaimer."""
     A(band_heading("Förbehåll", str(NR_SOURCES + 1)))
     A(Spacer(1, 5 * mm))
     A(P("Rapporten är en sammanställning och tolkning av offentligt tillgängligt material. "

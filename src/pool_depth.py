@@ -75,7 +75,7 @@ def main():
                 r["namn"][:22], level, r["n"], r["dagar"], r["sidor"],
                 (r["sidor"] or 1) * 35, r["aldst"]))
     print()
-    print("summa sidor att hamta: %d  (~%d min vid %.0f s/sida)"
+    print("total pages to fetch: %d  (~%d min at %.0f s/page)"
           % (tot, round(tot * booli.PAUSE / 60.0), booli.PAUSE))
 
 

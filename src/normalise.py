@@ -73,7 +73,7 @@ def floor(s):
         plan = int(m_plan.group(1))
         if re.search(r"\bav\s+minst\b", t, re.I):
             plan = None          # 'minst 5' is a lower bound, not a count
-    # sjalva vaningen: forsta talet, eventuellt efter 'vån'
+    # the floor itself: the first number, possibly after 'vån'
     m = re.search(r"v[åa]n\s*(-?\d+(?:[.,]\d+)?)", t, re.I)         or re.search(r"^\s*(-?\d+(?:[.,]\d+)?)", t)
     if not m:
         return None, plan

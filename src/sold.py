@@ -114,13 +114,13 @@ if __name__ == "__main__":
     d = all_of([o["slug"] for o in ACTIVE])
     sold = [f for f in d.values() if f["sald"]]
     kvar = [f for f in d.values() if not f["sald"]]
-    print("SÅLDA (%d):" % len(sold))
+    print("SOLD (%d):" % len(sold))
     for f in sorted(sold, key=lambda f: f["borttagen"] or ""):
-        print("  %-24s %-10s utgång %10s  slutpris %10s  %-7s  byggår %s  avgift %s"
+        print("  %-24s %-10s asking %10s  final %10s  %-7s  built %s  fee %s"
               % (f["adress"], f["borttagen"], f["utgangspris"], f["slutpris"],
                  f["diff"], f["byggar"], f["avgift"]))
-    print("\nKVAR TILL SALU (%d):" % len(kvar))
+    print("\nSTILL FOR SALE (%d):" % len(kvar))
     for f in kvar:
-        print("  %-24s utgång %10s  byggår %s  avgift %s  drift %s  %s"
+        print("  %-24s asking %10s  built %s  fee %s  running %s  %s"
               % (f["adress"], f["utgangspris"], f["byggar"], f["avgift"],
                  f["drift"], ",".join(f["amenities"][:4])))

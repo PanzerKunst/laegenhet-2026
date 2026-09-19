@@ -124,19 +124,19 @@ def deviations(lst, alla, build_date):
         o = objects.get(b["id"])
         if o is None:
             stopp.append("%s står i den sparade listan men finns inte i "
-                         "data_objekt.ALLA — booli.se%s är aldrig analyserad"
+                         "facts.ALL — booli.se%s är aldrig analyserad"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
         in_list.add(o["slug"])
         if not o.get("active", True):
-            stopp.append("%s står i den sparade listan men bär aktiv=False och "
-                         "ur_listan=%s — listan och faktabasen säger emot varandra"
+            stopp.append("%s står i den sparade listan men bär active=False och "
+                         "left_list_on=%s — listan och faktabasen säger emot varandra"
                          % (b["adress"], o.get("left_list_on") or "?"))
 
     for o in alla:
         if o.get("active", True) and o["slug"] not in in_list:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
-                         "sparade listan — sätt aktiv=False och ur_listan=<datum>. "
+                         "sparade listan — sätt active=False och left_list_on=<datum>. "
                          "Bostaden behåller sin plats i rangordningen och trycks "
                          "nedtonad; det som ändras är att den inte längre räknas som "
                          "något ni kan buda på" % o["name"])
@@ -152,7 +152,7 @@ if __name__ == "__main__":
 
     _l = read()
     print("  %s — %s" % (_l["namn"], _l["url"]))
-    print("  läst %s, %d bostäder\n" % (_l["last"], _l["antal"]))
+    print("  read %s, %d properties\n" % (_l["last"], _l["antal"]))
 
     _obj = by_id(facts.ALL)
     for _b in _l["bostader"]:
@@ -172,4 +172,4 @@ if __name__ == "__main__":
     for _s in _stopp:
         print("\n  STOPP    %s" % _s)
     if not _stopp and not _varning:
-        print("\n  Listan och rapportens objektsurval säger samma sak.")
+        print("\n  The list and the report's selection say the same thing.")
