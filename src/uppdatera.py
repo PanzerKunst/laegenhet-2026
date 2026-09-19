@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import booli, salda
-from common.http import get
+from common.fetching import get
 from data_objekt import ALLA as OBJEKT
 
 MINSTA = 15000          # kortare svar an sa ar ett felmeddelande, inte en annons

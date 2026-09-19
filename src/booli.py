@@ -14,7 +14,7 @@ Booli svarar 403 om man hamtar for tatt. Allt cachas darfor pa disk och hamtas
 en gang; PAUS och backoff nedan ar satta for att vara en artig gast.
 """
 import os, re, json, time
-from common.http import get
+from common.fetching import get
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")

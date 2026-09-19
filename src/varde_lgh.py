@@ -17,7 +17,7 @@ Kors direkt:  python varde_lgh.py [slug]
 """
 import os, sys, json, re, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common.numbers import percentiles
+from common.stats import percentiles
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pooler, salda, metod_tal

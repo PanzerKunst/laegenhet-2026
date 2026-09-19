@@ -91,6 +91,20 @@ def _objekt_av(filnamn, slugar):
     p = filnamn.split("_")[0].rsplit(".", 1)[0]
     return p if p in slugar else None
 
+def _bas(html, slug):
+    """Adressen en sidas relativa lankar ska tolkas mot.
+
+    url_byra gar fore sidans egen kanontagg av samma skal som galler overallt i
+    den har modulen: den ar nedskriven for hand av den som samlade underlaget, och
+    en handskriven adress skrivs aldrig over av en maskinell gissning. Till
+    urljoin spelar skillnaden sallan roll - bada bar samma varddatornamn - men nar
+    de gar isar ar det den handskrivna som ar kontrollerad.
+    """
+    from data_objekt import ALLA as OBJEKT
+    byra = {o["slug"]: o.get("url_byra") for o in OBJEKT}
+    return byra.get(slug) or kanon(html)
+
+
 def skorda(slugar):
     """{(slug, typ): [url, ...]} ur sparade maklarsidor.
 

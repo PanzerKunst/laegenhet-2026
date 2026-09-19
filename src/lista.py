@@ -47,6 +47,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common.text import booli_id
+from common import saved_list
+
+# Meningarna bor har och inte i common/: de nar lasaren.
+AVBRUTEN = ("den sparade listan uppger %d bostäder men avskriften i lista.json "
+            "har %d rader — läs om listan, avskriften är avbruten")
+GAMMAL = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
+          "inte om den rört sig")
+
 
 # Adressen till den delade listan. Den ags av den har modulen darfor att den ar
 # hamtningens adress och inte en uppgift om nagon bostad.
@@ -63,14 +71,10 @@ LAST_VARNING_DAGAR = 7
 
 def las(fil=FIL):
     """Avskriften som dict. Saknas filen ar det ett fel vart att se, inte dolja."""
-    with open(fil, encoding="utf-8") as f:
-        return json.load(f)
+    return saved_list.read(fil)
 
 
-def datum(lst):
-    """Lasdagen som date."""
-    import datetime
-    return datetime.date.fromisoformat(lst["last"])
+datum = saved_list.read_date
 
 
 def per_id(objekt):
@@ -97,11 +101,8 @@ def avvikelser(lst, alla, byggdatum):
     stopp, varning = [], []
 
     # Avskriften mot sig sjalv forst. Alla ovriga svar ar vardelosa om raderna tog
-    # slut innan listan gjorde det.
-    if lst.get("antal") is not None and lst["antal"] != len(lst["bostader"]):
-        stopp.append("den sparade listan uppger %d bostäder men avskriften i "
-                     "lista.json har %d rader — läs om listan, avskriften är "
-                     "avbruten" % (lst["antal"], len(lst["bostader"])))
+    # slut innan listan gjorde det - se common/saved_list.py.
+    stopp.extend(saved_list.self_check(lst, AVBRUTEN))
 
     objekt = per_id(alla)
     i_listan = set()
@@ -126,10 +127,7 @@ def avvikelser(lst, alla, byggdatum):
                          "nedtonad; det som ändras är att den inte längre räknas som "
                          "något ni kan buda på" % o["namn"])
 
-    alder = (byggdatum - datum(lst)).days
-    if alder >= LAST_VARNING_DAGAR:
-        varning.append("den sparade listan lästes för %d dagar sedan (%s); sedan "
-                       "dess vet vi inte om den rört sig" % (alder, lst["last"]))
+    varning.extend(saved_list.staleness(lst, byggdatum, LAST_VARNING_DAGAR, GAMMAL))
     return stopp, varning
 
 

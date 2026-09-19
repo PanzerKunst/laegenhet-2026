@@ -25,6 +25,15 @@ to know what a besiktningsprotokoll is, or what a pool is, it belongs in the
 repository that knows. What belongs here is what stays true for both: HTTP,
 text normalisation, hashing, percentiles, least squares.
 
+**No module here may share a name with the standard library.** These files sit
+in a directory that scripts are run from -- `python common/mirror.py --sync
+...`, `python common/smoke.py` -- and that puts this directory first on
+sys.path, ahead of the stdlib. A file called numbers.py then shadows the real
+numbers module, which breaks fractions, which breaks statistics; a file called
+http.py shadows the package urllib.request itself depends on. Both existed
+here for a few hours and the smoke check is what found them. The safe test is
+`python -c "import <name>"` from an empty directory.
+
 Comments and docstrings here are in English, like the rest of the source.
 Swedish is for the report and for Task.md.
 """
