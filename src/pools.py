@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Delmarknader i tva nivaer, med Boolis egna omrades-id.
+"""Submarkets at two levels, using Booli's own area ids.
 
-Niva valjs medvetet och inte av Boolis lista, som blandar stadsdel, forsamling,
-informella kvartersnamn, gata och postnummer om vartannat (se omraden.py).
+The level is chosen deliberately and not by Booli's list, which mixes
+district, parish, informal neighbourhood names, street and postcode together
+(see areas.py).
 
-  FIN    jamforelsepoolen per objekt. Har handlas bostaden faktiskt, och det ar
-         har rapportens aterkommande iakttagelse hor hemma - att Heleneborgs-
-         gatan gar 25-40 % over stadsdelssnittet, att Mariatorget ligger 15-20 %
-         over, att Lilla Essingen ligger ~15 % under Kungsholmen.
-  GROV   stadsdelen. Anvands for den poolade regressionen, dar lutningarna halls
-         gemensamma och bara omradeskonstanten far variera - samma konstruktion
-         som varde.POOL_EGNAHEM i husanalysen.
+  FINE     the comparable pool per object. This is where the property actually
+           trades, and where the report's recurring observation belongs -- that
+           Heleneborgsgatan runs 25-40 % above the district average, that
+           Mariatorget sits 15-20 % above, that Lilla Essingen sits ~15 % below
+           Kungsholmen.
+  COARSE   the district. Used for the pooled regression, where the slopes are
+           held common and only the area constant is allowed to vary -- the
+           same construction as valuation.POOLED_AREAS in the house analysis.
 
-Bandet i SOK ar avsiktligt generost. Det snavar av det som uppenbart inte ar
-jamforbart men lamnar urvalet till modellen, som filtrerar per objekt.
+The band in SOK is deliberately generous. It trims what is obviously not
+comparable but leaves the selection to the model, which filters per object.
 """
 
 # omrade -> (namn, booli-id)
@@ -48,9 +50,9 @@ FINE = {
  "lilla_essingen":   ("Lilla Essingen", 115344),
  "kvarnholmen":      ("Kvarnholmen", 416621),
  "sodra_bergshamra": ("Södra Bergshamra", 74086),
- # Tillkomna med den nya annonslistan. Niva vald pa samma satt som ovan: den
- # mest granulara av de namn Booli sjalv hanger pa objektet, sa lange den ger
- # en pool som gar att hamta.
+ # Added with the new listing list. The level is chosen the same way as above:
+ # the most granular of the names Booli itself hangs on the object, as long as
+ # it yields a pool that can actually be fetched.
  "hornstull":        ("Hornstull", 845555),
  "katarina_mosebacke": ("Katarina/Mosebacke", 874675),
  "medborgarplatsen": ("Medborgarplatsen", 378792),
@@ -60,30 +62,35 @@ FINE = {
  "nedre_gardet":     ("Nedre Gärdet", 874679),
  "stora_essingen":   ("Stora Essingen", 115343),
  "ekhagen":          ("Ekhagen", 2983),
- # Tillkommen 2026-09-18 med Hornsbergs Strand 21. Booli har tva omraden med
- # samma namn: 411448 ar gatan (33 rader pa 525 dagar, alla Hornsbergs Strand)
- # och 232571 ar stadsdelen kring den (32 rader pa 68 dagar, Franzengatan,
+ # Added 2026-09-18 with Hornsbergs Strand 21. Booli has two areas with the
+ # same name: 411448 is the street (33 rows over 525 days, all Hornsbergs
+ # Strand) and 232571 is the district around it (32 rows over 68 days,
+ # Franzengatan,
  # Warfvinges vag, Kellgrensgatan, Nordenflychtsvagen). Stadsdelen ar vald:
  # FIN ligger pa kvartersniva i hela tabellen, aldrig pa gatuniva, och 411448
  # skulle dessutom vara tunn. Gatans egna affarer faller anda in - de ligger i
- # 232571 ocksa, och samma-hus-regeln plockar upp dem dar.
+ # 232571 as well, and the same-building rule picks them up there.
  "hornsberg":        ("Hornsbergs Strand", 232571),
- # Tillkomna 2026-09-19 med den omlasta listan. Niva vald pa samma satt som ovan -
- # och i tva av fallen var Boolis mest granulara namn fel niva:
+ # Added 2026-09-19 with the re-read list. The level is chosen the same way as
+ # above -- and in two of the cases Booli's most granular name was the wrong
+ # level:
  #
- # arstaberg (38) och inte Nybodahojden (4523) for Nybodaringen 89. Nybodahojden ar
- # en gatupool: samtliga 34 rader pa forsta sidan ar Nybodaringen, och de spanner
+ # arstaberg (38) and not Nybodahojden (4523) for Nybodaringen 89. Nybodahojden
+ # is a street pool: all 34 rows on the first page are Nybodaringen, and they
+ # span
  # 1038 dagar. Arstaberg bar objektets egen gata jamte kvarteret omkring den
  # (Arstaskogs vag, Jarnlundsvagen, Hildebergsvagen, Arstavagen) pa 29 dagar. Samma
- # avvagning som for hornsberg ovan, med samma slutsats.
+ # trade-off as for hornsberg above, with the same conclusion.
  "arstaberg":        ("Årstaberg", 38),
- # sofo (255555) och inte katarina_sofia for Skanegatan 95. Katarina/Sofia domineras
- # av Hammarby Sjostad (Sickla Kanalgata, Hammarby Alle, Lugnets Alle) - ett annat
+ # sofo (255555) and not katarina_sofia for Skanegatan 95. Katarina/Sofia is
+ # dominated by Hammarby Sjostad (Sickla Kanalgata, Hammarby Alle, Lugnets
+ # Alle) -- a different
  # bestand och en annan prisniva an kvarteren kring Skanegatan. SoFo bar Ringvagen,
  # Kocksgatan, Bondegatan och Sodermannagatan, alltsa bostadens egna kvarter.
  "sofo":             ("SoFo", 255555),
  # ostra_kungsholmen for Kungsgatan 86 och Amarantergrand 1. Booli hanger samma tre
- # namn pa bada (Framre, Ostra och Ovre Kungsholmen); Ostra ar det som bar deras
+ # name on both (Framre, Ostra and Ovre Kungsholmen); Ostra is the one carrying
+ # their
  # kvarter (Pipersgatan, Scheelegatan, Kungsholmsgatan, Kungsholms Kyrkoplan),
  # medan Framre ligger vasterut kring Fridhemsplan.
  "ostra_kungsholmen": ("Östra Kungsholmen", 874670),
@@ -92,8 +99,8 @@ FINE = {
 # objekt -> (fin pool, grov pool)
 #
 # Utgangna objekt star kvar. Faller en bostad ur annonslistan behalls dess
-# underlag (Task.md), och da maste den fortfarande kunna slas upp har - den
-# ingar i backtestet och i kallforteckningen aven nar den inte langre ingar i
+# evidence (Task.md), and then it must still be lookupable here -- it is part
+# of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
  # -- aktiva, ur den sparade listan pa Booli
@@ -144,20 +151,21 @@ OBJECT_POOL = {
  "hantverkargatan81":      ("nedre_kungsholmen", "kungsholmen"),
 }
 
-# Generost sokband. Objekten ligger pa 54-112 m2 och 2-3 rok; bandet tacker alla
-# med marginal sa att samma hamtning duger at alla objekt i poolen.
+# A generous search band. The objects lie at 54-112 m2 and 2-3 rooms; the band
+# covers all of them with margin so that one fetch serves every object in the
+# pool.
 SOK = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
 
 ALLA = dict(COARSE, **FINE)
 
 
 def url(area_id, page=1):
-    """Soktraff for en delmarknad. sida ar 1-baserad.
+    """A search result for a submarket. `page` is 1-based.
 
-    Blad med `page`, inte med `offset`. Booli tar emot offset i query-strangen
-    utan att klaga och utan att anvanda det: GraphQL-fragan bakom sidan star kvar
-    pa offset 0 och samma trettiofem rader kommer tillbaka. Med `page` stegar den
-    som den ska (page=2 ger offset 35).
+    Page with `page`, not with `offset`. Booli accepts an offset in the query
+    string without complaint and without using it: the GraphQL query behind the
+    page stays at offset 0 and the same thirty-five rows come back. With `page`
+    it steps as it should (page=2 gives offset 35).
     """
     q = ["areaIds=%d" % area_id, "objectType=L%C3%A4genhet"]
     q += ["%s=%s" % (k, v) for k, v in sorted(SOK.items())]

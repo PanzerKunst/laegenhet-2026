@@ -1,19 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Hamtar slutpriser for finpoolerna och lagger dem i raw/slutpriser.json.
+"""Fetches final prices for the fine pools into raw/slutpriser.json.
 
-Sidorna hamtas i datumordning, nyast forst, och hamtningen slutar nar sidans
-aldsta rad fallit utanfor fonstret - inte efter ett forutbestamt antal sidor.
-Det ar samma princip som Task.md staller pa tidsfonstret: regeln ska ligga i
-koden, inte tillampas for hand nar underlaget samlas in.
+Pages are fetched in date order, newest first, and the fetch stops when the
+page's oldest row has fallen outside the window -- not after a predetermined
+number of pages. That is the same principle Task.md sets for the time window:
+the rule belongs in the code, not applied by hand when the material is
+collected.
 
-Fonstret ar sex manader som forval. Pooler som inte racker till far vidgas var
-for sig med --vidga, och det ar billigt just for att de ar tunna: Sodra
-Bergshamra tacker 272 dagar pa en enda sida, medan Katarina/Sofia behover
-tjugotre sidor for sex manader.
+The window is six months by default. Pools that do not reach far enough may be
+widened individually with --vidga, and that is cheap precisely because they
+are thin: Sodra Bergshamra covers 272 days on a single page, while
+Katarina/Sofia needs twenty-three pages for six months.
 
-Kors direkt:
-    python hamta_slut.py                 sex manader for alla finpooler
-    python hamta_slut.py --vidga 12 tule vidgar namnda pooler till 12 manader
+Run directly:
+    python fetch_sold_prices.py                  six months for all fine pools
+    python fetch_sold_prices.py --vidga 12 tule  widen named pools to 12 months
 """
 import os, sys, json, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,13 +22,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, pools, normalise as N
 
-# Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
-# datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
-# behover ga just nu, och den avgors med natverket oppet.
+# The fetch's own clock. Here today() is the right anchor and not the
+# material's data horizon as in valuation.py: the question being asked is how
+# deep the paging needs to go right now, and that is settled with the network
+# open.
 IDAG = datetime.date.today()
 UT = os.path.join(booli.RAW, "slutpriser.json")
 SIDSTORLEK = 35
-MAX_PAGES = 40          # sparr sa att en felstalld fraga inte kan skena
+MAX_PAGES = 40          # a stop so that a malformed query cannot run away
 
 
 def manader(iso):

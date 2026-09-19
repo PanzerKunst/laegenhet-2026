@@ -63,5 +63,5 @@ def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_docume
 
 
 def report(stopp, varning, override):
-    """Skriver ut vaktens utfall. Returnerar True om bygget ska avbrytas."""
+    """Print the guard's verdict. Returns True when the build must stop."""
     return guard.report(stopp, varning, override, MESSAGES)

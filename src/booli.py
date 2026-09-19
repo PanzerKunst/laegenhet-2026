@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Hamtning och tolkning av Booli-sidor, med cache pa disk.
+"""Fetching and parsing Booli pages, with an on-disk cache.
 
-Booli bygger sina sidor med Next.js, sa allt vi behover ligger i JSON-blocket
-__NEXT_DATA__ och inte i markupen. Tva saker plockas ut:
+Booli builds its pages with Next.js, so everything we need sits in the
+__NEXT_DATA__ JSON block rather than in the markup. Two things are pulled out:
 
-  areas()   omradeshierarkin for ett objekt - Booli blandar stadsdel, forsamling,
-            informella kvartersnamn, gata och postnummer i en och samma platta
-            lista, sa niva maste valjas medvetet och kan inte laesas av sig sjalv.
-  props()   salda och salubjudna objekt i en soktraff. Slutpriserna kanns igen pa
-            primaryStatus == "Slutpris"; resten av traffarna ar annonser.
+  areas()   the area hierarchy for an object -- Booli mixes district, parish,
+            informal neighbourhood names, street and postcode into one flat
+            list, so the level has to be chosen deliberately and cannot read
+            itself.
+  props()   sold and listed objects in a search result. Final prices are
+            recognised by primaryStatus == "Slutpris"; the rest of the hits
+            are adverts.
 
-Booli svarar 403 om man hamtar for tatt. Allt cachas darfor pa disk och hamtas
-en gang; PAUS och backoff nedan ar satta for att vara en artig gast.
+Booli answers 403 if fetched too often. Everything is therefore cached on disk
+and fetched once; PAUSE and the backoff below are set to be a polite guest.
 """
 import os, re, json, time
 from common.fetching import get
@@ -27,7 +29,7 @@ _sist = [0.0]
 
 
 def fetch(url, cachefil, minsta=15000):
-    """Hamtar url till RAW/cachefil om den inte redan finns. Returnerar texten."""
+    """Fetch url into RAW/cachefile unless it is already there. Returns the text."""
     p = os.path.join(RAW, cachefil)
     if os.path.exists(p) and os.path.getsize(p) >= minsta:
         return open(p, "rb").read().decode("utf-8", "replace")
@@ -63,7 +65,7 @@ def _state(html):
 
 
 def areas(html):
-    """[(namn, id)] for objektets omradeshierarki, som Booli redovisar den."""
+    """[(name, id)] for the object's area hierarchy, as Booli reports it."""
     ut = []
     for v in _state(html).values():
         if isinstance(v, dict) and v.get("__typename") == "Area_V3" and v.get("name"):

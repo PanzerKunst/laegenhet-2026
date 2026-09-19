@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Loser ut Boolis omrades-id for varje objekt ur objektets egen annonssida.
+"""Resolves Booli's area ids for each object from its own listing page.
 
-Booli redovisar hela hierarkin pa annonssidan, men som en platt lista dar
-stadsdel, forsamling, informella kvartersnamn, gata och postnummer ligger om
-vartannat. Den har modulen hamtar listan per objekt och sparar den, sa att
-nivavalet kan goras mot faktiska id:n i stallet for mot gissningar.
+Booli reports the whole hierarchy on the listing page, but as a flat list in
+which district, parish, informal neighbourhood names, street and postcode sit
+jumbled together. This module fetches that list per object and saves it, so
+the choice of level can be made against actual ids instead of against guesses.
 
-Kors direkt:  python omraden.py
+Run directly:  python areas.py
 """
 import os, sys, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,8 +17,8 @@ from facts import ALL as OBJEKT
 
 UT = os.path.join(booli.RAW, "omraden.json")
 
-# Id:n som aldrig ar en delmarknad: rike, region, lan, kommunklump och
-# statistiska koder. Filtreras bort sa att listan blir lasbar.
+# Ids that are never a submarket: country, region, county, municipality
+# cluster and statistical codes. Filtered out so the list is readable.
 FOR_STORT = {"Sverige", "Stockholms län", "Storstockholm", "Stockholms innerstad",
              "Innanför tullarna", "Stockholm", "SE3"}
 _KOD = re.compile(r"^[0-9]{3,}$|^[0-9A-Z]{6,}$")

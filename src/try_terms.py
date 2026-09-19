@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Provar om byggar och avgift forbattrar modellen, i stallet for att anta det.
+"""Tests whether build year and fee improve the model, instead of assuming it.
 
-Berikningen ger byggar och avgift for de jamforelseobjekt modellen anvander.
-Fragan ar om de tillfor nagot: en term som inte forbattrar skattningen ska inte
-in i formeln bara for att den later rimlig.
+Enrichment gives the build year and the fee for the comparables the model
+uses. The question is whether they add anything: a term that does not improve
+the estimate should not enter the formula merely because it sounds reasonable.
 
-Tva matt redovisas. R2 sager hur mycket av prisspridningen termen forklarar i
-regressionen. Backtestet mot de sju salda objekten sager om modellens median
-kommer narmare det som faktiskt betalades - och det ar det senare som avgor,
-eftersom det ar den siffran rapporten trycker.
+Two measures are reported. R2 says how much of the price spread the term
+explains in the regression. The backtest against the seven sold objects says
+whether the model's median comes closer to what was actually paid -- and it is
+the latter that decides, because that is the figure the report prints.
 
-Kors direkt:  python prova_termer.py
+Run directly:  python try_terms.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +30,7 @@ def enrichment():
 
 
 def with_enrichment(pd, ber):
-    """Lagger avgift och byggar pa poolraderna dar vi har dem."""
+    """Adds the fee and the build year to the pool rows where we have them."""
     ut = {}
     for k, v in pd.items():
         rows = []

@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Matdjup per delmarknad: hur manga sidor kravs for att tacka sexmanadersfonstret?
+"""Sounding depth per submarket: how many pages cover the six-month window?
 
-Hamtar forsta sidan for varje pool och laser av hur langt bak i tiden 35 rader
-racker. Darifran gar det att rakna ut hur djupt hela hamtningen behover ga, utan
-att forst hamta den. Poangen ar att veta vad notan blir innan den dras.
+Fetches the first page for each pool and reads off how far back in time 35
+rows reach. From there it is possible to work out how deep the whole fetch
+needs to go, without fetching it first. The point is to know what the bill
+will be before it is run up.
 
-Kors direkt:  python djup.py
+Run directly:  python pool_depth.py
 """
 import os, sys, json, datetime, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,9 +14,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, pools
 
-# Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
-# datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
-# behover ga just nu, och den avgors med natverket oppet.
+# The fetch's own clock. Here today() is the right anchor and not the
+# material's data horizon as in valuation.py: the question being asked is how
+# deep the paging needs to go right now, and that is settled with the network
+# open.
 IDAG = datetime.date.today()
 FONSTER_MAN = 6
 UT = os.path.join(booli.RAW, "pooldjup.json")

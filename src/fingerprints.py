@@ -1,21 +1,24 @@
 # -*- coding: utf-8 -*-
-"""Enda stallet som laser och skriver cache/objekt_fingerprints.json.
+"""The only place that reads and writes cache/objekt_fingerprints.json.
 
-Filen agdes forut av build_report.py, som ar ratt plats sa lange bara bygget rorde
-den. Den haller numera aven dokumentbaslinjen, och den flyttas fram av
-`python dokument.py --kvittera` - ett kommando som ska kunna koras utan att bygga
-rapporten. build_report.py gar inte att importera for det: hela modulen ar ett
-bygge pa modulniva, sa en import skulle rendera en PDF och skriva cachen som
-sidoeffekt.
+The file used to be owned by build_report.py, which is the right place as long
+as only the build touches it. It now also holds the document baseline, and
+that is moved forward by `python document_set.py --kvittera` -- a command that
+must be runnable without building the report. build_report.py could not be
+imported for that: the whole module was a build at module level, so an import
+would render a PDF and write the cache as a side effect.
 
-Alternativet vore tva kopior av samma tio rader. Formatet ar ett kontrakt mellan
-bygget och dokument.py - vilka nycklar en post har, att utgangna objekt behaller
-sin - och ett kontrakt som star pa tva stallen glider isar. Darfor den har modulen,
-som inte gor nagot annat.
+That reason is gone -- build_report.py now has a main() and is safe to import
+-- but this module stays, because being the cache file's single owner is a
+better reason than the one it was created for. The format is a contract
+between the build and document_set.py -- which keys an entry has, that
+departed objects keep theirs -- and a contract written in two places drifts
+apart.
 
-Katalogen cache/ och modulen cachefil.py ligger bredvid varandra med flit olika
-namn. `import cache` hade tagit modulen och inte katalogen, men den som laser
-raden kan inte veta det.
+The directory cache/ and this module are deliberately named differently.
+`import cache` would return the DIRECTORY as a namespace package here, which
+imports cleanly and has none of the functions -- the same trap that made
+hus-2026 rename its cache.py to fingerprints.py.
 """
 import os
 
@@ -27,10 +30,10 @@ CACHE_FILE = os.path.join(CACHE_DIR, "objekt_fingerprints.json")
 
 
 def read():
-    """Cachen som dict, eller {} om den saknas eller ar trasig.
+    """The cache as a dict, or {} if it is missing or corrupt.
 
-    En trasig cachefil far inte stoppa ett bygge: utfallet blir att samtliga
-    objekt raknas som nya, vilket ar for mycket arbete men aldrig fel underlag.
+    A corrupt cache file must not stop a build: the outcome is that every
+    object counts as new, which is too much work but never wrong evidence.
     """
     return incremental.read(CACHE_FILE)
 
@@ -39,8 +42,9 @@ def write(d):
     incremental.write(CACHE_FILE, d)
 
 
-# Maskinens interna statusnamn -> det rapporten och terminalen skriver.
-# Svenskan stannar har; sjalva tillstandsmaskinen ar engelsk och delad.
+# The machine's internal status names -> what the report and the terminal
+# print. The Swedish stops here; the state machine itself is English and
+# shared.
 STATUS_TEXT = {
     incremental.NEW:            "ny",
     incremental.UPDATED:        "uppdaterad",

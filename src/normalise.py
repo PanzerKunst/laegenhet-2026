@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Gor om Boolis visningstext till tal.
+"""Turns Booli's display text into numbers.
 
-Boolis dataPoints ar formaterade for ogat, inte for rakning: "75 m²",
-"2,5 rum", "vån 1,5", "8 525 000 kr", allt med hardt mellanslag som
-tusenavskiljare och decimalkomma. Har blir de float och int en gang, sa att
-ingen annan modul behover kanna till formatet.
+Booli's dataPoints are formatted for the eye, not for arithmetic: "75 m²",
+"2,5 rum", "vån 1,5", "8 525 000 kr", all with a non-breaking space as the
+thousands separator and a decimal comma. Here they become float and int once,
+so that no other module has to know the format.
 
-Vaningsplan ar det falt som kraver mest forsiktighet. Booli skriver "vån 4",
-men ocksa "vån 1,5" (souterrang eller halvplan) och "vån 4 av 5". Vaningen
-tolkas som tal, och totalantalet plan tas till vara nar det finns - det ar
-skillnaden mellan en fjarde vaning av fem och en fjarde vaning av sju, och just
-den skillnaden ar vad kravlistan efterfragar.
+The floor is the field that needs most care. Booli writes "vån 4", but also
+"vån 1,5" (lower ground or half-landing) and "vån 4 av 5". The floor is parsed
+as a number, and the total number of floors is kept where it exists -- that is
+the difference between a fourth floor of five and a fourth floor of seven, and
+that difference is what the brief asks about.
 """
 import re
 
@@ -53,25 +53,26 @@ _GATUPLAN = re.compile(r"gatuplan|bottenv[åa]ning|entr[ée]plan|souterr[äa]ng"
 
 
 def floor(s):
-    """Vaningsplan och husets totala antal plan, sa langt texten racker till.
+    """The floor and the building's total number of floors, as far as the text allows.
 
-    Klarar bade Boolis 'vån 4' och maklarnas fritext: '4 av 5', '5 tr',
-    '4 tr (av minst 5 + vind)', '1 (av okänt antal)', 'Gatuplan'. Det sista ar
-    inte en saknad uppgift utan planet noll, och det ar viktigt att halla isar:
-    en bottenvaning ska fa avdraget, inte falla ur justeringen helt.
+    Handles both Booli's 'vån 4' and the brokers' free text: '4 av 5', '5 tr',
+    '4 tr (av minst 5 + vind)', '1 (av okänt antal)', 'Gatuplan'. That last is
+    not a missing value but floor zero, and the two must be kept apart: a
+    ground floor should take the deduction, not fall out of the adjustment
+    entirely.
     """
     if not s:
         return None, None
     t = str(s).replace(_NBSP, " ")
     if _GATUPLAN.search(t):
         return 0.0, None
-    # totalt antal plan: 'av 5', men inte 'av okänt' eller 'av minst 5'
+    # total number of floors: 'av 5', but not 'av okänt' or 'av minst 5'
     plan = None
     m_plan = re.search(r"\bav\s+(?:minst\s+)?(\d+)", t, re.I)
     if m_plan and not re.search(r"\bav\s+ok[äa]nt", t, re.I):
         plan = int(m_plan.group(1))
         if re.search(r"\bav\s+minst\b", t, re.I):
-            plan = None          # 'minst 5' ar en undre grans, inte ett antal
+            plan = None          # 'minst 5' is a lower bound, not a count
     # sjalva vaningen: forsta talet, eventuellt efter 'vån'
     m = re.search(r"v[åa]n\s*(-?\d+(?:[.,]\d+)?)", t, re.I)         or re.search(r"^\s*(-?\d+(?:[.,]\d+)?)", t)
     if not m:
@@ -88,7 +89,7 @@ def date_of(s):
 
 
 def row(r):
-    """En Booli-traff -> normaliserad dict, eller None om den saknar det vasentliga."""
+    """A Booli hit -> a normalised dict, or None if it lacks the essentials."""
     boa, bia = area(r.get("livingArea") or r.get("livingAndAdditionalArea"))
     van, plan = floor(r.get("floor"))
     d = date_of(r.get("datum"))

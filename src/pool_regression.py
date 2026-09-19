@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Marginalvardet k_boa, skattat ur slutpriserna sjalva.
+"""The marginal value per square metre, estimated from the final prices.
 
-Poolad regression med gemensam lutning och en konstant per fin pool, precis som
-husanalysens varde.regression(). Konstanten later varje kvarter ha sin egen
-prisniva - det ar den som bar skillnaden mellan Mariatorget och Sodra Bergshamra
-- medan lutningen delas, eftersom en enskild pool sallan bar en egen stabil
-skattning.
+A pooled regression with a common slope and one constant per fine pool,
+exactly as the house analysis's valuation.regression(). The constant lets each
+neighbourhood have its own price level -- that is what carries the difference
+between Mariatorget and Sodra Bergshamra -- while the slope is shared, since a
+single pool rarely supports a stable estimate of its own.
 
-Innerstaden poolas till en grupp. Pooler vars bestand och prisniva inte ar
-jamforbara med innerstadens star utanfor och skattas var for sig; att lana
-innerstadens lutning till Bergshamra vore att pasta att en kvadratmeter ar lika
-mycket vard dar, vilket den inte ar.
+The inner city is pooled into one group. Pools whose housing stock and price
+level are not comparable with the inner city stand outside and are estimated
+separately; lending the inner city's slope to Bergshamra would assert that a
+square metre is worth as much there, which it is not.
 
-Kors direkt:  python regression_lgh.py
+Run directly:  python pool_regression.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,34 +27,36 @@ SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "s
 INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              "sabbatsberg", "birkastan", "sibirien", "tule", "city",
              "ovre_ostermalm", "nedre_ostermalm", "nedre_kungsholmen",
-             # Tillkomna med den nya annonslistan. Samma bestand och prisniva
+             # Added with the new listing list. The same stock and price level
              # som ovriga innerstaden, alltsa samma lutning.
              "hornstull", "katarina_mosebacke", "medborgarplatsen",
              "ovre_kungsholmen", "larkstaden", "karlaplan", "nedre_gardet",
              # Tillkommen 2026-09-18 med Hornsbergs Strand 21. Hornsberg ligger
-             # innanfor tullarna och pa Kungsholmen, sa gruppen hade anda blivit
-             # innerstad via GRUPP nedan - men da utan att poolens egna 133 rader
-             # bidrog till skattningen. Att skriva in den har gor placeringen till
-             # ett beslut i stallet for ett bifang av vilken annan pool som rakar
-             # dela grov niva. Prisnivan ar lagre an ovriga innerstadens, och den
-             # skillnaden bars av poolens egen konstant, inte av lutningen.
+             # inside the tolls and on Kungsholmen, so the group would have become inner
+             # city via GROUP below anyway -- but without the pool's own 133 rows
+             # contributing to the estimate. Writing it in here makes the placement a
+             # decision rather than a by-product of which other pool happens to share a
+             # coarse level. The price level is lower than the rest of the inner city, and
+             # that difference is carried by the pool's own constant, not by the slope.
              "hornsberg",
              # Tillkomna 2026-09-19. Bada ligger innanfor tullarna och skulle na
              # innerstadens lutning via GRUPP anda - sofo genom Sodermalm,
-             # ostra_kungsholmen genom Kungsholmen - men da utan att deras egna
-             # rader bidrog till skattningen. Samma skal som for hornsberg ovan:
-             # placeringen ska vara ett beslut och inte ett bifang.
+             # ostra_kungsholmen through Kungsholmen -- but without their own rows
+             # contributing to the estimate. The same reason as for hornsberg above: the
+             # placement should be a decision and not a by-product.
              "sofo", "ostra_kungsholmen"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
-# liksom Lilla Essingen och Kvarnholmen utanfor tullarna i prisbildningen, och
-# att lana innerstadens lutning dit vore att pasta att en kvadratmeter ar lika
+# like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
+# and lending the inner city's slope there would assert that a square metre is
+# worth as
 # mycket vard dar.
 OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "stora_essingen", "ekhagen",
         # Tillkommen 2026-09-19 med Nybodaringen 89, urvalets forsta bostad i
-        # Soderort. Arstaberg ligger inte bara utanfor tullarna utan utanfor hela
-        # det bestand ovriga pooler bar: prisnivan ar ungefar halva innerstadens
-        # och husen ar i huvudsak efterkrigstid. Innerstadens lutning hor inte hit.
+        # Southern suburbs. Arstaberg lies not merely outside the tolls but outside
+        # the whole stock the other pools carry: the price level is roughly half the
+        # inner city's and the buildings are mainly post-war. The inner city's slope
+        # does not belong here.
         "arstaberg"]
 
 # grov pool -> vilken skattning den hamtar k fran

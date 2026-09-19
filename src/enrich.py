@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Hamtar de falt som soklistan inte ger for jamforelseobjekten.
+"""Fetches the fields the search listing does not give for the comparables.
 
-Boolis soktraffar bar boarea, rum, vaning och slutpris. Avgift, driftkostnad,
-byggar och utgangspris finns bara pa annonssidan, en hamtning per objekt. Det
-ar darfor urvalet kapas till varde_lgh.CAP innan berikningen: utan tak ska 806
-sidor hamtas, med tak drygt 240, och backtestet ar i praktiken lika bra.
+Booli's search hits carry living area, rooms, floor and final price. The fee,
+the running cost, the build year and the asking price exist only on the
+listing page, one fetch per object. That is why the selection is capped at
+valuation.CAP before enrichment: without a cap 806 pages must be fetched, with
+one a little over 240, and the backtest is in practice just as good.
 
-Resultatet laggs i raw/berikning.json med Boolis url som nyckel. Korningen ar
-atertagbar - redan hamtade objekt hoppas over - sa den gar att avbryta och
-aterstarta utan att nagot arbete gar forlorat.
+The result goes into raw/berikning.json keyed by Booli's url. The run is
+resumable -- already fetched objects are skipped -- so it can be interrupted
+and restarted without losing work.
 
-Kors direkt:  python berika.py
+Run directly:  python enrich.py
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

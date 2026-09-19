@@ -1,13 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Laser objektens egna Booli-sidor: ar bostaden fortfarande till salu?
+"""Reads the objects' own Booli pages: is the property still for sale?
 
-Booli behaller annonsen efter avslutad affar men byter typ fran Listing till
-SoldProperty och fyller i slutpris, datum och skillnaden mot utgangspriset. Det
-ar den enda kallan i underlaget som vet om ett objekt fortfarande gar att kopa.
+Booli keeps the advert after a completed sale but changes its type from
+Listing to SoldProperty and fills in the final price, the date and the
+difference against the asking price. It is the only source in the evidence
+that knows whether an object can still be bought.
 
-Sidorna hamtas av omraden.py och ligger i raw/obj/. Ingen natverkstrafik har.
+The pages are fetched by areas.py and live in raw/obj/. No network traffic here.
 
-Kors direkt:  python salda.py
+The dict this returns keeps Swedish key names: it is the parsed-source format,
+and its spelling is what build_report.source_fingerprint hashes.
+
+Run directly:  python sold.py
 """
 import os, sys, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,10 +43,11 @@ def _fmt(v):
 
 
 def from_html(html, slug=None):
-    """Allt vi kan lasa ur en annonssida, sald som osald.
+    """Everything readable from a listing page, sold or unsold.
 
-    Annonssidan bar det soklistan inte gor: avgift, driftkostnad, byggar och
-    utgangspris. Soktraffen ger bara boarea, rum, vaning och slutpris.
+    The listing page carries what the search listing does not: the fee, the
+    running cost, the build year and the asking price. A search hit gives only
+    living area, rooms, floor and final price.
     """
     m = _NEXT.search(html)
     if not m:
@@ -78,16 +83,16 @@ def from_html(html, slug=None):
         rum=_raw(post.get("rooms")),
         vaning=_raw(post.get("floor")),
         vaningar=post.get("buildingFloors"),
-        # Publiceringsdatum. Det ar enda kallan till hur lange en annons legat
-        # ute, och "75 dagar pa marknaden" ar ett pastaende som aldras en dag i
-        # taget - det ska raknas fram och inte skrivas.
+        # Publication date. It is the only source for how long an advert has been
+        # up, and "75 days on the market" is a claim that ages one day at a time --
+        # it should be computed and not written down.
         publicerad=(post.get("published") or "")[:10] or None,
         amenities=amen,
     )
 
 
 def facts_of(slug):
-    """Objektets egen sida fran raw/obj/. None om den inte ar hamtad."""
+    """The object's own page from raw/obj/. None if it has not been fetched."""
     p = os.path.join(booli.RAW, "obj", "%s.html" % slug)
     if not os.path.exists(p):
         return None
