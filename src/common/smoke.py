@@ -36,24 +36,64 @@ import importlib
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Modules that touch the network at import or on call. Importing these runs
-# them: they are scripts with top-level code, not libraries.
-FETCHES = {
-    "fetch", "dl", "slut", "cmpfetch", "imgs_fetch", "uppdatera", "handlingar",
-    "booli", "omraden", "hamta_slut", "berika", "djup", "prova_termer", "salda",
-}
-
 # Modules whose import is itself the whole build. Excluded for the same reason
-# cachefil.py exists: importing them renders a PDF and writes the cache.
+# cachefil.py once existed: importing them renders a PDF and writes the cache.
 BUILDS = {"make_pdf", "build_report"}
+
+# The fetching helper. Any module that reaches it, directly or through another
+# module, runs the network when imported -- these are scripts with top-level
+# code, not libraries.
+FETCH_HELPER = "common.fetching"
+
+
+def _imports(path):
+    """Top-level module names this file imports."""
+    import ast
+    out = set()
+    try:
+        tree = ast.parse(io.open(path, encoding="utf-8").read(), path)
+    except SyntaxError:
+        return out
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out.update(a.name for a in n.names)
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            out.add(n.module)
+    return out
+
+
+def fetchers():
+    """Modules that must never be imported, worked out rather than listed.
+
+    This was a hard-coded set of names, and renaming the modules silently
+    emptied it: smoke.py then imported the fetch scripts, which ran, and
+    fourteen raw/ snapshots were overwritten mid-refactor. A list of names is
+    exactly the wrong shape for this -- it fails open, and it fails quietly.
+
+    The structural question is the right one: does this module reach
+    common/fetching.py? Transitively, because salda.py imports booli.py which
+    imports the helper, and only the last of those looks dangerous.
+    """
+    local = {os.path.basename(p)[:-3]: _imports(p)
+             for p in glob.glob(os.path.join(HERE, "*.py"))}
+    unsafe = {m for m, imps in local.items() if FETCH_HELPER in imps}
+    changed = True
+    while changed:
+        changed = False
+        for m, imps in local.items():
+            if m not in unsafe and (imps & unsafe):
+                unsafe.add(m)
+                changed = True
+    return unsafe
 
 
 def modules():
     """Every importable module in src/, minus the ones that would do work."""
     out = []
+    skip = fetchers() | BUILDS
     for p in sorted(glob.glob(os.path.join(HERE, "*.py"))):
         name = os.path.basename(p)[:-3]
-        if name in FETCHES or name in BUILDS:
+        if name in skip:
             continue
         out.append(name)
     return out
@@ -87,39 +127,47 @@ def checks():
             return None
         return m if all(hasattr(m, a) for a in attrs) else None
 
-    kallor = has("kallor", "bygg", "skorda", "_slugar")
-    if kallor:
-        add("kallor.bygg()", lambda: kallor.bygg())
-        add("kallor.skorda()", lambda: kallor.skorda(kallor._slugar()))
+    # Both spellings, because the two repositories are mid-rename. has()
+    # returns None for anything absent, so listing a name that does not exist
+    # here costs nothing.
+    def first(names, *attrs):
+        for n in names:
+            m = has(n, *attrs)
+            if m:
+                return n, m
+        return None, None
 
-    dokument = has("dokument", "per_objekt")
-    if dokument and kallor:
-        add("dokument.per_objekt()", lambda: dokument.per_objekt(list(kallor._slugar())))
+    src_name, sources = first(("source_manifest", "kallor"), "bygg", "skorda", "_slugar")
+    if sources:
+        add("%s.bygg()" % src_name, lambda: sources.bygg())
+        add("%s.skorda()" % src_name, lambda: sources.skorda(sources._slugar()))
 
-    lista = has("lista", "las", "datum")
-    if lista:
-        add("lista.las()", lambda: lista.las())
-        add("lista.datum()", lambda: lista.datum(lista.las()))
+    doc_name, docs = first(("document_set", "dokument"), "per_objekt")
+    if docs and sources:
+        add("%s.per_objekt()" % doc_name,
+            lambda: docs.per_objekt(list(sources._slugar())))
 
-    for name in ("cache", "cachefil"):
-        m = has(name, "las")
-        if m:
-            add("%s.las()" % name, lambda m=m: m.las())
+    list_name, saved = first(("booli_list", "lista"), "las", "datum")
+    if saved:
+        add("%s.las()" % list_name, lambda: saved.las())
+        add("%s.datum()" % list_name, lambda: saved.datum(saved.las()))
 
-    kalla = has("kalla", "alla", "URL")
-    if kalla:
-        add("kalla.alla()", lambda: kalla.alla(list(kalla.URL)))
+    fp_name, fp = first(("fingerprints", "cache", "cachefil"), "las")
+    if fp:
+        add("%s.las()" % fp_name, lambda: fp.las())
 
-    for name in ("varde", "varde_lgh"):
-        m = has(name, "datahorisont")
-        if m:
-            add("%s.datahorisont()" % name, lambda m=m: m.datahorisont())
+    pages_name, pages = first(("listing_pages", "kalla"), "alla", "URL")
+    if pages:
+        add("%s.alla()" % pages_name, lambda: pages.alla(list(pages.URL)))
 
-    for name in ("metod_tal",):
-        m = has(name, "underlag", "regr")
-        if m:
-            add("metod_tal.underlag()", lambda m=m: m.underlag())
-            add("metod_tal.regr()", lambda m=m: m.regr())
+    val_name, val = first(("valuation", "varde", "varde_lgh"), "datahorisont")
+    if val:
+        add("%s.datahorisont()" % val_name, lambda: val.datahorisont())
+
+    mt_name, mt = first(("method_figures", "metod_tal"), "underlag", "regr")
+    if mt:
+        add("%s.underlag()" % mt_name, lambda: mt.underlag())
+        add("%s.regr()" % mt_name, lambda: mt.regr())
 
     from common import mirror
     add("common.mirror.check()", lambda: mirror.check() or True)
@@ -198,7 +246,7 @@ def run(verbose=False):
     # The modules that were too dangerous to import still get read -- and so
     # does common/ itself, including this file. A checker exempt from its own
     # rule is a checker nobody trusts.
-    static = [(n, os.path.join(HERE, n + ".py")) for n in sorted(FETCHES | BUILDS)]
+    static = [(n, os.path.join(HERE, n + ".py")) for n in sorted(fetchers() | BUILDS)]
     static += [(os.path.join("common", os.path.basename(p)), p)
                for p in sorted(glob.glob(os.path.join(HERE, "common", "*.py")))]
     for name, path in static:
