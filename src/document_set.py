@@ -1,44 +1,50 @@
 # -*- coding: utf-8 -*-
-"""Vilka foreningsdokument ligger i docs/ per objekt, och vad har tillkommit?
+"""Which association documents are in docs/ per object, and what has arrived?
 
-Arsredovisningar, energideklarationer och stadgar kommer sallan samtidigt med
-annonsen. De laggs upp i efterhand, ibland flera dagar in i budgivningen, och fram
-till dess vilar foreningsbedomningen pa maklarens sammanfattning. Nar
-arsredovisningen val kommer ar det den enskilt storsta forandring som kan ske i
-underlaget for en bostadsratt - i en bostadsratt ager man ytskiktet och inat, sa
-tak, stammar, fasad och lanestock sitter i foreningen, och det ar de talen
-handlingen bar. Det ar ocksa den forandring som ingen av de tva fingerprintarna i
-build_report.py kunde se:
+Annual accounts, energy certificates and articles of association rarely arrive
+with the listing. They are put up afterwards, sometimes several days into the
+bidding, and until then the assessment of the association rests on the broker's
+summary. When the accounts finally arrive it is the single largest change that
+can happen to the evidence for a flat -- in a flat you own the surfaces inwards,
+so the roof, the risers, the facade and the debt all sit in the association, and
+those are the figures the document carries. It is also the change neither
+fingerprint in build_report.py could see:
 
-    fp_underlag  hashar var egen avskrift i data_objekt.py, och ett dokument ingen
-                 last an har inte satt nagot spar dar.
-    fp_kalla     hashar Booli-annonsens egna falt, och Booli redovisar inte
-                 maklarens dokumentvalv.
+    transcript  hashes our own transcription in facts.py, and a document nobody
+                has read yet has left no trace there.
+    source      hashes the Booli advert's own fields, and Booli does not report
+                the broker's document vault.
 
-En arsredovisning kunde alltsa laddas ned, laggas i docs/ och bli liggande medan
-rapporten fortsatte trycka "Saknas - ingen arsredovisning publicerad" om samma
-forening, och metodrutan fortsatte saga "oforandrad". Modulen stanger det fallet.
+So a set of accounts could be downloaded, dropped in docs/ and left lying there
+while the report went on printing "Saknas - ingen arsredovisning publicerad"
+about the same association, and the method box went on saying "oförändrad".
+This module closes that case.
 
-Den fragar bara efter vad som ligger i docs/. Fallet "dokumentet ar publicerat hos
-maklaren men inte nedladdat" ligger ett steg narmare kallan och besvaras av
-handlingar.py, som hamtar om maklarsidorna och laddar ned det som saknas. De tva
-hor ihop men ska inte slas samman: den har modulen ar offline och sann om
-katalogen, den andra ror natet och ar sann om kallan bara sa langt en hamtare utan
-webblasare ser.
+It asks only what is in docs/. The case "published at the broker but not
+downloaded" sits one step closer to the source and is answered by
+broker_documents.py, which re-fetches the broker pages and downloads what is
+missing. The two belong together but must not be merged: this module is offline
+and true of the directory, the other touches the network and is true of the
+source only as far as a fetcher without a browser can see.
 
-Statusen "nya dokument" star kvar korning efter korning tills avskriften andras.
-Ett dokument som lasts och visade sig inte foranleda nagon andring - stadgar som
-sager det stadgar brukar saga - kvitteras i stallet for hand. Utan den utvagen
-hade flaggan kunnat sta pa for alltid, och det ar samma felslut som en gang tog
-livet av fp_metod: en flagga som star pa jamt sager inte mer an ingen flagga alls.
+The "nya dokument" status stays run after run until the transcription changes. A
+document that was read and turned out to warrant no change -- articles of
+association that say what articles usually say -- is acknowledged by hand
+instead. Without that way out the flag could stay on forever, and that is the
+same mistake that once killed fp_metod: a flag that is always on says no more
+than no flag at all.
 
-Kors direkt:
+Run directly:
 
-    python dokument.py                            visar vad varje objekt har, och vad som ar nytt
-    python dokument.py --kvittera tulegatan25     last, foranledde ingen andring - sluta flagga
+    python document_set.py                            what each object has, and what is new
+    python document_set.py --kvittera tulegatan25     read, warranted no change - stop flagging
 
-En tillkommen handling stoppar bygget tills en av de tva har skett. Se vakt.py for
-varfor den inte racker som varning.
+A newly arrived document stops the build until one of those two has happened.
+See prebuild_check.py for why a warning would not be enough.
+
+The mechanism lives in common/documents.py and is shared with hus-2026. What
+stays here is this repository's own: the three lookup tables, without_extract(),
+and the Swedish sentence the report prints for a contradiction.
 """
 import os, sys, glob
 
@@ -51,16 +57,19 @@ from common import documents
 
 
 def _typ_av(name):
-    """kallor.typ_av med det argument common/documents.py skickar."""
+    """source_manifest.type_of with the argument common/documents.py passes."""
     return source_manifest.type_of(name)
 
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
 
-# Dokumenttypens namn i klartext. Nycklarna ar kallor.TYPER:s, som ar skrivna utan
-# diakriter for att kunna matchas mot filnamn och lanktexter; det har ar samma sak
-# stavad for en lasare. Saknas en typ anvands nyckeln som den ar - en ny typ i
-# kallor.TYPER ska ge en obekvam etikett, inte ett KeyError mitt i ett bygge.
+# The document type's name in plain text. The keys are source_manifest.TYPES',
+# which are written without diacritics so they can be matched against filenames
+# and link text; these are the same thing spelled for a reader. A missing type
+# falls back to the key as-is -- a new type in source_manifest.TYPES should give
+# an awkward label, not a KeyError in the middle of a build.
+#
+# Swedish, because the report prints these.
 TYPE_NAMES = {
     "arsredovisning":     "årsredovisning",
     "energideklaration":  "energideklaration",
@@ -74,31 +83,33 @@ TYPE_NAMES = {
 }
 
 # Kolumn i DOKUMENTLAGE per dokumenttyp, for motsagelser(). Bara de tva typer
-# tabellen har en egen kolumn for star har: tillkomna stadgar kan inte motsaga en
-# tabell vars tredje kolumn ar en fri mening om foreningsuppgifter i stort.
+# the table has its own column for appear here: newly arrived articles of
+# association cannot contradict a table whose third column is a free sentence
+# about association information in general.
 COLUMN = {"arsredovisning": 0, "energideklaration": 1}
 
-# Hur ett nekande ser ut i den tabellen. Jamforelsen gors normaliserat och mot
-# strangens borjan, sa att bade "Saknas - ingen arsredovisning publicerad", "Ej
+# What a denial looks like in that table. The comparison is normalised and made
+# against the start of the string, so that "Saknas - ingen arsredovisning
+# publicerad", "Ej
 # publik (kraver inloggning)" och "Nej" raknas. Skiljetecken faller bort i _norm,
-# som bara behaller alfanumeriska tecken.
+# which keeps only alphanumeric characters.
 DENIALS = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 
 def present(slugar):
-    """{slug: sorterad lista av dokumenttyper som ligger i docs/}."""
+    """{slug: sorted list of document types present in docs/}."""
     return documents.present_types(DOCS, slugar, source_manifest._object_of, _typ_av)
 
 
 def without_extract(slugar):
-    """{slug: [typ, ...]} for PDF:er i docs/ som saknar utdrag i text/.
+    """{slug: [type, ...]} for PDFs in docs/ that have no extract in text/.
 
-    En svagare signal an tillkomna() och darfor bara en anmarkning i utskriften:
-    manga av dokumenten har lasts i sin helhet utan att nagot utdrag sparades, och
-    sju av arsredovisningarna ar inskannade bilder utan textlager dar ett utdrag
-    inte gar att gora maskinellt. Den ar anda vard att skriva ut, eftersom ett
-    dokument som varken har utdrag eller spar i avskriften ar det troligaste
-    stallet for ett olast dokument att ligga.
+    A weaker signal than newly_added() and therefore only a remark in the
+    output: many of the documents have been read in full without any extract
+    being saved, and seven of the annual accounts are scanned images with no
+    text layer, where an extract cannot be made mechanically. It is worth
+    printing all the same, since a document with neither an extract nor a trace
+    in the transcription is the likeliest place for an unread document to lie.
     """
     kanda = set(slugar)
     har = {}
@@ -124,19 +135,23 @@ def describe(typer):
     return documents.describe(typer, TYPE_NAMES, " och ")
 
 
-# Meningen bor har och inte i common/: den nar lasaren, och de tva rapporterna
-# ska kunna formulera samma sak olika utan att den ena tyst andrar den andra.
+# The sentence belongs here and not in common/: it reaches the reader, and the
+# two reports must be free to word the same fact differently without one
+# silently changing the other.
 CONTRADICTION_SENTENCE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
 
 
 def contradictions(dok, location, name):
-    """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?"""
+    """Does the coverage table say a document is missing that is in docs/?"""
     return documents.contradictions(dok, location, TYPE_NAMES, COLUMN, DENIALS,
                                     source_manifest._norm, CONTRADICTION_SENTENCE, name)
 
 
 def acknowledge(slugar):
-    """Flyttar fram baslinjen utan att rora avskriften. Returnerar {slug: lista}."""
+    """Move the baseline forward without touching the transcription.
+
+    Returns {slug: the types that were pending}.
+    """
     c = fingerprints.read()
     ut = documents.acknowledge(c, present(list(c)), slugar)
     fingerprints.write(c)

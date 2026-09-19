@@ -1,29 +1,31 @@
 # -*- coding: utf-8 -*-
-"""Hamtar om objektens egna annonssidor och sager vad som rort sig.
+"""Re-fetches the objects' own listing pages and says what has moved.
 
-Den har korningen ar det enda som far fp_kalla att betyda nagot. Summan jamfor
-var avskrift i data_objekt.py mot ett snapshot i raw/obj/, och ett snapshot som
-aldrig hamtas om kan aldrig rora sig - da rapporterar rutan troget "oforandrad"
-om en bostad som salts for tre veckor sedan. Det var precis sa sju av sjutton
-objekt kunde ligga med slutpris i ett avsnitt och som oforandrade i ett annat.
+This run is the only thing that makes the source fingerprint mean anything.
+That sum compares our transcription in facts.py against a snapshot in
+raw/obj/, and a snapshot that is never re-fetched can never move -- so the box
+reports faithfully "oförändrad" about a property that sold three weeks ago.
+That is exactly how seven of seventeen objects could appear with a final price
+in one section and as unchanged in another.
 
-Bara objektens egna sidor hamtas, inte jamforelsematerialet i raw/jmf/ och
-raw/slut/. Slutpris ar slutgiltigt nar det val ar satt, sa de sidorna aldras
-inte; det ar bara de sjutton egna annonserna som kan byta skede, pris eller
-forsvinna. Skillnaden ar sjutton hamtningar mot drygt trehundrafemtio - fyra
-minuter mot nara en timme vid den paus booli.py halller.
+Only the objects' own pages are fetched, not the comparable material in
+raw/jmf/ and raw/slut/. A final price is final once it is set, so those pages
+do not age; only our own seventeen listings can change stage, change price or
+disappear. The difference is seventeen fetches against a little over three
+hundred and fifty -- four minutes against nearly an hour at the pause booli.py
+keeps.
 
-Snapshotet skrivs over forst nar svaret ar en lasbar Booli-sida. Booli svarar 403
-nar man hamtar for tatt, och ett felsvar som skriver over ett gott snapshot vore
-samre an att inte hamta alls: da forlorar vi bade det gamla svaret och formagan
-att se att nagot andrats.
+The snapshot is overwritten only once the answer is a readable Booli page.
+Booli answers 403 when fetched too often, and an error response that
+overwrites a good snapshot would be worse than not fetching at all: we would
+lose both the old answer and the ability to see that anything had changed.
 
-Kors direkt:
+Run directly:
 
-    python uppdatera.py                        hamtar om samtliga objekt
-    python uppdatera.py frejgatan37            bara detta
-    python uppdatera.py --torrkor              visar vad som skulle hamtas
-    python uppdatera.py --osalda               hoppar over redan salda objekt
+    python refresh_listings.py                  re-fetch every object
+    python refresh_listings.py frejgatan37      only this one
+    python refresh_listings.py --torrkor        show what would be fetched
+    python refresh_listings.py --osalda         skip objects already sold
 """
 import os, sys, time, datetime
 
@@ -34,10 +36,11 @@ import booli, sold
 from common.fetching import get
 from facts import ALL as OBJEKT
 
-MINSTA = 15000          # kortare svar an sa ar ett felmeddelande, inte en annons
+MINSTA = 15000          # a shorter answer than this is an error page, not a listing
 
-# Slug och adress jamfors inte: de ar var egen nyckel respektive kallans namn pa
-# bostaden, och andras de ar det ett identitetsfel som hor hemma i vakten, inte
+# The slug and the address are not compared: they are our own key and the
+# source's name for the property, and if they change that is an identity error
+# belonging in the guard, not
 # en nyhet om objektet.
 HOPPA = {"slug", "adress"}
 
@@ -45,16 +48,17 @@ URL = {o["slug"]: o["url_booli"] for o in OBJEKT}
 
 
 def _fetch(url, minsta=MINSTA, ref=None):
-    """Sidans rabytes, eller None om kallan inte gav nagot lasbart.
+    """The page's raw bytes, or None if the source gave nothing readable.
 
-    Returnerar bytes och inte text darfor att handlingar.py hamtar maklarsidor med
-    samma artighet och samma backoff, och de ar inte alltid utf-8. Avkodningen hor
-    darfor hemma hos den som vet vad sidan ar - se kallor.avkoda().
+    Returns bytes rather than text because broker_documents.py fetches broker
+    pages with the same politeness and the same backoff, and those are not
+    always utf-8. Decoding therefore belongs with whoever knows what the page
+    is -- see source_manifest.decode().
 
-    minsta ar lagre for maklarsidor an for Booli: de varierar fran nagra tiotal kB
-    till nara en megabyte, och en tunn sida fran en liten byra ar inte samma sak som
-    ett felsvar. ref satts nar kallan kraver att man foljt en lank dit - se
-    handlingar._spara().
+    min_bytes is lower for broker pages than for Booli: they range from a few
+    tens of kB to nearly a megabyte, and a thin page from a small agency is not
+    the same thing as an error response. ref is set when the source requires
+    that a link was followed -- see broker_documents._save().
     """
     for forsok, vanta in enumerate((0,) + booli.BACKOFF):
         if vanta:
@@ -93,7 +97,7 @@ def _diff(gammal, ny):
 
 
 def uppdatera(slugar, dry_run=False):
-    """Hamtar om angivna objekt. Returnerar {slug: lista av skillnader}."""
+    """Re-fetch the given objects. Returns {slug: list of differences}."""
     rorda = {}
     for i, s in enumerate(slugar):
         url = URL.get(s)
@@ -119,7 +123,8 @@ def uppdatera(slugar, dry_run=False):
         if efter is None:
             print("  %-24s FEL - svaret gick inte att tolka, snapshotet lamnas orort" % s)
             continue
-        # Forst nu, nar svaret bevisligen ar en lasbar annons, skrivs det gamla over.
+        # Only now, with the answer demonstrably a readable listing, is the old one
+        # overwritten.
         p = os.path.join(booli.RAW, "obj", "%s.html" % s)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:

@@ -1,18 +1,26 @@
 # -*- coding: utf-8 -*-
-"""Faktabas per objekt. Uppdateras när annonsdata ändras (se fingerprint i build_report.py).
+"""The fact base, one entry per object. All amounts in SEK.
 
-ALLA är allt vi någonsin har analyserat; OBJEKT är de som fortfarande står i den
-sparade listan på Booli. Task.md säger att en bostad som faller ur listan inte
-längre ska ingå i rapporten men att dess underlag ska behållas, och de två
-sakerna är inte samma sak: de utgångna objekten är numera slutpriser i precis de
-kvarter vi jämför mot, och de sålda bland dem är det enda facit vi har på hur väl
-modellen träffar. Raderades de skulle backtestet krympa varje gång listan ändras.
+Updated when listing data changes -- see the fingerprints in build_report.py.
 
-Utgångna bär aktiv=False och ur_listan=<datum då de försvann ur listan>; objekt
-som tillkommit med en listuppdatering bär tillkom=<datum>. Båda fälten står här
-och inte i cachen: cachen svarar på om ett objekt setts förut av den här koden,
-vilket blir fel så fort den körs två gånger - efter första bygget är allt
-"oförändrat", och rapporten skulle påstå att noll objekt tillkommit.
+ALL is everything we have ever analysed; ACTIVE is what still stands in the
+saved list on Booli. Task.md says a property that falls out of the list should
+no longer appear in the report but that its evidence is to be kept, and those
+are not the same thing: the departed objects are by now final prices in
+precisely the neighbourhoods we compare against, and the sold ones among them
+are the only verdict we have on how well the model hits. Delete them and the
+backtest would shrink every time the list changes.
+
+Departed objects carry active=False and left_list_on=<the day they vanished>;
+objects that arrived with a list update carry added_on=<date>. Both fields sit
+here and not in the cache: the cache answers whether an object has been seen
+before by this code, which goes wrong as soon as it runs twice -- after the
+first build everything is "oförändrat", and the report would claim that zero
+objects had arrived.
+
+Everything below that a reader sees -- names, risk wording, strengths, price
+reasoning, association prose -- is Swedish, because it is printed verbatim.
+The keys and the commentary are English.
 """
 
 ALL = [
@@ -1811,8 +1819,9 @@ ALL = [
   district="Bergshamra, Solna",
   heading="3 rok, 108 + 16 kvm i två plan med snedtak och takfönster",
   agent="Bjurfors Solna Sundbyberg",
-  # Booli flyttade annonsen till en bostads-id 2026-09-18; den gamla annons-urlen
-  # svarar inte langre. Adressen ar densamma och sidan pekar pa samma bostad.
+  # Booli moved the advert to a property id on 2026-09-18; the old listing url
+  # no longer answers. The address is the same and the page points at the same
+  # property.
   url_booli="https://www.booli.se/bostad/4553017",
   url_agency="https://www.bjurfors.se/sv/tillsalu/stockholm/solna/bergshamra/pipers-vag-165",
   asking_price=None, living_area=108, secondary_area=16, rooms="3", fee=6721, running_costs=None,
@@ -4752,8 +4761,8 @@ ALL = [
              "själva. Föreningens enda öppna post av storlek är energiprestandan, och den går "
              "inte att renovera bort i ett grönklassat hus.",
  ),
- # -- tillkomna med listlasningen 2026-09-19. Fem bostader kom in i den sparade
- # listan mellan den 18 och 19 september; samtliga ar publicerade 2026-09-18.
+ # -- arrived with the list reading of 2026-09-19. Five properties entered the
+ # saved list between 18 and 19 September; all were published on 2026-09-18.
  dict(
   slug="nybodaringen89", added_on="2026-09-19",
   name="Nybodaringen 89",
@@ -5290,27 +5299,30 @@ ALL = [
  ),
 ]
 
-# Aktiva objekt: de som fortfarande står i den sparade listan på Booli.
-# Rapporten bygger på den här listan; ALLA används av modellen och backtestet.
+# Active objects: those that still stand in the saved list on Booli. The
+# report is built from this list; ALL is used by the model and the backtest.
 ACTIVE = [o for o in ALL if o.get("active", True)]
 DEPARTED = [o for o in ALL if not o.get("active", True)]
 
 
-# Vilket dokumentunderlag varje objekt vilar pa. Kolumnerna ar arsredovisning,
+# What documentary evidence each object rests on. The columns are the annual
+# accounts,
 # energideklaration, foreningsuppgifter i ovrigt och en anmarkning; rapporten
 # trycker tabellen under "Metod, kallor och forutsattningar".
 #
-# Tabellen bodde forst i build_report.py, bredvid den kod som renderar den. Den
-# flyttades hit darfor att den ar faktabas och inte rendering: den ar handskriven,
-# den beskriver underlaget och inte rapporten, och framfor allt ska den ga att
-# kontrollera mot katalogen utan att bygga en PDF. dokument.motsagelser() laser den
-# och sager ifran nar en kolumn sager "Saknas" om en handling som ligger i docs/ -
-# ett pastaende som annars ar tyst falskt och lutar at fel hall, eftersom det ar
-# den harledda bedomningen ur maklarens sammanfattning som blir kvar nar det finns
+# The table first lived in build_report.py, next to the code that renders it.
+# It moved here because it is fact base and not rendering: it is handwritten,
+# it describes the evidence and not the report, and above all it must be
+# checkable against the directory without building a PDF.
+# document_set.contradictions() reads it and objects when a column says
+# "Saknas" about a document sitting in docs/ -- a claim that is otherwise
+# quietly false and leans the wrong way, since what remains is the assessment
+# inferred from the broker's summary when there is
 # en reviderad arsredovisning att lasa i stallet.
 #
-# Poster behalls nar ett objekt faller ur listan, av samma skal som ALLA behaller
-# sina objekt. Det som raknas over rapporten raknas darfor over OBJEKT och aldrig
+# Entries are kept when an object falls out of the list, for the same reason
+# ALL keeps its objects. What is counted over the report is therefore counted
+# over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
 
