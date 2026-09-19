@@ -1,0 +1,16 @@
+# Line endings. Our own source is held at LF so that src/common can be
+# mirrored between the two repos byte for byte -- a mirror check that trips
+# over a stray \r is a mirror check people stop trusting.
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
+# Fetched material is left alone. raw/ holds the source's own bytes, and the
+# whole split between fetched and transcribed rests on those staying
+# untouched -- normalising them would be a silent edit to the very evidence
+# that is supposed to be a receipt for what the source said.
+src/raw/**   -text
+src/docs/**  -text
+src/text/**  -text
