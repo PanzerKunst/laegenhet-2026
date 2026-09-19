@@ -184,7 +184,7 @@ PREFERENS = {"overst": 0.04, "nast": 0.02}
 
 def lage(o):
     """overst, nast, gatuplan eller mitt - relativt husets hojd dar den ar kand."""
-    v, p = o.get("vaning"), o.get("plan")
+    v, p = o.get("floor"), o.get("plan")
     if v is None:
         return None
     if v == 0:
@@ -267,6 +267,9 @@ def las_pool(med_berikning=True):
     with open(BERIKNING, encoding="utf-8") as f:
         ber = json.load(f)
     for v in pd.values():
+        # Nycklarna har ar poolradernas och berikning.json:s, inte faktabasens.
+        # Bada ar lagrade format med svensk stavning, och konsumenterna laser
+        # r["avgift"] - se common/sources.py for samma regel om manifestet.
         v["rader"] = [dict(r, avgift=ber.get(r.get("url") or "", {}).get("avgift"),
                            byggar=ber.get(r.get("url") or "", {}).get("byggar"),
                            amenities=ber.get(r.get("url") or "", {}).get("amenities"))
@@ -294,7 +297,7 @@ def utan_egen(slug, slutpris, pooldata):
     borjade behova samma filtrering: tva kopior hade forr eller senare gett tva
     olika tal for samma bostad, och skillnaden hade varit osynlig.
     """
-    stam = OBJ[slug]["namn"].split(",")[0].lower()[:12]
+    stam = OBJ[slug]["name"].split(",")[0].lower()[:12]
     return {k: dict(v, rader=[r for r in v["rader"]
                               if not (r["adress"].lower().startswith(stam)
                                       and abs(r["pris"] - slutpris) < 1000)])
@@ -317,24 +320,24 @@ def _subjekt():
         # Samma tolkning som for jamforelseobjekten. Maklarnas fritext ar rorig
         # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") och ska
         # inte tolkas pa ett satt har och ett annat i poolen.
-        van, plan = N.vaning(o.get("vaning"))
+        van, plan = N.vaning(o.get("floor"))
         if van is None and f.get("vaning") is not None:
             van = f["vaning"]
         if plan is None and f.get("vaningar"):
             plan = f["vaningar"]
         byggar = f.get("byggar")
         if not byggar:
-            m = re.search(r"(1[6-9]\d\d|20\d\d)", str(o.get("byggar") or ""))
+            m = re.search(r"(1[6-9]\d\d|20\d\d)", str(o.get("build_year") or ""))
             byggar = int(m.group(1)) if m else None
         ut[o["slug"]] = dict(
-            slug=o["slug"], namn=o["namn"], boa=float(o["boarea"]), byggar=byggar,
-            rum=_rum(o["rum"]), avgift=float(o["avgift"]),
-            vaning=van, plan=plan,
+            slug=o["slug"], name=o["name"], boa=float(o["living_area"]), build_year=byggar,
+            rooms=_rum(o["rooms"]), fee=float(o["fee"]),
+            floor=van, plan=plan,
             pool=pooler.OBJEKT_POOL[o["slug"]][0],
             grov=pooler.OBJEKT_POOL[o["slug"]][1],
             amenities=f.get("amenities") or [],
             sald=f.get("sald", False), slutpris=f.get("slutpris"),
-            utgangspris=f.get("utgangspris") or o.get("utgangspris"))
+            asking_price=f.get("utgangspris") or o.get("asking_price"))
     return ut
 
 
@@ -353,8 +356,8 @@ def _traffar(rader, o, fonster, band):
             continue
         if abs(r["boa"] - o["boa"]) > band * o["boa"]:
             continue
-        if r["rum"] is not None and o["rum"] is not None \
-                and abs(r["rum"] - o["rum"]) > RUM_SPANN:
+        if r["rum"] is not None and o["rooms"] is not None \
+                and abs(r["rum"] - o["rooms"]) > RUM_SPANN:
             continue
         ut.append(r)
     return ut
@@ -405,7 +408,7 @@ def _adressnyckel(adress):
 
 def samma_hus(o, rader):
     """Salda i samma hus, inom en rimlig storleksskillnad."""
-    nyckel = _adressnyckel(o["namn"].split(",")[0])
+    nyckel = _adressnyckel(o["name"].split(",")[0])
     return [r for r in rader
             if _adressnyckel(r["adress"]) == nyckel
             and abs(r["boa"] - o["boa"]) <= SAMMA_HUS_BAND * o["boa"]]
@@ -424,7 +427,7 @@ def justera(r, o, k_boa):
     """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_byggar = 0.0
-    e_o, e_r = epokniva(o.get("byggar")), epokniva(r.get("byggar"))
+    e_o, e_r = epokniva(o.get("build_year")), epokniva(r.get("byggar"))
     if e_o and e_r:
         kvot = max(1 - EPOK_CAP, min(1 + EPOK_CAP, e_o / e_r))
         d_byggar = r["pris"] * (kvot - 1)
@@ -433,13 +436,13 @@ def justera(r, o, k_boa):
     f_tid = (1 + TREND) ** manader(r["datum"])
 
     f_van = 1.0
-    nv_o, nv_r = vaningsniva(o.get("vaning")), vaningsniva(r.get("vaning"))
+    nv_o, nv_r = vaningsniva(o.get("floor")), vaningsniva(r.get("vaning"))
     if nv_o is not None and nv_r is not None:
         f_van += nv_o - nv_r
 
     f_avg = 1.0
-    if r.get("avgift") and o.get("avgift"):
-        d = (r["avgift"] - o["avgift"]) * AVGIFT_KAPITAL
+    if r.get("avgift") and o.get("fee"):
+        d = (r["avgift"] - o["fee"]) * AVGIFT_KAPITAL
         f_avg += max(-AVGIFT_CAP, min(AVGIFT_CAP, d / bas if bas else 0))
 
     f_obj = 1 + OBJEKTSFAKTOR.get(o["slug"], (0.0, ""))[0]
@@ -508,6 +511,6 @@ if __name__ == "__main__":
         if meta["fallback"]:
             flagg.append("median ±5 %")
         print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   %s"
-              % (o["namn"][:24], meta["n"],
+              % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
                  ("← " + ", ".join(flagg)) if flagg else ""))

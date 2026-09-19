@@ -74,7 +74,7 @@ def backtest(pd, kapa_till=None):
             continue
         o = V.OBJ[slug]
         ren = {k: dict(v, rader=[r for r in v["rader"]
-               if not (r["adress"].lower().startswith(o["namn"].split(",")[0].lower()[:12])
+               if not (r["adress"].lower().startswith(o["name"].split(",")[0].lower()[:12])
                        and abs(r["pris"] - f["slutpris"]) < 1000)])
                for k, v in pd.items()}
         _rows, _lo, med, _hi, _meta = V.varde(slug, ren)

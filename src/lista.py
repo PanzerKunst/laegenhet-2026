@@ -114,18 +114,18 @@ def avvikelser(lst, alla, byggdatum):
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
         i_listan.add(o["slug"])
-        if not o.get("aktiv", True):
+        if not o.get("active", True):
             stopp.append("%s står i den sparade listan men bär aktiv=False och "
                          "ur_listan=%s — listan och faktabasen säger emot varandra"
-                         % (b["adress"], o.get("ur_listan") or "?"))
+                         % (b["adress"], o.get("left_list_on") or "?"))
 
     for o in alla:
-        if o.get("aktiv", True) and o["slug"] not in i_listan:
+        if o.get("active", True) and o["slug"] not in i_listan:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
                          "sparade listan — sätt aktiv=False och ur_listan=<datum>. "
                          "Bostaden behåller sin plats i rangordningen och trycks "
                          "nedtonad; det som ändras är att den inte längre räknas som "
-                         "något ni kan buda på" % o["namn"])
+                         "något ni kan buda på" % o["name"])
 
     varning.extend(saved_list.staleness(lst, byggdatum, LAST_VARNING_DAGAR, GAMMAL))
     return stopp, varning
@@ -145,8 +145,8 @@ if __name__ == "__main__":
         _o = _obj.get(_b["id"])
         if _o is None:
             _var = "SAKNAS I FAKTABASEN"
-        elif not _o.get("aktiv", True):
-            _var = "UTGÅNGEN %s" % (_o.get("ur_listan") or "")
+        elif not _o.get("active", True):
+            _var = "UTGÅNGEN %s" % (_o.get("left_list_on") or "")
         else:
             _var = _o["slug"]
         print("  %-22s %-13s %-10s %-16s %s"

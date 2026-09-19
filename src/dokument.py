@@ -168,7 +168,7 @@ if __name__ == "__main__":
               % (s, " " if s in _aktiva else "*", lista(dok[s]) or "—",
                  "NYTT: " + lista(ny) if ny else ""))
     print("\n  * = utgånget ur listan; underlaget behålls men objektet bygger inte rapporten")
-    _namn = {o["slug"]: o["namn"].split(",")[0] for o in ALLA}
+    _namn = {o["slug"]: o["name"].split(",")[0] for o in ALLA}
     for f in motsagelser(dok, DOKUMENTLAGE, _namn):
         print("\n  MOTSÄGELSE  %s" % f)
     _utan = utan_avskrift(_slugar)

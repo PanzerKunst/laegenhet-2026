@@ -106,7 +106,7 @@ def sidor(slugar=None):
     andrade filen vinner - medan tva olika annonser for samma bostad behalls bada.
     """
     kanda = kallor._slugar()
-    byra = {o["slug"]: o.get("url_byra") for o in ALLA}
+    byra = {o["slug"]: o.get("url_agency") for o in ALLA}
     ut = {}
     for p in sorted(glob.glob(os.path.join(RAW, "*.html")), key=os.path.getmtime):
         fil = os.path.basename(p)

@@ -116,7 +116,7 @@ def _bas(html, slug):
     de gar isar ar det den handskrivna som ar kontrollerad.
     """
     from data_objekt import ALLA as OBJEKT
-    byra = {o["slug"]: o.get("url_byra") for o in OBJEKT}
+    byra = {o["slug"]: o.get("url_agency") for o in OBJEKT}
     return byra.get(slug) or kanon(html)
 
 

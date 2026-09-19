@@ -62,6 +62,7 @@ def rader():
         for k, v in pd.items():
             ut[k] = dict(v, rader=[
                 dict(r,
+                     # berikning.json ar ett lagrat format med svensk stavning.
                      avgift=ber.get(r.get("url") or "", {}).get("avgift"),
                      byggar=ber.get(r.get("url") or "", {}).get("byggar"),
                      amenities=ber.get(r.get("url") or "", {}).get("amenities"))
