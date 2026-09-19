@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
-"""
-Bygger Analys-Claude.pdf.
+"""Builds Analys Lägenheter.pdf.
 
-Inkrementell körning:
-  Varje objekt får en fingerprint (SHA-256 över annonsens hårddata). Fingerprints lagras i
-  src/cache/objekt_fingerprints.json. Vid ny körning jämförs fingerprint mot cachen:
-    - oförändrad  -> objektsavsnittet återanvänds oförändrat från faktabasen (ingen ny research)
-    - ändrad/ny   -> objektet markeras som uppdaterat och bör analyseras om
-  Avsnitt som spänner över flera objekt (jämförelser, rangordning, budstrategi) genereras alltid om.
+Incremental runs:
+  Every object gets two fingerprints -- one over our own transcription and one
+  over what the listing page itself says. They are stored in
+  src/cache/objekt_fingerprints.json and compared against the cache on the next
+  run:
+    unchanged     the object section is reused as it stands from the fact base
+    changed/new   the object is marked as updated and should be re-analysed
+  Sections spanning several objects -- comparisons, ranking, bid strategy -- are
+  always regenerated. The state machine itself lives in common/incremental.py.
+
+Everything the reader sees is Swedish; the code around it is English. A string
+that reaches the page is marked as such where it is defined.
 """
 import os, sys, json, hashlib, datetime, unicodedata
 
@@ -19,15 +24,16 @@ from common.text import normalise
 
 from facts import ACTIVE, DEPARTED, DOCUMENT_COVERAGE  # noqa: E402
 
-# Vad rapporten trycker. Den sparade listan svarar pa om bostaden gar att kopa;
-# det ar en annan fraga an om den hor hemma i rapporten, och de tva var forut
-# ihopkopplade - foll en bostad ur listan foll den ur rangordningen, och lasaren
-# blev av med jamforelsen precis nar den blev intressant. En bostad som gick till
-# nagon annan ar det enda facit vi har pa vad de kvarvarande ar varda att strida
-# om, och det facit hor hemma i ordningen och inte i en fotnot.
+# What the report prints. The saved list answers whether the property can be
+# bought; that is a different question from whether it belongs in the report,
+# and the two used to be tied together -- if a property fell out of the list it
+# fell out of the ranking, and the reader lost the comparison exactly when it
+# became interesting. A property that went to someone else is the only verdict
+# we have on what the remaining ones are worth fighting over, and that verdict
+# belongs in the order and not in a footnote.
 #
-# OBJEKT star kvar som "de aktiva" overallt dar fragan galler listan. TRYCKTA ar
-# de som far en rad och ett avsnitt.
+# ACTIVE remains "the active ones" everywhere the question concerns the list.
+# PRINTED is what gets a row and a section.
 PRINTED = ACTIVE + DEPARTED
 
 from reportlab.lib import colors
@@ -56,15 +62,16 @@ LIGHT   = colors.HexColor("#EAF1ED")
 LIGHT2  = colors.HexColor("#F6F8F7")
 GREY    = colors.HexColor("#5A6560")
 RULE  = colors.HexColor("#C9D6CF")
-# Bakgrunden bakom en rad som inte langre gar att kopa. Ljusare an zebran och at
-# det svalare hallet, sa att raden last som nedtonad och inte som markerad - en
-# varmare ton hade sett ut som en framhavning, vilket ar raka motsatsen.
+# The background behind a row that can no longer be bought. Lighter than the
+# zebra and towards the cooler end, so the row reads as toned down and not as
+# highlighted -- a warmer tone would have looked like emphasis, which is the
+# exact opposite.
 DAMPBG = colors.HexColor("#EEF1F0")
 RED    = colors.HexColor("#9B2C2C")
 AMBER    = colors.HexColor("#8A6D1F")
 
-# Riskniva -> farg. Samma trappa som husanalysen, sa att de tva rapporterna
-# gar att lasa mot varandra.
+# Risk level -> colour. The same ladder as the house analysis, so the two
+# reports can be read against each other.
 RISK_COLOUR = {"Kritisk": RED, "Hög": RED, "Medel": AMBER, "Låg": ACCENT}
 
 
@@ -112,11 +119,12 @@ S["li"]       = ParagraphStyle("li", parent=S["p"], leftIndent=9, bulletIndent=1
 S["li_d"]     = ParagraphStyle("li_d", parent=S["li"], textColor=GREY)
 S["cell"]     = ParagraphStyle("cell", fontName=F, fontSize=8.2, leading=11)
 S["cellB"]    = ParagraphStyle("cellB", fontName=FRAME_BODY, fontSize=8.2, leading=11)
-# Nedtonade cellstilar for de bostader som inte langre gar att kopa. Att tona ned
-# och att stryka ar inte samma sak, och det ar nedtoning som avses: raden ska ga
-# att lasa och jamfora med de ovriga - det ar hela skalet till att den star kvar -
-# men ogat ska hitta de kopbara forst. Inre <font color=...> slar fortfarande
-# igenom, sa en rod tomtrattsmarkering forblir last.
+# Toned-down cell styles for the properties that can no longer be bought. Toning
+# down and striking out are not the same thing, and toning down is what is meant:
+# the row should be readable and comparable with the others -- that is the whole
+# reason it is still there -- but the eye should find the buyable ones first. An
+# inner <font color=...> still comes through, so a red leasehold marker stays
+# legible.
 S["cell_d"]     = ParagraphStyle("cell_d", parent=S["cell"], textColor=GREY)
 S["cell_d_num"] = ParagraphStyle("cell_d_num", parent=S["cell"], textColor=GREY,
                                  alignment=TA_RIGHT)
@@ -139,12 +147,13 @@ def kr(v):
 
 
 def kr_model(v):
-    """Modellens egna belopp, avrundade till narmaste tiotusen.
+    """The model's own amounts, rounded to the nearest ten thousand.
 
-    J ar en percentil av femton omraknade slutpriser. Sju signifikanta siffror
-    pastar en precision den inte har, och en loptext dar varje pris slutar pa
-    "9 271 056 kr" ar dessutom svarlast. Utgangspriser och slutpriser ar daremot
-    exakta belopp ur kallan och avrundas aldrig - de skrivs med kr().
+    J is a percentile of fifteen restated final prices. Seven significant
+    figures assert a precision it does not have, and running text in which
+    every price ends in "9 271 056 kr" is hard to read besides. Asking prices
+    and final prices are exact amounts from the source and are never rounded --
+    those are written with kr().
     """
     return kr(None if v is None else round(v, -4))
 
@@ -163,12 +172,12 @@ def bullets(items, style="li", color=None):
     return out
 
 
-# ---------------------------------------------------------------- modellen
-# Prisintervallet kommer fran varde_lgh och inte fran handskrivna tal i
-# data_objekt. Det ar samma grepp som husanalysen anvander: modellen ar enda
-# kallan till J, sa att siffrorna i texten och siffrorna i modellen inte kan
-# glida isar. Preferenspaslaget for hogt lage laggs pa budtaket och aldrig pa J
-# - se Task.md steg 6.
+# ---------------------------------------------------------------- the model
+# The price range comes from valuation.py and not from handwritten numbers in
+# facts.py. That is the same device the house analysis uses: the model is the
+# only source of J, so the figures in the text and the figures in the model
+# cannot drift apart. The preference premium for a high floor is applied to the
+# bid ceiling and never to J -- see Task.md step 6.
 import valuation as VL  # noqa: E402
 import sold  # noqa: E402
 import prebuild_check  # noqa: E402
@@ -179,27 +188,30 @@ from common import incremental  # noqa: E402
 import document_set  # noqa: E402
 
 _POOL = VL.read_pools()
-# Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
-# Over TRYCKTA och inte bara de aktiva: berika() behover annonssidans egna falt
-# aven for de utgangna - publiceringsdag, slutpris, skede - och det ar just de
-# falten som svarar pa vad som hande med bostaden efter att den lamnade listan.
+# The listing pages' own particulars. Needed already in enrich() for days on
+# market. Over PRINTED and not only the active ones: enrich() needs the listing
+# page's own fields for the departed too -- publication day, final price, stage
+# -- and those are precisely the fields that answer what happened to the
+# property after it left the list.
 _BOOLI = sold.all_of([o["slug"] for o in PRINTED])
 
 
 def model(o):
-    """J_lag, median, J_hog, budtak och urvalets metadata for ett objekt.
+    """J_low, median, J_high, the bid ceiling and the selection metadata.
 
-    For en sald bostad rensas dess egen affar ur poolen (VL.utan_egen). Tidigare
-    gjordes det bara i backtestet, och skalet var att rapporten inte tryckte nagon
-    prisbedomning for de salda: de lag i ett eget avsnitt och jamfordes mot facit
-    dar. Nu star de kvar i rangordningen med sin prisbedomning bredvid de
-    kvarvarandes, och da maste talet vara rent - annars jamfor lasaren en gissning
-    med en bostad som modellen redan sett svaret pa, och den salda ser
-    traffsakrare ut an modellen ar.
+    For a sold property its own sale is cleared out of the pool
+    (valuation.without_own). That used to be done only in the backtest, because
+    the report printed no price assessment for the sold ones: they sat in a
+    section of their own and were compared against the outcome there. Now they
+    stand in the ranking with their price assessment beside the remaining ones,
+    and then the figure has to be clean -- otherwise the reader compares a guess
+    against a property the model has already seen the answer for, and the sold
+    one looks more accurate than the model is.
 
-    Det gor ocksa att tabellens medianvarde och backtestets ar samma tal. De var
-    forut tva, raknade pa olika mangder, och stod i samma dokument utan att sagas
-    vara olika - precis det fel metod_tal.backtest() skrevs for att stanga.
+    It also means the table's median and the backtest's are the same number.
+    They used to be two, computed over different sets, standing in the same
+    document without being said to differ -- precisely the failure
+    method_figures.backtest() was written to close.
     """
     pool = _POOL
     f = _BOOLI.get(o["slug"]) or {}
@@ -247,16 +259,16 @@ def enrich(o):
     return o
 
 
-# ---------------------------------------------------------------- vakt
-# Faktabasen fick tidigare bara handskrivna prisintervall, och nar modellen
-# raknade om gled de tva isar utan att nagot gick sonder: rapporten tryckte
-# "Rimligt slutpris 9,4-9,9 Mkr" i objektets avsnitt och modellens 11,3 Mkr i
-# budstrategin, i samma dokument. Det ar inte ett fel man ser vid genomlasning,
-# sa det far inte vara mojligt att gora.
+# ---------------------------------------------------------------- the guard
+# The fact base used to be allowed handwritten price ranges, and when the model
+# was re-estimated the two drifted apart without anything breaking: the report
+# printed "Rimligt slutpris 9,4-9,9 Mkr" in the object's section and the
+# model's 11.3 MSEK in the bid strategy, in the same document. That is not an
+# error one catches on a read-through, so it must not be possible to make.
 #
-# Kostnader i Mkr star kvar - renovering, stambyte, underhall. De konkurrerar
-# inte med modellen. Det som forbjuds ar formuleringar som pastar nagot om vad
-# bostaden ar vard eller vad ni far bjuda.
+# Costs in MSEK stay -- renovation, riser replacement, maintenance. They do not
+# compete with the model. What is forbidden is wording that asserts something
+# about what the property is worth or what you may bid.
 FORBIDDEN_PHRASES = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
              "vi sätter det till", "vårt intervall ger")
 
@@ -284,26 +296,28 @@ check_prose(PRINTED)
 OBJECTS = [enrich(o) for o in PRINTED]
 OBJECTS_OWNED_LAND = [o for o in OBJECTS if o["owns_land"]]
 
-# ---------------------------------------------------------------- metodens tal
-# Allt som beskriver materialet hamtas ur metod_tal och skrivs inte som tal har.
-# Skalet star i den modulens inledning: skattas de pa ett stalle kan de inte
-# langre saga olika saker pa tva.
+# ------------------------------------------------------- the method's figures
+# Everything describing the material is taken from method_figures and not
+# written as numbers here. The reason is in that module's preamble: estimated in
+# one place, they can no longer say different things in two.
 import method_figures as M  # noqa: E402
 
 _U = M.evidence()
-# Annonssidornas hamtdatum, last ur filerna sjalva. Slutpriserna och annonserna
-# hamtas vid olika tillfallen, och omslaget ska inte pasta att de ar samma sak.
+# The listing pages' fetch date, read from the files themselves. The final
+# prices and the adverts are fetched at different times, and the cover must not
+# claim they are the same thing.
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
-# ALDSTA filen och inte den nyaste. En max() later en enda omhamtad annons pasta
-# farskhet for hela underlaget: just nu ar sexton av sjutton sidor hamtade den
-# 13:e och en den 14:e, och max() hade tryckt den 14:e pa omslaget. Skillnaden ar
-# i dag ett dygn, men mekanismen ar obegransad - hamta om en annons och omslaget
-# pastar att alla sjutton ar farska. Aldsta filen ar det som faktiskt ar sant:
-# allt har kontrollerats atminstone sa sent.
-# Bara de objekt som faktiskt star i rapporten. Ligger utgangna objekts sidor
-# kvar i raw/obj/ - och det gor de, deras underlag ska behallas - skulle en gammal
-# sida bland dem satta datumet for hela underlaget, och vakten stoppa ett bygge
-# vars egna annonser ar farska.
+# The OLDEST file and not the newest. A max() lets a single re-fetched advert
+# claim freshness for the whole evidence base: right now sixteen of seventeen
+# pages were fetched on the 13th and one on the 14th, and max() would have
+# printed the 14th on the cover. The difference today is one day, but the
+# mechanism is unbounded -- re-fetch one advert and the cover claims all
+# seventeen are fresh. The oldest file is what is actually true: everything has
+# been checked at least that recently.
+# Only the objects that actually appear in the report. If departed objects'
+# pages remain in raw/obj/ -- and they do, their evidence is to be kept -- an old
+# page among them would set the date for the whole evidence base, and the guard
+# would stop a build whose own adverts are fresh.
 _LISTING_FILES = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in ACTIVE
                 if os.path.exists(os.path.join(_OBJ_DIR, "%s.html" % o["slug"]))]
 _LISTING_DATE = min(
@@ -321,12 +335,12 @@ _NUMBER_WORDS = ("noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åt
 
 
 def plus(v):
-    """Belopp med utskrivet tecken - en utrustningsterm ska synas som ett pålägg."""
+    """An amount with an explicit sign -- a fittings term should read as an uplift."""
     return ("+" if v >= 0 else "−") + num(abs(round(v, -3)))
 
 
 def spell(n):
-    """Rakneord i bokstaver dar svenskan vill ha det, siffror over tjugo."""
+    """Numbers spelled out where Swedish wants that, digits above twenty."""
     return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
 
 
@@ -349,7 +363,7 @@ def _floor_sentence():
 
 
 def _fittings_caveat():
-    """Vilken av de tre termerna som vilar pa minst kontrast, och hur liten den ar."""
+    """Which of the three terms rests on the least contrast, and how little."""
     a = _T["svagast"]
     name = {"elevator": "hiss", "balcony": "balkong", "fireplace": "öppen spis"}
     without = _T["n"] - _T["finns"][a]
@@ -384,7 +398,7 @@ DAYS_WORTH_NOTING = 30       # liggtid vard att namna i lopande text
 
 
 def _without_price():
-    """Objekten utan publicerat utgangspris, med skalet dar annonsen ger ett."""
+    """The objects with no published asking price, with the reason where given."""
     return [o for o in RANK_OBJECTS if not o["asking_price"]]
 
 
@@ -397,8 +411,8 @@ def _without_price_sentence():
     u = _without_price()
     if not u:
         return "Samtliga objekt har ett publicerat utgångspris."
-    # Liggtiden namns bara nar den sager nagot. En annons som legat ute i en vecka
-    # utan pris ar vantad; en som legat i tre manader ar en upplysning.
+    # Time on market is mentioned only when it says something. An advert up for a
+    # week without a price is expected; one up for three months is informative.
     name = []
     for o in u:
         if o["dagar_ute"] and o["dagar_ute"] >= DAYS_WORTH_NOTING:
@@ -417,9 +431,9 @@ FLOOR_SENTENCE = _floor_sentence()
 FITTINGS_CAVEAT = _fittings_caveat()
 WIDENED_SENTENCE = _widened_sentence()
 
-# Underlagets alder. Under en manad gar den inte att skilja fran bruset; over den
-# ska den sta i rapporten, for da ar en vaxande del av varje J ren extrapolation
-# over manader ingen observerat.
+# The evidence's age. Under a month it cannot be told from the noise; over it,
+# it belongs in the report, because a growing share of every J is then pure
+# extrapolation across months nobody has observed.
 DATA_IS_FRESH = _U["alder_man"] < VL.DATA_AGE_FLAG
 DATE_LINE = "underlag per %s" % _U["nyast"]
 COVER_DATE_TEXT = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %s, "
@@ -434,9 +448,10 @@ if not DATA_IS_FRESH:
                      % _U["alder_man"])
 
 
-# ---------------------------------------------------------------- fingerprint / cache
-# Prosan far resonera; talen kommer harifran. Meningen sager kr/kvm, som rutan
-# under inte visar, och upprepar darfor inte det som redan star dar.
+# ------------------------------------------------------ fingerprints / cache
+# The prose may reason; the figures come from here. The sentence gives kr/m2,
+# which the box below does not show, and therefore does not repeat what already
+# stands there.
 def conclusion(o):
     """Modellens egen avslutningsmening till objektets prisresonemang."""
     lo = o["pris_lag"] / o["living_area"]
@@ -446,22 +461,24 @@ def conclusion(o):
 
 
 def fill_placeholders(text, o):
-    """Byter ut platshallare i handskriven text mot raknade varden.
+    """Replaces placeholders in handwritten text with computed values.
 
-    En mening som "efter 75 dagar pa marknaden" aldras en dag i taget och kan
-    inte hallas aktuell for hand. Talet raknas darfor fram vid bygget, och
-    faktabasen bar bara pastaendet.
+    A sentence like "efter 75 dagar pa marknaden" ages one day at a time and
+    cannot be kept current by hand. The figure is therefore computed at build
+    time, and the fact base carries only the claim.
 
-    {ram_kvar} finns av samma skal: "lamnar cirka 1,8 Mkr av er ram outnyttjad" var
-    ett tal som skrevs en gang och sedan aldrades var gang modellen skattades om.
+    {ram_kvar} exists for the same reason: "lamnar cirka 1,8 Mkr av er ram
+    outnyttjad" was a number written once that then aged every time the model
+    was re-estimated.
 
-    {j_golv} finns av ett nara beslaktat skal. Task.md steg 5 sager att modellen
-    ar enda kallan till J, och prosan far darfor inte bara egna prisintervall -
-    men for en bostad med stor biarea sager kvadratmeterpriset pa golvytan nagot
-    som priset pa boarean inte gor. Skillnaden mellan att raknas fram har och att
-    skrivas for hand ar att det forsta foljer med nar modellen skattas om. Den
-    handskrivna varianten gjorde inte det: Kvarngatan 22 bar "vart intervall
-    100 000-110 000 kr/kvm" pa raden ovanfor modellens egna 120 500-139 600.
+    {j_golv} exists for a closely related reason. Task.md step 5 says the model
+    is the only source of J, so the prose may not carry price ranges of its own
+    -- but for a property with a large secondary area the price per square metre
+    of total floor area says something the price per square metre of living area
+    does not. The difference between computing it here and writing it by hand is
+    that the first follows along when the model is re-estimated. The handwritten
+    variant did not: Kvarngatan 22 carried "vart intervall 100 000-110 000
+    kr/kvm" on the line above the model's own 120 500-139 600.
     """
     if "{" not in (text or ""):
         return text
@@ -479,10 +496,11 @@ def fill_placeholders(text, o):
                                                        num(round(o["pris_hog"] / floor_area, -2)))))
 
 
-# Faltets namn i cachen (vanster) mot dess namn i faktabasen (hoger). De var
-# forut samma strang, men faktabasens nycklar ar numera engelska medan cachens
-# maste sta kvar: hashen ar ett lagrat format, och en omdopning hade gjort varje
-# objekt "ny" vid nasta korning och kastat bort analysdatumen.
+# The field's name in the cache (left) against its name in the fact base
+# (right). They used to be the same string, but the fact base's keys are now
+# English while the cache's must stay: the hash is a stored format, and renaming
+# it would have made every object "ny" on the next run and thrown away the
+# analysed dates.
 _FINGERPRINT_FALT = (
     ("utgangspris", "asking_price"), ("boarea", "living_area"),
     ("biarea", "secondary_area"), ("rum", "rooms"), ("avgift", "fee"),
@@ -493,15 +511,19 @@ _FINGERPRINT_FALT = (
 
 
 def transcript_fingerprint(o):
-    """Var egen avskrift. Analysen ingar inte - den ska inte trigga sig sjalv."""
+    """Our own transcription. The analysis is excluded -- it must not trigger itself."""
     return sha({lagrat: o[vart] for lagrat, vart in _FINGERPRINT_FALT})
 
 
 def source_fingerprint(f):
-    """Kallans egna falt. None nar annonssidan inte ar hamtad eller tolkbar.
+    """The source's own fields. None when the listing page is missing or unparseable.
 
-    sald, slutpris och borttagen ar poangen: de ar det enda i underlaget som vet
-    om bostaden fortfarande gar att kopa, och de star inte i var avskrift.
+    sald, slutpris and borttagen are the point: they are the only things in the
+    evidence that know whether the property can still be bought, and they do not
+    appear in our transcription.
+
+    The field names are the STORED format and stay Swedish -- renaming one
+    would change every fingerprint.
     """
     if f is None:
         return None
@@ -516,10 +538,10 @@ _norm = normalise
 
 
 def identity(o, f):
-    """Pekar kallan pa den bostad vi tror? None om allt stammer.
+    """Does the source point at the property we think? None if it all matches.
 
-    En fingerprint over fel sida ar samre an ingen alls: den rapporterar troget
-    att ingenting har andrats hos nagon annans bostad.
+    A fingerprint over the wrong page is worse than no fingerprint at all: it
+    reports faithfully that nothing has changed about someone else's property.
     """
     if f is None:
         return None
@@ -532,29 +554,30 @@ def identity(o, f):
 
 CACHE = fingerprints.read()
 FIRST_RUN = not os.path.exists(OUT)
-# Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
-# fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
-# det kommer tillbaka. Tidigare startade den har raden som ett tomt dict och
-# tappade dem tyst.
+# Departed objects keep their entries. If an object falls out of the list its
+# fingerprint is to be preserved with the rest of its evidence -- otherwise it
+# counts as new if it comes back. This line used to start as an empty dict and
+# dropped them silently.
 STATUS = {}
 SOURCE_DEVIATIONS = []
-# Utgangna bostader vars annonssida inte gar att knyta till adressen. Halls isar
-# fran KALLAVVIK darfor att de tva sager olika saker: den forsta ar en avvikelse
-# mot kallan for en bostad vi fortfarande budar pa, den andra ett okant utfall for
-# en vi inte gor det pa. Bada varnar, men de trycks i var sin form i rapporten.
+# Departed properties whose listing page cannot be tied to the address. Kept
+# apart from SOURCE_DEVIATIONS because the two say different things: the first
+# is a deviation against the source for a property we are still bidding on, the
+# second an unknown outcome for one we are not. Both warn, but they are printed
+# in different forms in the report.
 UNKNOWN_OUTCOME = {}
 _TODAY_ISO = datetime.date.today().isoformat()
-# Vilka foreningsdokument som ligger i docs/ just nu. Tredje axeln vid sidan av de
-# tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
-# inget spar i var avskrift forran nagon last den, och Booli redovisar inte
-# maklarens dokumentvalv. Se dokument.py.
+# Which association documents are in docs/ right now. A third axis beside the
+# two sums, and the only one that can see a set of accounts arrive: it leaves no
+# trace in our transcription until somebody has read it, and Booli does not
+# report the broker's document vault. See document_set.py.
 _DOCUMENTS = document_set.present([o["slug"] for o in OBJECTS])
-# Vilka objekt vakten faktiskt stallar krav pa. De utgangna star med i OBJ, men
-# deras underlag ar fruset med avsikt: annonssidan HAR rort sig - den bytte typ
-# fran Listing till SoldProperty nar affaren avslutades - och att flagga det varje
-# korning vore att be nagon lasa om en sida for att fora in en forandring som
-# redan ar inford. Deras cachepost skrivs anda, sa att en bostad som kommer
-# tillbaka in i listan inte raknas som ny.
+# Which objects the guard actually makes demands of. The departed appear in
+# OBJECTS, but their evidence is frozen on purpose: the listing page HAS moved
+# -- it changed type from Listing to SoldProperty when the sale closed -- and
+# flagging that every run would be asking someone to re-read a page in order to
+# enter a change that is already entered. Their cache entry is written all the
+# same, so that a property returning to the list does not count as new.
 _ACTIVE = {o["slug"] for o in ACTIVE}
 
 _SLUGS = [o["slug"] for o in OBJECTS]
@@ -566,11 +589,11 @@ _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
     document_set.newly_added)
 STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 
-# Identiteten kontrolleras aven pa de utgangna - en fingerprint eller ett
-# slutpris fran fel sida ar samre an inget alls - men de tva redovisas var for
-# sig. For en utgangen bostad behovs sidan bara for att svara pa vad som hande
-# sedan, och ett obesvarat "vad hande sedan" ar en uppgift rapporten kan
-# redovisa rakt ut i stallet for att gissa.
+# Identity is checked on the departed too -- a fingerprint or a final price from
+# the wrong page is worse than none -- but the two are reported separately. For
+# a departed property the page is needed only to answer what happened next, and
+# an unanswered "what happened next" is something the report can state outright
+# instead of guessing.
 for o in OBJECTS:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
@@ -582,21 +605,24 @@ for o in OBJECTS:
         else:
             UNKNOWN_OUTCOME[o["name"]] = _error
 
-# Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
-# dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
-# glida isar, och det enda som gar at ett hall dar rapporten blir tyst falsk.
+# Does the coverage table say "Saknas" about a document sitting in docs/? See
+# document_set.contradictions() -- that is one of the two ways the table and the
+# directory can drift apart, and the only one that leans in the direction where
+# the report becomes quietly false.
 DOCUMENT_CONTRADICTIONS = document_set.contradictions(_DOCUMENTS, DOCUMENT_COVERAGE,
                                 {o["slug"]: o["name"].split(",")[0] for o in OBJECTS})
 
-# Underlagskontroll fore bygget - se vakt.py. BY_SLUG byggs forst langre ned, och
-# vakten ska kora innan nagot annat hinner anvanda underlaget.
+# The pre-build evidence check -- see prebuild_check.py. BY_SLUG is built
+# further down, and the guard must run before anything else gets to use the
+# evidence.
 _NAME_OF = {o["slug"]: o["name"] for o in OBJECTS}
 _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 
-# Sjalva objektslistan. Den bor pa Booli och inte i repot, sa den kan ha rort sig
-# utan att en enda fil har andrats - se lista.py. Avskriften lases har uppe darfor
-# att bade vakten och LISTDATUM behover den, och ALLA och inte OBJEKT skickas in:
-# en bostad som kommit tillbaka in i listan ar nagot annat an en vi aldrig sett.
+# The object list itself. It lives on Booli and not in the repository, so it may
+# have moved without a single file changing -- see booli_list.py. The
+# transcription is read up here because both the guard and LIST_DATE need it,
+# and ALL and not ACTIVE is passed in: a property that has come back into the
+# list is a different thing from one we have never seen.
 SAVED_LIST = booli_list.read()
 LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
     SAVED_LIST, ALLA_OBJ, datetime.date.today())
@@ -604,21 +630,22 @@ LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
 OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
 GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
-    # Bara de aktiva. Att en utgangen bostad ar sald ar inte en invandning mot
-    # bygget utan hela skalet till att den star kvar i rapporten; varningen galler
-    # de bostader som star i listan och som ni alltsa fortfarande tror gar att kopa.
+    # The active ones only. That a departed property is sold is not an objection to
+    # the build but the whole reason it is still in the report; the warning concerns
+    # the properties in the list, which you therefore still believe can be bought.
     sold_slugs=[o["name"] for o in OBJECTS
            if o["slug"] in _ACTIVE and (_BOOLI.get(o["slug"]) or {}).get("sald")],
-    # Vakten stoppar bara pa de objekt vars status faktiskt ar "nya dokument".
-    # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
-    # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
-    # inte en sparr utan ett falsklarm.
+    # The guard stops only on objects whose status is actually "nya dokument".
+    # NEW_DOCUMENTS is broader: what was downloaded and transcribed in the same run
+    # appears there too, and a stop on an object where the transcription has already
+    # caught up would not be a safeguard but a false alarm.
     new_documents={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
     document_contradictions=DOCUMENT_CONTRADICTIONS, list_stops=LIST_STOPS, list_warnings=LIST_WARNINGS,
     unknown_outcome=UNKNOWN_OUTCOME)
-# Vaktens utfall skrivs ut och avgor om bygget far ske - men det sker i main(),
-# inte har. En modul som avbryter processen vid import gar inte att fraga nagot.
+# The guard's verdict is printed and decides whether the build may proceed --
+# but that happens in main(), not here. A module that terminates the process on
+# import cannot be asked anything.
 GUARD_OVERRIDDEN = bool(GUARD_STOPS) and OVERRIDE_GUARD
 
 
@@ -694,13 +721,14 @@ def band_heading(txt, number=None):
 
 
 def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=()):
-    """damp ar de kroppsradsindex (0-baserade, huvudraden oraknad) som tonas ned.
+    """damp is the body-row indices (0-based, header not counted) to tone down.
 
-    Nedtoningen maste tra bade bakgrunden och texten, och texten tas har och inte
-    med en TEXTCOLOR i tabellstilen: TEXTCOLOR biter bara pa plain text, och
-    flertalet celler ar Paragraph. Plain strangar far den nedtonade stilen nar de
-    gors om till Paragraph nedan; fardiga Paragraph har redan fatt sin stil av den
-    som byggde raden (se cellstil()).
+    The toning has to reach both the background and the text, and the text is
+    handled here rather than with a TEXTCOLOR in the table style: TEXTCOLOR only
+    bites on plain text, and most cells are Paragraphs. Plain strings get the
+    toned style when they are turned into Paragraphs below; ready-made
+    Paragraphs have already been styled by whoever built the row (see
+    cell_style()).
     """
     st_cell = ParagraphStyle("cell%s" % fontsize, parent=S["cell"],
                              fontSize=fontsize, leading=fontsize * 1.34)
@@ -741,8 +769,8 @@ def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=
     if align:
         for col, a in align.items():
             cmds.append(("ALIGN", (col, 0), (col, -1), a))
-    # Bakgrunden efter zebran, sa att den vinner over den. En nedtonad rad ska se
-    # likadan ut oavsett var i tabellen den hamnar.
+    # The background after the zebra, so that it wins over it. A toned-down row
+    # should look the same wherever in the table it lands.
     for i in _damped:
         row = i + (1 if header else 0)
         cmds.append(("BACKGROUND", (0, row), (-1, row), DAMPBG))
@@ -821,9 +849,9 @@ CAPTIONS = {
                   "Köket från Ballingslöv och matplatsen, totalrenoverat 2021",
                   "Sofia kyrka sedd från balkongen i söderläge"],
  "amarantergrand1": ["Piperska murens barockträdgård – annonsens enda publicerade bild"],
- # --- utgangna ur den sparade listan. Bildtexterna star kvar av samma skal som
- # bilderna gor det: en rad i rangordningen utan bild sager ingenting om vad man
- # gick miste om.
+ # --- departed from the saved list. The captions stay for the same reason the
+ # images do: a row in the ranking without a picture says nothing about what was
+ # missed.
  "bastugatan55": ["Kök och matplats under snedtaket, med takfönster",
                   "Vardagsrummet med braskamin, takstolar och bokvägg",
                   "Utsikten över Riddarfjärden och Söders trädkronor"],
@@ -938,50 +966,61 @@ CAPTIONS = {
                      "Strandpromenaden och badbryggorna hundra meter bort"],
 }
 
-# Rangordningen i sin helhet, i den ordning objekten bedomts. Listan ar vagd
-# mot kravlistan i Task.md: gron eller naturlig utblick, mycket ljus - garna
-# via oversta eller nast oversta vaningen eller en vindsvaning - en forening
-# som ager marken, vilja att renovera sjalv, och en ram pa 12 Mkr.
+# The ranking in full, in the order the objects were judged. The list is weighed
+# against the brief in Task.md: a green or natural outlook, plenty of light --
+# preferably via the top or next-to-top floor or an attic conversion -- an
+# association that owns its land, a willingness to renovate yourselves, and a
+# frame of 12 MSEK.
 #
-# Bade aktiva och utgangna star har, i en enda ordning. Den sparade listan svarar
-# pa om bostaden gar att kopa, vilket ar en annan fraga an om den hor hemma i
-# rangordningen - och de tva var forut ihopkopplade, sa att en bostad foll ur
-# ordningen precis nar den blev intressant som jamforelse. De atta salda ar det
-# enda facit vi har pa vad de kvarvarande ar varda att strida om.
+# Both active and departed stand here, in one single order. The saved list
+# answers whether the property can be bought, which is a different question from
+# whether it belongs in the ranking -- and the two used to be tied together, so
+# that a property fell out of the order exactly when it became interesting as a
+# comparison. The eight sold ones are the only verdict we have on what the
+# remaining ones are worth fighting over.
 #
-# De utgangna ar invagda pa sina meriter och inte lagda sist. De som styr:
+# The departed are weighed in on their merits and not placed last. The ones that
+# matter:
 #
-#   bastugatan55        plats 3. Urvalets bredaste utblick - fonster i tre
-#                       vaderstreck, takterrass, Riddarfjarden och
-#                       Skinnarviksberget - och utmarkt ljus. Den star inte hogre
-#                       darfor att utgangspriset lag 3,4 Mkr over vad modellen bar,
-#                       vilket rimligen ar skalet till att den lyftes ur listan.
-#   folkungagatan118    plats 6. Oversta vaningen, hornlage, takterrass och grona
-#                       takasar mot Vita bergen. Energiklass F haller tillbaka.
-#   robertalmstromsgatan10  plats 10. Vindsvaning med panoramafonster och
-#                       sydvastterrass, men takutsikt och inte gronska, och bara
-#                       54 kvm boarea.
-#   johannesplan1       plats 14. 3,5 m takhojd och soderbalkong, men parken ar en
-#                       kyrkogardspark och inte en naturutblick - och affaren gick
-#                       26 % over modellen, urvalets storsta miss.
-#   hantverkargatan81   plats 21. Soderbalkong, men mot en hardgjord gard utan
-#                       gronska, och inte oversta vaningen.
-#   atlasgatan11        plats 24. Vaning 2 av 5 mot sluten gard; mattligt ljus.
-#   torstenssonsgatan8  plats 29. Gatuplan faller pa ljuskravet, men bygglovet for
-#                       egen uteplats mot garden ar en riktig uppsida.
-#   nybrogatan73a       plats 33. Vaning 1, fonster at ett hall, gardsutblick.
-#   narkesgatan2        plats 36. Ratt kvarter, men underlaget racker inte till en
-#                       bedomning - inte ens vaningsplanet ar redovisat.
-#   frejgatan37         plats 37, bredvid Katarinabangatan 33. Tomtratt, alltsa
-#                       samma formella grund, och den gar fore ljus och utblick.
+#   bastugatan55        place 3. The selection's widest outlook -- windows on
+#                       three sides, roof terrace, Riddarfjarden and
+#                       Skinnarviksberget -- and excellent light. It does not
+#                       rank higher because the asking price stood 3.4 MSEK above
+#                       what the model bears, which is presumably why it was
+#                       lifted out of the list.
+#   folkungagatan118    place 6. Top floor, corner position, roof terrace and
+#                       green roofscape towards Vita bergen. Energy class F holds
+#                       it back.
+#   robertalmstromsgatan10  place 10. Attic flat with panoramic windows and a
+#                       south-west terrace, but a rooftop view rather than
+#                       greenery, and only 54 m2 of living area.
+#   johannesplan1       place 14. A 3.5 m ceiling and a south-facing balcony, but
+#                       the park is a churchyard park and not a natural outlook
+#                       -- and the sale went 26 % over the model, the selection's
+#                       largest miss.
+#   hantverkargatan81   place 21. South-facing balcony, but onto a paved
+#                       courtyard without greenery, and not the top floor.
+#   atlasgatan11        place 24. Floor 2 of 5 onto an enclosed courtyard;
+#                       moderate light.
+#   torstenssonsgatan8  place 29. The ground floor fails the light requirement,
+#                       but the planning permission for a private terrace onto
+#                       the courtyard is a real upside.
+#   nybrogatan73a       place 33. Floor 1, windows on one side, courtyard
+#                       outlook.
+#   narkesgatan2        place 36. The right block, but the evidence does not
+#                       stretch to an assessment -- not even the floor is
+#                       reported.
+#   frejgatan37         place 37, beside Katarinabangatan 33. A leasehold, that
+#                       is the same formal footing, and that outweighs light and
+#                       outlook.
 #
-# Fyra objekt tillkom med listuppdateringen den 18 september 2026 och ar invagda
-# har och inte lagda sist: Sankt Paulsgatan 18 nast efter Bellmansgatan 15, som
-# ligger i samma forening och samma fastighet; Sandelsgatan 23A pa urvalets
-# starkaste balansrakning; Kvarnholmsvagen 126 pa urvalets basta naturutblick men
-# haallen tillbaka av urvalets hogsta foreningsskuld; och Hornsbergs Strand 21
-# sist, darfor att dess affar inte gar att bedoma forran anslutningsgraden vid
-# ombildningen ar kand.
+# Four objects arrived with the list update of 18 September 2026 and are weighed
+# in here rather than placed last: Sankt Paulsgatan 18 immediately after
+# Bellmansgatan 15, which sits in the same association and the same property;
+# Sandelsgatan 23A on the selection's strongest balance sheet; Kvarnholmsvagen
+# 126 on the selection's best natural outlook but held back by the selection's
+# highest association debt; and Hornsbergs Strand 21 last, because its sale
+# cannot be judged until the conversion take-up rate is known.
 RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70",
              "heleneborgsgatan38", "folkungagatan118", "gotgatan69", "bellmansgatan15",
              "sanktpaulsgatan18", "skanegatan95", "robertalmstromsgatan10", "eknasvagen8b",
@@ -994,9 +1033,10 @@ RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70
              "amarantergrand1",
              "danderydsgatan28b", "nybrogatan73a", "dobelnsgatan87", "kungsgatan86",
              "riddargatan54",
-             # De fyra sista ar de foreningar som inte ager marken. Task.md sager att bara
-             # foreningar som ager marken kommer i fraga och att ovriga anda redovisas kort
-             # med motivering - det ar den regeln som satter svansen, inte deras meriter.
+             # The last four are the associations that do not own their land. Task.md says
+             # only associations that own the land are eligible and that the rest are still
+             # reported briefly with a reason -- it is that rule which sets the tail, not
+             # their merits.
              "narkesgatan2", "frejgatan37", "katarinabangata33", "hornsbergsstrand21",
              "nybodaringen89"]
 _MISSING = [o["slug"] for o in OBJECTS if o["slug"] not in RANK_ALL]
@@ -1006,30 +1046,33 @@ _UNKNOWN = [s_ for s_ in RANK_ALL if s_ not in {o["slug"] for o in OBJECTS}]
 if _UNKNOWN:
     raise SystemExit("Rangordningen namnger objekt som inte trycks: %s" % ", ".join(_UNKNOWN))
 
-# Tre mangder, och skillnaden mellan dem ar hela poangen med den har versionen.
+# Three sets, and the difference between them is the whole point of this
+# version.
 #
-#   RANG_ALLA  allt som trycks, i ordning. Numret loeper over hela urvalet, sa att
-#              "plats 6" betyder samma sak i varje tabell.
-#   UTANFOR    de som inte gar att kopa - salda, eller lyfta ur den sparade listan.
-#              De tonas ned i tabellerna och far ett kort avsnitt i stallet for ett
-#              helt.
-#   RANK       de som aterstar att ta stallning till. Alla avsnitt som handlar om
-#              vad ni ska GORA - jamforelser, ekonomi, budstrategi, rekommendation -
-#              raknas over den har mangden och aldrig over RANG_ALLA. Ett rad om en
-#              bostad som redan gatt till nagon annan ar inte forsiktig, den ar falsk.
+# RANK_ALL     everything printed, in order. The number runs across the whole
+# selection, so that "place 6" means the same thing in every table.
+# OUT_OF_PLAY  what cannot be bought -- sold, or lifted out of the saved list.
+# They are toned down in the tables and get a short section instead
+# of a full one.
+# RANK         what remains to take a position on. Every section about what you
+# should DO -- comparisons, economics, bid strategy, recommendation
+# -- is counted over this set and never over RANK_ALL. Advice about
+# a property that has already gone to someone else is not cautious,
+# it is false.
 SOLD = [s_ for s_ in RANK_ALL if VL.SUBJECTS[s_]["sald"]]
 OUT_OF_PLAY = [s_ for s_ in RANK_ALL
            if VL.SUBJECTS[s_]["sald"] or s_ not in _ACTIVE]
 RANK = [s_ for s_ in RANK_ALL if s_ not in OUT_OF_PLAY]
 
 
-# ---------------------------------------------------------------- facit i tal
-# Backtestet stod tidigare i rapporten pa tre stallen och med tre olika tal: 9,3 %
-# raknat utan bostadens egen affar i poolen, 8 % raknat med den kvar, och 9 %
-# skrivet for hand pa tva stallen. De tva forsta bar samma mening - "modellens
-# median ligger i snitt X % fran det som faktiskt betalades" - sa lasaren kunde
-# inte se att de matte olika saker, och de tva sista aldrades tyst. Talen kommer
-# nu fran metod_tal.backtest() och ingen annanstans ifran.
+# ------------------------------------------------------- the verdict in figures
+# The backtest used to appear in the report in three places and with three
+# different numbers: 9.3 % computed without the property's own sale in the pool,
+# 8 % computed with it still there, and 9 % written by hand in two places. The
+# first two carried the same sentence -- "the model's median is on average X %
+# from what was actually paid" -- so the reader could not see that they measured
+# different things, and the last two aged silently. The figures now come from
+# method_figures.backtest() and from nowhere else.
 _MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli",
             "augusti", "september", "oktober", "november", "december")
 
@@ -1041,7 +1084,7 @@ def _date_text(iso):
 
 
 def _sold_period():
-    """Nar de salda gick ur marknaden. En dag, ett spann eller ingenting alls."""
+    """When the sold ones left the market. One day, a range, or nothing at all."""
     date_of = sorted(f["borttagen"] for f in (sold.facts_of(s_) for s_ in _B["per"])
                    if f and f["borttagen"])
     if not date_of:
@@ -1049,7 +1092,7 @@ def _sold_period():
     if date_of[0] == date_of[-1]:
         return _date_text(date_of[0])
     a, b = date_of[0].split("-"), date_of[-1].split("-")
-    if a[:2] == b[:2]:      # samma manad: skriv den bara en gang
+    if a[:2] == b[:2]:      # the same month: write it only once
         return "mellan den %d och den %s" % (int(a[2]), _date_text(date_of[-1])[4:])
     return "mellan %s och %s" % (_date_text(date_of[0]), _date_text(date_of[-1]))
 
@@ -1063,10 +1106,10 @@ def _backtest_sentence():
 
 
 def _over_asking():
-    """(namn, procent over utgangspriset) for de salda som gick over utgang.
+    """(name, per cent over asking) for the sold ones that went above asking.
 
-    Over hela backtestmangden och inte bara de salda som star kvar i listan: det
-    ar samma mangd som tabellen visar, och meningen ska stamma med den.
+    Over the whole backtest set and not only the sold ones still in the list:
+    that is the same set the table shows, and the sentence must agree with it.
     """
     ut = []
     for s_ in _B["per"]:
@@ -1087,12 +1130,13 @@ def _over_asking_sentence():
 
 
 def _outlier_sentence():
-    """Objektet som gick langst over utgangspriset, med modellens eget fel.
+    """The object that went furthest over asking, with the model's own error.
 
-    Avvikelsen mot modellen raknas mot MEDIANEN och inte mot slutpriset: pastaendet
-    ar hur mycket affaren gick over vad modellen trodde, och da ar det modellens
-    tal som ar namnaren. Felkolumnen i tabellen bredvid matar at andra hallet - hur
-    langt modellen lag fran facit - och de tva ar darfor inte samma procent.
+    The deviation against the model is computed against the MEDIAN and not
+    against the final price: the claim is how far the sale went above what the
+    model expected, so the model's figure is the denominator. The error column
+    in the table beside it measures the other way -- how far the model lay from
+    the outcome -- and the two are therefore not the same percentage.
     """
     ut = _over_asking()
     if not ut:
@@ -1498,9 +1542,9 @@ RANK_REASONS = {
                   "med tolv lägenheter, hämtar <b>bara 37,5 % av intäkterna från årsavgifter</b>, sparar "
                   "minus 27 kr/kvm och själv lägger fasad, fönster, el och ventilation inom "
                   "samma decennium.",
- # --- utgangna ur den sparade listan. Motiveringen sager vad bostaden var vard
- # att strida om, och inte vad ni ska gora: det finns ingenting att gora. Det ar
- # den upplysningen de star kvar for.
+ # --- departed from the saved list. The reasoning says what the property was
+ # worth fighting over, and not what you should do: there is nothing to do. That
+ # is the information they are still here for.
  "bastugatan55": "Urvalets bredaste utblick — fönster i tre väderstreck, egen takterrass, "
                  "Riddarfjärden och Skinnarviksberget rakt utanför porten — och utmärkt ljus "
                  "i en vindsvåning högst upp. Den föll inte på bostaden utan på priset: "
@@ -1554,21 +1598,21 @@ _OUT_OF_PLAY = set(OUT_OF_PLAY)
 
 
 def is_out_of_play(s_):
-    """Gar bostaden inte langre att kopa? Sald, eller lyft ur den sparade listan."""
+    """Can the property no longer be bought? Sold, or lifted out of the saved list."""
     return s_ in _OUT_OF_PLAY
 
 
 def damped_rows(slugs):
-    """Kroppsradsindex for de bostader som inte langre gar att kopa."""
+    """Body-row indices for the properties that can no longer be bought."""
     return [i for i, s_ in enumerate(slugs) if is_out_of_play(s_)]
 
 
 def cell_style(s_, num=False):
-    """Cellstil for en tabellrad - nedtonad om bostaden inte gar att kopa.
+    """Cell style for a table row -- toned down when the property cannot be bought.
 
-    Nedtoningen ar en styckestil och inte en TEXTCOLOR i tabellen: TEXTCOLOR biter
-    bara pa plain text, och cellerna har ar Paragraph, sa en TEXTCOLOR hade last
-    som ett fungerande alternativ utan att gora nagonting.
+    The toning is a paragraph style and not a TEXTCOLOR in the table: TEXTCOLOR
+    only bites on plain text, and the cells here are Paragraphs, so a TEXTCOLOR
+    would have read as a working option while doing nothing.
     """
     if is_out_of_play(s_):
         return S["cell_d_num"] if num else S["cell_d"]
@@ -1576,11 +1620,11 @@ def cell_style(s_, num=False):
 
 
 def outcome_short(s_):
-    """Vad hande med bostaden? Tom strang for dem som star kvar i listan.
+    """What happened to the property? Empty for those still in the list.
 
-    Tre utfall och inte tva: sald, kvar till salu men lyft ur listan, och okant.
-    Att slaa ihop det sista med nagot av de tva forsta vore att lata en lucka se ut
-    som en uppgift.
+    Three outcomes and not two: sold, still for sale but lifted out of the list,
+    and unknown. Merging the last with either of the first two would let a gap
+    look like a fact.
     """
     if not is_out_of_play(s_):
         return ""
@@ -1597,34 +1641,38 @@ def outcome_short(s_):
     return "Såld %s" % kr_model(f["slutpris"]) if f.get("slutpris") else "Utgången"
 
 
-# Hur listan har rort sig, raknat och inte skrivet.
+# How the list has moved, computed and not written.
 #
-# ANTAL_NYA laser faltet tillkom i faktabasen och inte cachen. Cachen svarar pa
-# om koden sett objektet forut, vilket ar ratt fraga for fingerprintstatusen men
-# fel fraga har: efter forsta bygget star allt som "oforandrat", och rapporten
-# skulle pasta att noll objekt tillkommit med den nya listan.
+# COUNT_NEW reads the added_on field in the fact base and not the cache. The
+# cache answers whether the code has seen the object before, which is the right
+# question for the fingerprint status but the wrong one here: after the first
+# build everything stands as "oforandrat", and the report would claim that zero
+# objects arrived with the new list.
 #
-# UTGANGNA_OBJ ar de som fallit ur annonslistan och bar sitt underlag vidare utan
-# att inga i rapporten.
+# DEPARTED_OBJECTS are those that have fallen out of the listing list and carry
+# their evidence onward without appearing in the report.
 from facts import DEPARTED as UTGANGNA_OBJ  # noqa: E402
 
-# Datumet da den sparade listan pa Booli lastes senast. Det stod forut skrivet for
-# hand har, med motiveringen att koden kunde se att ett objekt bar tillkom=<datum>
-# men inte vilken av flera listlasningar som var den aktuella. Den luckan ar
-# stangd: lista.json ar en daterad avskrift av just den lasning rapporten vilar pa.
-# Ett handskrivet datum hade dessutom kunnat sta kvar nar listan lastes om, och da
-# hade rapporten beskrivit en annan lasning an den vakten kontrollerat.
+# The date the saved list on Booli was last read. It used to be written by hand
+# here, on the grounds that the code could see an object carrying
+# added_on=<date> but not which of several list readings was the current one.
+# That gap is closed: lista.json is a dated transcription of exactly the reading
+# the report rests on. A handwritten date could besides have stood there when
+# the list was re-read, and the report would then have described a different
+# reading from the one the guard checked.
 #
-# ANTAL_NYA raknar bara den SENASTE omgangen. Tidigare summerades faltet tillkom
-# rakt av, vilket var ratt sa lange det bara funnits en listuppdatering - men vid
-# den andra hade rapporten pastatt att tjugofem av tjugonio objekt var nya, och
-# meningen "listan ar kraftigt omsatt sedan den forra versionen" hade blivit
-# falsk precis nar den slutade vara det.
+# COUNT_NEW counts only the LATEST round. The added_on field used to be summed
+# outright, which was right as long as there had been only one list update --
+# but at the second the report would have claimed twenty-five of twenty-nine
+# objects were new, and the sentence "the list is heavily turned over since the
+# previous version" would have become false precisely when it stopped being
+# true.
 #
-# FORRA_LISTDATUM harleds ur faktabasen av samma skal: den forra lasningen ar den
-# senaste dag da nagot tillkom eller foll ur listan fore den har. Star ingen sadan
-# dag i materialet anvands den tidigaste som finns - formuleringen "sedan den
-# förra versionen den ..." ska inte kunna peka pa ingenting.
+# PREVIOUS_LIST_DATE is derived from the fact base for the same reason: the
+# previous reading is the latest day on which something arrived or left the list
+# before this one. If no such day stands in the material the earliest available
+# is used -- the phrase "sedan den förra versionen den ..." must not be able to
+# point at nothing.
 LIST_DATE = SAVED_LIST["last"]
 LIST_DATE_TEXT = _date_text(LIST_DATE)[len("den "):]
 _LIST_DAYS = sorted({d for o in OBJECTS + UTGANGNA_OBJ
@@ -1638,8 +1686,11 @@ DEPARTED_NOW = [o for o in UTGANGNA_OBJ if o.get("left_list_on") == LIST_DATE]
 
 
 def _name_list_of(objects, empty="–"):
-    """Namnen i en lista med 'och' fore det sista. Samma form som _LISTA, men
-    definierad har uppe darfor att avsnitt 1 behover den langt fore den."""
+    """The names in a list, with the Swedish "och" before the last.
+
+    The same shape as _name_list, but defined up here because section 1
+    needs it long before that.
+    """
     n = [o["name"] for o in objects]
     if not n:
         return empty
@@ -1652,12 +1703,14 @@ NEW_SENTENCE = _name_list_of(NEW_OBJECTS, "inget objekt")
 
 
 def _sold_in_list_sentence():
-    """Salda som annu star kvar i den sparade listan. Tom mangd ar det normala
-    laget, och da ska meningen utga i stallet for att sta som "Noll av de 29".
+    """Sold properties still standing in the saved list.
 
-    Raknas over de AKTIVA och inte over RANG_ALLA: de utgangna ar salda nastan
-    genomgaende, och det ar just det den har meningen inte handlar om. Fragan ar om
-    nagon bostad ni tror gar att kopa redan ar borta.
+    An empty set is the normal state, and then the sentence should be dropped
+    rather than printed as "Noll av de 29".
+
+    Counted over the ACTIVE ones and not over RANK_ALL: the departed are sold
+    almost throughout, and that is exactly what this sentence is not about. The
+    question is whether a property you believe you can buy has already gone.
     """
     n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.SUBJECTS[s_]["sald"]])
     if not n:
@@ -1665,9 +1718,10 @@ def _sold_in_list_sentence():
                 "prövas mot modellen i avsnitt %d. " % NR_SOLD)
     return ("%s av de %s som står kvar i listan har redan gått ur marknaden och redovisas i "
             "avsnitt %d; " % (spell(n).capitalize(), spell(len(ACTIVE)), NR_SOLD))
-# De utgangna far sitt skal med sig. En bostad faller ur listan antingen for att
-# affaren ar avslutad eller for att ni tagit bort den, och det ar tva olika
-# upplysningar - den forsta ar marknadsdata, den andra ett beslut.
+# The departed carry their reason with them. A property falls out of the list
+# either because the sale has closed or because you removed it, and those are
+# two different pieces of information -- the first is market data, the second a
+# decision.
 DEPARTED_NOW_SENTENCE = ", ".join(
     "%s, som %s" % (o["name"],
                     "såldes och avpublicerades" if (sold.facts_of(o["slug"]) or {}).get("sald")
@@ -1677,11 +1731,12 @@ LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
 
 
 def _frame_sentence():
-    """Vilka objekt vars budtak gar over ramen - raknat, inte skrivet.
+    """Which objects have a bid ceiling above the frame -- computed, not written.
 
-    Budtaket ar J_hog plus preferenspaslaget aven nar det passerar ramen (Task.md):
-    det sager vad bostaden kraver, inte vad ni har rad med. Vilka som passerar
-    andras med varje omskattning och ska darfor inte sta som en handskriven lista.
+    The bid ceiling is J_high plus the preference premium even when it passes
+    the frame (Task.md): it says what the property demands, not what you can
+    afford. Which ones pass changes with every re-estimation and must therefore
+    not stand as a handwritten list.
     """
     above = [o for o in RANK_OBJECTS if o["pris_tak"] > BUDGET]
     if not above:
@@ -1698,36 +1753,38 @@ def _frame_sentence():
 FRAME_SENTENCE = _frame_sentence()
 NO_PRICE_SHARE = _without_price_share()
 NO_PRICE_SENTENCE = _without_price_sentence()
-# Jamforelseavsnitten galler de bostader som gar att kopa. De salda har ett eget
-# avsnitt; deras data ar kvar och de ingar fortfarande i kallforteckningen och i
-# jamforelseunderlaget for de ovriga.
+# The comparison sections concern the properties that can be bought. The sold
+# ones have a section of their own; their data remains and they still appear in
+# the source list and in the comparable material for the others.
 ACTIVE_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
 
-# Avsnittsnumrering. Maste sta fore avsnitt 1, som hanvisar till avsnittet
-# med de salda objekten.
+# Section numbering. Must stand before section 1, which refers to the section
+# on the sold objects.
 FIRST_OBJECT_SECTION = 6
-# Avsnittsnumret loeper over hela rangordningen, utgangna inraknade. De far ett
-# kortare avsnitt men ett eget nummer: en rad i innehallet som pekar pa ingenting
-# vore samre an inget nummer alls, och numret ar dessutom det som binder tabellens
-# plats till avsnittet.
+# The section number runs across the whole ranking, departed objects included.
+# They get a shorter section but a number of their own: a line in the contents
+# pointing at nothing would be worse than no number at all, and the number is
+# besides what binds the table's place to the section.
 SECTION_NUMBER = {s_: FIRST_OBJECT_SECTION + i for i, s_ in enumerate(RANK_ALL)}
 NR_SOLD = FIRST_OBJECT_SECTION + len(RANK_ALL)
 NR_RECOMMENDATION = NR_SOLD + 1
 NR_CHECKLIST = NR_RECOMMENDATION + 1
 NR_SOURCES = NR_RECOMMENDATION + 2
-# Forst har, nar avsnittsnumren finns, gar meningen att satta ihop.
+# Only here, once the section numbers exist, can the sentence be assembled.
 SOLD_IN_LIST_SENTENCE = _sold_in_list_sentence()
 
 
 
-# Tal och tabeller som mer an ett avsnitt behover. De stod forut mitt i det
-# avsnitt som rakade anvanda dem forst, vilket band avsnitten till varandra i
-# den ordning de tryckts: avsnitt 4 laste _AVG_MAX ur avsnitt 3, avsnitt 5
-# laste _frad ur avsnitt 4. Har ar de indata till samtliga i stallet.
+# Figures and tables that more than one section needs. They used to sit inside
+# whichever section happened to use them first, which bound the sections to each
+# other in the order they were printed: section 4 read _FEE_MAX out of section
+# 3, section 5 read _FEE_ROWS out of section 4. Here they are input to all of
+# them instead.
 
 _GREEN_RATING = {
- # Tillkomna 2026-09-19. Betygen ar satta mot annonsbilderna och inte mot saljtexten:
- # Kungsgatan 86 har inte en enda interiorbild, sa dess betyg vilar pa gardsbilden.
+ # Added 2026-09-19. The ratings are set against the listing photographs and not
+ # against the sales text: Kungsgatan 86 has not a single interior picture, so
+ # its rating rests on the courtyard shot.
  "nybodaringen89": "Utmärkt", "kungsgatan86": "Svag",
  "bravallagatan9b": "Svag", "skanegatan95": "Utmärkt",
  "amarantergrand1": "Mycket god",
@@ -1742,7 +1799,8 @@ _GREEN_RATING = {
  "atlasgatan20": "Svag", "mjolnarvagen26": "Utmärkt", "ostgotagatan19": "Svag–måttlig",
  "danderydsgatan28b": "God", "dobelnsgatan87": "God", "riddargatan54": "Svag",
  "narkesgatan2": "Ej bedömd", "katarinabangata33": "Svag–måttlig",
- # Utgangna. Betyget ar bostadens och inte listans, sa det star kvar oforandrat.
+ # Departed. The rating is the property's and not the list's, so it stands
+ # unchanged.
  "bastugatan55": "Utmärkt", "folkungagatan118": "Mycket god",
  "robertalmstromsgatan10": "Svag", "johannesplan1": "God",
  "hantverkargatan81": "Svag", "atlasgatan11": "Måttlig",
@@ -1750,8 +1808,8 @@ _GREEN_RATING = {
  "frejgatan37": "Mycket god",
 }
 
-# Foreningstabellens rader. Star har och inte vid tabellen i avsnitt 5, eftersom
-# rantespannet i avsnitt 3 laser ur dem.
+# The association table's rows. They sit here and not beside the table in
+# section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
  # --- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ("2025", "5 988 kr", "59,3 %", "275 kr", "7,95 %", "753 kr", "3,14 %",
@@ -1816,7 +1874,7 @@ _FEE_MAX = max(RANK_OBJECTS, key=lambda o: o["avgift_kvm_ar"])
 _FEE_MIN = min(RANK_OBJECTS, key=lambda o: o["avgift_kvm_ar"])
 
 def _name_list(objects):
-    """Namnen i en lista, med 'och' fore det sista."""
+    """The names in a list, with the Swedish "och" before the last."""
     n = [o["name"] for o in objects]
     if not n:
         return "inget objekt"
@@ -1849,9 +1907,9 @@ def cover(A):
                                fontSize=9)))
     A(Spacer(1, 26 * mm))
 
-    # Omslaget rymmer inte hela rangordningen nar listan vaxer, och en tabell som
-    # rinner over till nasta sida tar med sig omslagets morka bakgrund dit. Har star
-    # darfor toppen, och resten hanvisas till avsnitt 1.
+    # The cover cannot hold the whole ranking as the list grows, and a table
+    # spilling onto the next page carries the cover's dark background with it. The
+    # top sits here, therefore, and the rest is referred to section 1.
     COVER_ROW_LIMIT = 10
     _COVER_ROWS = RANK_ALL[:COVER_ROW_LIMIT]
     _cover = [["#", "Objekt", "Utgångspris", "Rimligt pris", "Mark"]]
@@ -1954,9 +2012,9 @@ def summary_and_ranking(A):
         _r.append([str(i), Paragraph(_name, _style), area,
                    kr(o["asking_price"]),
                    "%s–%s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1)),
-                   # Budtaket utgar for de utgangna. Ett tak for ett bud som inte kan
-                   # laggas ar ingen uppgift, och det hade last som att fragan
-                   # fortfarande star oppen.
+                   # The bid ceiling is dropped for the departed. A ceiling for a bid that cannot
+                   # be placed is not a fact, and it would have read as though the question were
+                   # still open.
                    "—" if is_out_of_play(s_) else num(o["pris_tak"] / 1e6, 1),
                    Paragraph(mk, _style), _GREEN_RATING[s_], o["light_rating"]])
     A(table(_r, [W * 0.045, W * 0.175, W * 0.100, W * 0.115, W * 0.120, W * 0.070,
@@ -1989,20 +2047,22 @@ def method_and_sources(A):
     A(band_heading("Metod, källor och förutsättningar", "2"))
     A(Spacer(1, 5 * mm))
     _k = [["Objekt", "Årsredovisning", "Energideklaration", "Föreningsuppgifter", "Anmärkning"]]
-    # Tackningstabellen bor i data_objekt.py: den ar handskriven faktabas, och
-    # dokument.py kontrollerar den mot docs/ utan att bygga rapporten.
+    # The coverage table lives in facts.py: it is handwritten fact base, and
+    # document_set.py checks it against docs/ without building the report.
     _sources = DOCUMENT_COVERAGE
-    # Tabellen och summorna galler de bostader som fortfarande gar att kopa, alltsa
-    # RANK och inte hela rangordningen.
+    # The table and the totals concern the properties that can still be bought,
+    # that is RANK and not the whole ranking.
     #
-    # Skalet ar vad tabellen ar till for. Den svarar pa vilket underlag en
-    # foreningsbedomning vilar pa infor ett bud - och de utgangna bostaderna har ingen
-    # foreningsbedomning i den har versionen: deras avsnitt ar det korta, utan
-    # nyckeltal, underhallsplan och risklista. Att lista dem i en tackningstabell for
-    # ett underlag rapporten inte redovisar vore att lova en granskning som inte finns.
+    # The reason is what the table is for. It answers what evidence an assessment of
+    # the association rests on ahead of a bid -- and the departed properties have no
+    # such assessment in this version: their section is the short one, without key
+    # figures, maintenance plan and risk list. Listing them in a coverage table for
+    # evidence the report does not present would be promising a review that does not
+    # exist.
     #
-    # Posterna i DOKUMENTLAGE behalls anda nar en bostad faller ur listan (se
-    # data_objekt.py); det ar tabellens urval som snavas av, inte faktabasen.
+    # The entries in DOCUMENT_COVERAGE are kept all the same when a property falls
+    # out of the list (see facts.py); it is the table's selection that is trimmed,
+    # not the fact base.
     _COVERAGE = [s_ for s_ in RANK if s_ in _sources]
     COUNT_ACCOUNTS = sum(1 for s_ in _COVERAGE if "läst" in _sources[s_][0])
     COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
@@ -2223,13 +2283,13 @@ def method_and_sources(A):
         "Avsnitt som spänner över flera fastigheter – sammanfattning, rangordning, jämförelsetabeller, "
         "budstrategi – genereras alltid om vid varje körning. Objekt som utgår ur listan behåller sin post i "
         "cachen, så att ett objekt som kommer tillbaka inte räknas som nytt.",
-        # Objekt som kom in med den aktuella listuppdateringen redovisas som nya i
-        # listan och inte med cachens status. Cachen svarar pa om fingerprinten rort
-        # sig sedan forra BYGGET, och bygget kan koras flera ganger samma dag - da
-        # star ett objekt som tillkom i dag som "oforandrat" redan vid andra
-        # korningen. For den som laser rapporten ar fragan en annan: kom bostaden in
-        # med den har listan eller stod den har forut? Det svaret finns i faltet
-        # tillkom och inte i cachen.
+        # Objects that arrived with the current list update are reported as new in the
+        # list and not with the cache's status. The cache answers whether the
+        # fingerprint has moved since the previous BUILD, and the build can be run
+        # several times in a day -- an object that arrived today then stands as
+        # "oforandrat" by the second run. For whoever reads the report the question is
+        # a different one: did this property arrive with this list or was it here
+        # before? That answer is in the added_on field and not in the cache.
         "Status vid denna körning: "
         + ", ".join("%s = %s" % (o["name"],
                                  ("ny i listan %s" % LIST_DATE_TEXT)
@@ -2250,11 +2310,12 @@ def financial_frame(A):
 
 
     def _interest_range():
-        """Foreningarnas egna snitträntor, avlasta ur foreningstabellen.
+        """The associations' own average interest rates, read off their table.
 
-        Spannet skrevs tidigare som tal i texten och aldrades med varje ny lista:
-        nar objekten byttes ut stod "2,52 % till 4,15 %" kvar fast ingen av de tva
-        foreningarna langre fanns i rapporten.
+        The range used to be written as numbers in the text and aged with every
+        new list: when the objects were swapped out, "2,52 % till 4,15 %" stood
+        there still, although neither of those two associations was in the
+        report any longer.
         """
         v = []
         for o in ACTIVE_OBJECTS:
@@ -2360,7 +2421,7 @@ def compare_properties(A):
     A(Spacer(1, 5 * mm))
 
     def _energy_value(o):
-        """Primarenergitalet ur energistrangen, eller None nar det inte ar redovisat."""
+        """The primary energy figure from the energy string, or None if not reported."""
         import re
         m = re.search(r"(\d[\d\s]*)\s*kWh", o["energy"])
         return int(m.group(1).replace(" ", "").replace(" ", "")) if m else None
@@ -2604,10 +2665,10 @@ def compare_properties(A):
         return not o["lift"].lower().startswith("nej")
 
 
-    # Hogt lage MED hiss - den kombination rangordningen belonar. Raknas fram ur
-    # vaningslaget och hissfaltet i stallet for att skrivas som en namnlista: den
-    # handskrivna varianten namngav sju objekt nar materialet hade femton, och den
-    # hade behovt skrivas om vid varje listandring utan att nagot sade ifran.
+    # A high floor WITH a lift -- the combination the ranking rewards. Computed from
+    # the floor and the lift field rather than written as a list of names: the
+    # handwritten variant named seven objects when the material had fifteen, and it
+    # would have needed rewriting at every list change with nothing to say so.
     _HIGH_WITH_LIFT = [o for o in _TOP_TIER + _SECOND_TIER if _has_lift(o)]
     _HIGH_WITHOUT_LIFT = [o for o in _TOP_TIER + _SECOND_TIER if not _has_lift(o)]
 
@@ -3065,9 +3126,10 @@ def property_sections(A):
         else:
             third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
                       "<font size=11 color='#FFFFFF'><b>Inget utgångspris</b></font>")
-        # Avrundat till narmaste tiotusen. Rutan bar en slutsats och inte en avrakning,
-        # och sju signifikanta siffror i en rubrik pastar en precision modellen inte har
-        # - dessutom radbryts den och blir olaslig. Samma avrundning som slutsats().
+        # Rounded to the nearest ten thousand. The box carries a conclusion and not a
+        # settlement, and seven significant figures in a heading assert a precision the
+        # model does not have -- besides which it wraps and becomes unreadable. The same
+        # rounding as conclusion().
         _interval = "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))
         _style = 15 if len(_interval) <= 24 else 13
         verdict = Table([[
@@ -3093,14 +3155,16 @@ def property_sections(A):
 
 
     def departed_section(o, nr):
-        """Kort avsnitt for en bostad som inte langre gar att kopa. Bilderna foljer med.
+        """A short section for a property that can no longer be bought.
 
-        Det som utgar ar allt som ar en uppmaning: risklistan, renoveringsbedomningen,
-        jamforelsetabellen, budtaksrutan. De ar skrivna for nagon som ska ga pa visning
-        och lagga ett bud, och den visningen blir inte av. Kvar star det som gor
-        bostaden jamforbar - bilderna, faktarutan, prisbedomningen och vad som hande -
-        for det ar hela skalet till att objektet inte togs bort: att se vad de
-        kvarvarande matte sig mot.
+        The images come along. What is dropped is everything that is an
+        instruction: the risk list, the renovation assessment, the comparison
+        table, the bid-ceiling box. Those are written for someone about to
+        attend a viewing and place a bid, and that viewing will not happen. What
+        stays is what makes the property comparable -- the images, the fact box,
+        the price assessment and what happened -- because that is the whole
+        reason the object was not removed: to see what the remaining ones were
+        measured against.
         """
         s_ = o["slug"]
         f = _BOOLI.get(s_) or {}
@@ -3116,7 +3180,7 @@ def property_sections(A):
         out.append(image_row(s_, CAPTIONS.get(s_, [])))
         out.append(Spacer(1, 3.5 * mm))
 
-        # Vad som hande, i klartext och med sin egen osakerhet utskriven.
+        # What happened, in plain words and with its own uncertainty written out.
         if o["name"] in UNKNOWN_OUTCOME:
             what = ("<b>Vad som hände går inte att styrka.</b> %s, så annonssidan i "
                    "<i>raw/obj/</i> svarar om en annan adress än den vi frågar om. Rapporten "
@@ -3142,8 +3206,8 @@ def property_sections(A):
                                 else "under arbetets gång"), [what], colour=DAMPBG))
         out.append(Spacer(1, 3.5 * mm))
 
-        # Faktarutan star kvar i sin helhet. Den ar bostadens egenskaper, och det ar
-        # precis de som gor jamforelsen med de kvarvarande meningsfull.
+        # The fact box stays in full. It is the property's characteristics, and those
+        # are exactly what make the comparison with the remaining ones meaningful.
         v = [["Utgångspris", kr(o["asking_price"]) if o["asking_price"] else "Ej angivet i annonsen"],
              ["Pris per kvm boarea", (num(o["kvm_pris"]) + " kr") if o["kvm_pris"] else "–"],
              ["Boarea / biarea", "%s kvm%s" % (num(o["living_area"]),
@@ -3207,11 +3271,12 @@ def property_sections(A):
 def sold_properties(A):
     """Sålda objekt: rapportens eget prov."""
     #
-    # Tabellen visar alla salda objekt vi har underlag for, inte bara de som star i
-    # den aktuella listan. Skalet ar att backtestet i metod_tal raknas over precis
-    # den mangden: visade tabellen bara de salda som rakar finnas kvar i listan
-    # skulle den sag "ett objekt" medan meningen bredvid sade "atta salda", och
-    # lasaren hade ingen chans att se att det var tva olika mangder.
+    # The table shows every sold object we have evidence for, not only those in the
+    # current list. The reason is that the backtest in method_figures is computed
+    # over exactly that set: were the table to show only the sold ones that happen
+    # to remain in the list it would say "one object" while the sentence beside it
+    # said "eight sold", and the reader would have no way of seeing that these were
+    # two different sets.
     A(band_heading("Sålda objekt – rapportens eget prov", str(NR_SOLD)))
     A(Spacer(1, 5 * mm))
     _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.facts_of(k)["borttagen"] or "")
@@ -3233,9 +3298,9 @@ def sold_properties(A):
         b = _B["per"][s_]
         _facts = sold.facts_of(s_)
         _sa.append([f["name"],
-                    # Rangen star med sedan de salda behoell sin plats i ordningen: det
-                    # ar den siffran lasaren jamfor med, och utan den blir tabellen en
-                    # lista over bostader som inte langre finns nagon annanstans.
+                    # The rank is included since the sold ones kept their place in the order: that
+                    # is the figure the reader compares against, and without it the table becomes a
+                    # list of properties that no longer exist anywhere else.
                     str(RANK_ALL.index(s_) + 1) if s_ in RANK_ALL else "–",
                     "Ja" if s_ in _ACTIVE else "Utgången",
                     kr(f["asking_price"]), kr(f["slutpris"]),
@@ -3319,9 +3384,10 @@ def recommendation(A):
         "urvalets lägsta ränta."
         % (kr_model(BY_SLUG["disponentgatan6"]["meta"]["hus_med"]),
            kr_model(BY_SLUG["disponentgatan6"]["pris_med"]))))
-    # Har stod tidigare Fleminggatan 70. Den lyftes ur den sparade listan 2026-09-19 och gar
-    # inte langre att buda pa, sa den hor inte hemma i ett avsnitt om vad ni ska gora - se
-    # regeln om RANK. Platsen gar till det hogst rankade objekt som faktiskt ar kopbart.
+    # Fleminggatan 70 used to stand here. It was lifted out of the saved list on
+    # 2026-09-19 and can no longer be bid on, so it does not belong in a section
+    # about what you should do -- see the rule about RANK. The place goes to the
+    # highest-ranked object that is actually buyable.
     A(P("<b>Skånegatan 95</b> är den av de nytillkomna som svarar rakast mot era två miljökriterier. "
         "Högst upp i huset, femte av fem, <b>balkong i söderläge</b> med infravärme och markis, och "
         "en utsikt som är urvalets grönaste vid sidan av Roslagsgatan 37: Sofia kyrka mitt i Vita "
@@ -4056,10 +4122,11 @@ def sources_section(A):
     A(table(_ka, [W * 0.20, W * 0.24, W * 0.56], fontsize=7))
 
     A(P("Föreningsdokument som lästs i original", "h3"))
-    # Forteckningen genereras ur docs/kallor.json och skrivs inte for hand. Skalet ar
-    # detsamma som for allt annat som rakans fram i den har rapporten: en handskriven
-    # lista over filer i en mapp aldras utan att nagot gar sonder, och nasta gang
-    # listan andras star den kvar och pastar att dokument lasts som inte finns.
+    # The list is generated from docs/kallor.json and not written by hand. The
+    # reason is the same as for everything else computed in this report: a
+    # handwritten list of files in a folder ages without anything breaking, and the
+    # next time the list changes it stands there claiming documents were read that
+    # do not exist.
     import source_manifest as _KALLOR  # noqa: E402
 
     _DOKTYP = {"arsredovisning": "Årsredovisning", "energideklaration": "Energideklaration",
@@ -4198,12 +4265,13 @@ def disclaimer(A):
 
 
 def story():
-    """Avsnitten i tryckordning.
+    """The sections in printing order.
 
-    Varje avsnitt tar A och lamnar inget efter sig. Det var forut 2 300 rader
-    rakt ned pa modulniva, dar varje _temp levde kvar genom resten av filen och
-    ett avsnitt kunde lasa en variabel ur ett annat utan att nagon sag det.
-    Ordningen har ar nu det enda som binder dem samman.
+    Each section takes A and leaves nothing behind. This used to be 2 300 lines
+    straight down at module level, where every temporary stayed alive through
+    the rest of the file and one section could read another's variable with
+    nobody seeing it. The order here is now the only thing binding them
+    together.
     """
     ut = []
     A = ut.append
@@ -4222,18 +4290,18 @@ def story():
     return ut
 
 def main():
-    """Bygger rapporten och skriver cachen.
+    """Builds the report and writes the cache.
 
-    Allt med en sidoeffekt ligger har. Modulen gick forut inte att importera -
-    en import renderade en PDF, skrev cachen och kunde dessutom avbryta
-    processen via vaktens sys.exit - och cachefil.py kom till just for att
-    dokument.py --kvittera behovde na cachen utan att bygga. Det skalet ar
-    borta; cachefil.py star kvar for att den ar cachefilens enda agare, vilket
-    ar ett eget och battre skal.
+    Everything with a side effect lives here. The module used to be impossible
+    to import -- an import rendered a PDF, wrote the cache and could terminate
+    the process through the guard's sys.exit -- and fingerprints.py came about
+    precisely because document_set.py --kvittera needed to reach the cache
+    without building. That reason is gone; fingerprints.py stays because being
+    the cache file's single owner is its own and better reason.
 
-    Cachen skrivs forst efter ett lyckat bygge. Gar renderingen sonder ska
-    nasta korning se samma lage som den har gjorde, inte tro att allt redan ar
-    analyserat.
+    The cache is written only after a successful build. If the rendering
+    breaks, the next run should see the same situation this one did, not
+    believe everything is already analysed.
     """
     if prebuild_check.report(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
         return 1
