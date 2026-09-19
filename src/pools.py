@@ -156,7 +156,6 @@ OBJECT_POOL = {
 # pool.
 SOK = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
 
-ALLA = dict(COARSE, **FINE)
 
 
 def url(area_id, page=1):

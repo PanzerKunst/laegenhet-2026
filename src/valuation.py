@@ -50,7 +50,7 @@ SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "s
 #
 # Against the data horizon, staleness cannot move J at all: the same dataset
 # gives the same J whenever the report is built. What remains is a documentation
-# problem -- the kind one can see -- and that is handled by DATA_AGE_MONTHS
+# problem -- the kind one can see -- and that is handled by DATA_AGE_FLAG
 # below.
 #
 # A global max and not per pool: a pool whose fetch failed should show as thin,
@@ -65,12 +65,11 @@ def data_horizon(pooldata=None):
 
 
 HORIZON = data_horizon()
-VALUATION_DAY = datetime.date.today()
 # The gap between the material and the build date. Under a month it is
 # impossible to tell from the noise (0.6 %/month); over it, it is flagged,
 # because the answer then is to re-fetch and not to choose a better formula.
-DATA_AGE_MONTHS = ((VALUATION_DAY.year - HORIZON.year) * 12
-                  + (VALUATION_DAY.month - HORIZON.month))
+# The age itself is method_figures' evidence()["alder_man"]; what lives here
+# is only the limit it is measured against.
 DATA_AGE_FLAG = 1
 
 # Svensk Maklarstatistik, flats in Greater Stockholm: +8.6 % over twelve months

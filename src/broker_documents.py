@@ -51,7 +51,7 @@ Run directly:
     python broker_documents.py --torrkor        show which pages would be fetched
     python broker_documents.py --bara-lista     fetch, but do not download - show what exists
 """
-import os, sys, re, time, glob, datetime, subprocess
+import os, sys, re, time, glob, datetime
 from urllib.parse import urljoin
 
 HERE = os.path.dirname(os.path.abspath(__file__))

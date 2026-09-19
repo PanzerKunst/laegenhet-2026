@@ -36,8 +36,7 @@ common/sources.py and are shared with hus-2026. What stays here is this
 repository's own: the type table, the filename parsing, the base-url rule, and
 the test for what counts as handwritten.
 """
-import os, re, sys, glob, io, json, datetime, unicodedata
-from urllib.parse import urljoin
+import os, sys, glob, io, json, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -14,7 +14,7 @@ Incremental runs:
 Everything the reader sees is Swedish; the code around it is English. A string
 that reaches the page is marked as such where it is defined.
 """
-import os, sys, json, hashlib, datetime, unicodedata
+import os, sys, json, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -39,7 +39,7 @@ PRINTED = ACTIVE + DEPARTED
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER, TA_RIGHT
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer,
@@ -103,7 +103,6 @@ if font("Head", ["seguisb.ttf", "segoeuib.ttf", "segoeuii.ttf"]):
 else:
     HEAD, HEAD_BOLD = FRAME_BODY, FRAME_BODY
 
-SAMPLE_STYLES = getSampleStyleSheet()
 S = {}
 S["titel"]    = ParagraphStyle("titel", fontName=HEAD_BOLD, fontSize=30, leading=35, textColor=DARK)
 S["undertit"] = ParagraphStyle("undertit", fontName=F, fontSize=13, leading=18, textColor=ACCENT)
@@ -164,13 +163,6 @@ def num(v, dec=0):
         return "–"
     s = ("{:,.%df}" % dec).format(v).replace(",", "\u00a0")
     return s.replace(".", ",")
-
-
-def bullets(items, style="li", color=None):
-    out = []
-    for it in items:
-        out.append(Paragraph("%s" % it, S[style], bulletText="\u2022"))
-    return out
 
 
 # ---------------------------------------------------------------- the model
@@ -295,7 +287,6 @@ def check_prose(objects):
 check_prose(PRINTED)
 
 OBJECTS = [enrich(o) for o in PRINTED]
-OBJECTS_OWNED_LAND = [o for o in OBJECTS if o["owns_land"]]
 
 # ------------------------------------------------------- the method's figures
 # Everything describing the material is taken from method_figures and not
@@ -1035,20 +1026,6 @@ def _date_text(iso):
     return "den %d %s %d" % (d, _MONTHS[m - 1], y)
 
 
-def _sold_period():
-    """When the sold ones left the market. One day, a range, or nothing at all."""
-    date_of = sorted(f["borttagen"] for f in (sold.facts_of(s_) for s_ in _B["per"])
-                   if f and f["borttagen"])
-    if not date_of:
-        return "sedan underlaget till den förra versionen samlades in"
-    if date_of[0] == date_of[-1]:
-        return _date_text(date_of[0])
-    a, b = date_of[0].split("-"), date_of[-1].split("-")
-    if a[:2] == b[:2]:      # the same month: write it only once
-        return "mellan den %d och den %s" % (int(a[2]), _date_text(date_of[-1])[4:])
-    return "mellan %s och %s" % (_date_text(date_of[0]), _date_text(date_of[-1]))
-
-
 def _backtest_sentence():
     error = [v["fel"] for v in _B["per"].values()]
     both_ends = any(f > 0 for f in error) and any(f < 0 for f in error)
@@ -1102,7 +1079,6 @@ def _outlier_sentence():
                "över" if vs_model >= 0 else "under"))
 
 
-SOLD_PERIOD = _sold_period()
 BACKTEST_SENTENCE = _backtest_sentence()
 OVER_ASKING_SENTENCE = _over_asking_sentence()
 OUTLIER_SENTENCE = _outlier_sentence()
@@ -1545,7 +1521,6 @@ RANK_REASONS = {
 }
 BY_SLUG = {o["slug"]: o for o in OBJECTS}
 RANK_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
-RANKED_OBJECTS = [BY_SLUG[s_] for s_ in RANK_ALL]
 _OUT_OF_PLAY = set(OUT_OF_PLAY)
 
 

@@ -28,7 +28,6 @@ import booli, pools, normalise as N
 # open.
 IDAG = datetime.date.today()
 UT = os.path.join(booli.RAW, "slutpriser.json")
-SIDSTORLEK = 35
 MAX_PAGES = 40          # a stop so that a malformed query cannot run away
 
 
