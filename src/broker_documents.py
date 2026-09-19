@@ -1,51 +1,55 @@
 # -*- coding: utf-8 -*-
-"""Hamtar om maklarsidorna och laddar ned foreningsdokument som tillkommit.
+"""Re-fetches the broker pages and downloads association documents that arrived.
 
-dokument.py svarar pa vad som ligger i docs/. Den har modulen svarar pa det som
-star ett steg narmare kallan: har maklaren lagt upp nagot vi inte har? De tva
-fragorna sags lange vara samma fraga, darfor att bada besvarades av samma person
-vid samma tillfalle - den som hamtade annonsen hamtade ocksa arsredovisningen. Sa
-fort de tva stegen glider isar i tiden blir skillnaden hela saken, eftersom
-arsredovisningar och energideklarationer laggs upp i efterhand och ibland flera
-dagar in i budgivningen.
+document_set.py answers what is in docs/. This module answers the question one
+step closer to the source: has the broker put up something we do not have? The
+two were long treated as the same question, because both were answered by the
+same person at the same moment -- whoever fetched the listing also fetched the
+accounts. As soon as the two steps drift apart in time the difference becomes
+the whole point, since annual accounts and energy certificates are put up
+afterwards and sometimes several days into the bidding.
 
-Booli-sidorna duger inte till det har. De ar det uppdatera.py hamtar, och de bar
-skede, pris, areor, avgift och utrustning i ett och samma Next.js-blob oavsett
-vilken byra som har uppdraget - det ar darfor de och inte maklarsidorna bar
-fp_kalla. Men Booli redovisar inte maklarens dokumentvalv. Handlingarna finns bara
-pa maklarsidan, och maklarsidan ser olika ut hos varje byra.
+The Booli pages will not do for this. They are what refresh_listings.py
+fetches, and they carry stage, price, areas, fee and fittings in one Next.js
+blob whatever agency holds the instruction -- which is why they and not the
+broker pages carry the source fingerprint. But Booli does not report the
+broker's document vault. The documents exist only on the broker page, and the
+broker page looks different at every agency.
 
-Tackningen ar darfor delvis, och det ar meningen att det ska synas. Av de sparade
-maklarsidorna bar sjutton av trettiosju sina dokumentlankar i utlevererad HTML;
-resten bygger listan med JavaScript eller lagger den bakom byrans egen
-dokumentserver (Vitec, Fasad), och da finns ingenting att skorda for en hamtare som
-inte kor en webblasare. De sidorna redovisas som *okontrollerbara* och aldrig som
-"inga nya handlingar". En lucka som star utskriven gar att fylla - med
-Claude-in-Chrome, for hand - medan en lucka som tiger ser ut som tackning. Samma
-regel som kallor.py foljer for adresser.
+Coverage is therefore partial, and that is meant to show. Of the saved broker
+pages, seventeen of thirty-seven carry their document links in delivered HTML;
+the rest build the list with JavaScript or put it behind the agency's own
+document server (Vitec, Fasad), and then there is nothing for a fetcher without
+a browser to harvest. Those pages are reported as *uncheckable* and never as
+"no new documents". A gap that is written out can be filled -- with
+Claude-in-Chrome, by hand -- while a gap that stays quiet looks like coverage.
+The same rule source_manifest.py follows for addresses.
 
-Adressen tas i forsta hand ur data_objekt.url_byra. Den ar nedskriven for hand av
-den som samlade underlaget, och kallor.py:s regel galler har ocksa: en handskriven
-adress skrivs aldrig over av en maskinell gissning. Saknas den harleds adressen ur
-sidans eget <link rel="canonical"> eller og:url - trettiosex av trettiosju sparade
-sidor bar en - pa samma satt som Booli-adresserna harleds ur __NEXT_DATA__.
+The address is taken first from facts.url_agency. It was written down by hand
+by whoever collected the evidence, and source_manifest.py's rule holds here
+too: a handwritten address is never overwritten by a machine guess. Where it is
+missing, the address is derived from the page's own <link rel="canonical"> or
+og:url -- thirty-six of thirty-seven saved pages carry one -- the same way the
+Booli addresses are derived from __NEXT_DATA__.
 
-Kanonadressen ar dessutom kvittot. Svaret skriver over den sparade sidan forst nar
-det bevisligen ar samma annons - samma kanonadress - av samma skal som uppdatera.py
-kraver en tolkbar Booli-sida: ett felsvar eller en "objektet ar salt"-sida som
-skriver over ett gott snapshot kostar oss bade svaret och formagan att se att nagot
-andrats.
+The canonical address is the receipt besides. The answer overwrites the saved
+page only once it is demonstrably the same listing -- the same canonical
+address -- for the same reason refresh_listings.py requires a parseable Booli
+page: an error response, or a "this object is sold" page, that overwrites a
+good snapshot costs us both the answer and the ability to see that anything
+changed.
 
-Ett objekt kan ha flera sparade maklarsidor, och de ar inte alltid samma annons
-hamtad tva ganger: Pipers vag 165 lag hos tva byraer samtidigt, med var sitt valv.
-Darfor gas samtliga sidor igenom per objekt och inte bara den senast andrade.
+An object can have several saved broker pages, and they are not always the same
+listing fetched twice: Pipers vag 165 sat with two agencies at once, each with
+its own vault. Every page is therefore gone through per object, and not only
+the most recently modified.
 
-Kors direkt:
+Run directly:
 
-    python handlingar.py                    hamtar om samtliga maklarsidor
-    python handlingar.py tulegatan25        bara detta objekt
-    python handlingar.py --torrkor          visar vilka sidor som skulle hamtas
-    python handlingar.py --bara-lista       hamtar, men laddar inte ned - visar vad som finns
+    python broker_documents.py                  re-fetch every broker page
+    python broker_documents.py tulegatan25      only this object
+    python broker_documents.py --torrkor        show which pages would be fetched
+    python broker_documents.py --bara-lista     fetch, but do not download - show what exists
 """
 import os, sys, re, time, glob, datetime, subprocess
 from urllib.parse import urljoin
@@ -59,7 +63,8 @@ import document_set
 from refresh_listings import _fetch
 from common import pdf as pdf_tools
 
-# Meningarna bor har och inte i common/: de las av den som kor hamtningen.
+# The sentences belong here and not in common/: they are read by whoever runs
+# the fetch.
 PDF_MESSAGES = {
     "not_a_pdf":     "       svaret ar inte en PDF (%s) - hoppas over",
     "no_text_layer": "       PDF:en ar inskannad utan textlager - inget utdrag skrivet",
@@ -73,39 +78,43 @@ RAW = os.path.join(HERE, "raw")
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
 
-# Maklarsidor varierar fran nagra tiotal kB till nara en megabyte. Tio kB ar under
-# alla sidor vi sett och over varje felsvar - se uppdatera._hamta:s minsta.
+# Broker pages range from a few tens of kB to nearly a megabyte. Ten kB is
+# below every page we have seen and above every error response -- see the
+# min_bytes argument of refresh_listings._fetch.
 MIN_BYTES = 10000
 
-# Sidor i raw/ som inte ar maklarsidor. Booli-snapshotarna av objekten ligger i
-# raw/obj/ och kommer darfor inte med i en flat glob, men ett par tidiga
-# hamtningar ligger kvar i raw/ som <slug>_booli.html.
+# Pages in raw/ that are not broker pages. The Booli snapshots of the objects
+# live in raw/obj/ and so do not appear in a flat glob, but a couple of early
+# fetches remain in raw/ as <slug>_booli.html.
 NOT_A_BROKER_PAGE = ("_booli.html",)
 
-# kanon() bor i kallor.py: skorda() dar behover den for att gora sidornas egna
-# relativa dokumentlankar absoluta, och tva kopior av samma utlasning hade kunnat
-# ge tva olika svar om var en sida hor hemma.
-kanon = source_manifest.canonical
+# canonical() lives in source_manifest.py: harvest() there needs it to make the
+# pages' own relative document links absolute, and two copies of the same
+# extraction could sooner or later give two different answers about where a
+# page belongs.
+canonical = source_manifest.canonical
 
 
-def _jamforbar(url):
-    """Adress utan det som skiljer tva skrivningar av samma sida at.
+def _comparable(url):
+    """An address without what distinguishes two spellings of the same page.
 
-    Byrorna ar inte konsekventa med avslutande snedstreck eller versaler i slugen,
-    och url_byra ar skriven for hand och behover inte sta tecken for tecken som
-    sidans egen kanontagg. Jamforelsen ska svara pa om det ar samma annons.
+    The agencies are not consistent about trailing slashes or capitals in the
+    slug, and url_agency is written by hand and need not match the page's own
+    canonical tag character for character. The comparison should answer whether
+    this is the same listing.
     """
     return (url or "").rstrip("/").lower()
 
 
-def pages(slugar=None):
-    """{slug: [{"fil", "url", "kalla"}, ...]} ur de sparade maklarsidorna.
+def pages(slugs=None):
+    """{slug: [{"fil", "url", "kalla"}, ...]} from the saved broker pages.
 
-    kalla ar "url_byra" nar adressen ar handskriven i faktabasen och "kanon" nar
-    den ar utlast ur sidan. Sidor som pekar pa samma annons slas ihop - den senast
-    andrade filen vinner - medan tva olika annonser for samma bostad behalls bada.
+    "kalla" is "url_byra" when the address is handwritten in the fact base and
+    "kanon" when it was read out of the page. Pages pointing at the same listing
+    are merged -- the most recently modified file wins -- while two different
+    listings for the same property are both kept.
     """
-    kanda = source_manifest._slugar()
+    kanda = source_manifest._slugs()
     byra = {o["slug"]: o.get("url_agency") for o in ALL}
     ut = {}
     for p in sorted(glob.glob(os.path.join(RAW, "*.html")), key=os.path.getmtime):
@@ -113,54 +122,56 @@ def pages(slugar=None):
         if fil.endswith(NOT_A_BROKER_PAGE):
             continue
         s = source_manifest._object_of(fil, kanda)
-        if not s or (slugar is not None and s not in slugar):
+        if not s or (slugs is not None and s not in slugs):
             continue
-        u, source = kanon(source_manifest._las(p)), "kanon"
-        # Den handskrivna adressen vinner nar den pekar pa samma annons, och tar
-        # over helt nar sidan inte bar nagon egen adress alls.
+        u, source = canonical(source_manifest._read_page(p)), "kanon"
+        # The handwritten address wins when it points at the same listing, and takes
+        # over entirely when the page carries no address of its own.
         b = byra.get(s)
-        if b and (u is None or _jamforbar(b) == _jamforbar(u)):
+        if b and (u is None or _comparable(b) == _comparable(u)):
             u, source = b, "url_byra"
         if not u:
             continue
         rows = ut.setdefault(s, [])
         for r in rows:
-            if _jamforbar(r["url"]) == _jamforbar(u):
-                r["fil"] = fil          # senare hamtning av samma annons
+            if _comparable(r["url"]) == _comparable(u):
+                r["fil"] = fil          # a later fetch of the same listing
                 break
         else:
             rows.append({"fil": fil, "url": u, "kalla": source})
     return ut
 
 
-def links(html, bas=None):
-    """{dokumenttyp: adress} ur en maklarsidas egna dokumentlankar.
+def links(html, base=None):
+    """{document type: address} from a broker page's own document links.
 
-    Forsta adressen per typ vinner. En sida som listar bade "Arsredovisning 2025"
-    och "Arsredovisning 2024" ska ge en arsredovisning, inte tva filer som
-    konkurrerar om samma namn i docs/. Den som vill ha bada aren far hamta det
-    aldre for hand - och det ar ett medvetet val, eftersom det nyaste bokslutet ar
-    det rapporten raknar pa.
+    The first address per type wins. A page listing both "Arsredovisning 2025"
+    and "Arsredovisning 2024" should yield one set of accounts, not two files
+    competing for the same name in docs/. Anyone wanting both years fetches the
+    older by hand -- and that is a deliberate choice, since it is the most
+    recent accounts the report computes on.
 
-    Adresserna gors absoluta mot bas. Halften av byraerna skriver dem relativt -
-    Bjurfors lagger sina under /contentassets/<nyckel>/stadgar.pdf - och en relativ
-    adress ar varken nedladdningsbar eller nagot att bokfora i kallor.json.
+    The addresses are made absolute against `base`. Half the agencies write
+    them relative -- Bjurfors puts theirs under
+    /contentassets/<key>/stadgar.pdf -- and a relative address is neither
+    downloadable nor anything to record in kallor.json.
     """
     ut = {}
     for href, txt in source_manifest._A.findall(html):
         t = source_manifest.type_of(" ".join(source_manifest._TAG.sub(" ", txt).split()))
         if t:
-            ut.setdefault(t, urljoin(bas, href) if bas else href)
+            ut.setdefault(t, urljoin(base, href) if base else href)
     return ut
 
 
 def _ar_av(url, typ):
-    """Arsredovisningens ar ur lanktexten eller adressen, som filnamnssuffix.
+    """The accounts' year, from the link text or the address, as a filename suffix.
 
-    docs/ skiljer arsredovisningar at pa ar - _arsredovisning2025.pdf - och det ar
-    inte kosmetik: Lindvallsgatan 2 bar en for 2024 medan alla andra bar 2025, och
-    skillnaden star utskriven i rapporten dar den har betydelse. Hittas inget ar
-    skrivs filen utan, som redan sker for de dokument dar aret inte spelar roll.
+    docs/ distinguishes annual accounts by year -- _arsredovisning2025.pdf --
+    and that is not cosmetic: Lindvallsgatan 2 carries one for 2024 while all
+    the others carry 2025, and the difference is written out in the report where
+    it matters. If no year is found the file is written without one, as already
+    happens for the documents where the year is irrelevant.
     """
     if typ not in ("arsredovisning", "stadgar", "energideklaration"):
         return ""
@@ -169,7 +180,7 @@ def _ar_av(url, typ):
 
 
 def _txt(pdf):
-    """Skriver utdraget i text/. Returnerar True om det gick."""
+    """Write the extract into text/. True if it worked."""
     ut = os.path.join(TEXT, os.path.basename(pdf)[:-4] + ".txt")
     return pdf_tools.extract_text(pdf, ut, PDF_MESSAGES)
 
@@ -180,10 +191,10 @@ def _spara(url, mal, ref):
 
 
 def sweep(slugar, dry_run=False, list_only=False):
-    """Hamtar om maklarsidorna och laddar ned det som saknas.
+    """Re-fetch the broker pages and download what is missing.
 
-    Returnerar (nedladdade, okontrollerbara, misslyckade):
-    {slug: [typ, ...]}, [(slug, url), ...], [(slug, skal), ...].
+    Returns (downloaded, uncheckable, failed):
+    {slug: [type, ...]}, [(slug, url), ...], [(slug, reason), ...].
     """
     kanda = pages(slugar)
     har = document_set.present(list(slugar))
@@ -209,11 +220,11 @@ def sweep(slugar, dry_run=False, list_only=False):
                 print("  %-26s FEL — sidan i raw/ lämnas orörd" % s)
                 continue
             html = source_manifest.decode(rb)
-            u = kanon(html)
-            if u and _jamforbar(u) != _jamforbar(row["url"]):
-                # Annonsen har flyttat, tagits bort eller ersatts av en mellansida.
-                # Det ar inget vi kan tolka automatiskt, och den sparade sidan ar
-                # det enda vi har kvar av den - sa den ror vi inte.
+            u = canonical(html)
+            if u and _comparable(u) != _comparable(row["url"]):
+                # The listing has moved, been withdrawn, or replaced by an interstitial.
+                # None of that can be interpreted automatically, and the saved page is the
+                # only thing we have left of it -- so we leave it alone.
                 fel.append((s, "svaret är en annan sida (%s)" % u))
                 print("  %-26s FEL — svaret är en annan sida (%s), raw/ lämnas orörd"
                       % (s, u))
@@ -241,9 +252,9 @@ def sweep(slugar, dry_run=False, list_only=False):
             for t in saknade:
                 mal = os.path.join(DOCS, "%s_%s%s.pdf" % (s, t, _ar_av(funna[t], t)))
                 if os.path.exists(mal):
-                    # Typen saknas i docs/ men namnet ar upptaget: samma typ ligger
-                    # under ett annat filnamn an det vi skulle valt. Att skriva over
-                    # vore att kasta bort en handling for att gissa ett namn.
+                    # The type is missing from docs/ but the name is taken: the same type sits
+                    # under a different filename than the one we would have chosen. Overwriting
+                    # would throw away a document in order to guess a name.
                     print("       %s finns redan som %s — hoppas över"
                           % (t, os.path.basename(mal)))
                     continue
@@ -251,7 +262,7 @@ def sweep(slugar, dry_run=False, list_only=False):
                 if _spara(funna[t], mal, row["url"]):
                     _txt(mal)
                     klara.append(t)
-                    har[s].append(t)   # tva valv for samma bostad ska inte hamta tva ganger
+                    har[s].append(t)   # two vaults for one property must not fetch twice
                     print("       hämtade %s" % os.path.basename(mal))
             if klara:
                 nedladdat.setdefault(s, []).extend(klara)
@@ -263,9 +274,10 @@ if __name__ == "__main__":
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry_run = "--torrkor" in sys.argv
     list_only = "--bara-lista" in sys.argv
-    # Bara aktiva objekt som forval. Ett objekt som fallit ur listan behaller sitt
-    # underlag, men dess annons ar oftast borta och dokumentvalvet stangt nar
-    # affaren ar klar - att hamta dem varje gang ar ett dussin sakra felsvar.
+    # Active objects only by default. An object that has fallen out of the list
+    # keeps its evidence, but its advert is usually gone and the document vault
+    # closed once the sale completes -- fetching them every time is a dozen
+    # certain error responses.
     alla = [o["slug"] for o in ACTIVE]
     slugar = arg or alla
     for s in slugar:

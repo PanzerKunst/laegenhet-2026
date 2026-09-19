@@ -97,8 +97,8 @@ decode = decode_html
 canonical = canonical_url
 
 
-def _las(p):
-    return decode(io.open(p, "rb").read())
+def _read_page(path):
+    return decode(io.open(path, "rb").read())
 
 
 def type_of(text):
@@ -106,17 +106,17 @@ def type_of(text):
     return document_type(text, TYPES)
 
 
-def _slugar():
+def _slugs():
     from facts import ALL as OBJEKT
     return {o["slug"] for o in OBJEKT}
 
 
-def _object_of(filename, slugar):
+def _object_of(filename, slugs):
     """The slug out of a filename -- the same prefix in docs/ as in raw/."""
     p = filename.split("_")[0].rsplit(".", 1)[0]
-    return p if p in slugar else None
+    return p if p in slugs else None
 
-def _bas(html, slug):
+def _base_url(html, slug):
     """The address a page's relative links should resolve against.
 
     url_agency comes before the page's own canonical tag for the reason that
@@ -131,14 +131,14 @@ def _bas(html, slug):
     return byra.get(slug) or canonical(html)
 
 
-def harvest(slugar):
+def harvest(slugs):
     """{(slug, type): [url, ...]} out of the saved broker pages.
 
     The addresses are made absolute against the page's own -- see
     common/sources.py for why a relative address in the manifest is worse than
     none at all.
     """
-    return sources.harvest(RAW, slugar, _object_of, type_of, _las, _bas)
+    return sources.harvest(RAW, slugs, _object_of, type_of, _read_page, _base_url)
 
 
 def read_manifest():
@@ -147,13 +147,13 @@ def read_manifest():
 
 def build():
     """Manifestet, med handskrivna adresser bevarade. Returnerar (manifest, luckor)."""
-    slugar = _slugar()
-    harvested = harvest(slugar)
+    slugs = _slugs()
+    harvested = harvest(slugs)
     gammalt = read_manifest()
     ut, gaps = {}, []
     for p in sorted(glob.glob(os.path.join(DOCS, "*.pdf"))):
         fil = os.path.basename(p)
-        objects = _object_of(fil, slugar)
+        objects = _object_of(fil, slugs)
         rest = fil.split("_", 1)[1] if "_" in fil else fil
         typ = type_of(rest)
         g = gammalt.get(fil, {})
