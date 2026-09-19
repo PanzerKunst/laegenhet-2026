@@ -97,7 +97,7 @@ def typ_av(text):
 
 
 def _slugar():
-    from data_objekt import ALLA as OBJEKT
+    from facts import ALLA as OBJEKT
     return {o["slug"] for o in OBJEKT}
 
 
@@ -115,7 +115,7 @@ def _bas(html, slug):
     urljoin spelar skillnaden sallan roll - bada bar samma varddatornamn - men nar
     de gar isar ar det den handskrivna som ar kontrollerad.
     """
-    from data_objekt import ALLA as OBJEKT
+    from facts import ALLA as OBJEKT
     byra = {o["slug"]: o.get("url_agency") for o in OBJEKT}
     return byra.get(slug) or kanon(html)
 

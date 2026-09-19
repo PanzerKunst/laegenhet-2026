@@ -20,8 +20,8 @@ import os, sys, json, statistics, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pooler
-import regression_lgh as R
+import pools
+import pool_regression as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KALLA = os.path.join(HERE, "raw", "slutpriser.json")
@@ -253,13 +253,13 @@ def backtest():
     dessutom inte ett prov, sa det var den lagre siffran som var fel.
     """
     def gor():
-        import varde_lgh as VL
-        import salda
-        from data_objekt import ALLA
+        import valuation as VL
+        import sold
+        from facts import ALLA
         pd = VL.las_pool()
         # ALLA och inte OBJEKT: de salda objekten ar till storsta delen sadana
         # som fallit ur annonslistan, och det ar just de som ar facit.
-        sd = salda.alla([o["slug"] for o in ALLA])
+        sd = sold.alla([o["slug"] for o in ALLA])
         per = {}
         for slug, f in sd.items():
             if not f["sald"]:

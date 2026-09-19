@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.regression import ols, r2
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pooler
+import pools
 
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -58,10 +58,10 @@ EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "arstaberg"]
 
 # grov pool -> vilken skattning den hamtar k fran
-GRUPP = {g: ("innerstad" if any(pooler.OBJEKT_POOL[s][0] in INNERSTAD
-                                for s in pooler.OBJEKT_POOL
-                                if pooler.OBJEKT_POOL[s][1] == g) else g)
-         for g in pooler.GROV}
+GRUPP = {g: ("innerstad" if any(pools.OBJEKT_POOL[s][0] in INNERSTAD
+                                for s in pools.OBJEKT_POOL
+                                if pools.OBJEKT_POOL[s][1] == g) else g)
+         for g in pools.GROV}
 
 
 def regression(pooler_nycklar, pooldata=None):
@@ -97,8 +97,8 @@ def k_for(grov):
     grupp = GRUPP.get(grov, grov)
     if grupp == "innerstad":
         return _cache["innerstad"]["k_boa"]
-    fin = [pooler.OBJEKT_POOL[s][0] for s in pooler.OBJEKT_POOL
-           if pooler.OBJEKT_POOL[s][1] == grov]
+    fin = [pools.OBJEKT_POOL[s][0] for s in pools.OBJEKT_POOL
+           if pools.OBJEKT_POOL[s][1] == grov]
     r = _cache.get(fin[0]) if fin else None
     return (r or _cache["innerstad"])["k_boa"]
 

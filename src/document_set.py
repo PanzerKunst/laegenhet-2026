@@ -45,14 +45,14 @@ import os, sys, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import kallor
-import cachefil
+import source_manifest
+import fingerprints
 from common import documents
 
 
 def _typ_av(namn):
     """kallor.typ_av med det argument common/documents.py skickar."""
-    return kallor.typ_av(namn)
+    return source_manifest.typ_av(namn)
 
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
@@ -87,7 +87,7 @@ NEKANDE = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 def per_objekt(slugar):
     """{slug: sorterad lista av dokumenttyper som ligger i docs/}."""
-    return documents.present_types(DOCS, slugar, kallor._objekt_av, _typ_av)
+    return documents.present_types(DOCS, slugar, source_manifest._objekt_av, _typ_av)
 
 
 def utan_avskrift(slugar):
@@ -104,8 +104,8 @@ def utan_avskrift(slugar):
     har = {}
     for p in glob.glob(os.path.join(TEXT, "*.txt")):
         fil = os.path.basename(p)
-        s = kallor._objekt_av(fil, kanda)
-        t = kallor.typ_av(fil.split("_", 1)[1] if "_" in fil else fil)
+        s = source_manifest._objekt_av(fil, kanda)
+        t = source_manifest.typ_av(fil.split("_", 1)[1] if "_" in fil else fil)
         if s and t:
             har.setdefault(s, set()).add(t)
     ut = {}
@@ -132,20 +132,20 @@ MOTSAGELSE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
 def motsagelser(dok, lage, namn):
     """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?"""
     return documents.contradictions(dok, lage, NAMN, KOLUMN, NEKANDE,
-                                    kallor._norm, MOTSAGELSE, namn)
+                                    source_manifest._norm, MOTSAGELSE, namn)
 
 
 def kvittera(slugar):
     """Flyttar fram baslinjen utan att rora avskriften. Returnerar {slug: lista}."""
-    c = cachefil.las()
+    c = fingerprints.las()
     ut = documents.acknowledge(c, per_objekt(list(c)), slugar)
-    cachefil.skriv(c)
+    fingerprints.skriv(c)
     return ut
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    from data_objekt import ALLA, OBJEKT, DOKUMENTLAGE
+    from facts import ALLA, OBJEKT, DOKUMENTLAGE
     if "--kvittera" in sys.argv:
         _s = [a for a in sys.argv[sys.argv.index("--kvittera") + 1:]
               if not a.startswith("--")]
@@ -159,7 +159,7 @@ if __name__ == "__main__":
         sys.exit(0)
     _slugar = [o["slug"] for o in ALLA]
     dok = per_objekt(_slugar)
-    gammal = cachefil.las()
+    gammal = fingerprints.las()
     _aktiva = {o["slug"] for o in OBJEKT}
     for s in sorted(dok):
         fore = (gammal.get(s) or {}).get("dokument")

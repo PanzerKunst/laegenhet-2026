@@ -16,8 +16,8 @@ import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import booli, salda, varde_lgh as V, regression_lgh as R
-from data_objekt import ALLA as OBJEKT
+import booli, sold, valuation as V, pool_regression as R
+from facts import ALLA as OBJEKT
 
 BER = os.path.join(booli.RAW, "berikning.json")
 
@@ -67,7 +67,7 @@ def regression_med(rader, med_byggar, med_avgift):
 
 
 def backtest(pd, kapa_till=None):
-    sd = salda.alla([o["slug"] for o in OBJEKT])
+    sd = sold.alla([o["slug"] for o in OBJEKT])
     fel = []
     for slug, f in sd.items():
         if not f["sald"]:

@@ -20,9 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.stats import percentiles
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pooler, salda, metod_tal
-import normalisera as N
-from data_objekt import ALLA as OBJEKT_ALLA
+import pools, sold, method_figures
+import normalise as N
+from facts import ALLA as OBJEKT_ALLA
 
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -95,7 +95,7 @@ TUNT_SPANN = 0.05
 #
 # Hogt lage har alltsa ett varde for er utan att ha ett pris. Det hor da hemma i
 # rangordningen och i OBJEKTSFAKTOR, inte i en term som latsas avlasa marknaden.
-VANING_NIVA = metod_tal.vaning()["niva"]   # relativt plan 2 och uppat
+VANING_NIVA = method_figures.vaning()["niva"]   # relativt plan 2 och uppat
 
 
 def vaningsniva(v):
@@ -113,7 +113,7 @@ def vaningsniva(v):
 # forsoket gav -21 809 kr per ar - lagger darfor pa varde for varje ar bakat
 # aven inom en epok dar marknaden inte gor nagon skillnad alls: ett hus fran
 # 1840 fick over en miljon mer an ett fran 1889, fast bada handlas likadant.
-EPOK = metod_tal.epok()["tabell"]
+EPOK = method_figures.epok()["tabell"]
 EPOK_CAP = 0.40          # tak pa sammanlagd epokjustering
 
 
@@ -154,7 +154,7 @@ AVGIFT_CAP = 0.08
 # Tank pa att Booli listar vad som finns, inte vad som saknas: en tom lista
 # betyder "vet ej" och inte "inget av det har". Justeringen gors darfor bara nar
 # bada sidor har en lista att jamfora.
-UTRUSTNING = metod_tal.utrustning()["koef"]
+UTRUSTNING = method_figures.utrustning()["koef"]
 
 
 def _utrustning(o_am, r_am):
@@ -313,7 +313,7 @@ def _subjekt():
     utgangna ur listan. Byggdes OBJ bara over de aktiva skulle provet krympa
     varje gang listan andras, utan att nagot gick sonder.
     """
-    fakta = salda.alla([o["slug"] for o in OBJEKT_ALLA])
+    fakta = sold.alla([o["slug"] for o in OBJEKT_ALLA])
     ut = {}
     for o in OBJEKT_ALLA:
         f = fakta.get(o["slug"]) or {}
@@ -333,8 +333,8 @@ def _subjekt():
             slug=o["slug"], name=o["name"], boa=float(o["living_area"]), build_year=byggar,
             rooms=_rum(o["rooms"]), fee=float(o["fee"]),
             floor=van, plan=plan,
-            pool=pooler.OBJEKT_POOL[o["slug"]][0],
-            grov=pooler.OBJEKT_POOL[o["slug"]][1],
+            pool=pools.OBJEKT_POOL[o["slug"]][0],
+            grov=pools.OBJEKT_POOL[o["slug"]][1],
             amenities=f.get("amenities") or [],
             sald=f.get("sald", False), slutpris=f.get("slutpris"),
             asking_price=f.get("utgangspris") or o.get("asking_price"))
@@ -456,7 +456,7 @@ def varde(slug, pooldata=None, k_boa=None):
     pd = pooldata if pooldata is not None else las_pool()
     rader = pd[o["pool"]]["rader"]
     if k_boa is None:
-        from regression_lgh import k_for
+        from pool_regression import k_for
         k_boa = k_for(o["grov"])
     fonster, band, urval = valj(rader, o)
     urval = kapa(urval, o)

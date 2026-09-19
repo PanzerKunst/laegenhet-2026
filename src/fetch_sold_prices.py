@@ -19,7 +19,7 @@ import os, sys, json, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import booli, pooler, normalisera as N
+import booli, pools, normalise as N
 
 # Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
 # datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
@@ -49,7 +49,7 @@ def hamta_pool(nyckel, namn, aid, fonster):
     """Sidor tills aldsta raden passerat fonstret. Returnerar normaliserade rader."""
     rader, sidor = {}, 0
     for sida in range(TAK_SIDOR):
-        html = booli.hamta(pooler.url(aid, sida=sida + 1),
+        html = booli.hamta(pools.url(aid, sida=sida + 1),
                            "slut/%s_p%d.html" % (nyckel, sida))
         sidor += 1
         nya = [N.rad(r) for r in booli.props(html)]
@@ -73,7 +73,7 @@ def main(argv):
         bara = argv[i + 2:] or None
 
     data = las()
-    for nyckel, (namn, aid) in pooler.FIN.items():
+    for nyckel, (namn, aid) in pools.FIN.items():
         if bara and nyckel not in bara:
             continue
         if not bara and nyckel in data and data[nyckel]["fonster"] >= fonster:

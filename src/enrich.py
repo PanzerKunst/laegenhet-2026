@@ -16,7 +16,7 @@ import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import booli, salda, varde_lgh as V
+import booli, sold, valuation as V
 
 UT = os.path.join(booli.RAW, "berikning.json")
 
@@ -56,7 +56,7 @@ def main():
         fil = "jmf/%s.html" % u.strip("/").replace("/", "_")
         try:
             html = booli.hamta("https://www.booli.se" + u, fil)
-            f = salda.ur_html(html)
+            f = sold.ur_html(html)
         except Exception as e:
             print("   MISS %s (%s)" % (u, type(e).__name__))
             continue

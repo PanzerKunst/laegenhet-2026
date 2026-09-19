@@ -11,7 +11,7 @@ import os, sys, json, datetime, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-import booli, pooler
+import booli, pools
 
 # Hamtningens egen klocka. Har ar today() ratt ankare och inte underlagets
 # datahorisont som i varde_lgh: fragan som stalls ar hur djupt bladdringen
@@ -33,7 +33,7 @@ def manader(d):
 
 
 def probe(nyckel, namn, aid):
-    html = booli.hamta(pooler.url(aid), "slut/%s_p0.html" % nyckel)
+    html = booli.hamta(pools.url(aid), "slut/%s_p0.html" % nyckel)
     rader = booli.props(html)
     datum = sorted([d for d in (dat(r.get("datum") or "") for r in rader) if d])
     if not datum:
@@ -51,7 +51,7 @@ def main():
     res = {}
     if os.path.exists(UT):
         res = json.load(open(UT, encoding="utf-8"))
-    for niva, d in (("grov", pooler.GROV), ("fin", pooler.FIN)):
+    for niva, d in (("grov", pools.GROV), ("fin", pools.FIN)):
         for nyckel, (namn, aid) in d.items():
             if nyckel in res:
                 continue

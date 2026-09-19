@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 from common.fingerprint import sha
 from common.text import normalise
 
-from data_objekt import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
+from facts import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
 
 # Vad rapporten trycker. Den sparade listan svarar pa om bostaden gar att kopa;
 # det ar en annan fraga an om den hor hemma i rapporten, och de tva var forut
@@ -169,21 +169,21 @@ def bullets(items, style="li", color=None):
 # kallan till J, sa att siffrorna i texten och siffrorna i modellen inte kan
 # glida isar. Preferenspaslaget for hogt lage laggs pa budtaket och aldrig pa J
 # - se Task.md steg 6.
-import varde_lgh as VL  # noqa: E402
-import salda  # noqa: E402
-import vakt  # noqa: E402
-import lista  # noqa: E402
-from data_objekt import ALLA as ALLA_OBJ  # noqa: E402
-import cachefil  # noqa: E402
+import valuation as VL  # noqa: E402
+import sold  # noqa: E402
+import prebuild_check  # noqa: E402
+import booli_list  # noqa: E402
+from facts import ALLA as ALLA_OBJ  # noqa: E402
+import fingerprints  # noqa: E402
 from common import incremental  # noqa: E402
-import dokument  # noqa: E402
+import document_set  # noqa: E402
 
 _POOL = VL.las_pool()
 # Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
 # Over TRYCKTA och inte bara de aktiva: berika() behover annonssidans egna falt
 # aven for de utgangna - publiceringsdag, slutpris, skede - och det ar just de
 # falten som svarar pa vad som hande med bostaden efter att den lamnade listan.
-_BOOLI = salda.alla([o["slug"] for o in PRINTED])
+_BOOLI = sold.alla([o["slug"] for o in PRINTED])
 
 
 def model(o):
@@ -288,7 +288,7 @@ OBJECTS_OWNED_LAND = [o for o in OBJECTS if o["owns_land"]]
 # Allt som beskriver materialet hamtas ur metod_tal och skrivs inte som tal har.
 # Skalet star i den modulens inledning: skattas de pa ett stalle kan de inte
 # langre saga olika saker pa tva.
-import metod_tal as M  # noqa: E402
+import method_figures as M  # noqa: E402
 
 _U = M.underlag()
 # Annonssidornas hamtdatum, last ur filerna sjalva. Slutpriserna och annonserna
@@ -530,7 +530,7 @@ def identity(o, f):
     return "%s pekar på %s" % (name, f.get("adress") or "okänd adress")
 
 
-CACHE = cachefil.las()
+CACHE = fingerprints.las()
 FIRST_RUN = not os.path.exists(OUT)
 # Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
 # fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
@@ -548,7 +548,7 @@ _TODAY_ISO = datetime.date.today().isoformat()
 # tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
 # inget spar i var avskrift forran nagon last den, och Booli redovisar inte
 # maklarens dokumentvalv. Se dokument.py.
-_DOCUMENTS = dokument.per_objekt([o["slug"] for o in OBJECTS])
+_DOCUMENTS = document_set.per_objekt([o["slug"] for o in OBJECTS])
 # Vilka objekt vakten faktiskt stallar krav pa. De utgangna star med i OBJ, men
 # deras underlag ar fruset med avsikt: annonssidan HAR rort sig - den bytte typ
 # fran Listing till SoldProperty nar affaren avslutades - och att flagga det varje
@@ -563,8 +563,8 @@ _FK = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
 
 _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
     _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _ACTIVE, _TODAY_ISO,
-    dokument.tillkomna)
-STATUS = {s_: cachefil.STATUSTEXT[v] for s_, v in _ST.items()}
+    document_set.tillkomna)
+STATUS = {s_: fingerprints.STATUSTEXT[v] for s_, v in _ST.items()}
 
 # Identiteten kontrolleras aven pa de utgangna - en fingerprint eller ett
 # slutpris fran fel sida ar samre an inget alls - men de tva redovisas var for
@@ -585,7 +585,7 @@ for o in OBJECTS:
 # Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
 # dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
 # glida isar, och det enda som gar at ett hall dar rapporten blir tyst falsk.
-DOCUMENT_CONTRADICTIONS = dokument.motsagelser(_DOCUMENTS, DOKUMENTLAGE,
+DOCUMENT_CONTRADICTIONS = document_set.motsagelser(_DOCUMENTS, DOKUMENTLAGE,
                                 {o["slug"]: o["name"].split(",")[0] for o in OBJECTS})
 
 # Underlagskontroll fore bygget - se vakt.py. BY_SLUG byggs forst langre ned, och
@@ -597,12 +597,12 @@ _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 # utan att en enda fil har andrats - se lista.py. Avskriften lases har uppe darfor
 # att bade vakten och LISTDATUM behover den, och ALLA och inte OBJEKT skickas in:
 # en bostad som kommit tillbaka in i listan ar nagot annat an en vi aldrig sett.
-SAVED_LIST = lista.las()
-LIST_STOPS, LIST_WARNINGS = lista.avvikelser(
+SAVED_LIST = booli_list.las()
+LIST_STOPS, LIST_WARNINGS = booli_list.avvikelser(
     SAVED_LIST, ALLA_OBJ, datetime.date.today())
 
 OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
-GUARD_STOPS, GUARD_WARNINGS = vakt.kontrollera(
+GUARD_STOPS, GUARD_WARNINGS = prebuild_check.kontrollera(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
     # Bara de aktiva. Att en utgangen bostad ar sald ar inte en invandning mot
     # bygget utan hela skalet till att den star kvar i rapporten; varningen galler
@@ -613,7 +613,7 @@ GUARD_STOPS, GUARD_WARNINGS = vakt.kontrollera(
     # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
     # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
     # inte en sparr utan ett falsklarm.
-    nydok={_NAME_OF[s_]: dokument.lista(NEW_DOCUMENTS[s_])
+    nydok={_NAME_OF[s_]: document_set.lista(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
     dokavvik=DOCUMENT_CONTRADICTIONS, listavvik=LIST_STOPS, listvarning=LIST_WARNINGS,
     utfall_okant=UNKNOWN_OUTCOME)
@@ -1042,7 +1042,7 @@ def _date_text(iso):
 
 def _sold_period():
     """Nar de salda gick ur marknaden. En dag, ett spann eller ingenting alls."""
-    date_of = sorted(f["borttagen"] for f in (salda.fakta(s_) for s_ in _B["per"])
+    date_of = sorted(f["borttagen"] for f in (sold.fakta(s_) for s_ in _B["per"])
                    if f and f["borttagen"])
     if not date_of:
         return "sedan underlaget till den förra versionen samlades in"
@@ -1606,7 +1606,7 @@ def outcome_short(s_):
 #
 # UTGANGNA_OBJ ar de som fallit ur annonslistan och bar sitt underlag vidare utan
 # att inga i rapporten.
-from data_objekt import UTGANGNA as UTGANGNA_OBJ  # noqa: E402
+from facts import UTGANGNA as UTGANGNA_OBJ  # noqa: E402
 
 # Datumet da den sparade listan pa Booli lastes senast. Det stod forut skrivet for
 # hand har, med motiveringen att koden kunde se att ett objekt bar tillkom=<datum>
@@ -1670,7 +1670,7 @@ def _sold_in_list_sentence():
 # upplysningar - den forsta ar marknadsdata, den andra ett beslut.
 DEPARTED_NOW_SENTENCE = ", ".join(
     "%s, som %s" % (o["name"],
-                    "såldes och avpublicerades" if (salda.fakta(o["slug"]) or {}).get("sald")
+                    "såldes och avpublicerades" if (sold.fakta(o["slug"]) or {}).get("sald")
                     else "togs bort ur listan")
     for o in DEPARTED_NOW) or "inget objekt"
 LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
@@ -3214,7 +3214,7 @@ def sold_properties(A):
     # lasaren hade ingen chans att se att det var tva olika mangder.
     A(band_heading("Sålda objekt – rapportens eget prov", str(NR_SOLD)))
     A(Spacer(1, 5 * mm))
-    _SOLD_ALL = sorted(_B["per"], key=lambda k: salda.fakta(k)["borttagen"] or "")
+    _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.fakta(k)["borttagen"] or "")
     _SOLD_OUT = [k for k in _SOLD_ALL if k not in _ACTIVE]
     A(P("%s bostäder i underlaget har sålts under arbetets gång, och %s. Ingen av dem går längre "
         "att köpa, men <b>de behåller sin plats i rangordningen</b> och sitt underlag, och det av "
@@ -3231,7 +3231,7 @@ def sold_properties(A):
     for s_ in _SOLD_ALL:
         f = VL.OBJ[s_]
         b = _B["per"][s_]
-        _facts = salda.fakta(s_)
+        _facts = sold.fakta(s_)
         _sa.append([f["name"],
                     # Rangen star med sedan de salda behoell sin plats i ordningen: det
                     # ar den siffran lasaren jamfor med, och utan den blir tabellen en
@@ -4060,7 +4060,7 @@ def sources_section(A):
     # detsamma som for allt annat som rakans fram i den har rapporten: en handskriven
     # lista over filer i en mapp aldras utan att nagot gar sonder, och nasta gang
     # listan andras star den kvar och pastar att dokument lasts som inte finns.
-    import kallor as _KALLOR  # noqa: E402
+    import source_manifest as _KALLOR  # noqa: E402
 
     _DOKTYP = {"arsredovisning": "Årsredovisning", "energideklaration": "Energideklaration",
                "stadgar": "Stadgar", "matbevis": "Mätbevis", "underhallsplan": "Underhållsplan",
@@ -4235,15 +4235,15 @@ def main():
     nasta korning se samma lage som den har gjorde, inte tro att allt redan ar
     analyserat.
     """
-    if vakt.rapportera(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
+    if prebuild_check.rapportera(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
         return 1
     doc.build(story())
-    cachefil.skriv(NEXT_CACHE)
+    fingerprints.skriv(NEXT_CACHE)
     print("Skrev %s" % OUT)
     for slug in [o["slug"] for o in OBJECTS]:
         print("  %-26s %-14s %s"
               % (slug, STATUS[slug],
-                 dokument.lista(NEW_DOCUMENTS[slug]) if slug in NEW_DOCUMENTS else ""))
+                 document_set.lista(NEW_DOCUMENTS[slug]) if slug in NEW_DOCUMENTS else ""))
     for deviation in SOURCE_DEVIATIONS:
         print("  AVVIKELSE  %s" % deviation)
     return 0

@@ -110,8 +110,15 @@ def checks():
     def add(label, fn):
         out.append((label, fn))
 
+    unsafe = fetchers() | BUILDS
+
     def has(mod, *attrs):
         """The module, or None if it is absent or not what we meant.
+
+        Refuses anything fetchers() flags. modules() already skips those, but
+        this function imports by name from its own list, so without the same
+        guard a name added here could reopen the hole that overwrote fourteen
+        raw/ snapshots.
 
         The __file__ test is not pedantry. laegenhet-2026 has a cache/
         DIRECTORY next to no cache.py, and `import cache` happily returns a
@@ -119,6 +126,8 @@ def checks():
         none of the functions. cachefil.py exists partly because of that
         collision; this is the same trap one level up.
         """
+        if mod in unsafe:
+            return None
         try:
             m = importlib.import_module(mod)
         except ImportError:

@@ -105,7 +105,7 @@ def alla(slugs):
 
 
 if __name__ == "__main__":
-    from data_objekt import OBJEKT
+    from facts import OBJEKT
     d = alla([o["slug"] for o in OBJEKT])
     sald = [f for f in d.values() if f["sald"]]
     kvar = [f for f in d.values() if not f["sald"]]

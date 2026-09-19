@@ -134,13 +134,13 @@ def avvikelser(lst, alla, byggdatum):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     import datetime
-    import data_objekt
+    import facts
 
     _l = las()
     print("  %s — %s" % (_l["namn"], _l["url"]))
     print("  läst %s, %d bostäder\n" % (_l["last"], _l["antal"]))
 
-    _obj = per_id(data_objekt.ALLA)
+    _obj = per_id(facts.ALLA)
     for _b in _l["bostader"]:
         _o = _obj.get(_b["id"])
         if _o is None:
@@ -152,7 +152,7 @@ if __name__ == "__main__":
         print("  %-22s %-13s %-10s %-16s %s"
               % (_b["adress"], _b["pris"], _b["yta"], _b["skede"], _var))
 
-    _stopp, _varning = avvikelser(_l, data_objekt.ALLA, datetime.date.today())
+    _stopp, _varning = avvikelser(_l, facts.ALLA, datetime.date.today())
     for _v in _varning:
         print("\n  VARNING  %s" % _v)
     for _s in _stopp:

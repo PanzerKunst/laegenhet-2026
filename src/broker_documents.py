@@ -54,9 +54,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import booli
-import kallor
-import dokument
-from uppdatera import _hamta
+import source_manifest
+import document_set
+from refresh_listings import _hamta
 from common import pdf as pdf_tools
 
 # Meningarna bor har och inte i common/: de las av den som kor hamtningen.
@@ -67,7 +67,7 @@ PDF_MEDDELANDEN = {
     "no_pdftotext":  "       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner",
 }
 
-from data_objekt import ALLA, OBJEKT
+from facts import ALLA, OBJEKT
 
 RAW = os.path.join(HERE, "raw")
 DOCS = os.path.join(HERE, "docs")
@@ -85,7 +85,7 @@ INTE_MAKLARSIDA = ("_booli.html",)
 # kanon() bor i kallor.py: skorda() dar behover den for att gora sidornas egna
 # relativa dokumentlankar absoluta, och tva kopior av samma utlasning hade kunnat
 # ge tva olika svar om var en sida hor hemma.
-kanon = kallor.kanon
+kanon = source_manifest.kanon
 
 
 def _jamforbar(url):
@@ -105,17 +105,17 @@ def sidor(slugar=None):
     den ar utlast ur sidan. Sidor som pekar pa samma annons slas ihop - den senast
     andrade filen vinner - medan tva olika annonser for samma bostad behalls bada.
     """
-    kanda = kallor._slugar()
+    kanda = source_manifest._slugar()
     byra = {o["slug"]: o.get("url_agency") for o in ALLA}
     ut = {}
     for p in sorted(glob.glob(os.path.join(RAW, "*.html")), key=os.path.getmtime):
         fil = os.path.basename(p)
         if fil.endswith(INTE_MAKLARSIDA):
             continue
-        s = kallor._objekt_av(fil, kanda)
+        s = source_manifest._objekt_av(fil, kanda)
         if not s or (slugar is not None and s not in slugar):
             continue
-        u, kalla = kanon(kallor._las(p)), "kanon"
+        u, kalla = kanon(source_manifest._las(p)), "kanon"
         # Den handskrivna adressen vinner nar den pekar pa samma annons, och tar
         # over helt nar sidan inte bar nagon egen adress alls.
         b = byra.get(s)
@@ -147,8 +147,8 @@ def lankar(html, bas=None):
     adress ar varken nedladdningsbar eller nagot att bokfora i kallor.json.
     """
     ut = {}
-    for href, txt in kallor._A.findall(html):
-        t = kallor.typ_av(" ".join(kallor._TAG.sub(" ", txt).split()))
+    for href, txt in source_manifest._A.findall(html):
+        t = source_manifest.typ_av(" ".join(source_manifest._TAG.sub(" ", txt).split()))
         if t:
             ut.setdefault(t, urljoin(bas, href) if bas else href)
     return ut
@@ -186,7 +186,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
     {slug: [typ, ...]}, [(slug, url), ...], [(slug, skal), ...].
     """
     kanda = sidor(slugar)
-    har = dokument.per_objekt(list(slugar))
+    har = document_set.per_objekt(list(slugar))
     nedladdat, okontrollerbara, fel = {}, [], []
     forst = True
 
@@ -208,7 +208,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
                 fel.append((s, "sidan gick inte att hämta (%s)" % rad["url"]))
                 print("  %-26s FEL — sidan i raw/ lämnas orörd" % s)
                 continue
-            html = kallor.avkoda(rb)
+            html = source_manifest.avkoda(rb)
             u = kanon(html)
             if u and _jamforbar(u) != _jamforbar(rad["url"]):
                 # Annonsen har flyttat, tagits bort eller ersatts av en mellansida.
@@ -231,7 +231,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
                 print("  %-26s %d handlingar, inga nya" % (s, len(funna)))
                 continue
             if bara_lista:
-                print("  %-26s NYTT: %s" % (s, dokument.lista(saknade)))
+                print("  %-26s NYTT: %s" % (s, document_set.lista(saknade)))
                 for t in saknade:
                     print("       %-20s %s" % (t, funna[t]))
                 nedladdat.setdefault(s, []).extend(saknade)
@@ -283,7 +283,7 @@ if __name__ == "__main__":
     if nytt:
         print("%d objekt har fått nya handlingar:" % len(nytt))
         for s in sorted(nytt):
-            print("  %-26s %s" % (s, dokument.lista(nytt[s])))
+            print("  %-26s %s" % (s, document_set.lista(nytt[s])))
         print("\nLäs dem och för in slutsatserna i data_objekt.py — risker, föreningsprosa")
         print("och DOKUMENTLAGE. build_report.py vägrar bygga tills avskriften hunnit ikapp.")
     else:
