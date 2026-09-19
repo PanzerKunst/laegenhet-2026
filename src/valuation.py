@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Jamforelsevardering av bostadsratterna.
+"""Comparable-sales valuation of the flats.
 
-Samma tanke som husanalysens varde.py: varje jamforelseobjekt raknas om till den
-bostad vi varderar, och percentilerna av de justerade beloppen ger intervallet.
-Skillnaden ligger i urvalet. Husanalysens delmarknader rymmer 6-17 forsaljningar
-och dar gar det an att ta med allt; har rymmer en pool 34-677, och da maste
-urvalet begransas till bostader som faktiskt ar jamforbara - annars raknas en
-etta pa 45 kvm om till en fyra pa 112 med ett linjart marginalvarde, vilket
-sager mer om formeln an om marknaden.
+The same idea as the house analysis's valuation.py: every comparable is
+restated onto the property being valued, and the percentiles of the adjusted
+amounts give the range. The difference lies in the selection. The house
+analysis's submarkets hold 6-17 sales and there one can take everything; here a
+pool holds 34-677, and then the selection has to be limited to properties that
+are genuinely comparable -- otherwise a one-room flat of 45 m2 is restated into
+a four-room of 112 with a linear marginal value, which says more about the
+formula than about the market.
 
-Darav tva stegar enligt Task.md steg 3, och tid fore storlek: ett aldre slutpris
-gar att rakna upp med tidsfaktorn och kostar bara precision, medan ett bredare
-band tar in bostader som ar nagot annat an den vi varderar.
+Hence two ladders per Task.md step 3, and time before size: an older final
+price can be brought forward with the time factor and costs only precision,
+whereas a wider band takes in properties that are something other than the one
+being valued.
 
-Kors direkt:  python varde_lgh.py [slug]
+Run directly:  python valuation.py [slug]
 """
 import os, sys, json, re, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,26 +29,28 @@ from facts import ALL as OBJEKT_ALLA
 SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
 
-# ---------------------------------------------------------------- datahorisont
-# Urvalsfonstret mats mot underlagets senaste slutpris och aldrig mot klockan.
+# ---------------------------------------------------------------- data horizon
+# The selection window is measured against the material's latest final price and
+# never against the clock.
 #
-# Skalet ar inte prydlighet utan ett fellage. Foljer ankaret klockan svalter
-# fonstret nar hamtningen blir gammal: sex manader raknade fran ett framtida
-# datum behaller bara den sista manadens rader, jamforelseurvalet blandas om
-# till den skivan, och medianen av den blir ett annat tal. Provkort pa det har
-# underlaget sex manader fram rorde sig Folkungagatan 118 -28 % - och tidsfaktorn
-# kan bara trycka UPP (+3,7 % pa sex manader), sa hela rorelsen var
-# urvalsomblandning. Sju objekt eskalerade samtidigt fran 6- till
-# 12-manadersfonster, sa stegflaggan hade tants och pekat pa en tunn delmarknad
-# nar orsaken i sjalva verket var en gammal hamtning. Inaktualitet forkladd till
-# marknadsrorelse ar det varsta fellage som star till buds.
+# The reason is not tidiness but a failure mode. If the anchor follows the clock
+# the window starves as the fetch ages: six months counted from a future date
+# keeps only the last month's rows, the comparable selection is reshuffled to
+# that slice, and the median of it becomes a different number. Tried on this
+# material six months forward, Folkungagatan 118 moved -28 % -- and the time
+# factor can only push UP (+3.7 % over six months), so the whole movement was
+# selection reshuffling. Seven objects escalated simultaneously from the 6- to
+# the 12-month window, so the step flag would have lit and pointed at a thin
+# submarket when the cause was in fact an old fetch. Staleness disguised as
+# market movement is the worst failure mode available.
 #
-# Mot datahorisonten kan inaktualitet inte flytta J alls: samma dataset ger samma
-# J oavsett nar rapporten byggs. Kvar blir ett dokumentationsproblem - alltsa den
-# sort man kan se - och det hanteras av DATA_ALDER_MAN nedan.
+# Against the data horizon, staleness cannot move J at all: the same dataset
+# gives the same J whenever the report is built. What remains is a documentation
+# problem -- the kind one can see -- and that is handled by DATA_AGE_MONTHS
+# below.
 #
-# Global max och inte per pool: en pool vars hamtning misslyckats ska synas som
-# tunn, inte tyst fa ett bredare effektivt fonster.
+# A global max and not per pool: a pool whose fetch failed should show as thin,
+# not quietly get a wider effective window.
 def data_horizon(pooldata=None):
     """Senaste slutprisdatum i underlaget."""
     if pooldata is None:
@@ -58,44 +62,46 @@ def data_horizon(pooldata=None):
 
 HORIZON = data_horizon()
 VALUATION_DAY = datetime.date.today()
-# Glappet mellan underlaget och byggdatumet. Under en manad ar det omojligt att
-# skilja fran bruset (0,6 %/man); over den flaggas det, for da ar svaret att
-# hamta om och inte att valja en battre formel.
+# The gap between the material and the build date. Under a month it is
+# impossible to tell from the noise (0.6 %/month); over it, it is flagged,
+# because the answer then is to re-fetch and not to choose a better formula.
 DATA_AGE_MONTHS = ((VALUATION_DAY.year - HORIZON.year) * 12
                   + (VALUATION_DAY.month - HORIZON.month))
 DATA_AGE_FLAG = 1
 
-# Svensk Maklarstatistik, bostadsratter Stor-Stockholm: +8,6 % pa tolv manader
-# for Sodermalm, +10,3 % Vasastan/Norrmalm. 0,6 %/man ar mitt i det spannet.
+# Svensk Maklarstatistik, flats in Greater Stockholm: +8.6 % over twelve months
+# for Sodermalm, +10.3 % for Vasastan/Norrmalm. 0.6 %/month is mid-range.
 TREND = 0.006
 
 # Stegarna. Tid fore storlek - se modulens inledning.
 WINDOW_LADDER = (6, 12, 18)
 BAND_LADDER = (0.15, 0.25, 0.35)
 ROOM_SPREAD = 1.0
-# Tak pa antalet jamforelseobjekt. En pool kan ge 250 traffar inom bandet, och
-# de langst bort i storlek tillfor mer brus an upplysning - backtestet mot de
-# salda objekten ar i praktiken oforandrat mellan tak 10 och inget tak alls.
-# Taket gor ocksa berikningen genomforbar: utan det ska 806 annonssidor hamtas.
+# A cap on the number of comparables. A pool can give 250 hits inside the band,
+# and those furthest away in size add more noise than information -- the
+# backtest against the sold objects is in practice unchanged between a cap of 10
+# and no cap at all. The cap also makes the enrichment feasible: without it 806
+# listing pages must be fetched.
 CAP = 15
 
-TARGET_COMPARABLES = 5          # niva dar P25/P75 borjar betyda nagot
-MIN_COMPARABLES = 3          # under denna overges percentilregeln helt
+TARGET_COMPARABLES = 5          # the level at which P25/P75 start to mean anything
+MIN_COMPARABLES = 3          # below this the percentile rule is abandoned entirely
 THIN_SPREAD = 0.05
 
-# Vaningsfaktor, avlast ur poolernas egna medianer i stallet for antagen - och
-# avlast vid korning i stallet for en gang: se metod_tal. Nivaerna sitter darfor
-# inte har som tal, utan hamtas ur materialet varje gang modellen kors.
+# Floor factor, read off the pools' own medians rather than assumed -- and read
+# at run time rather than once: see method_figures. The levels therefore do not
+# sit here as numbers but are taken from the material every time the model runs.
 #
-# Det materialet visar ar ett bottenvaningsavdrag, inte en premie for att komma
-# hogre upp: over plan ett ar kurvan platt inom bruset. Det gar emot bade den
-# forra modellens linjara steg och rapportens aterkommande resonemang om att
-# oversta vaningen betalas extra - marknaden i det har materialet betalar for att
-# slippa gatuplan, inte for att komma narmare taket.
+# What that material shows is a ground-floor deduction, not a premium for going
+# higher: above floor one the curve is flat within the noise. That contradicts
+# both the previous model's linear step and the report's recurring argument that
+# the top floor commands extra -- the market in this material pays to avoid the
+# ground floor, not to get closer to the roof.
 #
-# Hogt lage har alltsa ett varde for er utan att ha ett pris. Det hor da hemma i
-# rangordningen och i OBJEKTSFAKTOR, inte i en term som latsas avlasa marknaden.
-FLOOR_LEVELS = method_figures.floors()["niva"]   # relativt plan 2 och uppat
+# A high floor therefore has a value to you without having a price. It belongs
+# then in the ranking and in OBJECT_FACTOR, not in a term pretending to read the
+# market.
+FLOOR_LEVELS = method_figures.floors()["niva"]   # relative to floor 2 and up
 
 
 def floor_level(v):
@@ -104,17 +110,18 @@ def floor_level(v):
     return FLOOR_LEVELS.get(int(v), 0.0) if v >= 0 else FLOOR_LEVELS[0]
 
 
-# Byggnadsepok, avlast ur poolernas medianer i stallet for en rat linje - och
-# avlast vid korning, se metod_tal.epok(). Nivaerna ar medianerna normerade mot
-# 1900-29.
+# Building era, read off the pools' medians rather than as a straight line --
+# and read at run time, see method_figures.eras(). The levels are the medians
+# normalised to 1900-29.
 #
-# Fallet ar monotont men allt annat an jamnt. Mellan 1900 och 1960 ar kurvan
-# nastan platt, och mellan 1930 och 1990 faller den brant. En rat linje - forsta
-# forsoket gav -21 809 kr per ar - lagger darfor pa varde for varje ar bakat
-# aven inom en epok dar marknaden inte gor nagon skillnad alls: ett hus fran
-# 1840 fick over en miljon mer an ett fran 1889, fast bada handlas likadant.
+# The fall is monotonic but anything but even. Between 1900 and 1960 the curve
+# is almost flat, and between 1930 and 1990 it falls steeply. A straight line --
+# the first attempt gave -21 809 kr per year -- therefore adds value for every
+# year backwards even inside an era where the market makes no distinction at
+# all: a building from 1840 got over a million more than one from 1889, though
+# both trade the same.
 ERAS = method_figures.eras()["tabell"]
-ERA_CAP = 0.40          # tak pa sammanlagd epokjustering
+ERA_CAP = 0.40          # cap on the combined era adjustment
 
 
 def era_level(ar):
@@ -126,39 +133,43 @@ def era_level(ar):
     return ERAS[-1][1]
 
 
-# Avgiftsfaktor: en lag avgift kapitaliseras in i priset, ca 200 kr i pris per
-# krona manadsavgift. Siffran ar ANTAGEN och inte skattad, och den ska forbli
-# det aven nar skattningen rakar peka at ratt hall.
+# Fee factor: a low fee is capitalised into the price, roughly 200 kr of price
+# per krona of monthly fee. The figure is ASSUMED and not estimated, and it is
+# to stay that way even when the estimate happens to point the right way.
 #
-# Skalet ar att regressionens avgiftskoefficient inte ar den effekt vi vill
-# justera for. Den bar samvariationen - storre och battre lagenheter har hogre
-# avgift - och inte avgiftens egen inverkan pa vad en kopare betalar. Hur
-# opalitlig den ar syns pa att den byter tecken med underlaget: pa det forra
-# materialet gav den +237 kr/kr, alltsa att hog avgift foljer med HOGT pris, och
-# pa det nuvarande -238 kr/kr. Hade modellen foljt skattningen hade justeringen
-# vant at fel hall i den forra korningen och at ratt hall i den har, av skal som
-# inget har med avgifter att gora. Samma sorts carve-out som k_tomt i
-# husanalysen: prova_termer.py redovisar skattningen, modellen anvander den inte.
-FEE_CAPITALISATION = 200.0   # kr i pris per krona manadsavgift
+# The reason is that the regression's fee coefficient is not the effect we want
+# to adjust for. It carries the covariance -- larger and better flats have
+# higher fees -- and not the fee's own influence on what a buyer pays. How
+# unreliable it is shows in its changing sign with the material: on the previous
+# material it gave +237 kr/kr, that is, a high fee going with a HIGH price, and
+# on the current one -238 kr/kr. Had the model followed the estimate the
+# adjustment would have pointed the wrong way in the previous run and the right
+# way in this one, for reasons having nothing to do with fees. The same kind of
+# carve-out as the plot coefficient in the house analysis: try_terms.py reports
+# the estimate, the model does not use it.
+FEE_CAPITALISATION = 200.0   # kr of price per krona of monthly fee
 FEE_CAP = 0.08
 
-# Utrustning, skattad ur de berikade jamforelseobjekten vid korning - se
-# metod_tal.utrustning() for specifikationen.
+# Fittings, estimated from the enriched comparables at run time -- see
+# method_figures.fittings() for the specification.
 #
-# Tecknen ar vad man vantar sig och beloppen rimliga mot en prisniva kring
-# 9-10 Mkr, men de tre termerna ar inte lika val underbyggda. Hiss finns i nastan
-# nio av tio berikade rader, sa den skattas ur ett fatal motexempel och ror sig
-# darefter kraftigt mellan korningar. Det ska lasas ut i rapporten i stallet for
-# att gommas.
+# The signs are what one would expect and the amounts reasonable against a price
+# level around 9-10 MSEK, but the three terms are not equally well founded. A
+# lift is present in nearly nine of ten enriched rows, so it is estimated from a
+# handful of counter-examples and moves sharply between runs. That should be
+# written out in the report rather than hidden.
 #
-# Tank pa att Booli listar vad som finns, inte vad som saknas: en tom lista
-# betyder "vet ej" och inte "inget av det har". Justeringen gors darfor bara nar
-# bada sidor har en lista att jamfora.
+# Note that Booli lists what is present, not what is absent: an empty list means
+# "don't know" and not "none of these". The adjustment is therefore made only
+# when both sides have a list to compare.
 FITTINGS = method_figures.fittings()["koef"]
 
 
 def _utrustning(o_am, r_am):
-    """Kronjustering for skillnad i utrustning. None nar underlaget inte racker."""
+    """A krona adjustment for a difference in fittings.
+
+    None when the material does not stretch to it.
+    """
     if not o_am or not r_am:
         return 0.0
     d = 0.0
@@ -167,23 +178,26 @@ def _utrustning(o_am, r_am):
     return d
 
 
-# ---------------------------------------------------------------- preferens
-# Detta ar INTE en del av J och far aldrig raknas in i den.
+# ---------------------------------------------------------------- preference
+# This is NOT part of J and must never be counted into it.
 #
-# Marknaden betalar inte for hojd: poolernas medianer visar ett avdrag for
-# gatuplan och darefter en platt kurva (se VANING_NIVA). Kopturen vill anda ha
-# hogt lage och ar beredd att betala for det. Bada sakerna ar sanna samtidigt,
-# och de ska sta var for sig - J sager vad marknaden betalar, paslaget nedan vad
-# ni ar villiga att bjuda utover det for nagot ni varderar hogre an andra.
+# The market does not pay for height: the pools' medians show a deduction for
+# the ground floor and then a flat curve (see FLOOR_LEVELS). The buyers want a
+# high floor all the same and are prepared to pay for it. Both things are true
+# at once, and they must stand separately -- J says what the market pays, the
+# premium below what you are willing to bid beyond it for something you value
+# more highly than others do.
 #
-# Att marknaden inte prissatter hojden ar i sig en upplysning vard att ha: ni
-# konkurrerar inte med en budgivarskara som jagar samma sak, sa paslaget ar en
-# beredskap ni sallan behover anvanda - inte en kostnad ni raknar med att ta.
+# That the market does not price height is itself worth knowing: you are not
+# competing with a field of bidders chasing the same thing, so the premium is a
+# readiness you will seldom need to use -- not a cost you expect to incur.
 PREFERENCE = {"overst": 0.04, "nast": 0.02}
 
 
 def location(o):
-    """overst, nast, gatuplan eller mitt - relativt husets hojd dar den ar kand."""
+    """Top, next-to-top, ground floor or middle -- relative to the building's
+    height where that is known.
+    """
     v, p = o.get("floor"), o.get("plan")
     if v is None:
         return None
@@ -206,24 +220,29 @@ def preference_premium(o):
     return 0.0, ""
 
 
-# Bestaende egenskaper som modellen inte kan se, en procentsats och ett skal per
-# objekt. Detta ar ingen allman skickjustering: modellen ser redan storlek, rum,
-# gatuplan, epok, hiss, balkong, oppen spis, lage och tid, och det som ryms dar
-# ska inte raknas en gang till har. Posten ar reserverad for namngivna,
-# bestaende egenskaper - darfor star bara tre av sjutton objekt med.
+# Permanent characteristics the model cannot see: one percentage and one reason
+# per object. This is not a general condition adjustment: the model already sees
+# size, rooms, ground floor, era, lift, balcony, fireplace, location and time,
+# and what fits there must not be counted again here. The entry is reserved for
+# named, permanent characteristics -- which is why only three of seventeen
+# objects appear.
 #
-# Tva saker star medvetet INTE har:
+# Two things are deliberately NOT here:
 #
-#   Nybrogatan 73A ar en bostadsforening och inte en bostadsratt, vilket
-#   begransar belaningen och stalles utanfor bostadsrattslagen. Det ar en reell
-#   invandning och redovisas som Kritisk risk - men bostaden gick for 12,0 Mkr,
-#   9,1 % over utgangspriset, sa marknaden tog uppenbart inte betalt for den.
-#   Att lagga ett avdrag hade varit att overpronsa det enda utfall vi har.
+# Nybrogatan 73A is a bostadsforening and not a bostadsratt, which limits
+# borrowing and places it outside the tenant-ownership act. That is a real
+# objection and is reported as a Critical risk -- but the property went for
+# 12.0 MSEK, 9.1 % over the asking price, so the market evidently did not
+# charge for it. Applying a deduction would have been to overrule the only
+# outcome we have.
 #
-#   Torstenssonsgatan 8:s gatuplan ligger redan i vaningstermen och ska inte dras
-#   en gang till. Avdragets storlek stod har som -6 % tills materialet sade 3,6 %:
-#   ett tal avskrivet ur en korning aldras utan att nagot gar sonder. Det star
-#   numera bara i metod_tal.vaning(), som raknar fram det ur poolernas medianer.
+# Torstenssonsgatan 8's ground floor already sits in the floor term and must
+# not be deducted twice. The size of that deduction stood here as -6 % until
+# the material said 3.6 %: a number transcribed out of one run ages without
+# anything breaking. It now lives only in method_figures.floors(), which
+# computes it from the pools' medians.
+#
+# The reasons are Swedish -- the report prints them.
 OBJECT_FACTOR = {
  "kvarngatan22": (-0.12,
                   "2 rok på 91 kvm med stor del under snedtak, och direktverkande "
@@ -254,11 +273,14 @@ ENRICHMENT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 
 def read_pools(with_enrichment=True):
-    """Poolerna, med avgift och byggar palagda dar berikningen racker till.
+    """The pools, with fee and build year added where the enrichment reaches.
 
-    Berikningen tacker de jamforelseobjekt modellen faktiskt anvander (se
-    berika.py). Rader utanfor den far byggar=None och faller ur byggarstermen i
-    stallet for att gissas till ett artal.
+    The enrichment covers the comparables the model actually uses (see
+    enrich.py). Rows outside it get a build year of None and fall out of the
+    age term rather than being guessed at a year.
+
+    The row keys stay Swedish: slutpriser.json and berikning.json are stored
+    formats, and their consumers read r["avgift"].
     """
     with open(SOURCE_FILE, encoding="utf-8") as f:
         pd = json.load(f)
@@ -267,9 +289,10 @@ def read_pools(with_enrichment=True):
     with open(ENRICHMENT_FILE, encoding="utf-8") as f:
         ber = json.load(f)
     for v in pd.values():
-        # Nycklarna har ar poolradernas och berikning.json:s, inte faktabasens.
-        # Bada ar lagrade format med svensk stavning, och konsumenterna laser
-        # r["avgift"] - se common/sources.py for samma regel om manifestet.
+        # The keys here are the pool rows' and berikning.json's, not the fact
+        # base's. Both are stored formats with Swedish spelling, and the consumers
+        # read r["avgift"] -- see common/sources.py for the same rule about the
+        # manifest.
         v["rader"] = [dict(r, avgift=ber.get(r.get("url") or "", {}).get("avgift"),
                            byggar=ber.get(r.get("url") or "", {}).get("byggar"),
                            amenities=ber.get(r.get("url") or "", {}).get("amenities"))
@@ -278,24 +301,27 @@ def read_pools(with_enrichment=True):
 
 
 def without_own(slug, final_price, pooldata):
-    """Poolen med bostadens egen affar borttagen.
+    """The pool with the property's own sale removed.
 
-    En bostad som salts hamnar forr eller senare i slutprisunderlaget for sitt
-    eget kvarter, och da varderar modellen den delvis mot sig sjalv. Det ar
-    harmlost sa lange den inte trycks: prisbilden anvands da bara som
-    jamforelsetal for de ovriga. Men i samma stund som den salda bostaden star
-    kvar i rangordningen med en egen prisbedomning blir det ett cirkelresonemang -
-    modellen far se facit innan den gissar - och det ar just den bedomningen
-    lasaren anvander for att bedoma hur de kvarvarande star sig.
+    A property that has sold ends up sooner or later in the final-price
+    material for its own neighbourhood, and then the model values it partly
+    against itself. That is harmless as long as it is not printed: the price
+    picture is then used only as a comparison figure for the others. But the
+    moment the sold property stands in the ranking with a price assessment of
+    its own it becomes circular -- the model is allowed to see the answer before
+    it guesses -- and that assessment is precisely the one the reader uses to
+    judge how the remaining ones stand.
 
-    Matchningen gar pa adressens forsta tolv tecken plus priset pa tusenlappen
-    nar. Enbart adress hade tagit med grannens affar i samma hus, vilket ar en
-    riktig jamforelse och ska vara kvar; enbart pris hade tagit bort en obeslaktad
-    bostad som rakade ga for samma summa.
+    The match is made on the first twelve characters of the address plus the
+    price to the nearest thousand. Address alone would have taken out a
+    neighbour's sale in the same building, which is a genuine comparison and
+    should stay; price alone would have removed an unrelated property that
+    happened to go for the same sum.
 
-    Funktionen bodde forut i metod_tal.backtest(). Den flyttades hit nar rapporten
-    borjade behova samma filtrering: tva kopior hade forr eller senare gett tva
-    olika tal for samma bostad, och skillnaden hade varit osynlig.
+    The function used to live in method_figures.backtest(). It moved here when
+    the report began to need the same filtering: two copies would sooner or
+    later have given two different figures for the same property, and the
+    difference would have been invisible.
     """
     stam = SUBJECTS[slug]["name"].split(",")[0].lower()[:12]
     return {k: dict(v, rader=[r for r in v["rader"]
@@ -305,21 +331,22 @@ def without_own(slug, final_price, pooldata):
 
 
 def _subjekt():
-    """Bostadernas egna uppgifter, kompletterade med Boolis dar de finns.
+    """The properties' own particulars, supplemented with Booli's where present.
 
-    Over ALLA och inte bara de aktiva. Ett objekt som fallit ur annonslistan
-    behaller sitt underlag (Task.md), och modellen maste kunna vardera det:
-    backtestet i metod_tal provas mot de salda, och flertalet av dem ar numera
-    utgangna ur listan. Byggdes OBJ bara over de aktiva skulle provet krympa
-    varje gang listan andras, utan att nagot gick sonder.
+    Over ALL and not only the active ones. An object that has fallen out of the
+    listing list keeps its evidence (Task.md), and the model must be able to
+    value it: the backtest in method_figures is run against the sold ones, and
+    most of those have by now departed the list. Were SUBJECTS built only over
+    the active objects the test would shrink every time the list changes,
+    without anything breaking.
     """
     facts_of = sold.all_of([o["slug"] for o in OBJEKT_ALLA])
     ut = {}
     for o in OBJEKT_ALLA:
         f = facts_of.get(o["slug"]) or {}
-        # Samma tolkning som for jamforelseobjekten. Maklarnas fritext ar rorig
-        # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") och ska
-        # inte tolkas pa ett satt har och ett annat i poolen.
+        # The same parsing as for the comparables. The brokers' free text is messy
+        # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") and must not
+        # be parsed one way here and another way in the pool.
         van, plan = N.floor(o.get("floor"))
         if van is None and f.get("vaning") is not None:
             van = f["vaning"]
@@ -364,11 +391,11 @@ def _traffar(comparable_rows, o, fonster, band):
 
 
 def select(comparable_rows, o):
-    """Tva stegar enligt Task.md. Tid vidgas fore storlek.
+    """Two ladders per Task.md. Time is widened before size.
 
-    Returnerar (fonster, band, urval). Racker inget steg till MAL_JMF tas det
-    forsta som atminstone nar MIN_JMF; racker inte heller det returneras det
-    vidaste steget och varde() faller tillbaka pa median +/- 5 %.
+    Returns (window, band, selection). If no step reaches TARGET_COMPARABLES,
+    the first that at least reaches MIN_COMPARABLES is taken; if that fails too
+    the widest step is returned and value_of() falls back on median +/- 5 %.
     """
     minsta_dugliga = None
     for band in BAND_LADDER:
@@ -384,19 +411,21 @@ def select(comparable_rows, o):
     return f, b, _traffar(comparable_rows, o, f, b)
 
 
-# ---------------------------------------------------------------- samma hus
-# En forsaljning i samma trapphus ar ett battre facit an en i samma stadsdel:
-# lage, hus, forening, epok, hiss och trapphus ar identiska, och bara bostaden
-# skiljer. Modellen vagde tidigare en sadan rad precis som vilken annan som
-# helst, sa att grannens affar forsvann i snittet av femton.
+# ---------------------------------------------------------------- same building
+# A sale in the same stairwell is a better verdict than one in the same
+# district: location, building, association, era, lift and stairwell are
+# identical, and only the flat differs. The model used to weight such a row
+# exactly like any other, so the neighbour's sale disappeared into an average of
+# fifteen.
 #
-# Vikten anvands bara nar det finns minst tva salda i huset. Pa en enda rad blir
-# det for skort: den kan lika garna spegla en ovanligt fin bostad eller en
-# ovanligt ivrig kopare, och det gar inte att se vilket. Da redovisas den i
-# stallet vid sidan av J, sa att avvikelsen syns utan att styra siffran.
-SAME_BUILDING_WEIGHT = 4       # en rad i samma hus vager som fyra i poolen
-SAME_BUILDING_MIN = 2        # minst sa manga innan vikten far anvandas
-SAME_BUILDING_BAND = 0.50    # storre storleksskillnad an sa blir ren extrapolation
+# The weight is used only when there are at least two sales in the building. On
+# a single row it is too brittle: it may equally reflect an unusually fine flat
+# or an unusually eager buyer, and there is no way to see which. It is then
+# reported alongside J instead, so the deviation is visible without steering the
+# figure.
+SAME_BUILDING_WEIGHT = 4       # one row in the same building weighs as four in the pool
+SAME_BUILDING_MIN = 2        # at least this many before the weight may be used
+SAME_BUILDING_BAND = 0.50    # a larger size difference than this becomes pure extrapolation
 
 _NR = __import__("re").compile(r"^(.+?)\s*(\d+)")
 
@@ -424,7 +453,7 @@ def cap_to(selection, o, cap=None):
 
 
 def adjust(r, o, k_boa):
-    """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
+    """One comparable restated onto the property's characteristics."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_build_year = 0.0
     e_o, e_r = era_level(o.get("build_year")), era_level(r.get("byggar"))
@@ -466,7 +495,7 @@ def value_of(slug, pooldata=None, k_boa=None):
     same_building_hits = [adjust(r, o, k_boa) for r in same_building(o, comparable_rows)]
     same_building_median = percentiles([h["just"] for h in same_building_hits])[1] if same_building_hits else None
 
-    # Vikta bara nar det finns tillrackligt manga - se SAMMA_HUS_MIN.
+    # Weight only when there are enough -- see SAME_BUILDING_MIN.
     just = [r["just"] for r in rows]
     weighted = len(same_building_hits) >= SAME_BUILDING_MIN
     if weighted:
