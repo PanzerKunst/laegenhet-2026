@@ -19,6 +19,7 @@ import os, sys, json, hashlib, datetime, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+from common import tables
 from common.fingerprint import sha
 from common.text import normalise
 
@@ -649,7 +650,7 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
 GUARD_OVERRIDDEN = bool(GUARD_STOPS) and OVERRIDE_GUARD
 
 
-# ---------------------------------------------------------------- sidmallar
+# ------------------------------------------------------------ page templates
 PW, PH = A4
 M = 17 * mm
 
@@ -706,7 +707,7 @@ doc.addPageTemplates([
 W = PW - 2 * M
 
 
-# ---------------------------------------------------------------- byggblock
+# ----------------------------------------------------------- building blocks
 def band_heading(txt, number=None):
     inner = txt if number is None else "%s\u00a0\u00a0\u00a0%s" % (number, txt)
     t = Table([[Paragraph(inner, S["h1"])]], colWidths=[W], rowHeights=[11.5 * mm])
@@ -720,62 +721,13 @@ def band_heading(txt, number=None):
     return t
 
 
-def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=()):
-    """damp is the body-row indices (0-based, header not counted) to tone down.
-
-    The toning has to reach both the background and the text, and the text is
-    handled here rather than with a TEXTCOLOR in the table style: TEXTCOLOR only
-    bites on plain text, and most cells are Paragraphs. Plain strings get the
-    toned style when they are turned into Paragraphs below; ready-made
-    Paragraphs have already been styled by whoever built the row (see
-    cell_style()).
-    """
-    st_cell = ParagraphStyle("cell%s" % fontsize, parent=S["cell"],
-                             fontSize=fontsize, leading=fontsize * 1.34)
-    st_cell_d = ParagraphStyle("cell%sd" % fontsize, parent=st_cell, textColor=GREY)
-    st_head = ParagraphStyle("cellH%s" % fontsize, parent=S["cellH"],
-                             fontSize=fontsize, leading=fontsize * 1.34)
-    _damped = set(damp)
-    data = []
-    for i, r in enumerate(rows):
-        damped = (i - (1 if header else 0)) in _damped
-        row = []
-        for c in r:
-            if isinstance(c, Paragraph) or isinstance(c, Table):
-                row.append(c)
-            elif header and i == 0:
-                row.append(Paragraph(str(c), st_head))
-            else:
-                row.append(Paragraph(str(c), st_cell_d if damped else st_cell))
-        data.append(row)
-    t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
-    cmds = [
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-        ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
-        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
-    ]
-    if header:
-        cmds += [("BACKGROUND", (0, 0), (-1, 0), ACCENT),
-                 ("LINEBELOW", (0, 0), (-1, 0), 0.8, DARK)]
-    if zebra:
-        start = 1 if header else 0
-        for i in range(start, len(data)):
-            if (i - start) % 2 == 1:
-                cmds.append(("BACKGROUND", (0, i), (-1, i), LIGHT2))
-    if align:
-        for col, a in align.items():
-            cmds.append(("ALIGN", (col, 0), (col, -1), a))
-    # The background after the zebra, so that it wins over it. A toned-down row
-    # should look the same wherever in the table it lands.
-    for i in _damped:
-        row = i + (1 if header else 0)
-        cmds.append(("BACKGROUND", (0, row), (-1, row), DAMPBG))
-    t.setStyle(TableStyle(cmds))
-    return t
+# The data tables come from common/tables.py, which both reports share so that
+# they cannot drift apart again -- see that module for why they are open, with
+# no frame around them. The palette and the cell styles are this report's own
+# and are bound once, here, so that no call site has to mention them.
+table = tables.Tables(cell=S["cell"], damped=S["cell_d"], head=S["cellH"],
+                      accent=ACCENT, zebra=LIGHT2, damped_bg=DAMPBG,
+                      rule=RULE).table
 
 
 def fact_box(title, rows, width=None, colour=LIGHT):
