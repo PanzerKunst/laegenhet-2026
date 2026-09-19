@@ -52,7 +52,7 @@ def pris(s):
 _GATUPLAN = re.compile(r"gatuplan|bottenv[åa]ning|entr[ée]plan|souterr[äa]ng", re.I)
 
 
-def vaning(s):
+def floor(s):
     """Vaningsplan och husets totala antal plan, sa langt texten racker till.
 
     Klarar bade Boolis 'vån 4' och maklarnas fritext: '4 av 5', '5 tr',
@@ -87,10 +87,10 @@ def datum(s):
     return m.group(0).strip() if m else None
 
 
-def rad(r):
+def row(r):
     """En Booli-traff -> normaliserad dict, eller None om den saknar det vasentliga."""
     boa, bia = area(r.get("livingArea") or r.get("livingAndAdditionalArea"))
-    van, plan = vaning(r.get("floor"))
+    van, plan = floor(r.get("floor"))
     d = datum(r.get("datum"))
     p = pris(r.get("pris"))
     if not (boa and p and d):

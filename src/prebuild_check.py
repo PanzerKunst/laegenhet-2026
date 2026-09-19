@@ -24,11 +24,11 @@ from common import guard
 # varde_lgh.DATA_ALDER_MAN and is not touched from here; this is about the
 # listings, which are the pages that know whether a property can still be
 # bought.
-HAMTNING_VARNING_DAGAR = 2
-HAMTNING_STOPP_DAGAR = 14
+FETCH_WARN_DAYS = 2
+FETCH_STOP_DAYS = 14
 
 # Every sentence the guard can print. Swedish, because they reach the reader.
-MEDDELANDEN = {
+MESSAGES = {
     'unknown_outcome':
         '%s har fallit ur listan och utfallet går inte att styrka: %s. Rapporten redovisar bostaden som utgången med okänt utfall och påstår ingen försäljning',
     'new_document':
@@ -46,22 +46,22 @@ MEDDELANDEN = {
 }
 
 
-def kontrollera(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
+def check(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
                 dokavvik=None, listavvik=None, listvarning=None, utfall_okant=None):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar."""
     stopp, varning, _ = guard.check(
-        MEDDELANDEN, kallavvik, hamtdatum, byggdatum,
+        MESSAGES, kallavvik, hamtdatum, byggdatum,
         new_documents=nydok, document_contradictions=dokavvik,
         list_stops=listavvik, list_warnings=listvarning,
         unknown_outcome=utfall_okant,
-        warn_days=HAMTNING_VARNING_DAGAR, stop_days=HAMTNING_STOPP_DAGAR)
+        warn_days=FETCH_WARN_DAYS, stop_days=FETCH_STOP_DAYS)
 
     # Said regardless of fetch age -- see the module docstring.
     if salda:
-        varning.append(MEDDELANDEN["sold"] % (len(salda), ", ".join(sorted(salda))))
+        varning.append(MESSAGES["sold"] % (len(salda), ", ".join(sorted(salda))))
     return stopp, varning
 
 
-def rapportera(stopp, varning, forbiga):
+def report(stopp, varning, forbiga):
     """Skriver ut vaktens utfall. Returnerar True om bygget ska avbrytas."""
-    return guard.report(stopp, varning, forbiga, MEDDELANDEN)
+    return guard.report(stopp, varning, forbiga, MESSAGES)

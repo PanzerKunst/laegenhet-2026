@@ -52,7 +52,7 @@ from common import documents
 
 def _typ_av(namn):
     """kallor.typ_av med det argument common/documents.py skickar."""
-    return source_manifest.typ_av(namn)
+    return source_manifest.type_of(namn)
 
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
@@ -61,7 +61,7 @@ TEXT = os.path.join(HERE, "text")
 # diakriter for att kunna matchas mot filnamn och lanktexter; det har ar samma sak
 # stavad for en lasare. Saknas en typ anvands nyckeln som den ar - en ny typ i
 # kallor.TYPER ska ge en obekvam etikett, inte ett KeyError mitt i ett bygge.
-NAMN = {
+TYPE_NAMES = {
     "arsredovisning":     "årsredovisning",
     "energideklaration":  "energideklaration",
     "stadgar":            "stadgar",
@@ -76,21 +76,21 @@ NAMN = {
 # Kolumn i DOKUMENTLAGE per dokumenttyp, for motsagelser(). Bara de tva typer
 # tabellen har en egen kolumn for star har: tillkomna stadgar kan inte motsaga en
 # tabell vars tredje kolumn ar en fri mening om foreningsuppgifter i stort.
-KOLUMN = {"arsredovisning": 0, "energideklaration": 1}
+COLUMN = {"arsredovisning": 0, "energideklaration": 1}
 
 # Hur ett nekande ser ut i den tabellen. Jamforelsen gors normaliserat och mot
 # strangens borjan, sa att bade "Saknas - ingen arsredovisning publicerad", "Ej
 # publik (kraver inloggning)" och "Nej" raknas. Skiljetecken faller bort i _norm,
 # som bara behaller alfanumeriska tecken.
-NEKANDE = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
+DENIALS = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 
-def per_objekt(slugar):
+def present(slugar):
     """{slug: sorterad lista av dokumenttyper som ligger i docs/}."""
     return documents.present_types(DOCS, slugar, source_manifest._objekt_av, _typ_av)
 
 
-def utan_avskrift(slugar):
+def without_extract(slugar):
     """{slug: [typ, ...]} for PDF:er i docs/ som saknar utdrag i text/.
 
     En svagare signal an tillkomna() och darfor bara en anmarkning i utskriften:
@@ -105,74 +105,74 @@ def utan_avskrift(slugar):
     for p in glob.glob(os.path.join(TEXT, "*.txt")):
         fil = os.path.basename(p)
         s = source_manifest._objekt_av(fil, kanda)
-        t = source_manifest.typ_av(fil.split("_", 1)[1] if "_" in fil else fil)
+        t = source_manifest.type_of(fil.split("_", 1)[1] if "_" in fil else fil)
         if s and t:
             har.setdefault(s, set()).add(t)
     ut = {}
-    for s, typer in per_objekt(slugar).items():
+    for s, typer in present(slugar).items():
         saknas = [t for t in typer if t not in har.get(s, ())]
         if saknas:
             ut[s] = saknas
     return ut
 
 
-tillkomna = documents.newly_added
+newly_added = documents.newly_added
 
 
-def lista(typer):
+def describe(typer):
     """['arsredovisning', 'stadgar'] -> 'årsredovisning och stadgar'."""
-    return documents.describe(typer, NAMN, " och ")
+    return documents.describe(typer, TYPE_NAMES, " och ")
 
 
 # Meningen bor har och inte i common/: den nar lasaren, och de tva rapporterna
 # ska kunna formulera samma sak olika utan att den ena tyst andrar den andra.
-MOTSAGELSE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
+CONTRADICTION_SENTENCE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
 
 
-def motsagelser(dok, lage, namn):
+def contradictions(dok, lage, namn):
     """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?"""
-    return documents.contradictions(dok, lage, NAMN, KOLUMN, NEKANDE,
-                                    source_manifest._norm, MOTSAGELSE, namn)
+    return documents.contradictions(dok, lage, TYPE_NAMES, COLUMN, DENIALS,
+                                    source_manifest._norm, CONTRADICTION_SENTENCE, namn)
 
 
-def kvittera(slugar):
+def acknowledge(slugar):
     """Flyttar fram baslinjen utan att rora avskriften. Returnerar {slug: lista}."""
-    c = fingerprints.las()
-    ut = documents.acknowledge(c, per_objekt(list(c)), slugar)
-    fingerprints.skriv(c)
+    c = fingerprints.read()
+    ut = documents.acknowledge(c, present(list(c)), slugar)
+    fingerprints.write(c)
     return ut
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    from facts import ALLA, OBJEKT, DOKUMENTLAGE
+    from facts import ALL, ACTIVE, DOCUMENT_COVERAGE
     if "--kvittera" in sys.argv:
         _s = [a for a in sys.argv[sys.argv.index("--kvittera") + 1:]
               if not a.startswith("--")]
-        _ut = kvittera(_s)
+        _ut = acknowledge(_s)
         for _o in _s:
             if _o not in _ut:
                 print("  Okänt objekt (eller inte i cachen ännu): %s" % _o)
             else:
                 print("  %-26s kvitterad%s"
-                      % (_o, " — " + lista(_ut[_o]) if _ut[_o] else ", inget nytt att kvittera"))
+                      % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", inget nytt att kvittera"))
         sys.exit(0)
-    _slugar = [o["slug"] for o in ALLA]
-    dok = per_objekt(_slugar)
-    gammal = fingerprints.las()
-    _aktiva = {o["slug"] for o in OBJEKT}
+    _slugar = [o["slug"] for o in ALL]
+    dok = present(_slugar)
+    gammal = fingerprints.read()
+    _aktiva = {o["slug"] for o in ACTIVE}
     for s in sorted(dok):
         fore = (gammal.get(s) or {}).get("dokument")
-        ny = tillkomna(fore, dok[s])
+        ny = newly_added(fore, dok[s])
         print("  %-26s %s %-52s %s"
-              % (s, " " if s in _aktiva else "*", lista(dok[s]) or "—",
-                 "NYTT: " + lista(ny) if ny else ""))
+              % (s, " " if s in _aktiva else "*", describe(dok[s]) or "—",
+                 "NYTT: " + describe(ny) if ny else ""))
     print("\n  * = utgånget ur listan; underlaget behålls men objektet bygger inte rapporten")
-    _namn = {o["slug"]: o["name"].split(",")[0] for o in ALLA}
-    for f in motsagelser(dok, DOKUMENTLAGE, _namn):
+    _namn = {o["slug"]: o["name"].split(",")[0] for o in ALL}
+    for f in contradictions(dok, DOCUMENT_COVERAGE, _namn):
         print("\n  MOTSÄGELSE  %s" % f)
-    _utan = utan_avskrift(_slugar)
+    _utan = without_extract(_slugar)
     if _utan:
         print("\n  %d objekt har dokument i docs/ utan utdrag i text/:" % len(_utan))
         for s in sorted(_utan):
-            print("    %-26s %s" % (s, lista(_utan[s])))
+            print("    %-26s %s" % (s, describe(_utan[s])))

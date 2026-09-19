@@ -24,7 +24,7 @@ import pools
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
 # Innerstadens fina pooler delar lutning.
-INNERSTAD = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
+INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              "sabbatsberg", "birkastan", "sibirien", "tule", "city",
              "ovre_ostermalm", "nedre_ostermalm", "nedre_kungsholmen",
              # Tillkomna med den nya annonslistan. Samma bestand och prisniva
@@ -49,7 +49,7 @@ INNERSTAD = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
 # liksom Lilla Essingen och Kvarnholmen utanfor tullarna i prisbildningen, och
 # att lana innerstadens lutning dit vore att pasta att en kvadratmeter ar lika
 # mycket vard dar.
-EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
+OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "stora_essingen", "ekhagen",
         # Tillkommen 2026-09-19 med Nybodaringen 89, urvalets forsta bostad i
         # Soderort. Arstaberg ligger inte bara utanfor tullarna utan utanfor hela
@@ -58,10 +58,10 @@ EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "arstaberg"]
 
 # grov pool -> vilken skattning den hamtar k fran
-GRUPP = {g: ("innerstad" if any(pools.OBJEKT_POOL[s][0] in INNERSTAD
-                                for s in pools.OBJEKT_POOL
-                                if pools.OBJEKT_POOL[s][1] == g) else g)
-         for g in pools.GROV}
+GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
+                                for s in pools.OBJECT_POOL
+                                if pools.OBJECT_POOL[s][1] == g) else g)
+         for g in pools.COARSE}
 
 
 def regression(pooler_nycklar, pooldata=None):
@@ -86,38 +86,38 @@ def regression(pooler_nycklar, pooldata=None):
 _cache = {}
 
 
-def k_for(grov):
+def k_for_group(grov):
     """k_boa for en grov pool."""
     if not _cache:
         pd = json.load(open(KALLA, encoding="utf-8"))
-        _cache["innerstad"] = regression(INNERSTAD, pd)
-        for e in EGNA:
+        _cache["innerstad"] = regression(INNER_CITY, pd)
+        for e in OWN:
             _cache[e] = regression([e], pd)
         _cache["_pd"] = pd
-    grupp = GRUPP.get(grov, grov)
+    grupp = GROUP.get(grov, grov)
     if grupp == "innerstad":
         return _cache["innerstad"]["k_boa"]
-    fin = [pools.OBJEKT_POOL[s][0] for s in pools.OBJEKT_POOL
-           if pools.OBJEKT_POOL[s][1] == grov]
+    fin = [pools.OBJECT_POOL[s][0] for s in pools.OBJECT_POOL
+           if pools.OBJECT_POOL[s][1] == grov]
     r = _cache.get(fin[0]) if fin else None
     return (r or _cache["innerstad"])["k_boa"]
 
 
 if __name__ == "__main__":
     pd = json.load(open(KALLA, encoding="utf-8"))
-    r = regression(INNERSTAD, pd)
+    r = regression(INNER_CITY, pd)
     print("INNERSTAD  n=%d  %d pooler  k_boa=%.0f  R2=%.3f"
           % (r["n"], r["pooler"], r["k_boa"], r["r2"]))
     print("\n  leave-one-out:")
-    for drop in INNERSTAD:
-        q = regression([k for k in INNERSTAD if k != drop], pd)
+    for drop in INNER_CITY:
+        q = regression([k for k in INNER_CITY if k != drop], pd)
         print("    utan %-20s n=%4d  k_boa=%7.0f  R2=%.3f"
               % (pd[drop]["namn"][:20], q["n"], q["k_boa"], q["r2"]))
     print("\n  konstant per pool (prisniva vid 0 kvm):")
     for k, v in sorted(r["konst"].items(), key=lambda t: -t[1]):
         print("    %-24s %10.0f" % (pd[k]["namn"][:24], v))
     print("\nEGNA SKATTNINGAR:")
-    for e in EGNA:
+    for e in OWN:
         q = regression([e], pd)
         if q:
             print("  %-24s n=%4d  k_boa=%7.0f  R2=%.3f"

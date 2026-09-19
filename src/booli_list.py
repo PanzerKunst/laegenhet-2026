@@ -50,15 +50,15 @@ from common.text import booli_id
 from common import saved_list
 
 # Meningarna bor har och inte i common/: de nar lasaren.
-AVBRUTEN = ("den sparade listan uppger %d bostäder men avskriften i lista.json "
+TRUNCATED_SENTENCE = ("den sparade listan uppger %d bostäder men avskriften i lista.json "
             "har %d rader — läs om listan, avskriften är avbruten")
-GAMMAL = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
+STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
           "inte om den rört sig")
 
 
 # Adressen till den delade listan. Den ags av den har modulen darfor att den ar
 # hamtningens adress och inte en uppgift om nagon bostad.
-LISTA = "https://www.booli.se/sparade/bostader/836796"
+LIST_URL = "https://www.booli.se/sparade/bostader/836796"
 
 FIL = os.path.join(HERE, "lista.json")
 
@@ -66,23 +66,23 @@ FIL = os.path.join(HERE, "lista.json")
 # ror sig langsammare an de gor - en bostad laggs till eller tas bort med dagars
 # mellanrum, inte timmars. Sju dygn ar dar en oomlast lista slutar vara ett rimligt
 # antagande och borjar bli en gissning.
-LAST_VARNING_DAGAR = 7
+READ_WARNING_DAYS = 7
 
 
-def las(fil=FIL):
+def read(fil=FIL):
     """Avskriften som dict. Saknas filen ar det ett fel vart att se, inte dolja."""
     return saved_list.read(fil)
 
 
-datum = saved_list.read_date
+read_date = saved_list.read_date
 
 
-def per_id(objekt):
+def by_id(objekt):
     """{Booli-id: objekt} ur faktabasens egna adresser."""
     return {booli_id(o.get("url_booli")): o for o in objekt if booli_id(o.get("url_booli"))}
 
 
-def avvikelser(lst, alla, byggdatum):
+def deviations(lst, alla, byggdatum):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
 
     alla ar data_objekt.ALLA, alltsa bade aktiva och utgangna: en bostad som
@@ -102,9 +102,9 @@ def avvikelser(lst, alla, byggdatum):
 
     # Avskriften mot sig sjalv forst. Alla ovriga svar ar vardelosa om raderna tog
     # slut innan listan gjorde det - se common/saved_list.py.
-    stopp.extend(saved_list.self_check(lst, AVBRUTEN))
+    stopp.extend(saved_list.self_check(lst, TRUNCATED_SENTENCE))
 
-    objekt = per_id(alla)
+    objekt = by_id(alla)
     i_listan = set()
     for b in lst["bostader"]:
         o = objekt.get(b["id"])
@@ -127,7 +127,7 @@ def avvikelser(lst, alla, byggdatum):
                          "nedtonad; det som ändras är att den inte längre räknas som "
                          "något ni kan buda på" % o["name"])
 
-    varning.extend(saved_list.staleness(lst, byggdatum, LAST_VARNING_DAGAR, GAMMAL))
+    varning.extend(saved_list.staleness(lst, byggdatum, READ_WARNING_DAYS, STALE_SENTENCE))
     return stopp, varning
 
 
@@ -136,11 +136,11 @@ if __name__ == "__main__":
     import datetime
     import facts
 
-    _l = las()
+    _l = read()
     print("  %s — %s" % (_l["namn"], _l["url"]))
     print("  läst %s, %d bostäder\n" % (_l["last"], _l["antal"]))
 
-    _obj = per_id(facts.ALLA)
+    _obj = by_id(facts.ALL)
     for _b in _l["bostader"]:
         _o = _obj.get(_b["id"])
         if _o is None:
@@ -152,7 +152,7 @@ if __name__ == "__main__":
         print("  %-22s %-13s %-10s %-16s %s"
               % (_b["adress"], _b["pris"], _b["yta"], _b["skede"], _var))
 
-    _stopp, _varning = avvikelser(_l, facts.ALLA, datetime.date.today())
+    _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today())
     for _v in _varning:
         print("\n  VARNING  %s" % _v)
     for _s in _stopp:

@@ -22,7 +22,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import pools, sold, method_figures
 import normalise as N
-from facts import ALLA as OBJEKT_ALLA
+from facts import ALL as OBJEKT_ALLA
 
 KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -47,7 +47,7 @@ KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpri
 #
 # Global max och inte per pool: en pool vars hamtning misslyckats ska synas som
 # tunn, inte tyst fa ett bredare effektivt fonster.
-def datahorisont(pooldata=None):
+def data_horizon(pooldata=None):
     """Senaste slutprisdatum i underlaget."""
     if pooldata is None:
         with open(KALLA, encoding="utf-8") as f:
@@ -56,32 +56,32 @@ def datahorisont(pooldata=None):
     return datetime.date(*[int(x) for x in datum.split("-")])
 
 
-IDAG = datahorisont()
-VARDERINGSDAG = datetime.date.today()
+HORIZON = data_horizon()
+VALUATION_DAY = datetime.date.today()
 # Glappet mellan underlaget och byggdatumet. Under en manad ar det omojligt att
 # skilja fran bruset (0,6 %/man); over den flaggas det, for da ar svaret att
 # hamta om och inte att valja en battre formel.
-DATA_ALDER_MAN = ((VARDERINGSDAG.year - IDAG.year) * 12
-                  + (VARDERINGSDAG.month - IDAG.month))
-DATA_ALDER_FLAGG = 1
+DATA_AGE_MONTHS = ((VALUATION_DAY.year - HORIZON.year) * 12
+                  + (VALUATION_DAY.month - HORIZON.month))
+DATA_AGE_FLAG = 1
 
 # Svensk Maklarstatistik, bostadsratter Stor-Stockholm: +8,6 % pa tolv manader
 # for Sodermalm, +10,3 % Vasastan/Norrmalm. 0,6 %/man ar mitt i det spannet.
 TREND = 0.006
 
 # Stegarna. Tid fore storlek - se modulens inledning.
-FONSTER_LADDER = (6, 12, 18)
+WINDOW_LADDER = (6, 12, 18)
 BAND_LADDER = (0.15, 0.25, 0.35)
-RUM_SPANN = 1.0
+ROOM_SPREAD = 1.0
 # Tak pa antalet jamforelseobjekt. En pool kan ge 250 traffar inom bandet, och
 # de langst bort i storlek tillfor mer brus an upplysning - backtestet mot de
 # salda objekten ar i praktiken oforandrat mellan tak 10 och inget tak alls.
 # Taket gor ocksa berikningen genomforbar: utan det ska 806 annonssidor hamtas.
 CAP = 15
 
-MAL_JMF = 5          # niva dar P25/P75 borjar betyda nagot
-MIN_JMF = 3          # under denna overges percentilregeln helt
-TUNT_SPANN = 0.05
+TARGET_COMPARABLES = 5          # niva dar P25/P75 borjar betyda nagot
+MIN_COMPARABLES = 3          # under denna overges percentilregeln helt
+THIN_SPREAD = 0.05
 
 # Vaningsfaktor, avlast ur poolernas egna medianer i stallet for antagen - och
 # avlast vid korning i stallet for en gang: se metod_tal. Nivaerna sitter darfor
@@ -95,13 +95,13 @@ TUNT_SPANN = 0.05
 #
 # Hogt lage har alltsa ett varde for er utan att ha ett pris. Det hor da hemma i
 # rangordningen och i OBJEKTSFAKTOR, inte i en term som latsas avlasa marknaden.
-VANING_NIVA = method_figures.vaning()["niva"]   # relativt plan 2 och uppat
+FLOOR_LEVELS = method_figures.floors()["niva"]   # relativt plan 2 och uppat
 
 
-def vaningsniva(v):
+def floor_level(v):
     if v is None:
         return None
-    return VANING_NIVA.get(int(v), 0.0) if v >= 0 else VANING_NIVA[0]
+    return FLOOR_LEVELS.get(int(v), 0.0) if v >= 0 else FLOOR_LEVELS[0]
 
 
 # Byggnadsepok, avlast ur poolernas medianer i stallet for en rat linje - och
@@ -113,17 +113,17 @@ def vaningsniva(v):
 # forsoket gav -21 809 kr per ar - lagger darfor pa varde for varje ar bakat
 # aven inom en epok dar marknaden inte gor nagon skillnad alls: ett hus fran
 # 1840 fick over en miljon mer an ett fran 1889, fast bada handlas likadant.
-EPOK = method_figures.epok()["tabell"]
-EPOK_CAP = 0.40          # tak pa sammanlagd epokjustering
+ERAS = method_figures.eras()["tabell"]
+ERA_CAP = 0.40          # tak pa sammanlagd epokjustering
 
 
-def epokniva(ar):
+def era_level(ar):
     if not ar:
         return None
-    for grans, niva in EPOK:
+    for grans, niva in ERAS:
         if ar < grans:
             return niva
-    return EPOK[-1][1]
+    return ERAS[-1][1]
 
 
 # Avgiftsfaktor: en lag avgift kapitaliseras in i priset, ca 200 kr i pris per
@@ -139,8 +139,8 @@ def epokniva(ar):
 # vant at fel hall i den forra korningen och at ratt hall i den har, av skal som
 # inget har med avgifter att gora. Samma sorts carve-out som k_tomt i
 # husanalysen: prova_termer.py redovisar skattningen, modellen anvander den inte.
-AVGIFT_KAPITAL = 200.0   # kr i pris per krona manadsavgift
-AVGIFT_CAP = 0.08
+FEE_CAPITALISATION = 200.0   # kr i pris per krona manadsavgift
+FEE_CAP = 0.08
 
 # Utrustning, skattad ur de berikade jamforelseobjekten vid korning - se
 # metod_tal.utrustning() for specifikationen.
@@ -154,7 +154,7 @@ AVGIFT_CAP = 0.08
 # Tank pa att Booli listar vad som finns, inte vad som saknas: en tom lista
 # betyder "vet ej" och inte "inget av det har". Justeringen gors darfor bara nar
 # bada sidor har en lista att jamfora.
-UTRUSTNING = method_figures.utrustning()["koef"]
+FITTINGS = method_figures.fittings()["koef"]
 
 
 def _utrustning(o_am, r_am):
@@ -162,8 +162,8 @@ def _utrustning(o_am, r_am):
     if not o_am or not r_am:
         return 0.0
     d = 0.0
-    for nyckel, varde in UTRUSTNING.items():
-        d += ((1 if nyckel in o_am else 0) - (1 if nyckel in r_am else 0)) * varde
+    for nyckel, value_of in FITTINGS.items():
+        d += ((1 if nyckel in o_am else 0) - (1 if nyckel in r_am else 0)) * value_of
     return d
 
 
@@ -179,10 +179,10 @@ def _utrustning(o_am, r_am):
 # Att marknaden inte prissatter hojden ar i sig en upplysning vard att ha: ni
 # konkurrerar inte med en budgivarskara som jagar samma sak, sa paslaget ar en
 # beredskap ni sallan behover anvanda - inte en kostnad ni raknar med att ta.
-PREFERENS = {"overst": 0.04, "nast": 0.02}
+PREFERENCE = {"overst": 0.04, "nast": 0.02}
 
 
-def lage(o):
+def location(o):
     """overst, nast, gatuplan eller mitt - relativt husets hojd dar den ar kand."""
     v, p = o.get("floor"), o.get("plan")
     if v is None:
@@ -196,13 +196,13 @@ def lage(o):
     return "mitt"
 
 
-def preferenspaslag(o):
+def preference_premium(o):
     """(andel, motivering). Laggs pa budtaket, aldrig pa J."""
-    lg = lage(o)
+    lg = location(o)
     if lg == "overst":
-        return PREFERENS["overst"], "overst i huset"
+        return PREFERENCE["overst"], "overst i huset"
     if lg == "nast":
-        return PREFERENS["nast"], "nast oversta vaningen"
+        return PREFERENCE["nast"], "nast oversta vaningen"
     return 0.0, ""
 
 
@@ -224,7 +224,7 @@ def preferenspaslag(o):
 #   en gang till. Avdragets storlek stod har som -6 % tills materialet sade 3,6 %:
 #   ett tal avskrivet ur en korning aldras utan att nagot gar sonder. Det star
 #   numera bara i metod_tal.vaning(), som raknar fram det ur poolernas medianer.
-OBJEKTSFAKTOR = {
+OBJECT_FACTOR = {
  "kvarngatan22": (-0.12,
                   "2 rok på 91 kvm med stor del under snedtak, och direktverkande "
                   "el med självdrag i ett hus från 1840 – uppvärmningen ligger på "
@@ -253,7 +253,7 @@ BERIKNING = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "raw", "berikning.json")
 
 
-def las_pool(med_berikning=True):
+def read_pools(med_berikning=True):
     """Poolerna, med avgift och byggar palagda dar berikningen racker till.
 
     Berikningen tacker de jamforelseobjekt modellen faktiskt anvander (se
@@ -277,7 +277,7 @@ def las_pool(med_berikning=True):
     return pd
 
 
-def utan_egen(slug, slutpris, pooldata):
+def without_own(slug, slutpris, pooldata):
     """Poolen med bostadens egen affar borttagen.
 
     En bostad som salts hamnar forr eller senare i slutprisunderlaget for sitt
@@ -297,7 +297,7 @@ def utan_egen(slug, slutpris, pooldata):
     borjade behova samma filtrering: tva kopior hade forr eller senare gett tva
     olika tal for samma bostad, och skillnaden hade varit osynlig.
     """
-    stam = OBJ[slug]["name"].split(",")[0].lower()[:12]
+    stam = SUBJECTS[slug]["name"].split(",")[0].lower()[:12]
     return {k: dict(v, rader=[r for r in v["rader"]
                               if not (r["adress"].lower().startswith(stam)
                                       and abs(r["pris"] - slutpris) < 1000)])
@@ -313,14 +313,14 @@ def _subjekt():
     utgangna ur listan. Byggdes OBJ bara over de aktiva skulle provet krympa
     varje gang listan andras, utan att nagot gick sonder.
     """
-    fakta = sold.alla([o["slug"] for o in OBJEKT_ALLA])
+    fakta = sold.all_of([o["slug"] for o in OBJEKT_ALLA])
     ut = {}
     for o in OBJEKT_ALLA:
         f = fakta.get(o["slug"]) or {}
         # Samma tolkning som for jamforelseobjekten. Maklarnas fritext ar rorig
         # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") och ska
         # inte tolkas pa ett satt har och ett annat i poolen.
-        van, plan = N.vaning(o.get("floor"))
+        van, plan = N.floor(o.get("floor"))
         if van is None and f.get("vaning") is not None:
             van = f["vaning"]
         if plan is None and f.get("vaningar"):
@@ -333,37 +333,37 @@ def _subjekt():
             slug=o["slug"], name=o["name"], boa=float(o["living_area"]), build_year=byggar,
             rooms=_rum(o["rooms"]), fee=float(o["fee"]),
             floor=van, plan=plan,
-            pool=pools.OBJEKT_POOL[o["slug"]][0],
-            grov=pools.OBJEKT_POOL[o["slug"]][1],
+            pool=pools.OBJECT_POOL[o["slug"]][0],
+            grov=pools.OBJECT_POOL[o["slug"]][1],
             amenities=f.get("amenities") or [],
             sald=f.get("sald", False), slutpris=f.get("slutpris"),
             asking_price=f.get("utgangspris") or o.get("asking_price"))
     return ut
 
 
-OBJ = _subjekt()
+SUBJECTS = _subjekt()
 
 
-def manader(iso):
+def months_since(iso):
     y, m, _ = [int(x) for x in iso.split("-")]
-    return (IDAG.year - y) * 12 + (IDAG.month - m)
+    return (HORIZON.year - y) * 12 + (HORIZON.month - m)
 
 
 def _traffar(rader, o, fonster, band):
     ut = []
     for r in rader:
-        if manader(r["datum"]) > fonster:
+        if months_since(r["datum"]) > fonster:
             continue
         if abs(r["boa"] - o["boa"]) > band * o["boa"]:
             continue
         if r["rum"] is not None and o["rooms"] is not None \
-                and abs(r["rum"] - o["rooms"]) > RUM_SPANN:
+                and abs(r["rum"] - o["rooms"]) > ROOM_SPREAD:
             continue
         ut.append(r)
     return ut
 
 
-def valj(rader, o):
+def select(rader, o):
     """Tva stegar enligt Task.md. Tid vidgas fore storlek.
 
     Returnerar (fonster, band, urval). Racker inget steg till MAL_JMF tas det
@@ -372,15 +372,15 @@ def valj(rader, o):
     """
     minsta_dugliga = None
     for band in BAND_LADDER:
-        for fonster in FONSTER_LADDER:
+        for fonster in WINDOW_LADDER:
             sub = _traffar(rader, o, fonster, band)
-            if len(sub) >= MAL_JMF:
+            if len(sub) >= TARGET_COMPARABLES:
                 return fonster, band, sub
-            if len(sub) >= MIN_JMF and minsta_dugliga is None:
+            if len(sub) >= MIN_COMPARABLES and minsta_dugliga is None:
                 minsta_dugliga = (fonster, band, sub)
     if minsta_dugliga:
         return minsta_dugliga
-    f, b = FONSTER_LADDER[-1], BAND_LADDER[-1]
+    f, b = WINDOW_LADDER[-1], BAND_LADDER[-1]
     return f, b, _traffar(rader, o, f, b)
 
 
@@ -394,9 +394,9 @@ def valj(rader, o):
 # det for skort: den kan lika garna spegla en ovanligt fin bostad eller en
 # ovanligt ivrig kopare, och det gar inte att se vilket. Da redovisas den i
 # stallet vid sidan av J, sa att avvikelsen syns utan att styra siffran.
-SAMMA_HUS_VIKT = 4       # en rad i samma hus vager som fyra i poolen
-SAMMA_HUS_MIN = 2        # minst sa manga innan vikten far anvandas
-SAMMA_HUS_BAND = 0.50    # storre storleksskillnad an sa blir ren extrapolation
+SAME_BUILDING_WEIGHT = 4       # en rad i samma hus vager som fyra i poolen
+SAME_BUILDING_MIN = 2        # minst sa manga innan vikten far anvandas
+SAME_BUILDING_BAND = 0.50    # storre storleksskillnad an sa blir ren extrapolation
 
 _NR = __import__("re").compile(r"^(.+?)\s*(\d+)")
 
@@ -406,89 +406,89 @@ def _adressnyckel(adress):
     return (m.group(1).strip().lower(), m.group(2)) if m else ((adress or "").lower(), "")
 
 
-def samma_hus(o, rader):
+def same_building(o, rader):
     """Salda i samma hus, inom en rimlig storleksskillnad."""
     nyckel = _adressnyckel(o["name"].split(",")[0])
     return [r for r in rader
             if _adressnyckel(r["adress"]) == nyckel
-            and abs(r["boa"] - o["boa"]) <= SAMMA_HUS_BAND * o["boa"]]
+            and abs(r["boa"] - o["boa"]) <= SAME_BUILDING_BAND * o["boa"]]
 
 
-def kapa(urval, o, cap=None):
+def cap_to(urval, o, cap=None):
     """De narmaste jamforelseobjekten, i forsta hand i storlek och sedan i tid."""
     cap = CAP if cap is None else cap
     if not cap or len(urval) <= cap:
         return urval
     return sorted(urval,
-                  key=lambda r: (abs(r["boa"] - o["boa"]), manader(r["datum"])))[:cap]
+                  key=lambda r: (abs(r["boa"] - o["boa"]), months_since(r["datum"])))[:cap]
 
 
-def justera(r, o, k_boa):
+def adjust(r, o, k_boa):
     """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_byggar = 0.0
-    e_o, e_r = epokniva(o.get("build_year")), epokniva(r.get("byggar"))
+    e_o, e_r = era_level(o.get("build_year")), era_level(r.get("byggar"))
     if e_o and e_r:
-        kvot = max(1 - EPOK_CAP, min(1 + EPOK_CAP, e_o / e_r))
+        kvot = max(1 - ERA_CAP, min(1 + ERA_CAP, e_o / e_r))
         d_byggar = r["pris"] * (kvot - 1)
     d_utr = _utrustning(o.get("amenities"), r.get("amenities"))
     bas = r["pris"] + d_boa + d_byggar + d_utr
-    f_tid = (1 + TREND) ** manader(r["datum"])
+    f_tid = (1 + TREND) ** months_since(r["datum"])
 
     f_van = 1.0
-    nv_o, nv_r = vaningsniva(o.get("floor")), vaningsniva(r.get("vaning"))
+    nv_o, nv_r = floor_level(o.get("floor")), floor_level(r.get("vaning"))
     if nv_o is not None and nv_r is not None:
         f_van += nv_o - nv_r
 
     f_avg = 1.0
     if r.get("avgift") and o.get("fee"):
-        d = (r["avgift"] - o["fee"]) * AVGIFT_KAPITAL
-        f_avg += max(-AVGIFT_CAP, min(AVGIFT_CAP, d / bas if bas else 0))
+        d = (r["avgift"] - o["fee"]) * FEE_CAPITALISATION
+        f_avg += max(-FEE_CAP, min(FEE_CAP, d / bas if bas else 0))
 
-    f_obj = 1 + OBJEKTSFAKTOR.get(o["slug"], (0.0, ""))[0]
+    f_obj = 1 + OBJECT_FACTOR.get(o["slug"], (0.0, ""))[0]
     just = bas * f_tid * f_van * f_avg * f_obj
     return dict(r, d_boa=d_boa, d_byggar=d_byggar, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
                 f_avg=f_avg, just=just)
 
 
-def varde(slug, pooldata=None, k_boa=None):
-    o = OBJ[slug]
-    pd = pooldata if pooldata is not None else las_pool()
+def value_of(slug, pooldata=None, k_boa=None):
+    o = SUBJECTS[slug]
+    pd = pooldata if pooldata is not None else read_pools()
     rader = pd[o["pool"]]["rader"]
     if k_boa is None:
-        from pool_regression import k_for
-        k_boa = k_for(o["grov"])
-    fonster, band, urval = valj(rader, o)
-    urval = kapa(urval, o)
-    rows = [justera(r, o, k_boa) for r in urval]
+        from pool_regression import k_for_group
+        k_boa = k_for_group(o["grov"])
+    fonster, band, urval = select(rader, o)
+    urval = cap_to(urval, o)
+    rows = [adjust(r, o, k_boa) for r in urval]
 
     # Salda i samma hus, aven de som faller utanfor storleksbandet.
-    hus = [justera(r, o, k_boa) for r in samma_hus(o, rader)]
+    hus = [adjust(r, o, k_boa) for r in same_building(o, rader)]
     hus_med = percentiles([h["just"] for h in hus])[1] if hus else None
 
     # Vikta bara nar det finns tillrackligt manga - se SAMMA_HUS_MIN.
     just = [r["just"] for r in rows]
-    viktat = len(hus) >= SAMMA_HUS_MIN
+    viktat = len(hus) >= SAME_BUILDING_MIN
     if viktat:
         i_urval = {(h["adress"], h["datum"], h["pris"]) for h in hus}
         just = [r["just"] for r in rows
                 if (r["adress"], r["datum"], r["pris"]) not in i_urval]
-        just += [h["just"] for h in hus] * SAMMA_HUS_VIKT
-    if len(just) >= MIN_JMF:
+        just += [h["just"] for h in hus] * SAME_BUILDING_WEIGHT
+    if len(just) >= MIN_COMPARABLES:
         lo, med, hi = percentiles(just)
         fallback = False
     else:
         med = percentiles(just)[1] if just else 0.0
-        lo, hi = med * (1 - TUNT_SPANN), med * (1 + TUNT_SPANN)
+        lo, hi = med * (1 - THIN_SPREAD), med * (1 + THIN_SPREAD)
         fallback = True
     meta = dict(fonster=fonster, band=band, n=len(rows), fallback=fallback,
                 hus=hus, hus_n=len(hus), hus_med=hus_med, hus_viktat=viktat,
                 kapat=len(_traffar(rader, o, fonster, band)) > len(rows),
                 n_inom=len(_traffar(rader, o, fonster, band)),
-                vidgat_tid=fonster > FONSTER_LADDER[0],
+                vidgat_tid=fonster > WINDOW_LADDER[0],
                 vidgat_band=band > BAND_LADDER[0],
-                tunt=fallback or fonster > FONSTER_LADDER[0]
-                or band > BAND_LADDER[0] or len(rows) < MAL_JMF,
+                tunt=fallback or fonster > WINDOW_LADDER[0]
+                or band > BAND_LADDER[0] or len(rows) < TARGET_COMPARABLES,
                 k_boa=k_boa)
     return rows, lo, med, hi, meta
 
@@ -498,11 +498,11 @@ def sek(x):
 
 
 if __name__ == "__main__":
-    pd = las_pool()
-    valda = sys.argv[1:] or list(OBJ)
+    pd = read_pools()
+    valda = sys.argv[1:] or list(SUBJECTS)
     for slug in valda:
-        rows, lo, med, hi, meta = varde(slug, pd)
-        o = OBJ[slug]
+        rows, lo, med, hi, meta = value_of(slug, pd)
+        o = SUBJECTS[slug]
         flagg = []
         if meta["vidgat_tid"]:
             flagg.append("fönster %d mån" % meta["fonster"])

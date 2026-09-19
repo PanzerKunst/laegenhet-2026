@@ -23,10 +23,10 @@ UT = os.path.join(booli.RAW, "berikning.json")
 
 def urval():
     """Unika annonser bland de jamforelseobjekt modellen faktiskt anvander."""
-    pd = V.las_pool()
+    pd = V.read_pools()
     urls = {}
-    for slug in V.OBJ:
-        rows, _lo, _med, _hi, _meta = V.varde(slug, pd)
+    for slug in V.SUBJECTS:
+        rows, _lo, _med, _hi, _meta = V.value_of(slug, pd)
         for r in rows:
             if r.get("url"):
                 urls.setdefault(r["url"], r["adress"])
@@ -51,12 +51,12 @@ def main():
     kvar = [u for u in urls if u not in klart]
     print("%d jamforelseobjekt, %d redan hamtade, %d kvar (~%d min)"
           % (len(urls), len(urls) - len(kvar), len(kvar),
-             round(len(kvar) * booli.PAUS / 60)))
+             round(len(kvar) * booli.PAUSE / 60)))
     for i, u in enumerate(kvar, 1):
         fil = "jmf/%s.html" % u.strip("/").replace("/", "_")
         try:
-            html = booli.hamta("https://www.booli.se" + u, fil)
-            f = sold.ur_html(html)
+            html = booli.fetch("https://www.booli.se" + u, fil)
+            f = sold.from_html(html)
         except Exception as e:
             print("   MISS %s (%s)" % (u, type(e).__name__))
             continue

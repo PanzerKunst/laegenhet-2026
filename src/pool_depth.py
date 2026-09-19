@@ -33,7 +33,7 @@ def manader(d):
 
 
 def probe(nyckel, namn, aid):
-    html = booli.hamta(pools.url(aid), "slut/%s_p0.html" % nyckel)
+    html = booli.fetch(pools.url(aid), "slut/%s_p0.html" % nyckel)
     rader = booli.props(html)
     datum = sorted([d for d in (dat(r.get("datum") or "") for r in rader) if d])
     if not datum:
@@ -51,7 +51,7 @@ def main():
     res = {}
     if os.path.exists(UT):
         res = json.load(open(UT, encoding="utf-8"))
-    for niva, d in (("grov", pools.GROV), ("fin", pools.FIN)):
+    for niva, d in (("grov", pools.COARSE), ("fin", pools.FINE)):
         for nyckel, (namn, aid) in d.items():
             if nyckel in res:
                 continue
@@ -74,7 +74,7 @@ def main():
                 (r["sidor"] or 1) * 35, r["aldst"]))
     print()
     print("summa sidor att hamta: %d  (~%d min vid %.0f s/sida)"
-          % (tot, round(tot * booli.PAUS / 60.0), booli.PAUS))
+          % (tot, round(tot * booli.PAUSE / 60.0), booli.PAUSE))
 
 
 if __name__ == "__main__":

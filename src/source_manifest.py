@@ -48,7 +48,7 @@ def _handskriven(post):
 
 
 # Meningen bor har och inte i common/: den nar lasaren.
-KROCK = ("samma adress som %s — källan skiljer dem inte åt, välj för hand")
+COLLISION_SENTENCE = ("samma adress som %s — källan skiljer dem inte åt, välj för hand")
 
 
 DOCS = os.path.join(HERE, "docs")
@@ -62,7 +62,7 @@ _TAG = sources.TAG
 
 # Dokumenttyp <-> de ord kallan sjalv anvander i sin lanktext. Nyckeln ar det ord
 # vi sjalva satter i filnamnet, sa samma tabell tolkar bada hallen.
-TYPER = {
+TYPES = {
     "arsredovisning":     ("arsredovisning", "arsredovisningen"),
     "energideklaration":  ("energideklaration", "energi", "energirapport"),
     "stadgar":            ("stadgar", "foreningensstadgar"),
@@ -83,21 +83,21 @@ TYPER = {
 # module, and the question they answer -- what does this label mean -- is still
 # this module's.
 _norm = normalise
-avkoda = decode_html
-kanon = canonical_url
+decode = decode_html
+canonical = canonical_url
 
 
 def _las(p):
-    return avkoda(io.open(p, "rb").read())
+    return decode(io.open(p, "rb").read())
 
 
-def typ_av(text):
+def type_of(text):
     """Which document type a link label or filename names. TYPER is ours."""
-    return document_type(text, TYPER)
+    return document_type(text, TYPES)
 
 
 def _slugar():
-    from facts import ALLA as OBJEKT
+    from facts import ALL as OBJEKT
     return {o["slug"] for o in OBJEKT}
 
 
@@ -115,35 +115,35 @@ def _bas(html, slug):
     urljoin spelar skillnaden sallan roll - bada bar samma varddatornamn - men nar
     de gar isar ar det den handskrivna som ar kontrollerad.
     """
-    from facts import ALLA as OBJEKT
+    from facts import ALL as OBJEKT
     byra = {o["slug"]: o.get("url_agency") for o in OBJEKT}
-    return byra.get(slug) or kanon(html)
+    return byra.get(slug) or canonical(html)
 
 
-def skorda(slugar):
+def harvest(slugar):
     """{(slug, typ): [url, ...]} ur sparade maklarsidor.
 
     Adresserna gors absoluta mot sidans egen - se common/sources.py for varfor
     en relativ adress i manifestet ar samre an ingen alls.
     """
-    return sources.harvest(RAW, slugar, _objekt_av, typ_av, _las, _bas)
+    return sources.harvest(RAW, slugar, _objekt_av, type_of, _las, _bas)
 
 
-def las_manifest():
+def read_manifest():
     return sources.read_manifest(MANIFEST)
 
 
-def bygg():
+def build():
     """Manifestet, med handskrivna adresser bevarade. Returnerar (manifest, luckor)."""
     slugar = _slugar()
-    skord = skorda(slugar)
-    gammalt = las_manifest()
+    skord = harvest(slugar)
+    gammalt = read_manifest()
     ut, luckor = {}, []
     for p in sorted(glob.glob(os.path.join(DOCS, "*.pdf"))):
         fil = os.path.basename(p)
         objekt = _objekt_av(fil, slugar)
         rest = fil.split("_", 1)[1] if "_" in fil else fil
-        typ = typ_av(rest)
+        typ = type_of(rest)
         g = gammalt.get(fil, {})
         # Bara en handskriven adress bars over. Ovriga harleds ur en sparad
         # sida och maste harledas om varje gang, annars star manifestet
@@ -172,31 +172,31 @@ def bygg():
 
     # Att ge tva olika dokument samma adress vore att pasta att de ar samma
     # dokument, vilket vi inte vet - se common/sources.py.
-    sources.resolve_collisions(ut, _handskriven, KROCK)
+    sources.resolve_collisions(ut, _handskriven, COLLISION_SENTENCE)
 
     luckor = [f for f in sorted(ut) if not ut[f]["url"]]
     return ut, luckor
 
 
-def skriv(m):
+def write(m):
     sources.write_manifest(MANIFEST, m)
 
 
-def satt(fil, url):
+def set_by_hand(fil, url):
     """Skriver in en adress for hand. Returnerar False om filen inte finns."""
-    return sources.set_by_hand(DOCS, MANIFEST, fil, url, lambda: bygg()[0])
+    return sources.set_by_hand(DOCS, MANIFEST, fil, url, lambda: build()[0])
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) > 3 and sys.argv[1] == "--satt":
-        if satt(sys.argv[2], sys.argv[3]):
+        if set_by_hand(sys.argv[2], sys.argv[3]):
             print("Skrev adress för %s" % sys.argv[2])
         else:
             print("Finns ingen sådan fil i docs/: %s" % sys.argv[2])
         sys.exit(0)
-    m, luckor = bygg()
-    skriv(m)
+    m, luckor = build()
+    write(m)
     if "--luckor" in sys.argv:
         print("%d av %d dokument saknar nedtecknad adress:\n" % (len(luckor), len(m)))
         for f in luckor:

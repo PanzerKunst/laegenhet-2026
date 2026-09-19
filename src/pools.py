@@ -17,7 +17,7 @@ jamforbart men lamnar urvalet till modellen, som filtrerar per objekt.
 """
 
 # omrade -> (namn, booli-id)
-GROV = {
+COARSE = {
  "sodermalm":   ("Södermalm", 115341),
  "vasastan":    ("Vasastan", 115349),
  "norrmalm":    ("Norrmalm", 115350),
@@ -32,7 +32,7 @@ GROV = {
  "hagersten_liljeholmen": ("Hägersten-Liljeholmen", 115357),
 }
 
-FIN = {
+FINE = {
  "katarina_sofia":   ("Katarina/Sofia", 115358),
  "tullgarden":       ("Tullgården", 874680),
  "mariatorget":      ("Mariatorget", 874678),
@@ -95,7 +95,7 @@ FIN = {
 # underlag (Task.md), och da maste den fortfarande kunna slas upp har - den
 # ingar i backtestet och i kallforteckningen aven nar den inte langre ingar i
 # rangordningen.
-OBJEKT_POOL = {
+OBJECT_POOL = {
  # -- aktiva, ur den sparade listan pa Booli
  "nybodaringen89":         ("arstaberg", "hagersten_liljeholmen"),
  "kungsgatan86":           ("ostra_kungsholmen", "kungsholmen"),
@@ -148,7 +148,7 @@ OBJEKT_POOL = {
 # med marginal sa att samma hamtning duger at alla objekt i poolen.
 SOK = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
 
-ALLA = dict(GROV, **FIN)
+ALLA = dict(COARSE, **FINE)
 
 
 def url(omrade_id, sida=1):

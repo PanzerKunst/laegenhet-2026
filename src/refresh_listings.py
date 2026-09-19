@@ -32,7 +32,7 @@ sys.path.insert(0, HERE)
 
 import booli, sold
 from common.fetching import get
-from facts import ALLA as OBJEKT
+from facts import ALL as OBJEKT
 
 MINSTA = 15000          # kortare svar an sa ar ett felmeddelande, inte en annons
 
@@ -104,15 +104,15 @@ def uppdatera(slugar, torrkor=False):
             print("  %-24s %s" % (s, url))
             continue
         if i:
-            time.sleep(booli.PAUS)
-        fore = sold.fakta(s)
+            time.sleep(booli.PAUSE)
+        fore = sold.facts_of(s)
         rb = _hamta(url)
         if rb is None:
             print("  %-24s FEL - snapshotet i raw/obj/ lamnas orort" % s)
             continue
         html = rb.decode("utf-8", "replace")
         try:
-            efter = sold.ur_html(html, s)
+            efter = sold.from_html(html, s)
         except Exception as e:
             efter = None
             print("  %-24s gick inte att tolka (%s)" % (s, type(e).__name__))
@@ -146,7 +146,7 @@ if __name__ == "__main__":
     if "--osalda" in sys.argv:
         kvar = []
         for s in slugar:
-            f = sold.fakta(s)
+            f = sold.facts_of(s)
             if f and f.get("sald"):
                 print("  %-24s redan såld - hoppas över" % s)
             else:

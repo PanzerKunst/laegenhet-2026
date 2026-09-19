@@ -60,14 +60,14 @@ from refresh_listings import _hamta
 from common import pdf as pdf_tools
 
 # Meningarna bor har och inte i common/: de las av den som kor hamtningen.
-PDF_MEDDELANDEN = {
+PDF_MESSAGES = {
     "not_a_pdf":     "       svaret ar inte en PDF (%s) - hoppas over",
     "no_text_layer": "       PDF:en ar inskannad utan textlager - inget utdrag skrivet",
     "unreadable":    "       kunde inte lasa ut text (%s)",
     "no_pdftotext":  "       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner",
 }
 
-from facts import ALLA, OBJEKT
+from facts import ALL, ACTIVE
 
 RAW = os.path.join(HERE, "raw")
 DOCS = os.path.join(HERE, "docs")
@@ -75,17 +75,17 @@ TEXT = os.path.join(HERE, "text")
 
 # Maklarsidor varierar fran nagra tiotal kB till nara en megabyte. Tio kB ar under
 # alla sidor vi sett och over varje felsvar - se uppdatera._hamta:s minsta.
-MINSTA = 10000
+MIN_BYTES = 10000
 
 # Sidor i raw/ som inte ar maklarsidor. Booli-snapshotarna av objekten ligger i
 # raw/obj/ och kommer darfor inte med i en flat glob, men ett par tidiga
 # hamtningar ligger kvar i raw/ som <slug>_booli.html.
-INTE_MAKLARSIDA = ("_booli.html",)
+NOT_A_BROKER_PAGE = ("_booli.html",)
 
 # kanon() bor i kallor.py: skorda() dar behover den for att gora sidornas egna
 # relativa dokumentlankar absoluta, och tva kopior av samma utlasning hade kunnat
 # ge tva olika svar om var en sida hor hemma.
-kanon = source_manifest.kanon
+kanon = source_manifest.canonical
 
 
 def _jamforbar(url):
@@ -98,7 +98,7 @@ def _jamforbar(url):
     return (url or "").rstrip("/").lower()
 
 
-def sidor(slugar=None):
+def pages(slugar=None):
     """{slug: [{"fil", "url", "kalla"}, ...]} ur de sparade maklarsidorna.
 
     kalla ar "url_byra" nar adressen ar handskriven i faktabasen och "kanon" nar
@@ -106,11 +106,11 @@ def sidor(slugar=None):
     andrade filen vinner - medan tva olika annonser for samma bostad behalls bada.
     """
     kanda = source_manifest._slugar()
-    byra = {o["slug"]: o.get("url_agency") for o in ALLA}
+    byra = {o["slug"]: o.get("url_agency") for o in ALL}
     ut = {}
     for p in sorted(glob.glob(os.path.join(RAW, "*.html")), key=os.path.getmtime):
         fil = os.path.basename(p)
-        if fil.endswith(INTE_MAKLARSIDA):
+        if fil.endswith(NOT_A_BROKER_PAGE):
             continue
         s = source_manifest._objekt_av(fil, kanda)
         if not s or (slugar is not None and s not in slugar):
@@ -133,7 +133,7 @@ def sidor(slugar=None):
     return ut
 
 
-def lankar(html, bas=None):
+def links(html, bas=None):
     """{dokumenttyp: adress} ur en maklarsidas egna dokumentlankar.
 
     Forsta adressen per typ vinner. En sida som listar bade "Arsredovisning 2025"
@@ -148,7 +148,7 @@ def lankar(html, bas=None):
     """
     ut = {}
     for href, txt in source_manifest._A.findall(html):
-        t = source_manifest.typ_av(" ".join(source_manifest._TAG.sub(" ", txt).split()))
+        t = source_manifest.type_of(" ".join(source_manifest._TAG.sub(" ", txt).split()))
         if t:
             ut.setdefault(t, urljoin(bas, href) if bas else href)
     return ut
@@ -171,22 +171,22 @@ def _ar_av(url, typ):
 def _txt(pdf):
     """Skriver utdraget i text/. Returnerar True om det gick."""
     ut = os.path.join(TEXT, os.path.basename(pdf)[:-4] + ".txt")
-    return pdf_tools.extract_text(pdf, ut, PDF_MEDDELANDEN)
+    return pdf_tools.extract_text(pdf, ut, PDF_MESSAGES)
 
 
 def _spara(url, mal, ref):
     """Laddar ned en handling. Returnerar True om filen kom pa plats."""
-    return pdf_tools.save(_hamta, url, mal, ref, PDF_MEDDELANDEN)
+    return pdf_tools.save(_hamta, url, mal, ref, PDF_MESSAGES)
 
 
-def genomgang(slugar, torrkor=False, bara_lista=False):
+def sweep(slugar, torrkor=False, bara_lista=False):
     """Hamtar om maklarsidorna och laddar ned det som saknas.
 
     Returnerar (nedladdade, okontrollerbara, misslyckade):
     {slug: [typ, ...]}, [(slug, url), ...], [(slug, skal), ...].
     """
-    kanda = sidor(slugar)
-    har = document_set.per_objekt(list(slugar))
+    kanda = pages(slugar)
+    har = document_set.present(list(slugar))
     nedladdat, okontrollerbara, fel = {}, [], []
     forst = True
 
@@ -201,14 +201,14 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
                 print("  %-26s %s  (%s, %s)" % (s, rad["url"], rad["fil"], rad["kalla"]))
                 continue
             if not forst:
-                time.sleep(booli.PAUS)
+                time.sleep(booli.PAUSE)
             forst = False
-            rb = _hamta(rad["url"], minsta=MINSTA)
+            rb = _hamta(rad["url"], minsta=MIN_BYTES)
             if rb is None:
                 fel.append((s, "sidan gick inte att hämta (%s)" % rad["url"]))
                 print("  %-26s FEL — sidan i raw/ lämnas orörd" % s)
                 continue
-            html = source_manifest.avkoda(rb)
+            html = source_manifest.decode(rb)
             u = kanon(html)
             if u and _jamforbar(u) != _jamforbar(rad["url"]):
                 # Annonsen har flyttat, tagits bort eller ersatts av en mellansida.
@@ -221,7 +221,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
             with open(os.path.join(RAW, rad["fil"]), "wb") as f:
                 f.write(rb)
 
-            funna = lankar(html, rad["url"])
+            funna = links(html, rad["url"])
             if not funna:
                 okontrollerbara.append((s, rad["url"]))
                 print("  %-26s inga dokumentlänkar i HTML — okontrollerbar utan webbläsare" % s)
@@ -231,7 +231,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
                 print("  %-26s %d handlingar, inga nya" % (s, len(funna)))
                 continue
             if bara_lista:
-                print("  %-26s NYTT: %s" % (s, document_set.lista(saknade)))
+                print("  %-26s NYTT: %s" % (s, document_set.describe(saknade)))
                 for t in saknade:
                     print("       %-20s %s" % (t, funna[t]))
                 nedladdat.setdefault(s, []).extend(saknade)
@@ -247,7 +247,7 @@ def genomgang(slugar, torrkor=False, bara_lista=False):
                     print("       %s finns redan som %s — hoppas över"
                           % (t, os.path.basename(mal)))
                     continue
-                time.sleep(booli.PAUS)
+                time.sleep(booli.PAUSE)
                 if _spara(funna[t], mal, rad["url"]):
                     _txt(mal)
                     klara.append(t)
@@ -266,24 +266,24 @@ if __name__ == "__main__":
     # Bara aktiva objekt som forval. Ett objekt som fallit ur listan behaller sitt
     # underlag, men dess annons ar oftast borta och dokumentvalvet stangt nar
     # affaren ar klar - att hamta dem varje gang ar ett dussin sakra felsvar.
-    alla = [o["slug"] for o in OBJEKT]
+    alla = [o["slug"] for o in ACTIVE]
     slugar = arg or alla
     for s in slugar:
-        if s not in {o["slug"] for o in ALLA}:
+        if s not in {o["slug"] for o in ALL}:
             print("Okänt objekt: %s" % s)
-    slugar = [s for s in slugar if s in {o["slug"] for o in ALLA}]
+    slugar = [s for s in slugar if s in {o["slug"] for o in ALL}]
     print("%s %d objekt (%s)\n"
           % ("Torrkör" if torrkor else "Hämtar om", len(slugar),
              datetime.date.today().isoformat()))
-    _sidor = sidor(slugar)
-    nytt, okontrollerbara, fel = genomgang(slugar, torrkor, bara_lista)
+    _sidor = pages(slugar)
+    nytt, okontrollerbara, fel = sweep(slugar, torrkor, bara_lista)
     if torrkor:
         sys.exit(0)
     print()
     if nytt:
         print("%d objekt har fått nya handlingar:" % len(nytt))
         for s in sorted(nytt):
-            print("  %-26s %s" % (s, document_set.lista(nytt[s])))
+            print("  %-26s %s" % (s, document_set.describe(nytt[s])))
         print("\nLäs dem och för in slutsatserna i data_objekt.py — risker, föreningsprosa")
         print("och DOKUMENTLAGE. build_report.py vägrar bygga tills avskriften hunnit ikapp.")
     else:

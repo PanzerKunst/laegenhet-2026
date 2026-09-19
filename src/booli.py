@@ -19,14 +19,14 @@ from common.fetching import get
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 
-PAUS = 9.0            # sekunder mellan hamtningar
+PAUSE = 9.0            # sekunder mellan hamtningar
 BACKOFF = (20, 45, 90)  # vantetid efter 403/fel, i tur och ordning
 
 _NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 _sist = [0.0]
 
 
-def hamta(url, cachefil, minsta=15000):
+def fetch(url, cachefil, minsta=15000):
     """Hamtar url till RAW/cachefil om den inte redan finns. Returnerar texten."""
     p = os.path.join(RAW, cachefil)
     if os.path.exists(p) and os.path.getsize(p) >= minsta:
@@ -35,7 +35,7 @@ def hamta(url, cachefil, minsta=15000):
     for forsok, vanta in enumerate((0,) + BACKOFF):
         if vanta:
             time.sleep(vanta)
-        dt = PAUS - (time.time() - _sist[0])
+        dt = PAUSE - (time.time() - _sist[0])
         if dt > 0:
             time.sleep(dt)
         try:

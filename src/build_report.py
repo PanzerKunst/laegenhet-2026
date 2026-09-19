@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 from common.fingerprint import sha
 from common.text import normalise
 
-from facts import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
+from facts import ACTIVE, DEPARTED, DOCUMENT_COVERAGE  # noqa: E402
 
 # Vad rapporten trycker. Den sparade listan svarar pa om bostaden gar att kopa;
 # det ar en annan fraga an om den hor hemma i rapporten, och de tva var forut
@@ -28,7 +28,7 @@ from facts import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
 #
 # OBJEKT star kvar som "de aktiva" overallt dar fragan galler listan. TRYCKTA ar
 # de som far en rad och ett avsnitt.
-PRINTED = OBJEKT + UTGANGNA
+PRINTED = ACTIVE + DEPARTED
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -173,17 +173,17 @@ import valuation as VL  # noqa: E402
 import sold  # noqa: E402
 import prebuild_check  # noqa: E402
 import booli_list  # noqa: E402
-from facts import ALLA as ALLA_OBJ  # noqa: E402
+from facts import ALL as ALLA_OBJ  # noqa: E402
 import fingerprints  # noqa: E402
 from common import incremental  # noqa: E402
 import document_set  # noqa: E402
 
-_POOL = VL.las_pool()
+_POOL = VL.read_pools()
 # Annonssidornas egna uppgifter. Behovs redan i berika() for dagar pa marknaden.
 # Over TRYCKTA och inte bara de aktiva: berika() behover annonssidans egna falt
 # aven for de utgangna - publiceringsdag, slutpris, skede - och det ar just de
 # falten som svarar pa vad som hande med bostaden efter att den lamnade listan.
-_BOOLI = sold.alla([o["slug"] for o in PRINTED])
+_BOOLI = sold.all_of([o["slug"] for o in PRINTED])
 
 
 def model(o):
@@ -204,12 +204,12 @@ def model(o):
     pool = _POOL
     f = _BOOLI.get(o["slug"]) or {}
     if f.get("sald") and f.get("slutpris"):
-        pool = VL.utan_egen(o["slug"], f["slutpris"], _POOL)
-    rows, lo, median, hi, meta = VL.varde(o["slug"], pool)
-    pct, reason = VL.preferenspaslag(VL.OBJ[o["slug"]])
+        pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
+    rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
+    pct, reason = VL.preference_premium(VL.SUBJECTS[o["slug"]])
     return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi,
                 pris_tak=hi * (1 + pct), pref=pct, pref_motiv=reason,
-                meta=meta, lage=VL.lage(VL.OBJ[o["slug"]]))
+                meta=meta, lage=VL.location(VL.SUBJECTS[o["slug"]]))
 
 
 # ---------------------------------------------------------------- härledda tal
@@ -290,7 +290,7 @@ OBJECTS_OWNED_LAND = [o for o in OBJECTS if o["owns_land"]]
 # langre saga olika saker pa tva.
 import method_figures as M  # noqa: E402
 
-_U = M.underlag()
+_U = M.evidence()
 # Annonssidornas hamtdatum, last ur filerna sjalva. Slutpriserna och annonserna
 # hamtas vid olika tillfallen, och omslaget ska inte pasta att de ar samma sak.
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
@@ -304,15 +304,15 @@ _OBJ_DIR = os.path.join(HERE, "raw", "obj")
 # kvar i raw/obj/ - och det gor de, deras underlag ska behallas - skulle en gammal
 # sida bland dem satta datumet for hela underlaget, och vakten stoppa ett bygge
 # vars egna annonser ar farska.
-_LISTING_FILES = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in OBJEKT
+_LISTING_FILES = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in ACTIVE
                 if os.path.exists(os.path.join(_OBJ_DIR, "%s.html" % o["slug"]))]
 _LISTING_DATE = min(
     (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _LISTING_FILES),
     default=_U["horisont"]).isoformat()
-_R = M.regr()
-_E = M.epok()
-_V = M.vaning()
-_T = M.utrustning()
+_R = M.regression()
+_E = M.eras()
+_V = M.floors()
+_T = M.fittings()
 _B = M.backtest()
 
 _NUMBER_WORDS = ("noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta",
@@ -420,7 +420,7 @@ WIDENED_SENTENCE = _widened_sentence()
 # Underlagets alder. Under en manad gar den inte att skilja fran bruset; over den
 # ska den sta i rapporten, for da ar en vaxande del av varje J ren extrapolation
 # over manader ingen observerat.
-DATA_IS_FRESH = _U["alder_man"] < VL.DATA_ALDER_FLAGG
+DATA_IS_FRESH = _U["alder_man"] < VL.DATA_AGE_FLAG
 DATE_LINE = "underlag per %s" % _U["nyast"]
 COVER_DATE_TEXT = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %s, "
                 "rapporten byggd %s. Därtill årsredovisningar, energideklarationer "
@@ -530,7 +530,7 @@ def identity(o, f):
     return "%s pekar på %s" % (name, f.get("adress") or "okänd adress")
 
 
-CACHE = fingerprints.las()
+CACHE = fingerprints.read()
 FIRST_RUN = not os.path.exists(OUT)
 # Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
 # fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
@@ -548,14 +548,14 @@ _TODAY_ISO = datetime.date.today().isoformat()
 # tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
 # inget spar i var avskrift forran nagon last den, och Booli redovisar inte
 # maklarens dokumentvalv. Se dokument.py.
-_DOCUMENTS = document_set.per_objekt([o["slug"] for o in OBJECTS])
+_DOCUMENTS = document_set.present([o["slug"] for o in OBJECTS])
 # Vilka objekt vakten faktiskt stallar krav pa. De utgangna star med i OBJ, men
 # deras underlag ar fruset med avsikt: annonssidan HAR rort sig - den bytte typ
 # fran Listing till SoldProperty nar affaren avslutades - och att flagga det varje
 # korning vore att be nagon lasa om en sida for att fora in en forandring som
 # redan ar inford. Deras cachepost skrivs anda, sa att en bostad som kommer
 # tillbaka in i listan inte raknas som ny.
-_ACTIVE = {o["slug"] for o in OBJEKT}
+_ACTIVE = {o["slug"] for o in ACTIVE}
 
 _SLUGS = [o["slug"] for o in OBJECTS]
 _FU = {o["slug"]: transcript_fingerprint(o) for o in OBJECTS}
@@ -563,8 +563,8 @@ _FK = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
 
 _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
     _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _ACTIVE, _TODAY_ISO,
-    document_set.tillkomna)
-STATUS = {s_: fingerprints.STATUSTEXT[v] for s_, v in _ST.items()}
+    document_set.newly_added)
+STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 
 # Identiteten kontrolleras aven pa de utgangna - en fingerprint eller ett
 # slutpris fran fel sida ar samre an inget alls - men de tva redovisas var for
@@ -585,7 +585,7 @@ for o in OBJECTS:
 # Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
 # dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
 # glida isar, och det enda som gar at ett hall dar rapporten blir tyst falsk.
-DOCUMENT_CONTRADICTIONS = document_set.motsagelser(_DOCUMENTS, DOKUMENTLAGE,
+DOCUMENT_CONTRADICTIONS = document_set.contradictions(_DOCUMENTS, DOCUMENT_COVERAGE,
                                 {o["slug"]: o["name"].split(",")[0] for o in OBJECTS})
 
 # Underlagskontroll fore bygget - se vakt.py. BY_SLUG byggs forst langre ned, och
@@ -597,12 +597,12 @@ _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 # utan att en enda fil har andrats - se lista.py. Avskriften lases har uppe darfor
 # att bade vakten och LISTDATUM behover den, och ALLA och inte OBJEKT skickas in:
 # en bostad som kommit tillbaka in i listan ar nagot annat an en vi aldrig sett.
-SAVED_LIST = booli_list.las()
-LIST_STOPS, LIST_WARNINGS = booli_list.avvikelser(
+SAVED_LIST = booli_list.read()
+LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
     SAVED_LIST, ALLA_OBJ, datetime.date.today())
 
 OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
-GUARD_STOPS, GUARD_WARNINGS = prebuild_check.kontrollera(
+GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
     # Bara de aktiva. Att en utgangen bostad ar sald ar inte en invandning mot
     # bygget utan hela skalet till att den star kvar i rapporten; varningen galler
@@ -613,7 +613,7 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.kontrollera(
     # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
     # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
     # inte en sparr utan ett falsklarm.
-    nydok={_NAME_OF[s_]: document_set.lista(NEW_DOCUMENTS[s_])
+    nydok={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
     dokavvik=DOCUMENT_CONTRADICTIONS, listavvik=LIST_STOPS, listvarning=LIST_WARNINGS,
     utfall_okant=UNKNOWN_OUTCOME)
@@ -1017,9 +1017,9 @@ if _UNKNOWN:
 #              vad ni ska GORA - jamforelser, ekonomi, budstrategi, rekommendation -
 #              raknas over den har mangden och aldrig over RANG_ALLA. Ett rad om en
 #              bostad som redan gatt till nagon annan ar inte forsiktig, den ar falsk.
-SOLD = [s_ for s_ in RANK_ALL if VL.OBJ[s_]["sald"]]
+SOLD = [s_ for s_ in RANK_ALL if VL.SUBJECTS[s_]["sald"]]
 OUT_OF_PLAY = [s_ for s_ in RANK_ALL
-           if VL.OBJ[s_]["sald"] or s_ not in _ACTIVE]
+           if VL.SUBJECTS[s_]["sald"] or s_ not in _ACTIVE]
 RANK = [s_ for s_ in RANK_ALL if s_ not in OUT_OF_PLAY]
 
 
@@ -1042,7 +1042,7 @@ def _date_text(iso):
 
 def _sold_period():
     """Nar de salda gick ur marknaden. En dag, ett spann eller ingenting alls."""
-    date_of = sorted(f["borttagen"] for f in (sold.fakta(s_) for s_ in _B["per"])
+    date_of = sorted(f["borttagen"] for f in (sold.facts_of(s_) for s_ in _B["per"])
                    if f and f["borttagen"])
     if not date_of:
         return "sedan underlaget till den förra versionen samlades in"
@@ -1070,10 +1070,10 @@ def _over_asking():
     """
     ut = []
     for s_ in _B["per"]:
-        f = VL.OBJ[s_]
+        f = VL.SUBJECTS[s_]
         up, sp = f.get("asking_price"), f.get("slutpris")
         if up and sp and sp > up:
-            ut.append((VL.OBJ[s_]["name"], (sp - up) / up * 100))
+            ut.append((VL.SUBJECTS[s_]["name"], (sp - up) / up * 100))
     return sorted(ut, key=lambda r: r[1])
 
 
@@ -1098,7 +1098,7 @@ def _outlier_sentence():
     if not ut:
         return "ingen av affärerna avvek påtagligt från utgångspriset"
     name, pct = ut[-1]
-    slug = next(s_ for s_ in _B["per"] if VL.OBJ[s_]["name"] == name)
+    slug = next(s_ for s_ in _B["per"] if VL.SUBJECTS[s_]["name"] == name)
     b = _B["per"][slug]
     vs_model = (b["slutpris"] - b["median"]) / b["median"] * 100
     return ("<b>%s</b> gick %s %% över utgångspriset och %s %% %s vad modellen trodde"
@@ -1606,7 +1606,7 @@ def outcome_short(s_):
 #
 # UTGANGNA_OBJ ar de som fallit ur annonslistan och bar sitt underlag vidare utan
 # att inga i rapporten.
-from facts import UTGANGNA as UTGANGNA_OBJ  # noqa: E402
+from facts import DEPARTED as UTGANGNA_OBJ  # noqa: E402
 
 # Datumet da den sparade listan pa Booli lastes senast. Det stod forut skrivet for
 # hand har, med motiveringen att koden kunde se att ett objekt bar tillkom=<datum>
@@ -1659,18 +1659,18 @@ def _sold_in_list_sentence():
     genomgaende, och det ar just det den har meningen inte handlar om. Fragan ar om
     nagon bostad ni tror gar att kopa redan ar borta.
     """
-    n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.OBJ[s_]["sald"]])
+    n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.SUBJECTS[s_]["sald"]])
     if not n:
         return ("Samtliga bostäder som står kvar i listan går fortfarande att köpa; de sålda "
                 "prövas mot modellen i avsnitt %d. " % NR_SOLD)
     return ("%s av de %s som står kvar i listan har redan gått ur marknaden och redovisas i "
-            "avsnitt %d; " % (spell(n).capitalize(), spell(len(OBJEKT)), NR_SOLD))
+            "avsnitt %d; " % (spell(n).capitalize(), spell(len(ACTIVE)), NR_SOLD))
 # De utgangna far sitt skal med sig. En bostad faller ur listan antingen for att
 # affaren ar avslutad eller for att ni tagit bort den, och det ar tva olika
 # upplysningar - den forsta ar marknadsdata, den andra ett beslut.
 DEPARTED_NOW_SENTENCE = ", ".join(
     "%s, som %s" % (o["name"],
-                    "såldes och avpublicerades" if (sold.fakta(o["slug"]) or {}).get("sald")
+                    "såldes och avpublicerades" if (sold.facts_of(o["slug"]) or {}).get("sald")
                     else "togs bort ur listan")
     for o in DEPARTED_NOW) or "inget objekt"
 LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
@@ -1834,7 +1834,7 @@ def cover(A):
     A(Spacer(1, 7 * mm))
     A(Paragraph("%s bostadsrätter granskade, varav %s kvar i den sparade listan: risker, "
                 "föreningsekonomi och rimligt pris"
-                % (spell(len(OBJECTS)).capitalize(), spell(len(OBJEKT))),
+                % (spell(len(OBJECTS)).capitalize(), spell(len(ACTIVE))),
                 ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
     A(Spacer(1, 4 * mm))
     _GUARD_COVER_TEXT = ""
@@ -1894,7 +1894,7 @@ def summary_and_ranking(A):
         "mot — de är numera slutpriser i precis de kvarter vi jämför mot, och de sålda bland dem är "
         "det facit modellen prövas emot. "
         "%s <b>%s av de %s återstår att ta ställning till</b>."
-        % (spell(len(OBJEKT)).capitalize(), LIST_DATE_TEXT,
+        % (spell(len(ACTIVE)).capitalize(), LIST_DATE_TEXT,
            spell(COUNT_NEW), NEW_SENTENCE, spell(len(DEPARTED_NOW)), DEPARTED_NOW_SENTENCE,
            spell(len(UTGANGNA_OBJ)), SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
            spell(len(RANK_ALL))), "lead"))
@@ -1991,7 +1991,7 @@ def method_and_sources(A):
     _k = [["Objekt", "Årsredovisning", "Energideklaration", "Föreningsuppgifter", "Anmärkning"]]
     # Tackningstabellen bor i data_objekt.py: den ar handskriven faktabas, och
     # dokument.py kontrollerar den mot docs/ utan att bygga rapporten.
-    _sources = DOKUMENTLAGE
+    _sources = DOCUMENT_COVERAGE
     # Tabellen och summorna galler de bostader som fortfarande gar att kopa, alltsa
     # RANK och inte hela rangordningen.
     #
@@ -2025,7 +2025,7 @@ def method_and_sources(A):
         "ska läsas med den skillnaden i minnet. "
         "Lindvallsgatan 2 har en årsredovisning, men den avser 2024 — ett år äldre än för alla "
         "andra objekt, och det är utskrivet där det har betydelse."
-        % (LIST_DATE_TEXT, spell(len(OBJEKT)), spell(COUNT_NEW), PREVIOUS_LIST_DATE_TEXT,
+        % (LIST_DATE_TEXT, spell(len(ACTIVE)), spell(COUNT_NEW), PREVIOUS_LIST_DATE_TEXT,
            num(COUNT_ACCOUNTS), num(COUNT_CERTIFICATES)), "p"))
 
     for s_ in _COVERAGE:
@@ -2052,16 +2052,16 @@ def method_and_sources(A):
     def _median_sqm(nyckel):
         """Medianpris per kvm i en fin pool - materialets eget svar pa 'vad betalar kvarteret?'."""
         import statistics
-        rows = VL.las_pool()[nyckel]["rader"]
+        rows = VL.read_pools()[nyckel]["rader"]
         return statistics.median(r["pris"] / r["boa"] for r in rows if r.get("boa"))
 
 
-    _POOL_MEDIAN = {k: _median_sqm(k) for k in VL.las_pool()}
+    _POOL_MEDIAN = {k: _median_sqm(k) for k in VL.read_pools()}
     _POOL_MAX = max(_POOL_MEDIAN, key=lambda k: _POOL_MEDIAN[k])
     _POOL_MIN = min(_POOL_MEDIAN, key=lambda k: _POOL_MEDIAN[k])
     _POOL_SPREAD = 100 * (_POOL_MEDIAN[_POOL_MAX] / _POOL_MEDIAN[_POOL_MIN] - 1)
-    _POOL_MAX = VL.las_pool()[_POOL_MAX]["namn"]
-    _POOL_MIN = VL.las_pool()[_POOL_MIN]["namn"]
+    _POOL_MAX = VL.read_pools()[_POOL_MAX]["namn"]
+    _POOL_MIN = VL.read_pools()[_POOL_MIN]["namn"]
 
     _m = [["Område", "kr/kvm, 3 mån", "Snittpris, 3 mån", "Antal, 3 mån", "Förändring 3 mån",
            "kr/kvm, 12 mån", "Förändring 12 mån"]]
@@ -2076,7 +2076,7 @@ def method_and_sources(A):
     ]
     _m += [["%s†" % v["namn"], num(round(_median_sqm(k), -2)) + " kr", "–", num(len(v["rader"])),
             "–", "–", "–"]
-           for k, v in sorted(VL.las_pool().items(), key=lambda t: -_median_sqm(t[0]))]
+           for k, v in sorted(VL.read_pools().items(), key=lambda t: -_median_sqm(t[0]))]
     A(table(_m, [W * 0.19, W * 0.14, W * 0.16, W * 0.10, W * 0.14, W * 0.13, W * 0.14],
              align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT"}))
     A(Paragraph("De sju översta raderna är Svensk Mäklarstatistik, avläst 2026-09-01 respektive "
@@ -2158,7 +2158,7 @@ def method_and_sources(A):
         "objekten och bär namngivna, bestående "
         "egenskaper som modellen inte kan se; var och en är motiverad i klartext i objektets "
         "avsnitt."
-        % (num(100 * VL.TREND, 1), num(VL.AVGIFT_KAPITAL), spell(len(VL.OBJEKTSFAKTOR))), "pS"))
+        % (num(100 * VL.TREND, 1), num(VL.FEE_CAPITALISATION), spell(len(VL.OBJECT_FACTOR))), "pS"))
     A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, och medianen "
         "redovisas som förväntat slutpris. <b>Budtaket</b> är den övre gränsen plus "
         "preferenspåslaget för högt läge, och är en utsaga om vad ni är beredda att bjuda — inte "
@@ -2593,10 +2593,10 @@ def compare_properties(A):
 
 
 
-    _TOP_TIER = [o for o in RANK_OBJECTS if VL.lage(VL.OBJ[o["slug"]]) == "overst"]
-    _SECOND_TIER = [o for o in RANK_OBJECTS if VL.lage(VL.OBJ[o["slug"]]) == "nast"]
-    _BOTTOM_TIER = sorted((o for o in RANK_OBJECTS if (VL.OBJ[o["slug"]].get("floor") or 9) <= 1),
-                    key=lambda o: VL.OBJ[o["slug"]].get("floor") or 9)
+    _TOP_TIER = [o for o in RANK_OBJECTS if VL.location(VL.SUBJECTS[o["slug"]]) == "overst"]
+    _SECOND_TIER = [o for o in RANK_OBJECTS if VL.location(VL.SUBJECTS[o["slug"]]) == "nast"]
+    _BOTTOM_TIER = sorted((o for o in RANK_OBJECTS if (VL.SUBJECTS[o["slug"]].get("floor") or 9) <= 1),
+                    key=lambda o: VL.SUBJECTS[o["slug"]].get("floor") or 9)
     _NO_LIFT = [o for o in RANK_OBJECTS if o["lift"].lower().startswith("nej")]
 
 
@@ -3011,7 +3011,7 @@ def property_sections(A):
                      "till den här bostadens egenskaper: boarea, byggnadsepok, hiss, balkong, "
                      "öppen spis, våningsplan och tid. Tabellen visar de tio närmaste; "
                      "percentilerna nedan räknas på alla %d."
-                     % (VL.las_pool()[VL.OBJ[o["slug"]]["pool"]]["namn"],
+                     % (VL.read_pools()[VL.SUBJECTS[o["slug"]]["pool"]]["namn"],
                         ("de senaste %d månaderna" % m["fonster"]),
                         round(m["band"] * 100),
                         ("Fönstret är vidgat från sex månader eftersom underlaget annars "
@@ -3214,7 +3214,7 @@ def sold_properties(A):
     # lasaren hade ingen chans att se att det var tva olika mangder.
     A(band_heading("Sålda objekt – rapportens eget prov", str(NR_SOLD)))
     A(Spacer(1, 5 * mm))
-    _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.fakta(k)["borttagen"] or "")
+    _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.facts_of(k)["borttagen"] or "")
     _SOLD_OUT = [k for k in _SOLD_ALL if k not in _ACTIVE]
     A(P("%s bostäder i underlaget har sålts under arbetets gång, och %s. Ingen av dem går längre "
         "att köpa, men <b>de behåller sin plats i rangordningen</b> och sitt underlag, och det av "
@@ -3229,9 +3229,9 @@ def sold_properties(A):
     _sa = [["Objekt", "Rang", "I listan", "Utgångspris", "Slutpris", "Mot utgång",
             "Modellens median", "Modellfel", "Såld"]]
     for s_ in _SOLD_ALL:
-        f = VL.OBJ[s_]
+        f = VL.SUBJECTS[s_]
         b = _B["per"][s_]
-        _facts = sold.fakta(s_)
+        _facts = sold.facts_of(s_)
         _sa.append([f["name"],
                     # Rangen star med sedan de salda behoell sin plats i ordningen: det
                     # ar den siffran lasaren jamfor med, och utan den blir tabellen en
@@ -4066,7 +4066,7 @@ def sources_section(A):
                "stadgar": "Stadgar", "matbevis": "Mätbevis", "underhallsplan": "Underhållsplan",
                "objektsbeskrivning": "Objektsbeskrivning", "fragelista": "Frågelista",
                "besiktning": "Besiktningsprotokoll", "ekonomiskplan": "Ekonomisk plan"}
-    _MANIFEST = _KALLOR.las_manifest() or _KALLOR.bygg()[0]
+    _MANIFEST = _KALLOR.read_manifest() or _KALLOR.build()[0]
     _ASSOCIATION_OF = {o["slug"]: (o["association"], o["name"]) for o in OBJECTS}
     _source_rows = []
     for _file, _entry in sorted(_MANIFEST.items()):
@@ -4110,7 +4110,7 @@ def sources_section(A):
       "Solna kommun. Redovisningsdatum 2026-08-07, för Kungsholmen 2026-09-08."],
      ["Booli, öppna slutprislistor per område", "Enskilda slutpriser med adress, yta, rum, pris, "
       "kr/kvm, våning och försäljningsdatum för rapportens %s delmarknader: %s. Sammanlagt %s "
-      "rader." % (spell(_U["pooler"]), ", ".join(sorted(v["namn"] for v in VL.las_pool().values())),
+      "rader." % (spell(_U["pooler"]), ", ".join(sorted(v["namn"] for v in VL.read_pools().values())),
                   num(_U["n"]))],
      ["Booli, föreningssida, och allabrf.se", "Låneskuld, antal lägenheter, totalyta, markinnehav och "
       "avgiftsnivå för BRF Brunnsvikens Park, som inte publicerar någon årsredovisning."],
@@ -4235,15 +4235,15 @@ def main():
     nasta korning se samma lage som den har gjorde, inte tro att allt redan ar
     analyserat.
     """
-    if prebuild_check.rapportera(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
+    if prebuild_check.report(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
         return 1
     doc.build(story())
-    fingerprints.skriv(NEXT_CACHE)
+    fingerprints.write(NEXT_CACHE)
     print("Skrev %s" % OUT)
     for slug in [o["slug"] for o in OBJECTS]:
         print("  %-26s %-14s %s"
               % (slug, STATUS[slug],
-                 document_set.lista(NEW_DOCUMENTS[slug]) if slug in NEW_DOCUMENTS else ""))
+                 document_set.describe(NEW_DOCUMENTS[slug]) if slug in NEW_DOCUMENTS else ""))
     for deviation in SOURCE_DEVIATIONS:
         print("  AVVIKELSE  %s" % deviation)
     return 0

@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli
-from facts import ALLA as OBJEKT
+from facts import ALL as OBJEKT
 
 UT = os.path.join(booli.RAW, "omraden.json")
 
@@ -36,7 +36,7 @@ def main():
     for o in OBJEKT:
         if o["slug"] in ut:
             continue
-        html = booli.hamta(o["url_booli"], "obj/%s.html" % o["slug"])
+        html = booli.fetch(o["url_booli"], "obj/%s.html" % o["slug"])
         ut[o["slug"]] = booli.areas(html)
         print("  %-24s %d omraden" % (o["slug"], len(ut[o["slug"]])))
         json.dump(ut, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

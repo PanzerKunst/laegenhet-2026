@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, sold, valuation as V, pool_regression as R
-from facts import ALLA as OBJEKT
+from facts import ALL as OBJEKT
 
 BER = os.path.join(booli.RAW, "berikning.json")
 
@@ -67,23 +67,23 @@ def regression_med(rader, med_byggar, med_avgift):
 
 
 def backtest(pd, kapa_till=None):
-    sd = sold.alla([o["slug"] for o in OBJEKT])
+    sd = sold.all_of([o["slug"] for o in OBJEKT])
     fel = []
     for slug, f in sd.items():
         if not f["sald"]:
             continue
-        o = V.OBJ[slug]
+        o = V.SUBJECTS[slug]
         ren = {k: dict(v, rader=[r for r in v["rader"]
                if not (r["adress"].lower().startswith(o["name"].split(",")[0].lower()[:12])
                        and abs(r["pris"] - f["slutpris"]) < 1000)])
                for k, v in pd.items()}
-        _rows, _lo, med, _hi, _meta = V.varde(slug, ren)
+        _rows, _lo, med, _hi, _meta = V.value_of(slug, ren)
         fel.append(abs((med - f["slutpris"]) / f["slutpris"] * 100))
     return sum(fel) / len(fel) if fel else None
 
 
 if __name__ == "__main__":
-    pd = V.las_pool()
+    pd = V.read_pools()
     ber = berikning()
     print("berikade objekt: %d" % len(ber))
     if not ber:

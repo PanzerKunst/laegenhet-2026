@@ -38,7 +38,7 @@ def _fmt(v):
     return v.get("formatted") if isinstance(v, dict) else None
 
 
-def ur_html(html, slug=None):
+def from_html(html, slug=None):
     """Allt vi kan lasa ur en annonssida, sald som osald.
 
     Annonssidan bar det soklistan inte gor: avgift, driftkostnad, byggar och
@@ -86,27 +86,27 @@ def ur_html(html, slug=None):
     )
 
 
-def fakta(slug):
+def facts_of(slug):
     """Objektets egen sida fran raw/obj/. None om den inte ar hamtad."""
     p = os.path.join(booli.RAW, "obj", "%s.html" % slug)
     if not os.path.exists(p):
         return None
     with open(p, encoding="utf-8", errors="replace") as f:
-        return ur_html(f.read(), slug)
+        return from_html(f.read(), slug)
 
 
-def alla(slugs):
+def all_of(slugs):
     ut = {}
     for s in slugs:
-        f = fakta(s)
+        f = facts_of(s)
         if f:
             ut[s] = f
     return ut
 
 
 if __name__ == "__main__":
-    from facts import OBJEKT
-    d = alla([o["slug"] for o in OBJEKT])
+    from facts import ACTIVE
+    d = all_of([o["slug"] for o in ACTIVE])
     sald = [f for f in d.values() if f["sald"]]
     kvar = [f for f in d.values() if not f["sald"]]
     print("SÅLDA (%d):" % len(sald))

@@ -15,7 +15,7 @@ vilket blir fel så fort den körs två gånger - efter första bygget är allt
 "oförändrat", och rapporten skulle påstå att noll objekt tillkommit.
 """
 
-ALLA = [
+ALL = [
  dict(
   slug="folkungagatan118", active=False, left_list_on="2026-09-17",
   name="Folkungagatan 118",
@@ -5292,8 +5292,8 @@ ALLA = [
 
 # Aktiva objekt: de som fortfarande står i den sparade listan på Booli.
 # Rapporten bygger på den här listan; ALLA används av modellen och backtestet.
-OBJEKT = [o for o in ALLA if o.get("active", True)]
-UTGANGNA = [o for o in ALLA if not o.get("active", True)]
+ACTIVE = [o for o in ALL if o.get("active", True)]
+DEPARTED = [o for o in ALL if not o.get("active", True)]
 
 
 # Vilket dokumentunderlag varje objekt vilar pa. Kolumnerna ar arsredovisning,
@@ -5312,7 +5312,7 @@ UTGANGNA = [o for o in ALLA if not o.get("active", True)]
 # Poster behalls nar ett objekt faller ur listan, av samma skal som ALLA behaller
 # sina objekt. Det som raknas over rapporten raknas darfor over OBJEKT och aldrig
 # over hela tabellen.
-DOKUMENTLAGE = {
+DOCUMENT_COVERAGE = {
 
  # -- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ("2025, läst", "2019, läst",

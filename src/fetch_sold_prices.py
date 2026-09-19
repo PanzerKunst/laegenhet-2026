@@ -49,10 +49,10 @@ def hamta_pool(nyckel, namn, aid, fonster):
     """Sidor tills aldsta raden passerat fonstret. Returnerar normaliserade rader."""
     rader, sidor = {}, 0
     for sida in range(TAK_SIDOR):
-        html = booli.hamta(pools.url(aid, sida=sida + 1),
+        html = booli.fetch(pools.url(aid, sida=sida + 1),
                            "slut/%s_p%d.html" % (nyckel, sida))
         sidor += 1
-        nya = [N.rad(r) for r in booli.props(html)]
+        nya = [N.row(r) for r in booli.props(html)]
         nya = [r for r in nya if r]
         if not nya:
             break
@@ -73,7 +73,7 @@ def main(argv):
         bara = argv[i + 2:] or None
 
     data = las()
-    for nyckel, (namn, aid) in pools.FIN.items():
+    for nyckel, (namn, aid) in pools.FINE.items():
         if bara and nyckel not in bara:
             continue
         if not bara and nyckel in data and data[nyckel]["fonster"] >= fonster:

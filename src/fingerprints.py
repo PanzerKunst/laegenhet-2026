@@ -26,7 +26,7 @@ CACHE_DIR = os.path.join(HERE, "cache")
 CACHE_FILE = os.path.join(CACHE_DIR, "objekt_fingerprints.json")
 
 
-def las():
+def read():
     """Cachen som dict, eller {} om den saknas eller ar trasig.
 
     En trasig cachefil far inte stoppa ett bygge: utfallet blir att samtliga
@@ -35,13 +35,13 @@ def las():
     return incremental.read(CACHE_FILE)
 
 
-def skriv(d):
+def write(d):
     incremental.write(CACHE_FILE, d)
 
 
 # Maskinens interna statusnamn -> det rapporten och terminalen skriver.
 # Svenskan stannar har; sjalva tillstandsmaskinen ar engelsk och delad.
-STATUSTEXT = {
+STATUS_TEXT = {
     incremental.NEW:            "ny",
     incremental.UPDATED:        "uppdaterad",
     incremental.NEW_DOCUMENTS:  "nya dokument",

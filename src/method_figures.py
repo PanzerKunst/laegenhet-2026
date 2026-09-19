@@ -29,12 +29,12 @@ BERIKNING = os.path.join(HERE, "raw", "berikning.json")
 
 # Epokgranser. Buckets: <1900, 1900-29, 1930-59, 1960-89, 1990+. Normeringsbasen
 # ar 1900-29, alltsa den bucket som far nivan 1,000.
-EPOK_GRANSER = (1900, 1930, 1960, 1990, 9999)
-EPOK_BAS = 1
-EPOK_MIN_N = 20         # tunnare bucket an sa far bara granna bucketens niva
+ERA_BOUNDS = (1900, 1930, 1960, 1990, 9999)
+ERA_BASE = 1
+ERA_MIN_N = 20         # tunnare bucket an sa far bara granna bucketens niva
 
-VANING_MIN_N = 30
-UTRUSTNING_NYCKLAR = ("elevator", "balcony", "fireplace")
+FLOOR_MIN_N = 30
+FITTING_KEYS = ("elevator", "balcony", "fireplace")
 
 _cache = {}
 
@@ -45,7 +45,7 @@ def _minne(nyckel, gor):
     return _cache[nyckel]
 
 
-def rader():
+def rows():
     """Alla poolrader, med berikningens byggar/avgift/amenities palagda.
 
     Egen laddning och inte varde_lgh.las_pool(): varde_lgh laser sina konstanter
@@ -72,11 +72,11 @@ def rader():
 
 
 def _alla():
-    return [r for v in rader().values() for r in v["rader"]]
+    return [r for v in rows().values() for r in v["rader"]]
 
 
 # ---------------------------------------------------------------- underlaget
-def underlag():
+def evidence():
     """Storlek, spann och alder pa det material allt annat vilar pa."""
     def gor():
         alla = _alla()
@@ -84,7 +84,7 @@ def underlag():
         horisont = datetime.date(*[int(x) for x in datum[-1].split("-")])
         idag = datetime.date.today()
         return dict(
-            n=len(alla), pooler=len(rader()),
+            n=len(alla), pooler=len(rows()),
             aldst=datum[0], nyast=datum[-1],
             horisont=horisont, varderingsdag=idag,
             alder_man=(idag.year - horisont.year) * 12 + (idag.month - horisont.month),
@@ -93,14 +93,14 @@ def underlag():
 
 
 # ---------------------------------------------------------------- k_boa
-def regr():
+def regression():
     """Innerstadens poolade regression, med leave-one-out over de fina poolerna."""
     def gor():
-        pd = {k: v for k, v in rader().items()}
-        r = R.regression(R.INNERSTAD, pd)
+        pd = {k: v for k, v in rows().items()}
+        r = R.regression(R.INNER_CITY, pd)
         loo = []
-        for drop in R.INNERSTAD:
-            q = R.regression([k for k in R.INNERSTAD if k != drop], pd)
+        for drop in R.INNER_CITY:
+            q = R.regression([k for k in R.INNER_CITY if k != drop], pd)
             if q:
                 loo.append((pd[drop]["namn"], q["n"], q["k_boa"], q["r2"]))
         k = r["k_boa"]
@@ -111,7 +111,7 @@ def regr():
 
 
 # ---------------------------------------------------------------- epok
-def epok():
+def eras():
     """Medianpris per kvm och byggnadsepok, samt nivaerna normerade mot 1900-29.
 
     Stegvis och inte en rat linje: fallet ar monotont men ojamnt - nastan platt
@@ -119,21 +119,21 @@ def epok():
     varde for varje ar bakat aven inom en epok dar marknaden inte skiljer alls.
     """
     def gor():
-        hinkar = {g: [] for g in EPOK_GRANSER}
+        hinkar = {g: [] for g in ERA_BOUNDS}
         for r in _alla():
             b, boa = r.get("byggar"), r.get("boa")
             if not b or not boa:
                 continue
-            for g in EPOK_GRANSER:
+            for g in ERA_BOUNDS:
                 if b < g:
                     hinkar[g].append(r["pris"] / boa)
                     break
         med = {g: (statistics.median(v) if v else None) for g, v in hinkar.items()}
-        bas = med[EPOK_GRANSER[EPOK_BAS]]
+        bas = med[ERA_BOUNDS[ERA_BASE]]
         nivaer, tunna, forra = [], [], 1.0
-        for g in EPOK_GRANSER:
+        for g in ERA_BOUNDS:
             n = len(hinkar[g])
-            if med[g] and n >= EPOK_MIN_N:
+            if med[g] and n >= ERA_MIN_N:
                 forra = med[g] / bas
             elif n:
                 tunna.append(g)
@@ -144,7 +144,7 @@ def epok():
 
 
 # ---------------------------------------------------------------- vaning
-def vaning():
+def floors():
     """Medianpris per kvm och vaningsplan, samt avdragen relativt plan 2 och uppat.
 
     Materialet visar ett bottenvaningsavdrag och darefter en platt kurva. Det ar
@@ -163,7 +163,7 @@ def vaning():
         niva = {}
         for plan in (0, 1):
             v = per.get(plan) or []
-            niva[plan] = (statistics.median(v) / bas - 1) if len(v) >= VANING_MIN_N else 0.0
+            niva[plan] = (statistics.median(v) / bas - 1) if len(v) >= FLOOR_MIN_N else 0.0
         return dict(niva=niva, bas=bas,
                     median={k: statistics.median(v) for k, v in per.items()},
                     n={k: len(v) for k, v in per.items()},
@@ -172,7 +172,7 @@ def vaning():
 
 
 # ---------------------------------------------------------------- utrustning
-def utrustning():
+def fittings():
     """Hiss, balkong och oppen spis, skattade ur de berikade jamforelseobjekten.
 
     Poolad regression over innerstadens fina pooler: en konstant per pool, boarea,
@@ -185,7 +185,7 @@ def utrustning():
     fatal motexempel ar inte lika val underbyggd som de andra tva.
     """
     def gor():
-        obs = [(k, r) for k, v in rader().items() if k in R.INNERSTAD
+        obs = [(k, r) for k, v in rows().items() if k in R.INNER_CITY
                for r in v["rader"]
                if r.get("amenities") is not None and r.get("byggar") and r.get("boa")]
         # Bara pooler som faktiskt bidrar med berikade rader far en egen konstant.
@@ -195,10 +195,10 @@ def utrustning():
         # sa fort en ny fin pool laggs till innan berika.py har hunnit hamta dess
         # jamforelseobjekt, alltsa varje gang annonslistan vaxer.
         med_obs = {k for k, _ in obs}
-        nycklar = [k for k in R.INNERSTAD if k in med_obs]
+        nycklar = [k for k in R.INNER_CITY if k in med_obs]
         if not nycklar:
             raise SystemExit("Inga berikade jamforelseobjekt - kor berika.py forst.")
-        e = epok()["tabell"]
+        e = eras()["tabell"]
 
         def niva(ar):
             for grans, n in e:
@@ -214,7 +214,7 @@ def utrustning():
                 rad = d + [r["boa"], niva(r["byggar"])]
                 if med_am:
                     rad += [1 if a in (r["amenities"] or []) else 0
-                            for a in UTRUSTNING_NYCKLAR]
+                            for a in FITTING_KEYS]
                 X.append(rad)
                 y.append(r["pris"])
             b = R.ols(X, y)
@@ -227,12 +227,12 @@ def utrustning():
         b0, r2_utan = passa(False)
         b1, r2_med = passa(True)
         bas = len(nycklar) + 2
-        koef = {a: b1[bas + i] for i, a in enumerate(UTRUSTNING_NYCKLAR)}
+        koef = {a: b1[bas + i] for i, a in enumerate(FITTING_KEYS)}
         finns = {a: sum(1 for _, r in obs if a in (r["amenities"] or []))
-                 for a in UTRUSTNING_NYCKLAR}
+                 for a in FITTING_KEYS}
         return dict(koef=koef, n=len(obs), r2_utan=r2_utan, r2_med=r2_med,
                     k_boa=b1[len(nycklar)], finns=finns, pooler=len(nycklar),
-                    utan_berikning=[k for k in R.INNERSTAD if k not in med_obs],
+                    utan_berikning=[k for k in R.INNER_CITY if k not in med_obs],
                     svagast=min(finns, key=lambda a: min(finns[a], len(obs) - finns[a])))
     return _minne("utrustning", gor)
 
@@ -255,11 +255,11 @@ def backtest():
     def gor():
         import valuation as VL
         import sold
-        from facts import ALLA
-        pd = VL.las_pool()
+        from facts import ALL
+        pd = VL.read_pools()
         # ALLA och inte OBJEKT: de salda objekten ar till storsta delen sadana
         # som fallit ur annonslistan, och det ar just de som ar facit.
-        sd = sold.alla([o["slug"] for o in ALLA])
+        sd = sold.all_of([o["slug"] for o in ALL])
         per = {}
         for slug, f in sd.items():
             if not f["sald"]:
@@ -268,8 +268,8 @@ def backtest():
             # numera samma sak nar en sald bostad ska trycka en prisbedomning i
             # rangordningen, och tva kopior hade forr eller senare gett tva olika
             # tal for samma bostad utan att nagot gick sonder.
-            ren = VL.utan_egen(slug, f["slutpris"], pd)
-            lo, med, hi = VL.varde(slug, ren)[1:4]
+            ren = VL.without_own(slug, f["slutpris"], pd)
+            lo, med, hi = VL.value_of(slug, ren)[1:4]
             per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100)
         fel = [abs(v["fel"]) for v in per.values()]
@@ -279,18 +279,18 @@ def backtest():
 
 
 if __name__ == "__main__":
-    u = underlag()
+    u = evidence()
     print("UNDERLAG   %d rader i %d pooler, %s .. %s" % (u["n"], u["pooler"], u["aldst"], u["nyast"]))
     print("           horisont %s, varderingsdag %s, alder %d man, %d berikade"
           % (u["horisont"], u["varderingsdag"], u["alder_man"], u["berikade"]))
 
-    r = regr()
+    r = regression()
     print("\nK_BOA      %.0f kr/kvm  (n=%d, %d pooler, R2=%.3f)"
           % (r["k_boa"], r["n"], r["pooler"], r["r2"]))
     print("           leave-one-out %.0f - %.0f, alltsa +/-%.1f %%"
           % (r["loo_min"], r["loo_max"], r["loo_spann_pct"]))
 
-    e = epok()
+    e = eras()
     print("\nEPOK")
     for g, niva in e["tabell"]:
         namn = "<%d" % g if g < 9999 else "1990+"
@@ -299,7 +299,7 @@ if __name__ == "__main__":
     if e["tunna"]:
         print("  tunna buckets (bar granne): %s" % e["tunna"])
 
-    v = vaning()
+    v = floors()
     print("\nVANING     (bas: plan 2 och uppat, %.0f kr/kvm)" % v["bas"])
     for plan in sorted(v["median"]):
         if plan > 6:
@@ -307,7 +307,7 @@ if __name__ == "__main__":
         extra = "   avdrag %+.1f %%" % (100 * v["niva"][plan]) if plan in v["niva"] else ""
         print("  plan %-3d n=%-4d median %8.0f%s" % (plan, v["n"][plan], v["median"][plan], extra))
 
-    t = utrustning()
+    t = fittings()
     print("\nUTRUSTNING n=%d  R2 %.3f -> %.3f" % (t["n"], t["r2_utan"], t["r2_med"]))
     for a, kr in t["koef"].items():
         print("  %-10s %+10.0f kr   (finns i %d av %d)" % (a, kr, t["finns"][a], t["n"]))
