@@ -1,35 +1,40 @@
 # -*- coding: utf-8 -*-
-"""Var kom varje dokument i docs/ ifran?
+"""Where did each document in docs/ come from?
 
-Rapporten vilar pa arsredovisningar, energideklarationer och stadgar som ligger
-som PDF i docs/. Ingenstans stod det var de hamtats. Det gor dem omojliga att
-hamta om, och - varre - omojliga att kontrollera: en arsredovisning for fel ar
-eller fel forening ser likadan ut i filsystemet som en riktig.
+The report rests on annual accounts, energy certificates and articles of
+association sitting as PDFs in docs/. Nowhere did it say where they had been
+fetched from. That makes them impossible to fetch again and -- worse --
+impossible to check: a set of accounts for the wrong year or the wrong
+association looks exactly like a correct one in the filesystem.
 
-Adresserna gar delvis att aterskapa. Maklarsidorna i raw/ bar sina egna
-dokumentlankar med lanktext ("Arsredovisning 2024", "Stadgar"), och lanktexten
-sager vilken sorts dokument adressen leder till. Den har modulen laser ut dem och
-parar ihop dem med filerna i docs/ pa objekt och dokumenttyp.
+The addresses can be partly reconstructed. The broker pages in raw/ carry their
+own document links with link text ("Arsredovisning 2024", "Stadgar"), and the
+link text says which kind of document the address leads to. This module reads
+them out and pairs them with the files in docs/ by object and document type.
 
-Det racker inte hela vagen. Bara fyra av sjutton objekt har en sparad maklarsida
-som over huvud taget innehaller dokumentlankar; for ovriga finns ingen adress att
-aterskapa, och da skrivs url: null. Det ar meningen att det ska synas. En lucka
-som star utskriven gar att fylla; en lucka som inte redovisas ser ut som
-tackning.
+It does not get all the way. Only four of seventeen objects have a saved broker
+page that contains document links at all; for the rest there is no address to
+reconstruct, and url: null is written. That is meant to show. A gap that is
+written out can be filled; a gap that is not reported looks like coverage.
 
-Adresserna ar dessutom fardskrivna: maklarnas dokumentvalv (ae.maklarobjekt.se
-och liknande) ligger bakom ogenomskinliga nycklar knutna till en aktiv annons,
-och stangs nar affaren ar klar. Sju av sjutton objekt ar redan salda. Manifestet
-ar darfor i forsta hand en bokforing over vad vi har och varifran - inte ett
-loffe om att det gar att hamta igen.
+The addresses are perishable besides: the brokers' document vaults
+(ae.maklarobjekt.se and the like) sit behind opaque keys tied to a live
+listing, and close when the sale completes. Seven of seventeen objects are
+already sold. The manifest is therefore first of all a record of what we hold
+and where it came from -- not a promise that it can be fetched again.
 
-Handskrivna adresser skrivs aldrig over av en maskinell gissning.
+Handwritten addresses are never overwritten by a machine guess.
 
-Kors direkt:
+Run directly:
 
-    python kallor.py                     bygger om manifestet och visar tackning
-    python kallor.py --luckor            listar bara det som saknar adress
-    python kallor.py --satt <fil> <url>  skriver in en adress for hand
+    python source_manifest.py                     rebuild the manifest, show coverage
+    python source_manifest.py --luckor            list only what lacks an address
+    python source_manifest.py --satt <file> <url> write an address by hand
+
+The harvesting, the manifest IO and the collision rule live in
+common/sources.py and are shared with hus-2026. What stays here is this
+repository's own: the type table, the filename parsing, the base-url rule, and
+the test for what counts as handwritten.
 """
 import os, re, sys, glob, io, json, datetime, unicodedata
 from urllib.parse import urljoin
@@ -41,13 +46,16 @@ from common import sources
 
 
 def _handskriven(post):
-    """Likhet och inte prefix: posterna har bar bara "hand". hus-2026 provar
-    prefix - dess poster kan bara med sig varifran handen tog adressen - och
-    det ar darfor testet skickas in i stallet for att delas."""
+    """Equality rather than prefix.
+
+    The entries here only ever say "hand". hus-2026 tests a prefix, because its
+    entries can carry where the hand got the address -- which is why the test is
+    injected into common/sources.py rather than shared.
+    """
     return post.get("kalla") == "hand"
 
 
-# Meningen bor har och inte i common/: den nar lasaren.
+# The sentence belongs here and not in common/: it reaches the reader.
 COLLISION_SENTENCE = ("samma adress som %s — källan skiljer dem inte åt, välj för hand")
 
 
@@ -56,12 +64,13 @@ RAW = os.path.join(HERE, "raw")
 MANIFEST = os.path.join(DOCS, "kallor.json")
 
 # Regexen bor i common/sources.py; namnen star kvar eftersom
-# handlingar.py nar dem genom den har modulen.
+# broker_documents.py reaches them through this module.
 _A = sources.LINK
 _TAG = sources.TAG
 
-# Dokumenttyp <-> de ord kallan sjalv anvander i sin lanktext. Nyckeln ar det ord
-# vi sjalva satter i filnamnet, sa samma tabell tolkar bada hallen.
+# Document type <-> the words the source itself uses in its link text. The key
+# is the word we put in the filename, so the same table reads both directions.
+# The values are Swedish because they are matched against Swedish link text.
 TYPES = {
     "arsredovisning":     ("arsredovisning", "arsredovisningen"),
     "energideklaration":  ("energideklaration", "energi", "energirapport"),
@@ -71,9 +80,10 @@ TYPES = {
     "objektsbeskrivning": ("objektsbeskrivning", "objektbeskrivning"),
     "fragelista":         ("fragelista", "fragelistan"),
     "besiktning":         ("besiktning", "besiktningsprotokoll"),
-    # Tva av foreningarna ar for unga for ett bokslut och redovisas ur sin
-    # ekonomiska plan i stallet. Utan den har raden hamnar de som "(okand typ)"
-    # i manifestet och som ett tomt dokumentnamn i rapportens kallforteckning.
+    # Two of the associations are too young for a set of accounts and are reported
+    # from their economic plan instead. Without this row they end up as "(unknown
+    # type)" in the manifest and as an empty document name in the report's source
+    # list.
     "ekonomiskplan":      ("ekonomiskplan", "ekonomiskaplan", "ekonomiskplanen"),
 }
 
@@ -102,18 +112,19 @@ def _slugar():
 
 
 def _object_of(filename, slugar):
-    """Slug ur ett filnamn - samma prefix i docs/ som i raw/."""
+    """The slug out of a filename -- the same prefix in docs/ as in raw/."""
     p = filename.split("_")[0].rsplit(".", 1)[0]
     return p if p in slugar else None
 
 def _bas(html, slug):
-    """Adressen en sidas relativa lankar ska tolkas mot.
+    """The address a page's relative links should resolve against.
 
-    url_byra gar fore sidans egen kanontagg av samma skal som galler overallt i
-    den har modulen: den ar nedskriven for hand av den som samlade underlaget, och
-    en handskriven adress skrivs aldrig over av en maskinell gissning. Till
-    urljoin spelar skillnaden sallan roll - bada bar samma varddatornamn - men nar
-    de gar isar ar det den handskrivna som ar kontrollerad.
+    url_agency comes before the page's own canonical tag for the reason that
+    holds throughout this module: it was written down by hand by whoever
+    collected the evidence, and a handwritten address is never overwritten by a
+    machine guess. To urljoin the difference rarely matters -- both carry the
+    same host name -- but when they diverge it is the handwritten one that has
+    been checked.
     """
     from facts import ALL as OBJEKT
     byra = {o["slug"]: o.get("url_agency") for o in OBJEKT}
@@ -121,10 +132,11 @@ def _bas(html, slug):
 
 
 def harvest(slugar):
-    """{(slug, typ): [url, ...]} ur sparade maklarsidor.
+    """{(slug, type): [url, ...]} out of the saved broker pages.
 
-    Adresserna gors absoluta mot sidans egen - se common/sources.py for varfor
-    en relativ adress i manifestet ar samre an ingen alls.
+    The addresses are made absolute against the page's own -- see
+    common/sources.py for why a relative address in the manifest is worse than
+    none at all.
     """
     return sources.harvest(RAW, slugar, _object_of, type_of, _las, _bas)
 
@@ -146,8 +158,8 @@ def build():
         typ = type_of(rest)
         g = gammalt.get(fil, {})
         # Bara en handskriven adress bars over. Ovriga harleds ur en sparad
-        # sida och maste harledas om varje gang, annars star manifestet
-        # kvar och pastar en adress som kallan slutat ge.
+        # page and must be derived again every time, otherwise the manifest stands
+        # there asserting an address the source has stopped giving.
         _hand = g.get("kalla") == "hand"
         post = {
             "objekt": objects,
@@ -164,14 +176,14 @@ def build():
                 post["url"] = row["urler"][0]
                 post["kalla"] = "skördad ur %s" % row["sida"]
             elif row:
-                # Flera kandidater och inget i underlaget som skiljer dem at.
-                # Att valja en pa mafa vore att pasta nagot vi inte vet.
+                # Several candidates and nothing in the evidence to tell them apart. Picking
+                # one at random would assert something we do not know.
                 post["kalla"] = "%d kandidater i %s — välj för hand" % (
                     len(row["urler"]), row["sida"])
         ut[fil] = post
 
-    # Att ge tva olika dokument samma adress vore att pasta att de ar samma
-    # dokument, vilket vi inte vet - se common/sources.py.
+    # Giving two different documents the same address would assert that they are
+    # the same document, which we do not know -- see common/sources.py.
     sources.resolve_collisions(ut, _handskriven, COLLISION_SENTENCE)
 
     gaps = [f for f in sorted(ut) if not ut[f]["url"]]
@@ -183,7 +195,7 @@ def write(m):
 
 
 def set_by_hand(fil, url):
-    """Skriver in en adress for hand. Returnerar False om filen inte finns."""
+    """Write an address by hand. False if the file is not in docs/."""
     return sources.set_by_hand(DOCS, MANIFEST, fil, url, lambda: build()[0])
 
 

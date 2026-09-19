@@ -1,43 +1,52 @@
 # -*- coding: utf-8 -*-
-"""Vilka bostader star i den sparade listan pa Booli, och sager rapporten samma sak?
+"""Which properties are in the saved list on Booli, and does the report agree?
 
-Objektslistan bodde forut i Task.md, dar den skrevs for hand. Den bor numera i en
-delad lista pa Booli (`LISTA`), och det ar en forbattring pa kallsidan - listan
-andras dar besluten fattas, av bada tva, utan att nagon behover redigera en fil -
-men den lamnar ett hal i bygget: ingenting i repot vet langre vad listan
-innehaller. `data_objekt.OBJEKT` avgor vad rapporten trycker och halls i takt med
-listan for hand, genom `aktiv`, `tillkom` och `ur_listan`. Missas den
-handpaforingen en enda gang bygger rapporten vidare pa gamla bostader och sager
-ingenting - och just den handpaforingen ar det enda steget i hela kedjan som inte
-har nagon kalla att glida ifran, eftersom kallan ligger utanfor repot.
+The object list used to live in Task.md, where it was written by hand. It now
+lives in a shared list on Booli (LIST_URL), which is an improvement on the
+source side -- the list changes where the decisions are made, by both parties,
+without anyone editing a file -- but it leaves a hole in the build: nothing in
+the repository knows what the list contains any more. facts.ACTIVE decides what
+the report prints and is kept in step with the list by hand, through `active`,
+`added_on` and `left_list_on`. Miss that by hand step once and the report goes
+on building on stale properties and says nothing -- and that by hand step is
+the one link in the whole chain with no source to drift from, because the
+source sits outside the repository.
 
-Listsidan gar inte att hamta som annonssidorna. Den kraver inloggning och bygger
-sin lista med JavaScript, sa en hamtare utan webblasare far en sida utan bostader,
-vilket ar varre an ett fel: det ser ut som en tom lista. Det som gar att spara ar
-alltsa inte kallans egna bytes utan vad en webblasare visade. Darfor ar
-`lista.json` inte hamtad utan **avskriven**, pa samma sida om gransen som
-data_objekt.py: en daterad avskrift av vad listan visade vid en lasning i
-Claude-in-Chrome.
+The list page cannot be fetched like the listing pages. It requires a login and
+builds its list with JavaScript, so a fetcher without a browser gets a page
+with no properties on it, which is worse than an error: it looks like an empty
+list. What can be saved is therefore not the source's own bytes but what a
+browser displayed. lista.json is not fetched but **transcribed**, on the same
+side of the wall as facts.py: a dated transcription of what the list showed
+when it was read in Claude-in-Chrome.
 
-En avskrift som ingen kontrollerar ar ingen forbattring mot en lista i Task.md, sa
-modulen kontrollerar sin egen avskrift lika hart som den kontrollerar rapporten:
+A transcription nobody checks is no improvement on a list in Task.md, so this
+module checks its own transcription as hard as it checks the report:
 
-    antalet     listsidans rubrik skriver ut "33 bostäder", och `antal` i
-                avskriften ar det talet - inte langden pa `bostader`. Lasningen
-                gors i omgangar, och en omgang som klipptes av ser ut som en
-                fardig lista: det ar det enda felet i kedjan som annars skulle se
-                precis ut som ett riktigt svar.
-    Booli-id    varje rad knyts till ett objekt via `url_booli` och inte via
-                adressen. Adressen ar skriven av en manniska tva ganger; id:t ar
-                sidans eget. Listan blandar `/bostad/` och `/annons/`, sa det ar
-                taljen och inte hela adressen som jamfors.
+    the count   the list page's heading prints "33 bostäder", and `antal` in
+                the transcription is that number -- not the length of
+                `bostader`. The reading is done in batches, and a batch that
+                was cut short looks like a finished list: it is the one failure
+                in the chain that would otherwise look exactly like a correct
+                answer.
+    Booli id    each row is tied to an object through `url_booli` and never
+                through the address. The address is transcribed by a human in
+                two places; the id is the page's own. The list mixes /bostad/
+                and /annons/, so it is the number and not the whole address
+                that is compared.
 
-Severitetsvalet foljer dokument.py och vakt.py: ett stopp ar nar rapporten pastar
-nagot som inte ar sant, en varning nar den bara riskerar att vara gammal.
+The severity choice follows document_set.py and prebuild_check.py: a stop is
+when the report would claim something untrue, a warning when it merely risks
+being old.
 
-Kors direkt:
+Run directly:
 
-    python lista.py     visar listan, rad for rad, och vad som skiljer
+    python booli_list.py     the list, row by row, and what differs
+
+The two checks that are identical in both repositories -- transcription
+against itself, and staleness -- live in common/saved_list.py. The comparison
+against the fact base stays here, because the two repos do it over genuinely
+different shapes.
 """
 import json
 import os
@@ -49,28 +58,30 @@ sys.path.insert(0, HERE)
 from common.text import booli_id
 from common import saved_list
 
-# Meningarna bor har och inte i common/: de nar lasaren.
+# The sentences belong here and not in common/: they reach the reader, printed
+# on the cover when a stop is overridden with --forbiga-vakt.
 TRUNCATED_SENTENCE = ("den sparade listan uppger %d bostäder men avskriften i lista.json "
             "har %d rader — läs om listan, avskriften är avbruten")
 STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
           "inte om den rört sig")
 
 
-# Adressen till den delade listan. Den ags av den har modulen darfor att den ar
-# hamtningens adress och inte en uppgift om nagon bostad.
+# The address of the shared list. It is owned by this module because it is the
+# fetch's address and not a fact about any property.
 LIST_URL = "https://www.booli.se/sparade/bostader/836796"
 
 FIL = os.path.join(HERE, "lista.json")
 
-# Nar avskriften borjar bli gammal. Annonssidorna varnas vid tva dygn, men listan
-# ror sig langsammare an de gor - en bostad laggs till eller tas bort med dagars
-# mellanrum, inte timmars. Sju dygn ar dar en oomlast lista slutar vara ett rimligt
+# When the transcription starts to get old. The listing pages warn at two days,
+# but the list moves more slowly than they do -- a property is added or removed
+# days apart, not hours. Seven days is where an un-re-read list stops being a
+# reasonable
 # antagande och borjar bli en gissning.
 READ_WARNING_DAYS = 7
 
 
 def read(fil=FIL):
-    """Avskriften som dict. Saknas filen ar det ett fel vart att se, inte dolja."""
+    """The transcription as a dict. A missing file is worth seeing, not hiding."""
     return saved_list.read(fil)
 
 
@@ -83,24 +94,27 @@ def by_id(objects):
 
 
 def deviations(lst, alla, build_date):
-    """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
+    """Returns (stops, warnings) -- two lists of finished Swedish sentences.
 
-    alla ar data_objekt.ALLA, alltsa bade aktiva och utgangna: en bostad som
-    kommit tillbaka in i listan ar nagot annat an en vi aldrig sett, och de tva
-    kraver olika atgarder.
+    `all_objects` is facts.ALL, that is both active and departed: a property
+    that has come back into the list is a different thing from one we have
+    never seen, and the two require different action.
 
-    Notera att fragan ar om objektet star som AKTIVT i faktabasen, inte om det
-    trycks i rapporten. Sedan de utgangna bostaderna behoell sin plats i
-    rangordningen ar de tva olika saker: en utgangen bostad trycks, men dess egen
-    text sager att den fallit ur listan, sa att den saknas dar ar vad rapporten
-    pastar och inte en motsagelse mot den.
+    Note that the question is whether the object stands as ACTIVE in the fact
+    base, not whether it is printed in the report. Since the departed
+    properties kept their place in the ranking those are two different things:
+    a departed property is printed, but its own text says it has fallen out of
+    the list, so its absence there is what the report claims and not a
+    contradiction of it.
 
-    Lasdagen behover inte skickas in och kontrolleras: build_report laser den ur
-    samma avskrift (LISTDATUM), sa den kan inte sta mot ett annat datum.
+    The read date does not need to be passed in and checked: build_report reads
+    it from the same transcription (LIST_DATE), so it cannot stand against a
+    different date.
     """
     stopp, varning = [], []
 
-    # Avskriften mot sig sjalv forst. Alla ovriga svar ar vardelosa om raderna tog
+    # The transcription against itself first. Every other answer is worthless if
+    # the rows ran
     # slut innan listan gjorde det - se common/saved_list.py.
     stopp.extend(saved_list.self_check(lst, TRUNCATED_SENTENCE))
 

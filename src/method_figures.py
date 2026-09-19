@@ -1,20 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Modellens konstanter, avlasta ur underlaget vid korning.
+"""The model's constants, read off the material at run time.
 
-Tidigare stod de som tal i kallkoden och som tal i rapporttexten, skattade en
-gang och sedan aldrig igen. Nar slutpriserna hamtades om gled bada isar fran
-underlaget utan att nagot gick sonder: rapporten pastod n = 2 559 nar poolerna
-innehöll 2 662 rader, epoknivan for 1990+ stod kvar pa 0,760 nar materialets egen
-median sagt 0,701, och vaningsavdraget for gatuplan angavs till 6 % nar det var
-3,6 %. Ingen av siffrorna var fel nar den skrevs. Alla var fel nar den lastes.
+They used to stand as numbers in the source and as numbers in the report text,
+estimated once and then never again. When the final prices were re-fetched both
+drifted away from the material without anything breaking: the report claimed
+n = 2 559 when the pools held 2 662 rows, the era level for 1990+ stood at
+0.760 when the material's own median said 0.701, and the ground-floor deduction
+was given as 6 % when it was 3.6 %. None of the figures was wrong when it was
+written. All of them were wrong when they were read.
 
-Modulen ar darfor enda kallan till de tal som beskriver materialet - bade de
-modellen raknar med och de rapporten trycker. Skattas de pa ett stalle kan de
-inte langre saga olika saker pa tva.
+This module is therefore the only source of the numbers that describe the
+material -- both those the model computes with and those the report prints.
+Estimated in one place, they can no longer say different things in two.
 
-Berakningarna cachas per process: build_report laser dem ett tiotal ganger.
+The calculations are cached per process: build_report reads them a dozen times.
 
-Kors direkt:  python metod_tal.py
+Run directly:  python method_figures.py
 """
 import os, sys, json, statistics, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,10 +29,10 @@ SOURCE_FILE = os.path.join(HERE, "raw", "slutpriser.json")
 ENRICHMENT_FILE = os.path.join(HERE, "raw", "berikning.json")
 
 # Epokgranser. Buckets: <1900, 1900-29, 1930-59, 1960-89, 1990+. Normeringsbasen
-# ar 1900-29, alltsa den bucket som far nivan 1,000.
+# is 1900-29, that is the bucket that takes level 1.000.
 ERA_BOUNDS = (1900, 1930, 1960, 1990, 9999)
 ERA_BASE = 1
-ERA_MIN_N = 20         # tunnare bucket an sa far bara granna bucketens niva
+ERA_MIN_N = 20         # a thinner bucket than this simply takes the neighbouring bucket's level
 
 FLOOR_MIN_N = 30
 FITTING_KEYS = ("elevator", "balcony", "fireplace")
@@ -46,10 +47,10 @@ def _memo(key, gor):
 
 
 def rows():
-    """Alla poolrader, med berikningens byggar/avgift/amenities palagda.
+    """Every pool row, with the enrichment's build year, fee and amenities added.
 
-    Egen laddning och inte varde_lgh.las_pool(): varde_lgh laser sina konstanter
-    harifran, sa importen far inte ga at bada hallen.
+    Loaded here and not through valuation.read_pools(): valuation reads its
+    constants from this module, so the import must not run both ways.
     """
     def gor():
         with open(SOURCE_FILE, encoding="utf-8") as f:
@@ -77,7 +78,7 @@ def _all_rows():
 
 # ---------------------------------------------------------------- underlaget
 def evidence():
-    """Storlek, spann och alder pa det material allt annat vilar pa."""
+    """The size, span and age of the material everything else rests on."""
     def gor():
         alla = _all_rows()
         date_of = sorted(r["datum"] for r in alla)
@@ -112,11 +113,12 @@ def regression():
 
 # ---------------------------------------------------------------- epok
 def eras():
-    """Medianpris per kvm och byggnadsepok, samt nivaerna normerade mot 1900-29.
+    """Median price per m2 by building era, and the levels normalised to 1900-29.
 
-    Stegvis och inte en rat linje: fallet ar monotont men ojamnt - nastan platt
-    mellan 1900 och 1960, brant mellan 1930 och 1990 - sa en linje lagger pa
-    varde for varje ar bakat aven inom en epok dar marknaden inte skiljer alls.
+    Stepwise and not a straight line: the fall is monotonic but uneven --
+    almost flat between 1900 and 1960, steep between 1930 and 1990 -- so a line
+    would add value for every year backwards even inside an era where the
+    market makes no distinction at all.
     """
     def gor():
         hinkar = {g: [] for g in ERA_BOUNDS}
@@ -145,11 +147,11 @@ def eras():
 
 # ---------------------------------------------------------------- vaning
 def floors():
-    """Medianpris per kvm och vaningsplan, samt avdragen relativt plan 2 och uppat.
+    """Median price per m2 by floor, and the deductions relative to floor 2 and up.
 
-    Materialet visar ett bottenvaningsavdrag och darefter en platt kurva. Det ar
-    ingen premie for hojd, sa modellen prissatter inte hojd - den drar av for
-    gatuplan och lamnar resten platt.
+    The material shows a ground-floor deduction and then a flat curve. There is
+    no premium for height, so the model does not price height -- it deducts for
+    the ground floor and leaves the rest flat.
     """
     def gor():
         per = {}
@@ -173,26 +175,27 @@ def floors():
 
 # ---------------------------------------------------------------- utrustning
 def fittings():
-    """Hiss, balkong och oppen spis, skattade ur de berikade jamforelseobjekten.
+    """Lift, balcony and fireplace, estimated from the enriched comparables.
 
-    Poolad regression over innerstadens fina pooler: en konstant per pool, boarea,
-    epoknivan som aldersterm och en dummy per utrustningsdel. Aldern kontrolleras
-    med epoknivan och inte med artalet rakt av, sa att skattningen ar gjord i
-    samma form som modellen sedan raknar i.
+    A pooled regression over the inner city's fine pools: one constant per
+    pool, living area, the era level as the age term, and a dummy per fitting.
+    Age is controlled with the era level and not with the year outright, so
+    that the estimate is made in the same form the model then computes in.
 
-    Kontrasten ar ojamn - hiss finns i nastan nio av tio rader - och det ska
-    lasas ut i rapporten i stallet for att gommas: en term identifierad ur ett
-    fatal motexempel ar inte lika val underbyggd som de andra tva.
+    The contrast is uneven -- a lift is present in nearly nine rows out of ten
+    -- and that should be written out in the report rather than hidden: a term
+    identified from a handful of counter-examples is not as well founded as the
+    other two.
     """
     def gor():
         obs = [(k, r) for k, v in rows().items() if k in R.INNER_CITY
                for r in v["rader"]
                if r.get("amenities") is not None and r.get("byggar") and r.get("boa")]
-        # Bara pooler som faktiskt bidrar med berikade rader far en egen konstant.
-        # En pool utan observationer ger en dummykolumn som ar noll rakt igenom,
-        # och da blir normalekvationerna singulara - regressionen dor med en
-        # division med noll i stallet for att saga vad som saknas. Det intraffar
-        # sa fort en ny fin pool laggs till innan berika.py har hunnit hamta dess
+        # Only pools that actually contribute enriched rows get a constant of their
+        # own. A pool with no observations gives a dummy column that is zero all the
+        # way down, and then the normal equations are singular -- the regression dies
+        # with a division by zero instead of saying what is missing. That happens as
+        # soon as a new fine pool is added before enrich.py has fetched its
         # jamforelseobjekt, alltsa varje gang annonslistan vaxer.
         med_obs = {k for k, _ in obs}
         nycklar = [k for k in R.INNER_CITY if k in med_obs]
@@ -239,35 +242,37 @@ def fittings():
 
 # ---------------------------------------------------------------- backtest
 def backtest():
-    """Medelfel mot de objekt som salts, raknat utan deras egen affar i poolen.
+    """Mean error against the sold objects, computed without their own sale.
 
-    Importen av varde_lgh ar medvetet uppskjuten: varde_lgh laser sina konstanter
-    ur den har modulen, sa en import i toppen hade blivit cirkular.
+    The valuation import is deliberately deferred: valuation reads its
+    constants from this module, so an import at the top would be circular.
 
-    Per objekt ingar bade medianen och felet, och inte bara medelfelet. Skalet ar
-    att rapporten forut raknade tabellens felkolumn sjalv, pa o["pris_med"] - det
-    vill saga med bostadens egen affar kvar i poolen. Samma mening, "modellens
-    median ligger i snitt X % fran det som faktiskt betalades", stod darfor med 8 %
-    vid tabellen och 9,3 % i metodrutan, och lasaren hade ingen chans att se att
-    det var tva olika mattstockar. En modell som far se facit innan den gissar ar
-    dessutom inte ett prov, sa det var den lagre siffran som var fel.
+    Both the median and the error are included per object, and not only the
+    mean error. The reason is that the report used to compute the table's error
+    column itself, on the object's own median -- that is, with the property's
+    own sale still in the pool. The same sentence, "the model's median is on
+    average X % from what was actually paid", therefore stood at 8 % beside the
+    table and 9.3 % in the method box, and the reader had no way of seeing that
+    these were two different yardsticks. A model allowed to see the answer
+    before it guesses is not a test besides, so it was the lower figure that
+    was wrong.
     """
     def gor():
         import valuation as VL
         import sold
         from facts import ALL
         pd = VL.read_pools()
-        # ALLA och inte OBJEKT: de salda objekten ar till storsta delen sadana
-        # som fallit ur annonslistan, och det ar just de som ar facit.
+        # ALL and not ACTIVE: the sold objects are for the most part ones that have
+        # fallen out of the listing list, and those are precisely the verdict.
         sd = sold.all_of([o["slug"] for o in ALL])
         per = {}
         for slug, f in sd.items():
             if not f["sald"]:
                 continue
             # Filtreringen ligger i varde_lgh.utan_egen(): rapporten behover
-            # numera samma sak nar en sald bostad ska trycka en prisbedomning i
-            # rangordningen, och tva kopior hade forr eller senare gett tva olika
-            # tal for samma bostad utan att nagot gick sonder.
+            # now the same thing when a sold property has to print a price assessment in
+            # the ranking, and two copies would sooner or later have given two different
+            # figures for the same property without anything breaking.
             ren = VL.without_own(slug, f["slutpris"], pd)
             lo, med, hi = VL.value_of(slug, ren)[1:4]
             per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
