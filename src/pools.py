@@ -151,7 +151,7 @@ SOK = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
 ALLA = dict(COARSE, **FINE)
 
 
-def url(omrade_id, sida=1):
+def url(area_id, page=1):
     """Soktraff for en delmarknad. sida ar 1-baserad.
 
     Blad med `page`, inte med `offset`. Booli tar emot offset i query-strangen
@@ -159,8 +159,8 @@ def url(omrade_id, sida=1):
     pa offset 0 och samma trettiofem rader kommer tillbaka. Med `page` stegar den
     som den ska (page=2 ger offset 35).
     """
-    q = ["areaIds=%d" % omrade_id, "objectType=L%C3%A4genhet"]
+    q = ["areaIds=%d" % area_id, "objectType=L%C3%A4genhet"]
     q += ["%s=%s" % (k, v) for k, v in sorted(SOK.items())]
-    if sida > 1:
-        q.append("page=%d" % sida)
+    if page > 1:
+        q.append("page=%d" % page)
     return "https://www.booli.se/sok/slutpriser?" + "&".join(q)

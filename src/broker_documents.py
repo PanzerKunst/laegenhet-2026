@@ -56,7 +56,7 @@ sys.path.insert(0, HERE)
 import booli
 import source_manifest
 import document_set
-from refresh_listings import _hamta
+from refresh_listings import _fetch
 from common import pdf as pdf_tools
 
 # Meningarna bor har och inte i common/: de las av den som kor hamtningen.
@@ -112,24 +112,24 @@ def pages(slugar=None):
         fil = os.path.basename(p)
         if fil.endswith(NOT_A_BROKER_PAGE):
             continue
-        s = source_manifest._objekt_av(fil, kanda)
+        s = source_manifest._object_of(fil, kanda)
         if not s or (slugar is not None and s not in slugar):
             continue
-        u, kalla = kanon(source_manifest._las(p)), "kanon"
+        u, source = kanon(source_manifest._las(p)), "kanon"
         # Den handskrivna adressen vinner nar den pekar pa samma annons, och tar
         # over helt nar sidan inte bar nagon egen adress alls.
         b = byra.get(s)
         if b and (u is None or _jamforbar(b) == _jamforbar(u)):
-            u, kalla = b, "url_byra"
+            u, source = b, "url_byra"
         if not u:
             continue
-        rader = ut.setdefault(s, [])
-        for r in rader:
+        rows = ut.setdefault(s, [])
+        for r in rows:
             if _jamforbar(r["url"]) == _jamforbar(u):
                 r["fil"] = fil          # senare hamtning av samma annons
                 break
         else:
-            rader.append({"fil": fil, "url": u, "kalla": kalla})
+            rows.append({"fil": fil, "url": u, "kalla": source})
     return ut
 
 
@@ -176,10 +176,10 @@ def _txt(pdf):
 
 def _spara(url, mal, ref):
     """Laddar ned en handling. Returnerar True om filen kom pa plats."""
-    return pdf_tools.save(_hamta, url, mal, ref, PDF_MESSAGES)
+    return pdf_tools.save(_fetch, url, mal, ref, PDF_MESSAGES)
 
 
-def sweep(slugar, torrkor=False, bara_lista=False):
+def sweep(slugar, dry_run=False, list_only=False):
     """Hamtar om maklarsidorna och laddar ned det som saknas.
 
     Returnerar (nedladdade, okontrollerbara, misslyckade):
@@ -191,26 +191,26 @@ def sweep(slugar, torrkor=False, bara_lista=False):
     forst = True
 
     for s in slugar:
-        rader = kanda.get(s)
-        if not rader:
+        rows = kanda.get(s)
+        if not rows:
             fel.append((s, "ingen sparad mäklarsida i raw/"))
             print("  %-26s ingen sparad mäklarsida i raw/ — hoppas över" % s)
             continue
-        for rad in rader:
-            if torrkor:
-                print("  %-26s %s  (%s, %s)" % (s, rad["url"], rad["fil"], rad["kalla"]))
+        for row in rows:
+            if dry_run:
+                print("  %-26s %s  (%s, %s)" % (s, row["url"], row["fil"], row["kalla"]))
                 continue
             if not forst:
                 time.sleep(booli.PAUSE)
             forst = False
-            rb = _hamta(rad["url"], minsta=MIN_BYTES)
+            rb = _fetch(row["url"], minsta=MIN_BYTES)
             if rb is None:
-                fel.append((s, "sidan gick inte att hämta (%s)" % rad["url"]))
+                fel.append((s, "sidan gick inte att hämta (%s)" % row["url"]))
                 print("  %-26s FEL — sidan i raw/ lämnas orörd" % s)
                 continue
             html = source_manifest.decode(rb)
             u = kanon(html)
-            if u and _jamforbar(u) != _jamforbar(rad["url"]):
+            if u and _jamforbar(u) != _jamforbar(row["url"]):
                 # Annonsen har flyttat, tagits bort eller ersatts av en mellansida.
                 # Det ar inget vi kan tolka automatiskt, och den sparade sidan ar
                 # det enda vi har kvar av den - sa den ror vi inte.
@@ -218,19 +218,19 @@ def sweep(slugar, torrkor=False, bara_lista=False):
                 print("  %-26s FEL — svaret är en annan sida (%s), raw/ lämnas orörd"
                       % (s, u))
                 continue
-            with open(os.path.join(RAW, rad["fil"]), "wb") as f:
+            with open(os.path.join(RAW, row["fil"]), "wb") as f:
                 f.write(rb)
 
-            funna = links(html, rad["url"])
+            funna = links(html, row["url"])
             if not funna:
-                okontrollerbara.append((s, rad["url"]))
+                okontrollerbara.append((s, row["url"]))
                 print("  %-26s inga dokumentlänkar i HTML — okontrollerbar utan webbläsare" % s)
                 continue
             saknade = [t for t in sorted(funna) if t not in har[s]]
             if not saknade:
                 print("  %-26s %d handlingar, inga nya" % (s, len(funna)))
                 continue
-            if bara_lista:
+            if list_only:
                 print("  %-26s NYTT: %s" % (s, document_set.describe(saknade)))
                 for t in saknade:
                     print("       %-20s %s" % (t, funna[t]))
@@ -248,7 +248,7 @@ def sweep(slugar, torrkor=False, bara_lista=False):
                           % (t, os.path.basename(mal)))
                     continue
                 time.sleep(booli.PAUSE)
-                if _spara(funna[t], mal, rad["url"]):
+                if _spara(funna[t], mal, row["url"]):
                     _txt(mal)
                     klara.append(t)
                     har[s].append(t)   # tva valv for samma bostad ska inte hamta tva ganger
@@ -261,8 +261,8 @@ def sweep(slugar, torrkor=False, bara_lista=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
-    torrkor = "--torrkor" in sys.argv
-    bara_lista = "--bara-lista" in sys.argv
+    dry_run = "--torrkor" in sys.argv
+    list_only = "--bara-lista" in sys.argv
     # Bara aktiva objekt som forval. Ett objekt som fallit ur listan behaller sitt
     # underlag, men dess annons ar oftast borta och dokumentvalvet stangt nar
     # affaren ar klar - att hamta dem varje gang ar ett dussin sakra felsvar.
@@ -273,11 +273,11 @@ if __name__ == "__main__":
             print("Okänt objekt: %s" % s)
     slugar = [s for s in slugar if s in {o["slug"] for o in ALL}]
     print("%s %d objekt (%s)\n"
-          % ("Torrkör" if torrkor else "Hämtar om", len(slugar),
+          % ("Torrkör" if dry_run else "Hämtar om", len(slugar),
              datetime.date.today().isoformat()))
-    _sidor = pages(slugar)
-    nytt, okontrollerbara, fel = sweep(slugar, torrkor, bara_lista)
-    if torrkor:
+    _pages = pages(slugar)
+    nytt, okontrollerbara, fel = sweep(slugar, dry_run, list_only)
+    if dry_run:
         sys.exit(0)
     print()
     if nytt:

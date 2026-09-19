@@ -32,45 +32,45 @@ def manader(d):
     return (IDAG.year - d.year) * 12 + (IDAG.month - d.month)
 
 
-def probe(nyckel, namn, aid):
-    html = booli.fetch(pools.url(aid), "slut/%s_p0.html" % nyckel)
-    rader = booli.props(html)
-    datum = sorted([d for d in (dat(r.get("datum") or "") for r in rader) if d])
-    if not datum:
-        return dict(namn=namn, id=aid, n=len(rader), dagar=None, sidor=None,
+def probe(key, name, aid):
+    html = booli.fetch(pools.url(aid), "slut/%s_p0.html" % key)
+    rows = booli.props(html)
+    date_of = sorted([d for d in (dat(r.get("datum") or "") for r in rows) if d])
+    if not date_of:
+        return dict(namn=name, id=aid, n=len(rows), dagar=None, sidor=None,
                     inom=0, aldst=None)
-    spann = (datum[-1] - datum[0]).days or 1
-    inom = sum(1 for d in datum if manader(d) <= FONSTER_MAN)
+    spann = (date_of[-1] - date_of[0]).days or 1
+    inom = sum(1 for d in date_of if manader(d) <= FONSTER_MAN)
     # 35 rader tacker `spann` dagar -> sa manga sidor behovs for ~182 dagar
-    sidor = max(1, math.ceil(182.0 / spann)) if spann else 1
-    return dict(namn=namn, id=aid, n=len(rader), dagar=spann, sidor=sidor,
-                inom=inom, aldst=datum[0].isoformat(), nyast=datum[-1].isoformat())
+    pages = max(1, math.ceil(182.0 / spann)) if spann else 1
+    return dict(namn=name, id=aid, n=len(rows), dagar=spann, sidor=pages,
+                inom=inom, aldst=date_of[0].isoformat(), nyast=date_of[-1].isoformat())
 
 
 def main():
     res = {}
     if os.path.exists(UT):
         res = json.load(open(UT, encoding="utf-8"))
-    for niva, d in (("grov", pools.COARSE), ("fin", pools.FINE)):
-        for nyckel, (namn, aid) in d.items():
-            if nyckel in res:
+    for level, d in (("grov", pools.COARSE), ("fin", pools.FINE)):
+        for key, (name, aid) in d.items():
+            if key in res:
                 continue
-            res[nyckel] = dict(probe(nyckel, namn, aid), niva=niva)
+            res[key] = dict(probe(key, name, aid), niva=level)
             print("  %-20s %-24s %2d rader, %3s dagar" % (
-                nyckel, namn, res[nyckel]["n"], res[nyckel]["dagar"]))
+                key, name, res[key]["n"], res[key]["dagar"]))
             json.dump(res, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     print()
     print("%-22s %-6s %5s %7s %9s %10s  %s" % (
         "pool", "niva", "sid1", "dagar", "est.sidor", "est.rader", "aldsta pa sida 1"))
     tot = 0
-    for niva in ("grov", "fin"):
-        for nyckel, r in sorted(res.items(), key=lambda t: -(t[1]["sidor"] or 0)):
-            if r["niva"] != niva:
+    for level in ("grov", "fin"):
+        for key, r in sorted(res.items(), key=lambda t: -(t[1]["sidor"] or 0)):
+            if r["niva"] != level:
                 continue
             tot += r["sidor"] or 1
             print("%-22s %-6s %5d %7s %9s %10s  %s" % (
-                r["namn"][:22], niva, r["n"], r["dagar"], r["sidor"],
+                r["namn"][:22], level, r["n"], r["dagar"], r["sidor"],
                 (r["sidor"] or 1) * 35, r["aldst"]))
     print()
     print("summa sidor att hamta: %d  (~%d min vid %.0f s/sida)"

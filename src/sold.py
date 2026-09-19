@@ -60,13 +60,13 @@ def from_html(html, slug=None):
         t = re.search(r'"key":"([^"]+)"', ref)
         if t:
             amen.append(t.group(1))
-    slutpris = _raw(post.get("soldPrice"))
+    final_price = _raw(post.get("soldPrice"))
     return dict(
         slug=slug,
         adress=post.get("streetAddress"),
         typ=post.get("__typename"),
-        sald=bool(slutpris),
-        slutpris=int(slutpris) if slutpris else None,
+        sald=bool(final_price),
+        slutpris=int(final_price) if final_price else None,
         utgangspris=int(_raw(post.get("listPrice")) or 0) or None,
         diff=_fmt(post.get("soldPricePercentageDiff")),
         borttagen=(post.get("removed") or "")[:10] or None,
@@ -107,10 +107,10 @@ def all_of(slugs):
 if __name__ == "__main__":
     from facts import ACTIVE
     d = all_of([o["slug"] for o in ACTIVE])
-    sald = [f for f in d.values() if f["sald"]]
+    sold = [f for f in d.values() if f["sald"]]
     kvar = [f for f in d.values() if not f["sald"]]
-    print("SÅLDA (%d):" % len(sald))
-    for f in sorted(sald, key=lambda f: f["borttagen"] or ""):
+    print("SÅLDA (%d):" % len(sold))
+    for f in sorted(sold, key=lambda f: f["borttagen"] or ""):
         print("  %-24s %-10s utgång %10s  slutpris %10s  %-7s  byggår %s  avgift %s"
               % (f["adress"], f["borttagen"], f["utgangspris"], f["slutpris"],
                  f["diff"], f["byggar"], f["avgift"]))

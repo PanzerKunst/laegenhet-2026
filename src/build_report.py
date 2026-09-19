@@ -405,11 +405,11 @@ def _without_price_sentence():
             name.append("%s efter %s dagar på marknaden" % (o["name"], num(o["dagar_ute"])))
         else:
             name.append(o["name"])
-    lista = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
+    joined = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
     return ("<b>%s objekt saknar utgångspris</b> helt: %s. För dem är kolumnerna för pris och "
             "kr/kvm tomma eftersom varken Booli eller byrån anger något. Avgiften däremot är "
             "publicerad på Booli och hämtad därifrån."
-            % (spell(len(u)).capitalize(), lista))
+            % (spell(len(u)).capitalize(), joined))
 
 
 ERA_SENTENCE = _era_sentence()
@@ -607,16 +607,16 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     # Bara de aktiva. Att en utgangen bostad ar sald ar inte en invandning mot
     # bygget utan hela skalet till att den star kvar i rapporten; varningen galler
     # de bostader som star i listan och som ni alltsa fortfarande tror gar att kopa.
-    salda=[o["name"] for o in OBJECTS
+    sold_slugs=[o["name"] for o in OBJECTS
            if o["slug"] in _ACTIVE and (_BOOLI.get(o["slug"]) or {}).get("sald")],
     # Vakten stoppar bara pa de objekt vars status faktiskt ar "nya dokument".
     # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
     # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
     # inte en sparr utan ett falsklarm.
-    nydok={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
+    new_documents={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
-    dokavvik=DOCUMENT_CONTRADICTIONS, listavvik=LIST_STOPS, listvarning=LIST_WARNINGS,
-    utfall_okant=UNKNOWN_OUTCOME)
+    document_contradictions=DOCUMENT_CONTRADICTIONS, list_stops=LIST_STOPS, list_warnings=LIST_WARNINGS,
+    unknown_outcome=UNKNOWN_OUTCOME)
 # Vaktens utfall skrivs ut och avgor om bygget far ske - men det sker i main(),
 # inte har. En modul som avbryter processen vid import gar inte att fraga nagot.
 GUARD_OVERRIDDEN = bool(GUARD_STOPS) and OVERRIDE_GUARD
@@ -711,15 +711,15 @@ def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=
     data = []
     for i, r in enumerate(rows):
         damped = (i - (1 if header else 0)) in _damped
-        rad = []
+        row = []
         for c in r:
             if isinstance(c, Paragraph) or isinstance(c, Table):
-                rad.append(c)
+                row.append(c)
             elif header and i == 0:
-                rad.append(Paragraph(str(c), st_head))
+                row.append(Paragraph(str(c), st_head))
             else:
-                rad.append(Paragraph(str(c), st_cell_d if damped else st_cell))
-        data.append(rad)
+                row.append(Paragraph(str(c), st_cell_d if damped else st_cell))
+        data.append(row)
     t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
     cmds = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -744,8 +744,8 @@ def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=
     # Bakgrunden efter zebran, sa att den vinner over den. En nedtonad rad ska se
     # likadan ut oavsett var i tabellen den hamnar.
     for i in _damped:
-        rad = i + (1 if header else 0)
-        cmds.append(("BACKGROUND", (0, rad), (-1, rad), DAMPBG))
+        row = i + (1 if header else 0)
+        cmds.append(("BACKGROUND", (0, row), (-1, row), DAMPBG))
     t.setStyle(TableStyle(cmds))
     return t
 
@@ -1688,11 +1688,11 @@ def _frame_sentence():
         return ("Ramen på %s Mkr binder inte i något fall – samtliga budtak ligger inom den."
                 % num(BUDGET / 1e6, 1))
     name = ["<b>%s</b> (%s Mkr)" % (o["name"], num(o["pris_tak"] / 1e6, 1)) for o in above]
-    lista = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
+    joined = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
     return ("Ramen på %s Mkr binder i %s fall: %s. För övriga %s kan hela ramen användas till "
             "budet. Budtaken är satta till J_hög plus preferenspåslaget även där de passerar "
             "ramen — de säger vad bostaden kräver, inte vad ni har råd med."
-            % (num(BUDGET / 1e6, 1), spell(len(above)), lista, spell(len(RANK_OBJECTS) - len(above))))
+            % (num(BUDGET / 1e6, 1), spell(len(above)), joined, spell(len(RANK_OBJECTS) - len(above))))
 
 
 FRAME_SENTENCE = _frame_sentence()
@@ -2049,10 +2049,10 @@ def method_and_sources(A):
         "rapporten är noterade mellan mars och september 2026 om inget annat anges."))
 
 
-    def _median_sqm(nyckel):
+    def _median_sqm(key):
         """Medianpris per kvm i en fin pool - materialets eget svar pa 'vad betalar kvarteret?'."""
         import statistics
-        rows = VL.read_pools()[nyckel]["rader"]
+        rows = VL.read_pools()[key]["rader"]
         return statistics.median(r["pris"] / r["boa"] for r in rows if r.get("boa"))
 
 

@@ -27,7 +27,7 @@ import booli, pools, normalise as N
 IDAG = datetime.date.today()
 UT = os.path.join(booli.RAW, "slutpriser.json")
 SIDSTORLEK = 35
-TAK_SIDOR = 40          # sparr sa att en felstalld fraga inte kan skena
+MAX_PAGES = 40          # sparr sa att en felstalld fraga inte kan skena
 
 
 def manader(iso):
@@ -45,24 +45,24 @@ def skriv(d):
     json.dump(d, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-def hamta_pool(nyckel, namn, aid, fonster):
+def fetch_pool(key, name, aid, fonster):
     """Sidor tills aldsta raden passerat fonstret. Returnerar normaliserade rader."""
-    rader, sidor = {}, 0
-    for sida in range(TAK_SIDOR):
-        html = booli.fetch(pools.url(aid, sida=sida + 1),
-                           "slut/%s_p%d.html" % (nyckel, sida))
-        sidor += 1
+    rows, pages = {}, 0
+    for page in range(MAX_PAGES):
+        html = booli.fetch(pools.url(aid, page=page + 1),
+                           "slut/%s_p%d.html" % (key, page))
+        pages += 1
         nya = [N.row(r) for r in booli.props(html)]
         nya = [r for r in nya if r]
         if not nya:
             break
         for r in nya:
-            rader[(r["adress"], r["datum"], r["pris"])] = r
+            rows[(r["adress"], r["datum"], r["pris"])] = r
         aldst = min(r["datum"] for r in nya)
         if manader(aldst) > fonster:
             break
-    ut = sorted(rader.values(), key=lambda r: r["datum"], reverse=True)
-    return ut, sidor
+    ut = sorted(rows.values(), key=lambda r: r["datum"], reverse=True)
+    return ut, pages
 
 
 def main(argv):
@@ -73,19 +73,19 @@ def main(argv):
         bara = argv[i + 2:] or None
 
     data = las()
-    for nyckel, (namn, aid) in pools.FINE.items():
-        if bara and nyckel not in bara:
+    for key, (name, aid) in pools.FINE.items():
+        if bara and key not in bara:
             continue
-        if not bara and nyckel in data and data[nyckel]["fonster"] >= fonster:
+        if not bara and key in data and data[key]["fonster"] >= fonster:
             continue
-        rader, sidor = hamta_pool(nyckel, namn, aid, fonster)
-        inom = [r for r in rader if manader(r["datum"]) <= fonster]
-        data[nyckel] = dict(namn=namn, id=aid, fonster=fonster, sidor=sidor,
-                            rader=rader)
+        rows, pages = fetch_pool(key, name, aid, fonster)
+        inom = [r for r in rows if manader(r["datum"]) <= fonster]
+        data[key] = dict(namn=name, id=aid, fonster=fonster, sidor=pages,
+                            rader=rows)
         skriv(data)
         print("  %-22s %2d sidor  %4d rader varav %3d inom %d man  (aldst %s)"
-              % (namn[:22], sidor, len(rader), len(inom), fonster,
-                 rader[-1]["datum"] if rader else "-"))
+              % (name[:22], pages, len(rows), len(inom), fonster,
+                 rows[-1]["datum"] if rows else "-"))
 
     print()
     tot = sum(len(v["rader"]) for v in data.values())

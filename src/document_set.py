@@ -50,9 +50,9 @@ import fingerprints
 from common import documents
 
 
-def _typ_av(namn):
+def _typ_av(name):
     """kallor.typ_av med det argument common/documents.py skickar."""
-    return source_manifest.type_of(namn)
+    return source_manifest.type_of(name)
 
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
@@ -87,7 +87,7 @@ DENIALS = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 def present(slugar):
     """{slug: sorterad lista av dokumenttyper som ligger i docs/}."""
-    return documents.present_types(DOCS, slugar, source_manifest._objekt_av, _typ_av)
+    return documents.present_types(DOCS, slugar, source_manifest._object_of, _typ_av)
 
 
 def without_extract(slugar):
@@ -104,7 +104,7 @@ def without_extract(slugar):
     har = {}
     for p in glob.glob(os.path.join(TEXT, "*.txt")):
         fil = os.path.basename(p)
-        s = source_manifest._objekt_av(fil, kanda)
+        s = source_manifest._object_of(fil, kanda)
         t = source_manifest.type_of(fil.split("_", 1)[1] if "_" in fil else fil)
         if s and t:
             har.setdefault(s, set()).add(t)
@@ -129,10 +129,10 @@ def describe(typer):
 CONTRADICTION_SENTENCE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
 
 
-def contradictions(dok, lage, namn):
+def contradictions(dok, location, name):
     """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?"""
-    return documents.contradictions(dok, lage, TYPE_NAMES, COLUMN, DENIALS,
-                                    source_manifest._norm, CONTRADICTION_SENTENCE, namn)
+    return documents.contradictions(dok, location, TYPE_NAMES, COLUMN, DENIALS,
+                                    source_manifest._norm, CONTRADICTION_SENTENCE, name)
 
 
 def acknowledge(slugar):
@@ -168,8 +168,8 @@ if __name__ == "__main__":
               % (s, " " if s in _aktiva else "*", describe(dok[s]) or "—",
                  "NYTT: " + describe(ny) if ny else ""))
     print("\n  * = utgånget ur listan; underlaget behålls men objektet bygger inte rapporten")
-    _namn = {o["slug"]: o["name"].split(",")[0] for o in ALL}
-    for f in contradictions(dok, DOCUMENT_COVERAGE, _namn):
+    _name = {o["slug"]: o["name"].split(",")[0] for o in ALL}
+    for f in contradictions(dok, DOCUMENT_COVERAGE, _name):
         print("\n  MOTSÄGELSE  %s" % f)
     _utan = without_extract(_slugar)
     if _utan:

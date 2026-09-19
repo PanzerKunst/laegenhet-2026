@@ -42,9 +42,9 @@ def main():
         json.dump(ut, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print()
     for o in OBJEKT:
-        rader = intressanta(ut[o["slug"]])
+        rows = intressanta(ut[o["slug"]])
         print("%-24s %s" % (o["slug"],
-                            "  |  ".join("%s (%s)" % (n, i) for n, i in rader)))
+                            "  |  ".join("%s (%s)" % (n, i) for n, i in rows)))
 
 
 if __name__ == "__main__":

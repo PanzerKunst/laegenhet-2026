@@ -22,39 +22,39 @@ from facts import ALL as OBJEKT
 BER = os.path.join(booli.RAW, "berikning.json")
 
 
-def berikning():
+def enrichment():
     if not os.path.exists(BER):
         return {}
     with open(BER, encoding="utf-8") as f:
         return json.load(f)
 
 
-def med_berikning(pd, ber):
+def with_enrichment(pd, ber):
     """Lagger avgift och byggar pa poolraderna dar vi har dem."""
     ut = {}
     for k, v in pd.items():
-        rader = []
+        rows = []
         for r in v["rader"]:
             b = ber.get(r.get("url") or "", {})
-            rader.append(dict(r, avgift=b.get("avgift"), byggar=b.get("byggar")))
-        ut[k] = dict(v, rader=rader)
+            rows.append(dict(r, avgift=b.get("avgift"), byggar=b.get("byggar")))
+        ut[k] = dict(v, rader=rows)
     return ut
 
 
-def regression_med(rader, med_byggar, med_avgift):
+def regression_med(rows, with_build_year, with_fee):
     """OLS pa de berikade raderna: pris ~ boarea [+ byggar] [+ avgift]."""
     X, y = [], []
-    for r in rader:
-        if med_byggar and not r.get("byggar"):
+    for r in rows:
+        if with_build_year and not r.get("byggar"):
             continue
-        if med_avgift and not r.get("avgift"):
+        if with_fee and not r.get("avgift"):
             continue
-        rad = [1.0, r["boa"]]
-        if med_byggar:
-            rad.append(float(r["byggar"]))
-        if med_avgift:
-            rad.append(float(r["avgift"]))
-        X.append(rad)
+        row = [1.0, r["boa"]]
+        if with_build_year:
+            row.append(float(r["byggar"]))
+        if with_fee:
+            row.append(float(r["avgift"]))
+        X.append(row)
         y.append(r["pris"])
     if len(y) < len(X[0]) + 2:
         return None
@@ -84,20 +84,20 @@ def backtest(pd, kapa_till=None):
 
 if __name__ == "__main__":
     pd = V.read_pools()
-    ber = berikning()
+    ber = enrichment()
     print("berikade objekt: %d" % len(ber))
     if not ber:
         sys.exit("kor berika.py forst")
-    pdb = med_berikning(pd, ber)
-    rader = [r for v in pdb.values() for r in v["rader"] if r.get("byggar")]
-    print("poolrader med byggar: %d\n" % len(rader))
+    pdb = with_enrichment(pd, ber)
+    rows = [r for v in pdb.values() for r in v["rader"] if r.get("byggar")]
+    print("poolrader med byggar: %d\n" % len(rows))
 
     print("REGRESSION pa de berikade raderna")
-    for namn, bg, av in (("boarea", False, False),
+    for name, bg, av in (("boarea", False, False),
                          ("boarea + byggar", True, False),
                          ("boarea + avgift", False, True),
                          ("boarea + byggar + avgift", True, True)):
-        q = regression_med(rader, bg, av)
+        q = regression_med(rows, bg, av)
         if not q:
             continue
         extra = ""
@@ -106,7 +106,7 @@ if __name__ == "__main__":
         if av:
             extra += "  k_avgift=%+.0f kr/kr" % q["koef"][-1]
         print("  %-26s n=%4d  R2=%.3f  k_boa=%7.0f%s"
-              % (namn, q["n"], q["r2"], q["koef"][1], extra))
+              % (name, q["n"], q["r2"], q["koef"][1], extra))
 
     print("\nBACKTEST (medelfel mot de sju salda)")
     print("  utan berikning:  %.1f %%" % backtest(pd))

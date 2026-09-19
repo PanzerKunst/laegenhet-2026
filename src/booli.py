@@ -73,14 +73,14 @@ def areas(html):
     return ut
 
 
-def props(html, bara_slutpris=True):
+def props(html, final_price_only=True):
     """Traffar i en soklista. dataPoints plattas ut till egna falt."""
     ut = []
     for v in _state(html).values():
         if not (isinstance(v, dict) and v.get("__typename") == "ListableProperty"):
             continue
         status = (v.get("primaryStatus") or {}).get("label")
-        if bara_slutpris and status != "Slutpris":
+        if final_price_only and status != "Slutpris":
             continue
         dp = {x["key"]: x["value"]["plainText"]
               for x in v.get("displayAttributes", {}).get("dataPoints", [])}

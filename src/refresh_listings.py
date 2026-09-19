@@ -44,7 +44,7 @@ HOPPA = {"slug", "adress"}
 URL = {o["slug"]: o["url_booli"] for o in OBJEKT}
 
 
-def _hamta(url, minsta=MINSTA, ref=None):
+def _fetch(url, minsta=MINSTA, ref=None):
     """Sidans rabytes, eller None om kallan inte gav nagot lasbart.
 
     Returnerar bytes och inte text darfor att handlingar.py hamtar maklarsidor med
@@ -92,7 +92,7 @@ def _diff(gammal, ny):
     return ut
 
 
-def uppdatera(slugar, torrkor=False):
+def uppdatera(slugar, dry_run=False):
     """Hamtar om angivna objekt. Returnerar {slug: lista av skillnader}."""
     rorda = {}
     for i, s in enumerate(slugar):
@@ -100,13 +100,13 @@ def uppdatera(slugar, torrkor=False):
         if not url:
             print("  %-24s ingen url_booli i data_objekt.py - hoppas over" % s)
             continue
-        if torrkor:
+        if dry_run:
             print("  %-24s %s" % (s, url))
             continue
         if i:
             time.sleep(booli.PAUSE)
         fore = sold.facts_of(s)
-        rb = _hamta(url)
+        rb = _fetch(url)
         if rb is None:
             print("  %-24s FEL - snapshotet i raw/obj/ lamnas orort" % s)
             continue
@@ -138,7 +138,7 @@ def uppdatera(slugar, torrkor=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
-    torrkor = "--torrkor" in sys.argv
+    dry_run = "--torrkor" in sys.argv
     slugar = arg or [o["slug"] for o in OBJEKT]
     for s in [s for s in slugar if s not in URL]:
         print("Okänt objekt: %s" % s)
@@ -153,10 +153,10 @@ if __name__ == "__main__":
                 kvar.append(s)
         slugar = kvar
     print("%s %d objekt (%s)\n"
-          % ("Torrkör" if torrkor else "Hämtar om", len(slugar),
+          % ("Torrkör" if dry_run else "Hämtar om", len(slugar),
              datetime.date.today().isoformat()))
-    rorda = uppdatera(slugar, torrkor)
-    if torrkor:
+    rorda = uppdatera(slugar, dry_run)
+    if dry_run:
         sys.exit(0)
     print()
     if rorda:

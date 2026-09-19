@@ -24,8 +24,8 @@ import pools
 import pool_regression as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KALLA = os.path.join(HERE, "raw", "slutpriser.json")
-BERIKNING = os.path.join(HERE, "raw", "berikning.json")
+SOURCE_FILE = os.path.join(HERE, "raw", "slutpriser.json")
+ENRICHMENT_FILE = os.path.join(HERE, "raw", "berikning.json")
 
 # Epokgranser. Buckets: <1900, 1900-29, 1930-59, 1960-89, 1990+. Normeringsbasen
 # ar 1900-29, alltsa den bucket som far nivan 1,000.
@@ -39,10 +39,10 @@ FITTING_KEYS = ("elevator", "balcony", "fireplace")
 _cache = {}
 
 
-def _minne(nyckel, gor):
-    if nyckel not in _cache:
-        _cache[nyckel] = gor()
-    return _cache[nyckel]
+def _memo(key, gor):
+    if key not in _cache:
+        _cache[key] = gor()
+    return _cache[key]
 
 
 def rows():
@@ -52,11 +52,11 @@ def rows():
     harifran, sa importen far inte ga at bada hallen.
     """
     def gor():
-        with open(KALLA, encoding="utf-8") as f:
+        with open(SOURCE_FILE, encoding="utf-8") as f:
             pd = json.load(f)
         ber = {}
-        if os.path.exists(BERIKNING):
-            with open(BERIKNING, encoding="utf-8") as f:
+        if os.path.exists(ENRICHMENT_FILE):
+            with open(ENRICHMENT_FILE, encoding="utf-8") as f:
                 ber = json.load(f)
         ut = {}
         for k, v in pd.items():
@@ -68,10 +68,10 @@ def rows():
                      amenities=ber.get(r.get("url") or "", {}).get("amenities"))
                 for r in v["rader"]])
         return ut
-    return _minne("pd", gor)
+    return _memo("pd", gor)
 
 
-def _alla():
+def _all_rows():
     return [r for v in rows().values() for r in v["rader"]]
 
 
@@ -79,17 +79,17 @@ def _alla():
 def evidence():
     """Storlek, spann och alder pa det material allt annat vilar pa."""
     def gor():
-        alla = _alla()
-        datum = sorted(r["datum"] for r in alla)
-        horisont = datetime.date(*[int(x) for x in datum[-1].split("-")])
+        alla = _all_rows()
+        date_of = sorted(r["datum"] for r in alla)
+        horisont = datetime.date(*[int(x) for x in date_of[-1].split("-")])
         idag = datetime.date.today()
         return dict(
             n=len(alla), pooler=len(rows()),
-            aldst=datum[0], nyast=datum[-1],
+            aldst=date_of[0], nyast=date_of[-1],
             horisont=horisont, varderingsdag=idag,
             alder_man=(idag.year - horisont.year) * 12 + (idag.month - horisont.month),
             berikade=sum(1 for r in alla if r.get("amenities") is not None))
-    return _minne("underlag", gor)
+    return _memo("underlag", gor)
 
 
 # ---------------------------------------------------------------- k_boa
@@ -104,10 +104,10 @@ def regression():
             if q:
                 loo.append((pd[drop]["namn"], q["n"], q["k_boa"], q["r2"]))
         k = r["k_boa"]
-        varden = [x[2] for x in loo]
-        return dict(r, loo=loo, loo_min=min(varden), loo_max=max(varden),
-                    loo_spann_pct=100 * max(abs(v / k - 1) for v in varden))
-    return _minne("regr", gor)
+        values = [x[2] for x in loo]
+        return dict(r, loo=loo, loo_min=min(values), loo_max=max(values),
+                    loo_spann_pct=100 * max(abs(v / k - 1) for v in values))
+    return _memo("regr", gor)
 
 
 # ---------------------------------------------------------------- epok
@@ -120,7 +120,7 @@ def eras():
     """
     def gor():
         hinkar = {g: [] for g in ERA_BOUNDS}
-        for r in _alla():
+        for r in _all_rows():
             b, boa = r.get("byggar"), r.get("boa")
             if not b or not boa:
                 continue
@@ -130,17 +130,17 @@ def eras():
                     break
         med = {g: (statistics.median(v) if v else None) for g, v in hinkar.items()}
         bas = med[ERA_BOUNDS[ERA_BASE]]
-        nivaer, tunna, forra = [], [], 1.0
+        levels, tunna, forra = [], [], 1.0
         for g in ERA_BOUNDS:
             n = len(hinkar[g])
             if med[g] and n >= ERA_MIN_N:
                 forra = med[g] / bas
             elif n:
                 tunna.append(g)
-            nivaer.append((g, forra))
-        return dict(tabell=tuple(nivaer), median=med,
+            levels.append((g, forra))
+        return dict(tabell=tuple(levels), median=med,
                     n={g: len(v) for g, v in hinkar.items()}, tunna=tunna)
-    return _minne("epok", gor)
+    return _memo("epok", gor)
 
 
 # ---------------------------------------------------------------- vaning
@@ -153,22 +153,22 @@ def floors():
     """
     def gor():
         per = {}
-        for r in _alla():
+        for r in _all_rows():
             v, boa = r.get("vaning"), r.get("boa")
             if v is None or not boa:
                 continue
             per.setdefault(int(v), []).append(r["pris"] / boa)
         ovan = [x for k, v in per.items() if k >= 2 for x in v]
         bas = statistics.median(ovan)
-        niva = {}
+        level = {}
         for plan in (0, 1):
             v = per.get(plan) or []
-            niva[plan] = (statistics.median(v) / bas - 1) if len(v) >= FLOOR_MIN_N else 0.0
-        return dict(niva=niva, bas=bas,
+            level[plan] = (statistics.median(v) / bas - 1) if len(v) >= FLOOR_MIN_N else 0.0
+        return dict(niva=level, bas=bas,
                     median={k: statistics.median(v) for k, v in per.items()},
                     n={k: len(v) for k, v in per.items()},
                     n_tot=sum(len(v) for v in per.values()))
-    return _minne("vaning", gor)
+    return _memo("vaning", gor)
 
 
 # ---------------------------------------------------------------- utrustning
@@ -200,7 +200,7 @@ def fittings():
             raise SystemExit("Inga berikade jamforelseobjekt - kor berika.py forst.")
         e = eras()["tabell"]
 
-        def niva(ar):
+        def level(ar):
             for grans, n in e:
                 if ar < grans:
                     return n
@@ -211,11 +211,11 @@ def fittings():
             for k, r in obs:
                 d = [0] * len(nycklar)
                 d[nycklar.index(k)] = 1
-                rad = d + [r["boa"], niva(r["byggar"])]
+                row = d + [r["boa"], level(r["byggar"])]
                 if med_am:
-                    rad += [1 if a in (r["amenities"] or []) else 0
+                    row += [1 if a in (r["amenities"] or []) else 0
                             for a in FITTING_KEYS]
-                X.append(rad)
+                X.append(row)
                 y.append(r["pris"])
             b = R.ols(X, y)
             yhat = [sum(X[i][j] * b[j] for j in range(len(b))) for i in range(len(y))]
@@ -234,7 +234,7 @@ def fittings():
                     k_boa=b1[len(nycklar)], finns=finns, pooler=len(nycklar),
                     utan_berikning=[k for k in R.INNER_CITY if k not in med_obs],
                     svagast=min(finns, key=lambda a: min(finns[a], len(obs) - finns[a])))
-    return _minne("utrustning", gor)
+    return _memo("utrustning", gor)
 
 
 # ---------------------------------------------------------------- backtest
@@ -275,7 +275,7 @@ def backtest():
         fel = [abs(v["fel"]) for v in per.values()]
         return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None,
                     per=per)
-    return _minne("backtest", gor)
+    return _memo("backtest", gor)
 
 
 if __name__ == "__main__":
@@ -292,10 +292,10 @@ if __name__ == "__main__":
 
     e = eras()
     print("\nEPOK")
-    for g, niva in e["tabell"]:
-        namn = "<%d" % g if g < 9999 else "1990+"
+    for g, level in e["tabell"]:
+        name = "<%d" % g if g < 9999 else "1990+"
         print("  %-8s n=%-4d median %8.0f kr/kvm   niva %.3f"
-              % (namn, e["n"][g], e["median"][g] or 0, niva))
+              % (name, e["n"][g], e["median"][g] or 0, level))
     if e["tunna"]:
         print("  tunna buckets (bar granne): %s" % e["tunna"])
 

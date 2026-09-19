@@ -43,7 +43,7 @@ def rum(s):
     return _tal(s)
 
 
-def pris(s):
+def price(s):
     """'8 525 000 kr' -> 8525000. 'Pris ej angivet' -> None."""
     v = _tal(s)
     return int(v) if v and v > 10000 else None
@@ -79,7 +79,7 @@ def floor(s):
     return _tal(m.group(1)), plan
 
 
-def datum(s):
+def date_of(s):
     """'2026-09-12' -> '2026-09-12'. Annat (t.ex. 'Inkommet idag') -> None."""
     if not s:
         return None
@@ -91,8 +91,8 @@ def row(r):
     """En Booli-traff -> normaliserad dict, eller None om den saknar det vasentliga."""
     boa, bia = area(r.get("livingArea") or r.get("livingAndAdditionalArea"))
     van, plan = floor(r.get("floor"))
-    d = datum(r.get("datum"))
-    p = pris(r.get("pris"))
+    d = date_of(r.get("datum"))
+    p = price(r.get("pris"))
     if not (boa and p and d):
         return None
     return dict(adress=(r.get("titel") or "").strip(), datum=d, pris=p,

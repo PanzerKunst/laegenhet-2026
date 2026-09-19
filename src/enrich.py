@@ -21,7 +21,7 @@ import booli, sold, valuation as V
 UT = os.path.join(booli.RAW, "berikning.json")
 
 
-def urval():
+def selection():
     """Unika annonser bland de jamforelseobjekt modellen faktiskt anvander."""
     pd = V.read_pools()
     urls = {}
@@ -46,7 +46,7 @@ def skriv(d):
 
 
 def main():
-    urls = urval()
+    urls = selection()
     klart = las()
     kvar = [u for u in urls if u not in klart]
     print("%d jamforelseobjekt, %d redan hamtade, %d kvar (~%d min)"

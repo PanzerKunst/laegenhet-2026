@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import pools
 
-KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
+SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
 # Innerstadens fina pooler delar lutning.
 INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
@@ -66,7 +66,7 @@ GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
 
 def regression(pooler_nycklar, pooldata=None):
     """Gemensam lutning, en konstant per pool."""
-    pd = pooldata if pooldata is not None else json.load(open(KALLA, encoding="utf-8"))
+    pd = pooldata if pooldata is not None else json.load(open(SOURCE_FILE, encoding="utf-8"))
     nycklar = [k for k in pooler_nycklar if k in pd]
     X, y = [], []
     for i, k in enumerate(nycklar):
@@ -89,7 +89,7 @@ _cache = {}
 def k_for_group(grov):
     """k_boa for en grov pool."""
     if not _cache:
-        pd = json.load(open(KALLA, encoding="utf-8"))
+        pd = json.load(open(SOURCE_FILE, encoding="utf-8"))
         _cache["innerstad"] = regression(INNER_CITY, pd)
         for e in OWN:
             _cache[e] = regression([e], pd)
@@ -104,7 +104,7 @@ def k_for_group(grov):
 
 
 if __name__ == "__main__":
-    pd = json.load(open(KALLA, encoding="utf-8"))
+    pd = json.load(open(SOURCE_FILE, encoding="utf-8"))
     r = regression(INNER_CITY, pd)
     print("INNERSTAD  n=%d  %d pooler  k_boa=%.0f  R2=%.3f"
           % (r["n"], r["pooler"], r["k_boa"], r["r2"]))

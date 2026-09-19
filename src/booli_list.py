@@ -77,12 +77,12 @@ def read(fil=FIL):
 read_date = saved_list.read_date
 
 
-def by_id(objekt):
+def by_id(objects):
     """{Booli-id: objekt} ur faktabasens egna adresser."""
-    return {booli_id(o.get("url_booli")): o for o in objekt if booli_id(o.get("url_booli"))}
+    return {booli_id(o.get("url_booli")): o for o in objects if booli_id(o.get("url_booli"))}
 
 
-def deviations(lst, alla, byggdatum):
+def deviations(lst, alla, build_date):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
 
     alla ar data_objekt.ALLA, alltsa bade aktiva och utgangna: en bostad som
@@ -104,30 +104,30 @@ def deviations(lst, alla, byggdatum):
     # slut innan listan gjorde det - se common/saved_list.py.
     stopp.extend(saved_list.self_check(lst, TRUNCATED_SENTENCE))
 
-    objekt = by_id(alla)
-    i_listan = set()
+    objects = by_id(alla)
+    in_list = set()
     for b in lst["bostader"]:
-        o = objekt.get(b["id"])
+        o = objects.get(b["id"])
         if o is None:
             stopp.append("%s står i den sparade listan men finns inte i "
                          "data_objekt.ALLA — booli.se%s är aldrig analyserad"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
-        i_listan.add(o["slug"])
+        in_list.add(o["slug"])
         if not o.get("active", True):
             stopp.append("%s står i den sparade listan men bär aktiv=False och "
                          "ur_listan=%s — listan och faktabasen säger emot varandra"
                          % (b["adress"], o.get("left_list_on") or "?"))
 
     for o in alla:
-        if o.get("active", True) and o["slug"] not in i_listan:
+        if o.get("active", True) and o["slug"] not in in_list:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
                          "sparade listan — sätt aktiv=False och ur_listan=<datum>. "
                          "Bostaden behåller sin plats i rangordningen och trycks "
                          "nedtonad; det som ändras är att den inte längre räknas som "
                          "något ni kan buda på" % o["name"])
 
-    varning.extend(saved_list.staleness(lst, byggdatum, READ_WARNING_DAYS, STALE_SENTENCE))
+    varning.extend(saved_list.staleness(lst, build_date, READ_WARNING_DAYS, STALE_SENTENCE))
     return stopp, varning
 
 

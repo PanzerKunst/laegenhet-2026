@@ -46,22 +46,22 @@ MESSAGES = {
 }
 
 
-def check(kallavvik, hamtdatum, byggdatum, salda=None, nydok=None,
-                dokavvik=None, listavvik=None, listvarning=None, utfall_okant=None):
+def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_documents=None,
+                document_contradictions=None, list_stops=None, list_warnings=None, unknown_outcome=None):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar."""
     stopp, varning, _ = guard.check(
-        MESSAGES, kallavvik, hamtdatum, byggdatum,
-        new_documents=nydok, document_contradictions=dokavvik,
-        list_stops=listavvik, list_warnings=listvarning,
-        unknown_outcome=utfall_okant,
+        MESSAGES, source_deviations, fetch_date, build_date,
+        new_documents=new_documents, document_contradictions=document_contradictions,
+        list_stops=list_stops, list_warnings=list_warnings,
+        unknown_outcome=unknown_outcome,
         warn_days=FETCH_WARN_DAYS, stop_days=FETCH_STOP_DAYS)
 
     # Said regardless of fetch age -- see the module docstring.
-    if salda:
-        varning.append(MESSAGES["sold"] % (len(salda), ", ".join(sorted(salda))))
+    if sold_slugs:
+        varning.append(MESSAGES["sold"] % (len(sold_slugs), ", ".join(sorted(sold_slugs))))
     return stopp, varning
 
 
-def report(stopp, varning, forbiga):
+def report(stopp, varning, override):
     """Skriver ut vaktens utfall. Returnerar True om bygget ska avbrytas."""
-    return guard.report(stopp, varning, forbiga, MESSAGES)
+    return guard.report(stopp, varning, override, MESSAGES)

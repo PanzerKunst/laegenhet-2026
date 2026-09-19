@@ -101,9 +101,9 @@ def _slugar():
     return {o["slug"] for o in OBJEKT}
 
 
-def _objekt_av(filnamn, slugar):
+def _object_of(filename, slugar):
     """Slug ur ett filnamn - samma prefix i docs/ som i raw/."""
-    p = filnamn.split("_")[0].rsplit(".", 1)[0]
+    p = filename.split("_")[0].rsplit(".", 1)[0]
     return p if p in slugar else None
 
 def _bas(html, slug):
@@ -126,7 +126,7 @@ def harvest(slugar):
     Adresserna gors absoluta mot sidans egen - se common/sources.py for varfor
     en relativ adress i manifestet ar samre an ingen alls.
     """
-    return sources.harvest(RAW, slugar, _objekt_av, type_of, _las, _bas)
+    return sources.harvest(RAW, slugar, _object_of, type_of, _las, _bas)
 
 
 def read_manifest():
@@ -136,12 +136,12 @@ def read_manifest():
 def build():
     """Manifestet, med handskrivna adresser bevarade. Returnerar (manifest, luckor)."""
     slugar = _slugar()
-    skord = harvest(slugar)
+    harvested = harvest(slugar)
     gammalt = read_manifest()
-    ut, luckor = {}, []
+    ut, gaps = {}, []
     for p in sorted(glob.glob(os.path.join(DOCS, "*.pdf"))):
         fil = os.path.basename(p)
-        objekt = _objekt_av(fil, slugar)
+        objects = _object_of(fil, slugar)
         rest = fil.split("_", 1)[1] if "_" in fil else fil
         typ = type_of(rest)
         g = gammalt.get(fil, {})
@@ -150,7 +150,7 @@ def build():
         # kvar och pastar en adress som kallan slutat ge.
         _hand = g.get("kalla") == "hand"
         post = {
-            "objekt": objekt,
+            "objekt": objects,
             "typ": typ,
             "url": g.get("url") if _hand else None,
             "kalla": g.get("kalla") if _hand else None,
@@ -158,24 +158,24 @@ def build():
                 os.path.getmtime(p)).isoformat(),
         }
         # En handskriven adress skrivs aldrig over av en maskinell gissning.
-        if not post["url"] and objekt and typ:
-            rad = skord.get((objekt, typ))
-            if rad and len(rad["urler"]) == 1:
-                post["url"] = rad["urler"][0]
-                post["kalla"] = "skördad ur %s" % rad["sida"]
-            elif rad:
+        if not post["url"] and objects and typ:
+            row = harvested.get((objects, typ))
+            if row and len(row["urler"]) == 1:
+                post["url"] = row["urler"][0]
+                post["kalla"] = "skördad ur %s" % row["sida"]
+            elif row:
                 # Flera kandidater och inget i underlaget som skiljer dem at.
                 # Att valja en pa mafa vore att pasta nagot vi inte vet.
                 post["kalla"] = "%d kandidater i %s — välj för hand" % (
-                    len(rad["urler"]), rad["sida"])
+                    len(row["urler"]), row["sida"])
         ut[fil] = post
 
     # Att ge tva olika dokument samma adress vore att pasta att de ar samma
     # dokument, vilket vi inte vet - se common/sources.py.
     sources.resolve_collisions(ut, _handskriven, COLLISION_SENTENCE)
 
-    luckor = [f for f in sorted(ut) if not ut[f]["url"]]
-    return ut, luckor
+    gaps = [f for f in sorted(ut) if not ut[f]["url"]]
+    return ut, gaps
 
 
 def write(m):
@@ -195,15 +195,15 @@ if __name__ == "__main__":
         else:
             print("Finns ingen sådan fil i docs/: %s" % sys.argv[2])
         sys.exit(0)
-    m, luckor = build()
+    m, gaps = build()
     write(m)
     if "--luckor" in sys.argv:
-        print("%d av %d dokument saknar nedtecknad adress:\n" % (len(luckor), len(m)))
-        for f in luckor:
+        print("%d av %d dokument saknar nedtecknad adress:\n" % (len(gaps), len(m)))
+        for f in gaps:
             print("  %-52s %s" % (f, m[f].get("kalla") or ""))
         sys.exit(0)
-    har = len(m) - len(luckor)
-    print("docs/kallor.json: %d dokument, %d med adress, %d utan\n" % (len(m), har, len(luckor)))
+    har = len(m) - len(gaps)
+    print("docs/kallor.json: %d dokument, %d med adress, %d utan\n" % (len(m), har, len(gaps)))
     for fil, p in sorted(m.items()):
         print("  %-52s %-18s %s" % (fil, p["typ"] or "(okänd typ)",
                                     p["url"] or "— " + (p.get("kalla") or "ingen adress")))

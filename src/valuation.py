@@ -24,7 +24,7 @@ import pools, sold, method_figures
 import normalise as N
 from facts import ALL as OBJEKT_ALLA
 
-KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
+SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
 
 # ---------------------------------------------------------------- datahorisont
@@ -50,10 +50,10 @@ KALLA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpri
 def data_horizon(pooldata=None):
     """Senaste slutprisdatum i underlaget."""
     if pooldata is None:
-        with open(KALLA, encoding="utf-8") as f:
+        with open(SOURCE_FILE, encoding="utf-8") as f:
             pooldata = json.load(f)
-    datum = max(r["datum"] for v in pooldata.values() for r in v["rader"])
-    return datetime.date(*[int(x) for x in datum.split("-")])
+    date_of = max(r["datum"] for v in pooldata.values() for r in v["rader"])
+    return datetime.date(*[int(x) for x in date_of.split("-")])
 
 
 HORIZON = data_horizon()
@@ -120,9 +120,9 @@ ERA_CAP = 0.40          # tak pa sammanlagd epokjustering
 def era_level(ar):
     if not ar:
         return None
-    for grans, niva in ERAS:
+    for grans, level in ERAS:
         if ar < grans:
-            return niva
+            return level
     return ERAS[-1][1]
 
 
@@ -162,8 +162,8 @@ def _utrustning(o_am, r_am):
     if not o_am or not r_am:
         return 0.0
     d = 0.0
-    for nyckel, value_of in FITTINGS.items():
-        d += ((1 if nyckel in o_am else 0) - (1 if nyckel in r_am else 0)) * value_of
+    for key, value_of in FITTINGS.items():
+        d += ((1 if key in o_am else 0) - (1 if key in r_am else 0)) * value_of
     return d
 
 
@@ -249,22 +249,22 @@ def _rum(v):
         return None
 
 
-BERIKNING = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+ENRICHMENT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "raw", "berikning.json")
 
 
-def read_pools(med_berikning=True):
+def read_pools(with_enrichment=True):
     """Poolerna, med avgift och byggar palagda dar berikningen racker till.
 
     Berikningen tacker de jamforelseobjekt modellen faktiskt anvander (se
     berika.py). Rader utanfor den far byggar=None och faller ur byggarstermen i
     stallet for att gissas till ett artal.
     """
-    with open(KALLA, encoding="utf-8") as f:
+    with open(SOURCE_FILE, encoding="utf-8") as f:
         pd = json.load(f)
-    if not med_berikning or not os.path.exists(BERIKNING):
+    if not with_enrichment or not os.path.exists(ENRICHMENT_FILE):
         return pd
-    with open(BERIKNING, encoding="utf-8") as f:
+    with open(ENRICHMENT_FILE, encoding="utf-8") as f:
         ber = json.load(f)
     for v in pd.values():
         # Nycklarna har ar poolradernas och berikning.json:s, inte faktabasens.
@@ -277,7 +277,7 @@ def read_pools(med_berikning=True):
     return pd
 
 
-def without_own(slug, slutpris, pooldata):
+def without_own(slug, final_price, pooldata):
     """Poolen med bostadens egen affar borttagen.
 
     En bostad som salts hamnar forr eller senare i slutprisunderlaget for sitt
@@ -300,7 +300,7 @@ def without_own(slug, slutpris, pooldata):
     stam = SUBJECTS[slug]["name"].split(",")[0].lower()[:12]
     return {k: dict(v, rader=[r for r in v["rader"]
                               if not (r["adress"].lower().startswith(stam)
-                                      and abs(r["pris"] - slutpris) < 1000)])
+                                      and abs(r["pris"] - final_price) < 1000)])
             for k, v in pooldata.items()}
 
 
@@ -313,10 +313,10 @@ def _subjekt():
     utgangna ur listan. Byggdes OBJ bara over de aktiva skulle provet krympa
     varje gang listan andras, utan att nagot gick sonder.
     """
-    fakta = sold.all_of([o["slug"] for o in OBJEKT_ALLA])
+    facts_of = sold.all_of([o["slug"] for o in OBJEKT_ALLA])
     ut = {}
     for o in OBJEKT_ALLA:
-        f = fakta.get(o["slug"]) or {}
+        f = facts_of.get(o["slug"]) or {}
         # Samma tolkning som for jamforelseobjekten. Maklarnas fritext ar rorig
         # ("4 tr (av minst 5 + vind)", "Gatuplan", "1 (av okant antal)") och ska
         # inte tolkas pa ett satt har och ett annat i poolen.
@@ -325,12 +325,12 @@ def _subjekt():
             van = f["vaning"]
         if plan is None and f.get("vaningar"):
             plan = f["vaningar"]
-        byggar = f.get("byggar")
-        if not byggar:
+        build_year = f.get("byggar")
+        if not build_year:
             m = re.search(r"(1[6-9]\d\d|20\d\d)", str(o.get("build_year") or ""))
-            byggar = int(m.group(1)) if m else None
+            build_year = int(m.group(1)) if m else None
         ut[o["slug"]] = dict(
-            slug=o["slug"], name=o["name"], boa=float(o["living_area"]), build_year=byggar,
+            slug=o["slug"], name=o["name"], boa=float(o["living_area"]), build_year=build_year,
             rooms=_rum(o["rooms"]), fee=float(o["fee"]),
             floor=van, plan=plan,
             pool=pools.OBJECT_POOL[o["slug"]][0],
@@ -349,9 +349,9 @@ def months_since(iso):
     return (HORIZON.year - y) * 12 + (HORIZON.month - m)
 
 
-def _traffar(rader, o, fonster, band):
+def _traffar(comparable_rows, o, fonster, band):
     ut = []
-    for r in rader:
+    for r in comparable_rows:
         if months_since(r["datum"]) > fonster:
             continue
         if abs(r["boa"] - o["boa"]) > band * o["boa"]:
@@ -363,7 +363,7 @@ def _traffar(rader, o, fonster, band):
     return ut
 
 
-def select(rader, o):
+def select(comparable_rows, o):
     """Tva stegar enligt Task.md. Tid vidgas fore storlek.
 
     Returnerar (fonster, band, urval). Racker inget steg till MAL_JMF tas det
@@ -373,7 +373,7 @@ def select(rader, o):
     minsta_dugliga = None
     for band in BAND_LADDER:
         for fonster in WINDOW_LADDER:
-            sub = _traffar(rader, o, fonster, band)
+            sub = _traffar(comparable_rows, o, fonster, band)
             if len(sub) >= TARGET_COMPARABLES:
                 return fonster, band, sub
             if len(sub) >= MIN_COMPARABLES and minsta_dugliga is None:
@@ -381,7 +381,7 @@ def select(rader, o):
     if minsta_dugliga:
         return minsta_dugliga
     f, b = WINDOW_LADDER[-1], BAND_LADDER[-1]
-    return f, b, _traffar(rader, o, f, b)
+    return f, b, _traffar(comparable_rows, o, f, b)
 
 
 # ---------------------------------------------------------------- samma hus
@@ -401,38 +401,38 @@ SAME_BUILDING_BAND = 0.50    # storre storleksskillnad an sa blir ren extrapolat
 _NR = __import__("re").compile(r"^(.+?)\s*(\d+)")
 
 
-def _adressnyckel(adress):
+def _address_key(adress):
     m = _NR.match(adress or "")
     return (m.group(1).strip().lower(), m.group(2)) if m else ((adress or "").lower(), "")
 
 
-def same_building(o, rader):
+def same_building(o, comparable_rows):
     """Salda i samma hus, inom en rimlig storleksskillnad."""
-    nyckel = _adressnyckel(o["name"].split(",")[0])
-    return [r for r in rader
-            if _adressnyckel(r["adress"]) == nyckel
+    key = _address_key(o["name"].split(",")[0])
+    return [r for r in comparable_rows
+            if _address_key(r["adress"]) == key
             and abs(r["boa"] - o["boa"]) <= SAME_BUILDING_BAND * o["boa"]]
 
 
-def cap_to(urval, o, cap=None):
+def cap_to(selection, o, cap=None):
     """De narmaste jamforelseobjekten, i forsta hand i storlek och sedan i tid."""
     cap = CAP if cap is None else cap
-    if not cap or len(urval) <= cap:
-        return urval
-    return sorted(urval,
+    if not cap or len(selection) <= cap:
+        return selection
+    return sorted(selection,
                   key=lambda r: (abs(r["boa"] - o["boa"]), months_since(r["datum"])))[:cap]
 
 
 def adjust(r, o, k_boa):
     """Ett jamforelseobjekt omraknat till bostadens egenskaper."""
     d_boa = (o["boa"] - r["boa"]) * k_boa
-    d_byggar = 0.0
+    d_build_year = 0.0
     e_o, e_r = era_level(o.get("build_year")), era_level(r.get("byggar"))
     if e_o and e_r:
         kvot = max(1 - ERA_CAP, min(1 + ERA_CAP, e_o / e_r))
-        d_byggar = r["pris"] * (kvot - 1)
+        d_build_year = r["pris"] * (kvot - 1)
     d_utr = _utrustning(o.get("amenities"), r.get("amenities"))
-    bas = r["pris"] + d_boa + d_byggar + d_utr
+    bas = r["pris"] + d_boa + d_build_year + d_utr
     f_tid = (1 + TREND) ** months_since(r["datum"])
 
     f_van = 1.0
@@ -447,33 +447,33 @@ def adjust(r, o, k_boa):
 
     f_obj = 1 + OBJECT_FACTOR.get(o["slug"], (0.0, ""))[0]
     just = bas * f_tid * f_van * f_avg * f_obj
-    return dict(r, d_boa=d_boa, d_byggar=d_byggar, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
+    return dict(r, d_boa=d_boa, d_byggar=d_build_year, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
                 f_avg=f_avg, just=just)
 
 
 def value_of(slug, pooldata=None, k_boa=None):
     o = SUBJECTS[slug]
     pd = pooldata if pooldata is not None else read_pools()
-    rader = pd[o["pool"]]["rader"]
+    comparable_rows = pd[o["pool"]]["rader"]
     if k_boa is None:
         from pool_regression import k_for_group
         k_boa = k_for_group(o["grov"])
-    fonster, band, urval = select(rader, o)
-    urval = cap_to(urval, o)
-    rows = [adjust(r, o, k_boa) for r in urval]
+    fonster, band, selection = select(comparable_rows, o)
+    selection = cap_to(selection, o)
+    rows = [adjust(r, o, k_boa) for r in selection]
 
     # Salda i samma hus, aven de som faller utanfor storleksbandet.
-    hus = [adjust(r, o, k_boa) for r in same_building(o, rader)]
-    hus_med = percentiles([h["just"] for h in hus])[1] if hus else None
+    same_building_hits = [adjust(r, o, k_boa) for r in same_building(o, comparable_rows)]
+    same_building_median = percentiles([h["just"] for h in same_building_hits])[1] if same_building_hits else None
 
     # Vikta bara nar det finns tillrackligt manga - se SAMMA_HUS_MIN.
     just = [r["just"] for r in rows]
-    viktat = len(hus) >= SAME_BUILDING_MIN
-    if viktat:
-        i_urval = {(h["adress"], h["datum"], h["pris"]) for h in hus}
+    weighted = len(same_building_hits) >= SAME_BUILDING_MIN
+    if weighted:
+        in_selection = {(h["adress"], h["datum"], h["pris"]) for h in same_building_hits}
         just = [r["just"] for r in rows
-                if (r["adress"], r["datum"], r["pris"]) not in i_urval]
-        just += [h["just"] for h in hus] * SAME_BUILDING_WEIGHT
+                if (r["adress"], r["datum"], r["pris"]) not in in_selection]
+        just += [h["just"] for h in same_building_hits] * SAME_BUILDING_WEIGHT
     if len(just) >= MIN_COMPARABLES:
         lo, med, hi = percentiles(just)
         fallback = False
@@ -482,9 +482,9 @@ def value_of(slug, pooldata=None, k_boa=None):
         lo, hi = med * (1 - THIN_SPREAD), med * (1 + THIN_SPREAD)
         fallback = True
     meta = dict(fonster=fonster, band=band, n=len(rows), fallback=fallback,
-                hus=hus, hus_n=len(hus), hus_med=hus_med, hus_viktat=viktat,
-                kapat=len(_traffar(rader, o, fonster, band)) > len(rows),
-                n_inom=len(_traffar(rader, o, fonster, band)),
+                hus=same_building_hits, hus_n=len(same_building_hits), hus_med=same_building_median, hus_viktat=weighted,
+                kapat=len(_traffar(comparable_rows, o, fonster, band)) > len(rows),
+                n_inom=len(_traffar(comparable_rows, o, fonster, band)),
                 vidgat_tid=fonster > WINDOW_LADDER[0],
                 vidgat_band=band > BAND_LADDER[0],
                 tunt=fallback or fonster > WINDOW_LADDER[0]
