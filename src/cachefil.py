@@ -17,7 +17,9 @@ Katalogen cache/ och modulen cachefil.py ligger bredvid varandra med flit olika
 namn. `import cache` hade tagit modulen och inte katalogen, men den som laser
 raden kan inte veta det.
 """
-import os, json
+import os
+
+from common import incremental
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(HERE, "cache")
@@ -30,14 +32,20 @@ def las():
     En trasig cachefil far inte stoppa ett bygge: utfallet blir att samtliga
     objekt raknas som nya, vilket ar for mycket arbete men aldrig fel underlag.
     """
-    if os.path.exists(CACHE_FILE):
-        try:
-            return json.load(open(CACHE_FILE, encoding="utf-8"))
-        except Exception:
-            return {}
-    return {}
+    return incremental.read(CACHE_FILE)
 
 
 def skriv(d):
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    json.dump(d, open(CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    incremental.write(CACHE_FILE, d)
+
+
+# Maskinens interna statusnamn -> det rapporten och terminalen skriver.
+# Svenskan stannar har; sjalva tillstandsmaskinen ar engelsk och delad.
+STATUSTEXT = {
+    incremental.NEW:            "ny",
+    incremental.UPDATED:        "uppdaterad",
+    incremental.NEW_DOCUMENTS:  "nya dokument",
+    incremental.SOURCE_CHANGED: "källan ändrad",
+    incremental.UNCHANGED:      "oförändrad",
+    incremental.DEPARTED:       "utgången",
+}

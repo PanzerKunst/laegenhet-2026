@@ -175,6 +175,7 @@ import vakt  # noqa: E402
 import lista  # noqa: E402
 from data_objekt import ALLA as ALLA_OBJ  # noqa: E402
 import cachefil  # noqa: E402
+from common import incremental  # noqa: E402
 import dokument  # noqa: E402
 
 _POOL = VL.las_pool()
@@ -524,7 +525,6 @@ FORST_KORNING = not os.path.exists(OUT)
 # fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
 # det kommer tillbaka. Tidigare startade den har raden som ett tomt dict och
 # tappade dem tyst.
-NY_CACHE = dict(CACHE)
 STATUS = {}
 KALLAVVIK = []
 # Utgangna bostader vars annonssida inte gar att knyta till adressen. Halls isar
@@ -532,7 +532,6 @@ KALLAVVIK = []
 # mot kallan for en bostad vi fortfarande budar pa, den andra ett okant utfall for
 # en vi inte gor det pa. Bada varnar, men de trycks i var sin form i rapporten.
 UTFALL_OKANT = {}
-NYA_DOK = {}
 _IDAG_ISO = datetime.date.today().isoformat()
 # Vilka foreningsdokument som ligger i docs/ just nu. Tredje axeln vid sidan av de
 # tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
@@ -546,48 +545,24 @@ _DOK = dokument.per_objekt([o["slug"] for o in OBJ])
 # redan ar inford. Deras cachepost skrivs anda, sa att en bostad som kommer
 # tillbaka in i listan inte raknas som ny.
 _AKTIVA = {o["slug"] for o in OBJEKT}
+
+_SLUGAR = [o["slug"] for o in OBJ]
+_FU = {o["slug"]: fp_underlag(o) for o in OBJ}
+_FK = {s_: fp_kalla(_BOOLI.get(s_)) for s_ in _SLUGAR}
+
+_ST, NYA_DOK, NY_CACHE = incremental.classify(
+    _SLUGAR, CACHE, _FU, _FK, _DOK, FORST_KORNING, _AKTIVA, _IDAG_ISO,
+    dokument.tillkomna)
+STATUS = {s_: cachefil.STATUSTEXT[v] for s_, v in _ST.items()}
+
+# Identiteten kontrolleras aven pa de utgangna - en fingerprint eller ett
+# slutpris fran fel sida ar samre an inget alls - men de tva redovisas var for
+# sig. For en utgangen bostad behovs sidan bara for att svara pa vad som hande
+# sedan, och ett obesvarat "vad hande sedan" ar en uppgift rapporten kan
+# redovisa rakt ut i stallet for att gissa.
 for o in OBJ:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
-    fu, fk = fp_underlag(o), fp_kalla(f_)
-    g_ = CACHE.get(s_)
-    # Tillkomna handlingar redovisas oavsett vilken gren nedan som vinner. Lades
-    # dokumentet till och skrevs av i samma korning blir statusen "uppdaterad" -
-    # men att handlingen setts ar anda vart att skriva ut, och nasta korning tiger
-    # eftersom baslinjen da innehaller den.
-    _gdok = (g_ or {}).get("dokument")
-    _nya = dokument.tillkomna(_gdok, _DOK[s_])
-    if _nya:
-        NYA_DOK[s_] = _nya
-    if FORST_KORNING or not g_:
-        STATUS[s_] = "ny"
-        analyserad = _IDAG_ISO
-    elif g_.get("fp_underlag") != fu:
-        STATUS[s_] = "uppdaterad"
-        analyserad = _IDAG_ISO
-    elif _nya:
-        # Handlingen ligger i docs/ men ar inte inlast. Analysen star kvar tills
-        # nagon last den, sa analyserad-datumet ror sig inte - samma regel som for
-        # "kallan andrad" nedan.
-        STATUS[s_] = "nya dokument"
-        analyserad = g_.get("analyserad", _IDAG_ISO)
-    elif (s_ in _AKTIVA and fk is not None and g_.get("fp_kalla") is not None
-            and g_.get("fp_kalla") != fk):
-        # Kallan har rort sig men ingen har fort in det. Analysen star kvar tills
-        # nagon last om sidan, sa analyserad-datumet ror sig inte.
-        STATUS[s_] = "källan ändrad"
-        analyserad = g_.get("analyserad", _IDAG_ISO)
-    elif s_ not in _AKTIVA:
-        STATUS[s_] = "utgången"
-        analyserad = g_.get("analyserad", _IDAG_ISO) if g_ else _IDAG_ISO
-    else:
-        STATUS[s_] = "oförändrad"
-        analyserad = g_.get("analyserad", _IDAG_ISO)
-    # Identiteten kontrolleras aven pa de utgangna - en fingerprint eller ett
-    # slutpris fran fel sida ar samre an inget alls - men de tva redovisas var for
-    # sig. For en utgangen bostad behovs sidan bara for att svara pa vad som hande
-    # sedan, och ett obesvarat "vad hande sedan" ar en uppgift rapporten kan
-    # redovisa rakt ut i stallet for att gissa.
     _fel = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
             else identitet(o, f_))
     if _fel:
@@ -595,21 +570,6 @@ for o in OBJ:
             KALLAVVIK.append("%s: %s" % (s_, _fel))
         else:
             UTFALL_OKANT[o["namn"]] = _fel
-    # Dokumentlistan sparas som lista och inte som summa. Den ar ett par korta
-    # strangar per objekt, den gar att lasa rakt i cachefilen, och framfor allt
-    # later den nasta korning saga *vilken* handling som tillkommit.
-    #
-    # Baslinjen flyttas fram forst nar avskriften hunnit ikapp - den beskriver det
-    # dokumentunderlag texten ar skriven mot, inte vad som rakade ligga i katalogen
-    # sist vi byggde. Skrevs den fram varje gang blev "nya dokument" en
-    # engangssignal: forsta korningen efter att arsredovisningen kom sade "nya
-    # dokument", nasta sade "oforandrad" om en forening dar den fortfarande lag
-    # olast. Har skiljer den sig fran fp_kalla, som skrivs fram varje gang - en
-    # annonssida som rort sig blir lamnad bakom av nasta hamtning anda, medan ett
-    # olast dokument ligger kvar tills nagon gor nagot at det.
-    _bas = _DOK[s_] if _gdok is None or STATUS[s_] in ("ny", "uppdaterad") else _gdok
-    NY_CACHE[s_] = {"fp_underlag": fu, "fp_kalla": fk, "dokument": _bas,
-                    "analyserad": analyserad}
 
 # Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
 # dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
