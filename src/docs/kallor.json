@@ -20,6 +20,27 @@
   "typ": "stadgar",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10225_20260908205140.pdf"
  },
+ "amarantergrand1_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "amarantergrand1",
+  "typ": "arsredovisning",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5px7kdk2jfqtkl54be&documentId=_F_ORG_T572_243331&intake=false"
+ },
+ "amarantergrand1_energideklaration.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "amarantergrand1",
+  "typ": "energideklaration",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5px7kdk2jfqtkl54be&documentId=_F_ORG_T572_243363&intake=false"
+ },
+ "amarantergrand1_stadgar.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "amarantergrand1",
+  "typ": "stadgar",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5px7kdk2jfqtkl54be&documentId=_F_ORG_T572_243336&intake=false"
+ },
  "artillerigatan85_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -138,6 +159,27 @@
   "objekt": "bellmansgatan19",
   "typ": "stadgar",
   "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_10155.pdf"
+ },
+ "bravallagatan9b_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "bravallagatan9b",
+  "typ": "arsredovisning",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495579_DOK5PX8HWF3289S8TWH8Y.pdf"
+ },
+ "bravallagatan9b_energideklaration.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "bravallagatan9b",
+  "typ": "energideklaration",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495579_DOK5PX8HVL3289S8TWG94.pdf"
+ },
+ "bravallagatan9b_stadgar.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "skördad ur bravallagatan9b_bergetsro.html",
+  "objekt": "bravallagatan9b",
+  "typ": "stadgar",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495579__F_ORG_T1087_836.pdf"
  },
  "danderydsgatan28b_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
@@ -474,6 +516,27 @@
   "objekt": "mjolnarvagen26",
   "typ": "arsredovisning",
   "url": null
+ },
+ "nybodaringen89_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "nybodaringen89",
+  "typ": "arsredovisning",
+  "url": "https://www.bjurfors.se/contentassets/c69abfae8e3d41738060a0b96bff1bec/arsredovisning-2025.pdf"
+ },
+ "nybodaringen89_energideklaration.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "skördad ur nybodaringen89_bjurfors.html",
+  "objekt": "nybodaringen89",
+  "typ": "energideklaration",
+  "url": "https://www.bjurfors.se/contentassets/c69abfae8e3d41738060a0b96bff1bec/energideklaration.pdf"
+ },
+ "nybodaringen89_stadgar.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "skördad ur nybodaringen89_bjurfors.html",
+  "objekt": "nybodaringen89",
+  "typ": "stadgar",
+  "url": "https://www.bjurfors.se/contentassets/c69abfae8e3d41738060a0b96bff1bec/stadgar-2022-06-08.pdf"
  },
  "nybrogatan73a_arsredovisning2025.pdf": {
   "hamtad": "2026-09-02",

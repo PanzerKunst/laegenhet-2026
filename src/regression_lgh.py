@@ -37,13 +37,24 @@ INNERSTAD = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # ett beslut i stallet for ett bifang av vilken annan pool som rakar
              # dela grov niva. Prisnivan ar lagre an ovriga innerstadens, och den
              # skillnaden bars av poolens egen konstant, inte av lutningen.
-             "hornsberg"]
+             "hornsberg",
+             # Tillkomna 2026-09-19. Bada ligger innanfor tullarna och skulle na
+             # innerstadens lutning via GRUPP anda - sofo genom Sodermalm,
+             # ostra_kungsholmen genom Kungsholmen - men da utan att deras egna
+             # rader bidrog till skattningen. Samma skal som for hornsberg ovan:
+             # placeringen ska vara ett beslut och inte ett bifang.
+             "sofo", "ostra_kungsholmen"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # liksom Lilla Essingen och Kvarnholmen utanfor tullarna i prisbildningen, och
 # att lana innerstadens lutning dit vore att pasta att en kvadratmeter ar lika
 # mycket vard dar.
 EGNA = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
-        "stora_essingen", "ekhagen"]
+        "stora_essingen", "ekhagen",
+        # Tillkommen 2026-09-19 med Nybodaringen 89, urvalets forsta bostad i
+        # Soderort. Arstaberg ligger inte bara utanfor tullarna utan utanfor hela
+        # det bestand ovriga pooler bar: prisnivan ar ungefar halva innerstadens
+        # och husen ar i huvudsak efterkrigstid. Innerstadens lutning hor inte hit.
+        "arstaberg"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GRUPP = {g: ("innerstad" if any(pooler.OBJEKT_POOL[s][0] in INNERSTAD

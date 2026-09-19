@@ -28,6 +28,8 @@ GROV = {
  "essingeoarna": ("Essingeöarna", 115345),
  "sicklaon":    ("Sicklaön", 398313),
  "bergshamra":  ("Bergshamra", 874691),
+ # Tillkommen 2026-09-19 med Nybodaringen 89. Forsta objektet i Soderort.
+ "hagersten_liljeholmen": ("Hägersten-Liljeholmen", 115357),
 }
 
 FIN = {
@@ -66,6 +68,25 @@ FIN = {
  # skulle dessutom vara tunn. Gatans egna affarer faller anda in - de ligger i
  # 232571 ocksa, och samma-hus-regeln plockar upp dem dar.
  "hornsberg":        ("Hornsbergs Strand", 232571),
+ # Tillkomna 2026-09-19 med den omlasta listan. Niva vald pa samma satt som ovan -
+ # och i tva av fallen var Boolis mest granulara namn fel niva:
+ #
+ # arstaberg (38) och inte Nybodahojden (4523) for Nybodaringen 89. Nybodahojden ar
+ # en gatupool: samtliga 34 rader pa forsta sidan ar Nybodaringen, och de spanner
+ # 1038 dagar. Arstaberg bar objektets egen gata jamte kvarteret omkring den
+ # (Arstaskogs vag, Jarnlundsvagen, Hildebergsvagen, Arstavagen) pa 29 dagar. Samma
+ # avvagning som for hornsberg ovan, med samma slutsats.
+ "arstaberg":        ("Årstaberg", 38),
+ # sofo (255555) och inte katarina_sofia for Skanegatan 95. Katarina/Sofia domineras
+ # av Hammarby Sjostad (Sickla Kanalgata, Hammarby Alle, Lugnets Alle) - ett annat
+ # bestand och en annan prisniva an kvarteren kring Skanegatan. SoFo bar Ringvagen,
+ # Kocksgatan, Bondegatan och Sodermannagatan, alltsa bostadens egna kvarter.
+ "sofo":             ("SoFo", 255555),
+ # ostra_kungsholmen for Kungsgatan 86 och Amarantergrand 1. Booli hanger samma tre
+ # namn pa bada (Framre, Ostra och Ovre Kungsholmen); Ostra ar det som bar deras
+ # kvarter (Pipersgatan, Scheelegatan, Kungsholmsgatan, Kungsholms Kyrkoplan),
+ # medan Framre ligger vasterut kring Fridhemsplan.
+ "ostra_kungsholmen": ("Östra Kungsholmen", 874670),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -76,6 +97,11 @@ FIN = {
 # rangordningen.
 OBJEKT_POOL = {
  # -- aktiva, ur den sparade listan pa Booli
+ "nybodaringen89":         ("arstaberg", "hagersten_liljeholmen"),
+ "kungsgatan86":           ("ostra_kungsholmen", "kungsholmen"),
+ "bravallagatan9b":        ("birkastan", "vasastan"),
+ "skanegatan95":           ("sofo", "sodermalm"),
+ "amarantergrand1":        ("ostra_kungsholmen", "kungsholmen"),
  "sanktpaulsgatan18":      ("mariatorget", "sodermalm"),
  "kvarnholmsvagen126":     ("kvarnholmen", "sicklaon"),
  "hornsbergsstrand21":     ("hornsberg", "kungsholmen"),
