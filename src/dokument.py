@@ -47,6 +47,12 @@ sys.path.insert(0, HERE)
 
 import kallor
 import cachefil
+from common import documents
+
+
+def _typ_av(namn):
+    """kallor.typ_av med det argument common/documents.py skickar."""
+    return kallor.typ_av(namn)
 
 DOCS = os.path.join(HERE, "docs")
 TEXT = os.path.join(HERE, "text")
@@ -80,24 +86,8 @@ NEKANDE = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 
 def per_objekt(slugar):
-    """{slug: sorterad lista av dokumenttyper som ligger i docs/}.
-
-    Filnamnstolkningen lanas av kallor.py i stallet for att skrivas en gang till.
-
-    Flera filer av samma typ raknas som en. docs/ bar bade
-    disponentgatan6_arsredovisning.pdf, _arsredovisning2024.pdf och
-    _arsredovisning2024org.pdf, och fragan modulen ska svara pa ar om det finns en
-    arsredovisning - inte i hur manga filer den ligger.
-    """
-    kanda = set(slugar)
-    ut = {s: set() for s in slugar}
-    for p in sorted(glob.glob(os.path.join(DOCS, "*.pdf"))):
-        fil = os.path.basename(p)
-        s = kallor._objekt_av(fil, kanda)
-        t = kallor.typ_av(fil.split("_", 1)[1] if "_" in fil else fil)
-        if s in ut and t:
-            ut[s].add(t)
-    return {s: sorted(v) for s, v in ut.items()}
+    """{slug: sorterad lista av dokumenttyper som ligger i docs/}."""
+    return documents.present_types(DOCS, slugar, kallor._objekt_av, _typ_av)
 
 
 def utan_avskrift(slugar):
@@ -126,77 +116,29 @@ def utan_avskrift(slugar):
     return ut
 
 
-def tillkomna(fore, efter):
-    """Vilka dokumenttyper som ar nya sedan forra korningen.
-
-    fore ar None nar objektet saknar baslinje - forsta korningen efter att den har
-    modulen infordes, eller ett objekt som aldrig setts forut. Da returneras inget.
-    Skalet star i build_report.py: fp_metod togs bort darfor att den flaggade
-    samtliga objekt fran den dag den infordes, och en flagga som star pa jamt sager
-    inte mer an ingen flagga alls. En baslinje som saknas ar inte samma sak som en
-    tom.
-
-    Bara tillkomna typer raknas, aldrig borttagna. En fil som rakar flyttas eller
-    raderas ar ett handhavandefel och ska inte se ut som en handelse i underlaget.
-    """
-    if fore is None:
-        return []
-    return [t for t in efter if t not in fore]
+tillkomna = documents.newly_added
 
 
 def lista(typer):
     """['arsredovisning', 'stadgar'] -> 'årsredovisning och stadgar'."""
-    n = [NAMN.get(t, t) for t in typer]
-    if len(n) < 2:
-        return "".join(n)
-    return "%s och %s" % (", ".join(n[:-1]), n[-1])
+    return documents.describe(typer, NAMN, " och ")
+
+
+# Meningen bor har och inte i common/: den nar lasaren, och de tva rapporterna
+# ska kunna formulera samma sak olika utan att den ena tyst andrar den andra.
+MOTSAGELSE = "%s: %s finns i docs/ men täckningstabellen säger \"%s\""
 
 
 def motsagelser(dok, lage, namn):
-    """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?
-
-    DOKUMENTLAGE ar handskriven, och den ar det rapporten trycker under "Metod,
-    kallor och forutsattningar". Gar den isar med katalogen sager rapporten
-    "Saknas - ingen arsredovisning publicerad" om en handling vi har - ett
-    pastaende som ar tyst falskt, och som dessutom lutar at fel hall: det ar den
-    harledda bedomningen ur maklarens sammanfattning som blir kvar nar det finns en
-    reviderad arsredovisning att lasa i stallet. Tva av objekten bar i dag ett helt
-    riskavsnitt som vilar pa att arsredovisningen inte gar att na.
-
-    Kontrollen gar bara at det ena hallet. Att tabellen namner en energideklaration
-    som inte ligger i docs/ ar vanligt och riktigt - klassen kan sta i annonsen
-    eller i Boolis objektsdata utan att deklarationen finns som egen fil.
-    """
-    ut = []
-    for s in sorted(dok):
-        rad = lage.get(s)
-        if not rad:
-            continue
-        for t in dok[s]:
-            i = KOLUMN.get(t)
-            if i is None:
-                continue
-            if kallor._norm(rad[i]).startswith(NEKANDE):
-                ut.append("%s: %s finns i docs/ men täckningstabellen säger \"%s\""
-                          % (namn.get(s, s), NAMN.get(t, t), rad[i]))
-    return ut
+    """Sager tackningstabellen att ett dokument saknas som faktiskt ligger i docs/?"""
+    return documents.contradictions(dok, lage, NAMN, KOLUMN, NEKANDE,
+                                    kallor._norm, MOTSAGELSE, namn)
 
 
 def kvittera(slugar):
-    """Flyttar fram baslinjen utan att rora avskriften. Returnerar {slug: lista}.
-
-    analyserad-datumet star kvar med flit. Att en handling ar last andrar inte nar
-    objektets analys skrevs - hade den gjort det vore kvitteringen ett satt att se
-    farskare ut an man ar.
-    """
+    """Flyttar fram baslinjen utan att rora avskriften. Returnerar {slug: lista}."""
     c = cachefil.las()
-    dok = per_objekt(list(c))
-    ut = {}
-    for s in slugar:
-        if s not in c:
-            continue
-        ut[s] = tillkomna(c[s].get("dokument"), dok[s])
-        c[s]["dokument"] = dok[s]
+    ut = documents.acknowledge(c, per_objekt(list(c)), slugar)
     cachefil.skriv(c)
     return ut
 
