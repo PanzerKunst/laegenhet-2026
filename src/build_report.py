@@ -28,7 +28,7 @@ from data_objekt import OBJEKT, UTGANGNA, DOKUMENTLAGE  # noqa: E402
 #
 # OBJEKT star kvar som "de aktiva" overallt dar fragan galler listan. TRYCKTA ar
 # de som far en rad och ett avsnitt.
-TRYCKTA = OBJEKT + UTGANGNA
+PRINTED = OBJEKT + UTGANGNA
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -42,30 +42,30 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 OUT = os.path.join(ROOT, "Analys Lägenheter.pdf")
-IMG_DIR = os.path.join(HERE, "images")
+IMAGE_DIR = os.path.join(HERE, "images")
 
 BUDGET = 12_000_000
-KONTANT = 5_700_000
-RANTA = 0.0375          # antagen nominell bolåneränta
-SKATTEREDUKTION = 0.30  # ränteavdrag upp till 100 tkr räntekostnad/person
+CASH = 5_700_000
+INTEREST = 0.0375          # antagen nominell bolåneränta
+TAX_RELIEF = 0.30  # ränteavdrag upp till 100 tkr räntekostnad/person
 
 # ---------------------------------------------------------------- färger / stilar
-MORK   = colors.HexColor("#1F3A2E")
+DARK   = colors.HexColor("#1F3A2E")
 ACCENT = colors.HexColor("#2E6B4F")
-LJUS   = colors.HexColor("#EAF1ED")
-LJUS2  = colors.HexColor("#F6F8F7")
-GRA    = colors.HexColor("#5A6560")
-LINJE  = colors.HexColor("#C9D6CF")
+LIGHT   = colors.HexColor("#EAF1ED")
+LIGHT2  = colors.HexColor("#F6F8F7")
+GREY    = colors.HexColor("#5A6560")
+RULE  = colors.HexColor("#C9D6CF")
 # Bakgrunden bakom en rad som inte langre gar att kopa. Ljusare an zebran och at
 # det svalare hallet, sa att raden last som nedtonad och inte som markerad - en
 # varmare ton hade sett ut som en framhavning, vilket ar raka motsatsen.
 DAMPBG = colors.HexColor("#EEF1F0")
-ROD    = colors.HexColor("#9B2C2C")
-GUL    = colors.HexColor("#8A6D1F")
+RED    = colors.HexColor("#9B2C2C")
+AMBER    = colors.HexColor("#8A6D1F")
 
 # Riskniva -> farg. Samma trappa som husanalysen, sa att de tva rapporterna
 # gar att lasa mot varandra.
-RISKCOL = {"Kritisk": ROD, "Hög": ROD, "Medel": GUL, "Låg": ACCENT}
+RISK_COLOUR = {"Kritisk": RED, "Hög": RED, "Medel": AMBER, "Låg": ACCENT}
 
 
 def font(name, files):
@@ -86,45 +86,45 @@ def font(name, files):
 
 
 if font("Body", ["georgia.ttf", "georgiab.ttf", "georgiai.ttf"]):
-    F, FB, FI = "Body", "Body-B", "Body-I"
+    F, FRAME_BODY, FRAME_INNER = "Body", "Body-B", "Body-I"
 else:
-    F, FB, FI = "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
+    F, FRAME_BODY, FRAME_INNER = "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
 
 if font("Head", ["seguisb.ttf", "segoeuib.ttf", "segoeuii.ttf"]):
-    H, HB = "Head", "Head-B"
+    HEAD, HEAD_BOLD = "Head", "Head-B"
 else:
-    H, HB = FB, FB
+    HEAD, HEAD_BOLD = FRAME_BODY, FRAME_BODY
 
-SS = getSampleStyleSheet()
+SAMPLE_STYLES = getSampleStyleSheet()
 S = {}
-S["titel"]    = ParagraphStyle("titel", fontName=HB, fontSize=30, leading=35, textColor=MORK)
+S["titel"]    = ParagraphStyle("titel", fontName=HEAD_BOLD, fontSize=30, leading=35, textColor=DARK)
 S["undertit"] = ParagraphStyle("undertit", fontName=F, fontSize=13, leading=18, textColor=ACCENT)
-S["h1"]       = ParagraphStyle("h1", fontName=HB, fontSize=17, leading=21, textColor=colors.white,
+S["h1"]       = ParagraphStyle("h1", fontName=HEAD_BOLD, fontSize=17, leading=21, textColor=colors.white,
                                spaceBefore=0, spaceAfter=0)
-S["h2"]       = ParagraphStyle("h2", fontName=HB, fontSize=12.5, leading=16, textColor=MORK,
+S["h2"]       = ParagraphStyle("h2", fontName=HEAD_BOLD, fontSize=12.5, leading=16, textColor=DARK,
                                spaceBefore=9, spaceAfter=4)
-S["h3"]       = ParagraphStyle("h3", fontName=HB, fontSize=10, leading=13, textColor=ACCENT,
+S["h3"]       = ParagraphStyle("h3", fontName=HEAD_BOLD, fontSize=10, leading=13, textColor=ACCENT,
                                spaceBefore=7, spaceAfter=3)
 S["p"]        = ParagraphStyle("p", fontName=F, fontSize=9.2, leading=13.4, textColor=colors.HexColor("#1B211E"),
                                alignment=TA_JUSTIFY, spaceAfter=5)
 S["pS"]       = ParagraphStyle("pS", parent=S["p"], fontSize=8.4, leading=12)
 S["li"]       = ParagraphStyle("li", parent=S["p"], leftIndent=9, bulletIndent=1, spaceAfter=3.5)
-S["li_d"]     = ParagraphStyle("li_d", parent=S["li"], textColor=GRA)
+S["li_d"]     = ParagraphStyle("li_d", parent=S["li"], textColor=GREY)
 S["cell"]     = ParagraphStyle("cell", fontName=F, fontSize=8.2, leading=11)
-S["cellB"]    = ParagraphStyle("cellB", fontName=FB, fontSize=8.2, leading=11)
+S["cellB"]    = ParagraphStyle("cellB", fontName=FRAME_BODY, fontSize=8.2, leading=11)
 # Nedtonade cellstilar for de bostader som inte langre gar att kopa. Att tona ned
 # och att stryka ar inte samma sak, och det ar nedtoning som avses: raden ska ga
 # att lasa och jamfora med de ovriga - det ar hela skalet till att den star kvar -
 # men ogat ska hitta de kopbara forst. Inre <font color=...> slar fortfarande
 # igenom, sa en rod tomtrattsmarkering forblir last.
-S["cell_d"]     = ParagraphStyle("cell_d", parent=S["cell"], textColor=GRA)
-S["cell_d_num"] = ParagraphStyle("cell_d_num", parent=S["cell"], textColor=GRA,
+S["cell_d"]     = ParagraphStyle("cell_d", parent=S["cell"], textColor=GREY)
+S["cell_d_num"] = ParagraphStyle("cell_d_num", parent=S["cell"], textColor=GREY,
                                  alignment=TA_RIGHT)
-S["cellH"]    = ParagraphStyle("cellH", fontName=HB, fontSize=8.2, leading=11, textColor=colors.white)
-S["bild"]     = ParagraphStyle("bild", fontName=FI, fontSize=7.2, leading=9, textColor=GRA,
+S["cellH"]    = ParagraphStyle("cellH", fontName=HEAD_BOLD, fontSize=8.2, leading=11, textColor=colors.white)
+S["bild"]     = ParagraphStyle("bild", fontName=FRAME_INNER, fontSize=7.2, leading=9, textColor=GREY,
                                alignment=TA_CENTER)
-S["fot"]      = ParagraphStyle("fot", fontName=F, fontSize=7.4, leading=10, textColor=GRA)
-S["lead"]     = ParagraphStyle("lead", parent=S["p"], fontSize=10, leading=15, textColor=MORK)
+S["fot"]      = ParagraphStyle("fot", fontName=F, fontSize=7.4, leading=10, textColor=GREY)
+S["lead"]     = ParagraphStyle("lead", parent=S["p"], fontSize=10, leading=15, textColor=DARK)
 
 
 def P(t, st="p"):
@@ -138,7 +138,7 @@ def kr(v):
 
 
 
-def krJ(v):
+def kr_model(v):
     """Modellens egna belopp, avrundade till narmaste tiotusen.
 
     J ar en percentil av femton omraknade slutpriser. Sju signifikanta siffror
@@ -183,10 +183,10 @@ _POOL = VL.las_pool()
 # Over TRYCKTA och inte bara de aktiva: berika() behover annonssidans egna falt
 # aven for de utgangna - publiceringsdag, slutpris, skede - och det ar just de
 # falten som svarar pa vad som hande med bostaden efter att den lamnade listan.
-_BOOLI = salda.alla([o["slug"] for o in TRYCKTA])
+_BOOLI = salda.alla([o["slug"] for o in PRINTED])
 
 
-def modell(o):
+def model(o):
     """J_lag, median, J_hog, budtak och urvalets metadata for ett objekt.
 
     For en sald bostad rensas dess egen affar ur poolen (VL.utan_egen). Tidigare
@@ -205,17 +205,17 @@ def modell(o):
     f = _BOOLI.get(o["slug"]) or {}
     if f.get("sald") and f.get("slutpris"):
         pool = VL.utan_egen(o["slug"], f["slutpris"], _POOL)
-    rows, lo, med, hi, meta = VL.varde(o["slug"], pool)
-    pct, motiv = VL.preferenspaslag(VL.OBJ[o["slug"]])
-    return dict(jmf=rows, pris_lag=lo, pris_med=med, pris_hog=hi,
-                pris_tak=hi * (1 + pct), pref=pct, pref_motiv=motiv,
+    rows, lo, median, hi, meta = VL.varde(o["slug"], pool)
+    pct, reason = VL.preferenspaslag(VL.OBJ[o["slug"]])
+    return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi,
+                pris_tak=hi * (1 + pct), pref=pct, pref_motiv=reason,
                 meta=meta, lage=VL.lage(VL.OBJ[o["slug"]]))
 
 
 # ---------------------------------------------------------------- härledda tal
-def berika(o):
+def enrich(o):
     o = dict(o)
-    o.update(modell(o))
+    o.update(model(o))
     up = o.get("utgangspris")
     o["golvyta"] = o["boarea"] + (o["biarea"] or 0)
     o["kvm_pris"] = (up / o["boarea"]) if up else None
@@ -223,19 +223,19 @@ def berika(o):
     o["avgift_kvm_ar"] = o["avgift"] * 12 / o["boarea"]
     o["mid"] = (o["pris_lag"] + o["pris_hog"]) / 2
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
-    lan = max(0, o["pris_hog"] - KONTANT)
-    o["lan"] = lan
-    o["belaningsgrad"] = lan / o["pris_hog"] * 100 if o["pris_hog"] else 0
-    o["ranta_brutto"] = lan * RANTA / 12
-    o["ranta_netto"] = o["ranta_brutto"] * (1 - SKATTEREDUKTION)
+    loan = max(0, o["pris_hog"] - CASH)
+    o["lan"] = loan
+    o["belaningsgrad"] = loan / o["pris_hog"] * 100 if o["pris_hog"] else 0
+    o["ranta_brutto"] = loan * INTEREST / 12
+    o["ranta_netto"] = o["ranta_brutto"] * (1 - TAX_RELIEF)
     if o["belaningsgrad"] > 70:
-        amort_pct = 0.02
+        amortisation_pct = 0.02
     elif o["belaningsgrad"] > 50:
-        amort_pct = 0.01
+        amortisation_pct = 0.01
     else:
-        amort_pct = 0.0
-    o["amort_pct"] = amort_pct
-    o["amort"] = lan * amort_pct / 12
+        amortisation_pct = 0.0
+    o["amort_pct"] = amortisation_pct
+    o["amort"] = loan * amortisation_pct / 12
     f = _BOOLI.get(o["slug"]) or {}
     o["publicerad"] = f.get("publicerad")
     o["dagar_ute"] = ((datetime.date.today()
@@ -257,32 +257,32 @@ def berika(o):
 # Kostnader i Mkr star kvar - renovering, stambyte, underhall. De konkurrerar
 # inte med modellen. Det som forbjuds ar formuleringar som pastar nagot om vad
 # bostaden ar vard eller vad ni far bjuda.
-FORBJUDNA = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
+FORBIDDEN_PHRASES = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
              "vi sätter det till", "vårt intervall ger")
 
 
-def vakta(objekt):
-    fel = []
-    for o in objekt:
-        texter = [("pris_motiv", o.get("pris_motiv") or ""),
+def check_prose(objects):
+    error = []
+    for o in objects:
+        texts = [("pris_motiv", o.get("pris_motiv") or ""),
                   ("renovering", o.get("renovering") or "")]
-        texter += [("risk/%s" % r[0], " ".join(x for x in r if isinstance(x, str)))
+        texts += [("risk/%s" % r[0], " ".join(x for x in r if isinstance(x, str)))
                    for r in o.get("risker") or []]
-        for falt, txt in texter:
-            lag = txt.lower()
-            for f in FORBJUDNA:
-                if f in lag:
-                    fel.append("%s %s: '%s'" % (o["slug"], falt, f))
-    if fel:
+        for field, txt in texts:
+            low = txt.lower()
+            for f in FORBIDDEN_PHRASES:
+                if f in low:
+                    error.append("%s %s: '%s'" % (o["slug"], field, f))
+    if error:
         raise SystemExit(
             "Prisslutsatser i faktabasen – modellen ska vara enda källan till J "
-            "och budtaket:" + "".join(chr(10) + "  " + f for f in fel))
+            "och budtaket:" + "".join(chr(10) + "  " + f for f in error))
 
 
-vakta(TRYCKTA)
+check_prose(PRINTED)
 
-OBJ = [berika(o) for o in TRYCKTA]
-OBJ_MARK = [o for o in OBJ if o["mark_ok"]]
+OBJECTS = [enrich(o) for o in PRINTED]
+OBJECTS_OWNED_LAND = [o for o in OBJECTS if o["mark_ok"]]
 
 # ---------------------------------------------------------------- metodens tal
 # Allt som beskriver materialet hamtas ur metod_tal och skrivs inte som tal har.
@@ -304,10 +304,10 @@ _OBJ_DIR = os.path.join(HERE, "raw", "obj")
 # kvar i raw/obj/ - och det gor de, deras underlag ska behallas - skulle en gammal
 # sida bland dem satta datumet for hela underlaget, och vakten stoppa ett bygge
 # vars egna annonser ar farska.
-_ANNONSFILER = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in OBJEKT
+_LISTING_FILES = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in OBJEKT
                 if os.path.exists(os.path.join(_OBJ_DIR, "%s.html" % o["slug"]))]
-_ANNONSDATUM = min(
-    (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _ANNONSFILER),
+_LISTING_DATE = min(
+    (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _LISTING_FILES),
     default=_U["horisont"]).isoformat()
 _R = M.regr()
 _E = M.epok()
@@ -315,7 +315,7 @@ _V = M.vaning()
 _T = M.utrustning()
 _B = M.backtest()
 
-_RAKNEORD = ("noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta",
+_NUMBER_WORDS = ("noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta",
              "nio", "tio", "elva", "tolv", "tretton", "fjorton", "femton",
              "sexton", "sjutton", "arton", "nitton", "tjugo")
 
@@ -325,110 +325,110 @@ def plus(v):
     return ("+" if v >= 0 else "−") + num(abs(round(v, -3)))
 
 
-def ORD(n):
+def spell(n):
     """Rakneord i bokstaver dar svenskan vill ha det, siffror over tjugo."""
-    return _RAKNEORD[n] if 0 <= n < len(_RAKNEORD) else str(n)
+    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
 
 
-def _epok_mening():
-    namn = {1900: "≤1899 betalar", 1930: "1900–29", 1960: "1930–59",
+def _era_sentence():
+    name = {1900: "≤1899 betalar", 1930: "1900–29", 1960: "1930–59",
             1990: "1960–89", 9999: "1990+"}
-    delar = []
-    for g, _niva in _E["tabell"]:
-        med = _E["median"].get(g)
-        if not med:
+    parts = []
+    for g, _level in _E["tabell"]:
+        median = _E["median"].get(g)
+        if not median:
             continue
-        delar.append("%s %s%s" % (namn[g], num(round(med, -2)),
+        parts.append("%s %s%s" % (name[g], num(round(median, -2)),
                                   " kr/kvm" if g == 1900 else ""))
-    return ", ".join(delar[:-1]) + " och " + delar[-1]
+    return ", ".join(parts[:-1]) + " och " + parts[-1]
 
 
-def _vaning_mening():
+def _floor_sentence():
     return ", ".join(num(round(_V["median"][p], -2))
                      for p in range(2, 7) if p in _V["median"])
 
 
-def _utrustning_forbehall():
+def _fittings_caveat():
     """Vilken av de tre termerna som vilar pa minst kontrast, och hur liten den ar."""
     a = _T["svagast"]
-    namn = {"elevator": "hiss", "balcony": "balkong", "fireplace": "öppen spis"}
-    utan = _T["n"] - _T["finns"][a]
+    name = {"elevator": "hiss", "balcony": "balkong", "fireplace": "öppen spis"}
+    without = _T["n"] - _T["finns"][a]
     return ("%s finns i %s av de %s raderna, så den termen identifieras ur bara %s "
             "motexempel och rör sig kraftigt mellan körningar. De två övriga har jämnare "
             "kontrast och är stabilare."
-            % (namn[a], num(_T["finns"][a]), num(_T["n"]), num(utan)))
+            % (name[a], num(_T["finns"][a]), num(_T["n"]), num(without)))
 
 
-def _vidgade_mening():
+def _widened_sentence():
     """Vilka objekt som behovde vidga urvalet, avlast ur modellens egen metadata."""
-    rader = []
-    for o in OBJ:
+    rows = []
+    for o in OBJECTS:
         m = o["meta"]
-        flagg = []
+        flags = []
         if m["vidgat_tid"]:
-            flagg.append("fönster %d mån" % m["fonster"])
+            flags.append("fönster %d mån" % m["fonster"])
         if m["vidgat_band"]:
-            flagg.append("band ±%d %%" % round(m["band"] * 100))
+            flags.append("band ±%d %%" % round(m["band"] * 100))
         if m["fallback"]:
-            flagg.append("median ±5 %")
-        if flagg:
-            rader.append("%s (%s)" % (o["namn"], ", ".join(flagg)))
-    if not rader:
+            flags.append("median ±5 %")
+        if flags:
+            rows.append("%s (%s)" % (o["namn"], ", ".join(flags)))
+    if not rows:
         return "Inget objekt behövde vidga urvalet."
-    if len(rader) == 1:
-        return "Endast %s behövde vidgas — delmarknaden är för tunn för sex månader." % rader[0]
-    return "Vidgat urval: %s." % "; ".join(rader)
+    if len(rows) == 1:
+        return "Endast %s behövde vidgas — delmarknaden är för tunn för sex månader." % rows[0]
+    return "Vidgat urval: %s." % "; ".join(rows)
 
 
-DAGAR_ANMARKNING = 30       # liggtid vard att namna i lopande text
+DAYS_WORTH_NOTING = 30       # liggtid vard att namna i lopande text
 
 
-def _utan_pris():
+def _without_price():
     """Objekten utan publicerat utgangspris, med skalet dar annonsen ger ett."""
-    return [o for o in RANK_OBJ if not o["utgangspris"]]
+    return [o for o in RANK_OBJECTS if not o["utgangspris"]]
 
 
-def _utan_pris_andel():
-    u = _utan_pris()
-    return "%s av %s" % (ORD(len(u)), ORD(len(RANK_OBJ)))
+def _without_price_share():
+    u = _without_price()
+    return "%s av %s" % (spell(len(u)), spell(len(RANK_OBJECTS)))
 
 
-def _utan_pris_mening():
-    u = _utan_pris()
+def _without_price_sentence():
+    u = _without_price()
     if not u:
         return "Samtliga objekt har ett publicerat utgångspris."
     # Liggtiden namns bara nar den sager nagot. En annons som legat ute i en vecka
     # utan pris ar vantad; en som legat i tre manader ar en upplysning.
-    namn = []
+    name = []
     for o in u:
-        if o["dagar_ute"] and o["dagar_ute"] >= DAGAR_ANMARKNING:
-            namn.append("%s efter %s dagar på marknaden" % (o["namn"], num(o["dagar_ute"])))
+        if o["dagar_ute"] and o["dagar_ute"] >= DAYS_WORTH_NOTING:
+            name.append("%s efter %s dagar på marknaden" % (o["namn"], num(o["dagar_ute"])))
         else:
-            namn.append(o["namn"])
-    lista = ", ".join(namn[:-1]) + (" och " if len(namn) > 1 else "") + namn[-1]
+            name.append(o["namn"])
+    lista = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
     return ("<b>%s objekt saknar utgångspris</b> helt: %s. För dem är kolumnerna för pris och "
             "kr/kvm tomma eftersom varken Booli eller byrån anger något. Avgiften däremot är "
             "publicerad på Booli och hämtad därifrån."
-            % (ORD(len(u)).capitalize(), lista))
+            % (spell(len(u)).capitalize(), lista))
 
 
-EPOK_MENING = _epok_mening()
-VANING_MENING = _vaning_mening()
-UTRUSTNING_FORBEHALL = _utrustning_forbehall()
-VIDGADE_MENING = _vidgade_mening()
+ERA_SENTENCE = _era_sentence()
+FLOOR_SENTENCE = _floor_sentence()
+FITTINGS_CAVEAT = _fittings_caveat()
+WIDENED_SENTENCE = _widened_sentence()
 
 # Underlagets alder. Under en manad gar den inte att skilja fran bruset; over den
 # ska den sta i rapporten, for da ar en vaxande del av varje J ren extrapolation
 # over manader ingen observerat.
-DATA_FARSK = _U["alder_man"] < VL.DATA_ALDER_FLAGG
-DATUMRAD = "underlag per %s" % _U["nyast"]
-OMSLAGSDATUM = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %s, "
+DATA_IS_FRESH = _U["alder_man"] < VL.DATA_ALDER_FLAGG
+DATE_LINE = "underlag per %s" % _U["nyast"]
+COVER_DATE_TEXT = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %s, "
                 "rapporten byggd %s. Därtill årsredovisningar, energideklarationer "
                 "och publika slutprisregister."
-                % (_U["nyast"], _ANNONSDATUM, _U["varderingsdag"]))
-if not DATA_FARSK:
-    DATUMRAD += " — %d mån gammalt" % _U["alder_man"]
-    OMSLAGSDATUM += (" <b>Underlaget är %d månader gammalt.</b> Vid 0,6 %% per månad är en "
+                % (_U["nyast"], _LISTING_DATE, _U["varderingsdag"]))
+if not DATA_IS_FRESH:
+    DATE_LINE += " — %d mån gammalt" % _U["alder_man"]
+    COVER_DATE_TEXT += (" <b>Underlaget är %d månader gammalt.</b> Vid 0,6 %% per månad är en "
                      "växande del av varje prisbild ren framskrivning över månader som inte "
                      "finns i materialet — hämta om innan siffrorna används skarpt."
                      % _U["alder_man"])
@@ -437,15 +437,15 @@ if not DATA_FARSK:
 # ---------------------------------------------------------------- fingerprint / cache
 # Prosan far resonera; talen kommer harifran. Meningen sager kr/kvm, som rutan
 # under inte visar, och upprepar darfor inte det som redan star dar.
-def slutsats(o):
+def conclusion(o):
     """Modellens egen avslutningsmening till objektets prisresonemang."""
     lo = o["pris_lag"] / o["boarea"]
     hi = o["pris_hog"] / o["boarea"]
     return ("<b>Modellen landar på %s–%s kr/kvm boarea, med %s som förväntat slutpris.</b>"
-            % (num(round(lo, -2)), num(round(hi, -2)), krJ(o["pris_med"])))
+            % (num(round(lo, -2)), num(round(hi, -2)), kr_model(o["pris_med"])))
 
 
-def fyll(text, o):
+def fill_placeholders(text, o):
     """Byter ut platshallare i handskriven text mot raknade varden.
 
     En mening som "efter 75 dagar pa marknaden" aldras en dag i taget och kan
@@ -465,28 +465,28 @@ def fyll(text, o):
     """
     if "{" not in (text or ""):
         return text
-    golv = o.get("golvyta") or o["boarea"]
-    _kvar = BUDGET - o["pris_hog"]
-    _ram = (("%s av er ram på %s Mkr outnyttjad" % (kr(round(_kvar, -4)), num(BUDGET / 1e6, 1)))
-            if _kvar > 0 else
+    floor_area = o.get("golvyta") or o["boarea"]
+    _left = BUDGET - o["pris_hog"]
+    _frame = (("%s av er ram på %s Mkr outnyttjad" % (kr(round(_left, -4)), num(BUDGET / 1e6, 1)))
+            if _left > 0 else
             ("ingen del av er ram på %s Mkr outnyttjad – J_hög ligger %s över den"
-             % (num(BUDGET / 1e6, 1), kr(round(-_kvar, -4)))))
-    return (text.replace("{ram_kvar}", _ram)
+             % (num(BUDGET / 1e6, 1), kr(round(-_left, -4)))))
+    return (text.replace("{ram_kvar}", _frame)
                 .replace("{dagar}", num(o["dagar_ute"]) if o["dagar_ute"] else "?")
                 .replace("{publicerad}", o["publicerad"] or "?")
-                .replace("{golvyta}", num(golv))
-                .replace("{j_golv}", "%s–%s kr/kvm" % (num(round(o["pris_lag"] / golv, -2)),
-                                                       num(round(o["pris_hog"] / golv, -2)))))
+                .replace("{golvyta}", num(floor_area))
+                .replace("{j_golv}", "%s–%s kr/kvm" % (num(round(o["pris_lag"] / floor_area, -2)),
+                                                       num(round(o["pris_hog"] / floor_area, -2)))))
 
 
-def fp_underlag(o):
+def transcript_fingerprint(o):
     """Var egen avskrift. Analysen ingar inte - den ska inte trigga sig sjalv."""
     return sha({k: o[k] for k in ("utgangspris", "boarea", "biarea", "rum", "avgift",
                                    "drift", "vaning", "byggar", "energi", "forening",
                                    "orgnr", "mark")})
 
 
-def fp_kalla(f):
+def source_fingerprint(f):
     """Kallans egna falt. None nar annonssidan inte ar hamtad eller tolkbar.
 
     sald, slutpris och borttagen ar poangen: de ar det enda i underlaget som vet
@@ -504,7 +504,7 @@ def fp_kalla(f):
 _norm = normalise
 
 
-def identitet(o, f):
+def identity(o, f):
     """Pekar kallan pa den bostad vi tror? None om allt stammer.
 
     En fingerprint over fel sida ar samre an ingen alls: den rapporterar troget
@@ -512,46 +512,46 @@ def identitet(o, f):
     """
     if f is None:
         return None
-    namn = (o.get("namn") or "").split(",")[0]
-    a, b = _norm(namn), _norm(f.get("adress"))
+    name = (o.get("namn") or "").split(",")[0]
+    a, b = _norm(name), _norm(f.get("adress"))
     if a and b and (a.startswith(b) or b.startswith(a)):
         return None
-    return "%s pekar på %s" % (namn, f.get("adress") or "okänd adress")
+    return "%s pekar på %s" % (name, f.get("adress") or "okänd adress")
 
 
 CACHE = cachefil.las()
-FORST_KORNING = not os.path.exists(OUT)
+FIRST_RUN = not os.path.exists(OUT)
 # Utgangna objekt behaller sina poster. Faller ett objekt ur listan ska dess
 # fingerprint bevaras med det ovriga underlaget - annars raknas det som nytt om
 # det kommer tillbaka. Tidigare startade den har raden som ett tomt dict och
 # tappade dem tyst.
 STATUS = {}
-KALLAVVIK = []
+SOURCE_DEVIATIONS = []
 # Utgangna bostader vars annonssida inte gar att knyta till adressen. Halls isar
 # fran KALLAVVIK darfor att de tva sager olika saker: den forsta ar en avvikelse
 # mot kallan for en bostad vi fortfarande budar pa, den andra ett okant utfall for
 # en vi inte gor det pa. Bada varnar, men de trycks i var sin form i rapporten.
-UTFALL_OKANT = {}
-_IDAG_ISO = datetime.date.today().isoformat()
+UNKNOWN_OUTCOME = {}
+_TODAY_ISO = datetime.date.today().isoformat()
 # Vilka foreningsdokument som ligger i docs/ just nu. Tredje axeln vid sidan av de
 # tva summorna, och den enda som kan se att en arsredovisning tillkommit: den satter
 # inget spar i var avskrift forran nagon last den, och Booli redovisar inte
 # maklarens dokumentvalv. Se dokument.py.
-_DOK = dokument.per_objekt([o["slug"] for o in OBJ])
+_DOCUMENTS = dokument.per_objekt([o["slug"] for o in OBJECTS])
 # Vilka objekt vakten faktiskt stallar krav pa. De utgangna star med i OBJ, men
 # deras underlag ar fruset med avsikt: annonssidan HAR rort sig - den bytte typ
 # fran Listing till SoldProperty nar affaren avslutades - och att flagga det varje
 # korning vore att be nagon lasa om en sida for att fora in en forandring som
 # redan ar inford. Deras cachepost skrivs anda, sa att en bostad som kommer
 # tillbaka in i listan inte raknas som ny.
-_AKTIVA = {o["slug"] for o in OBJEKT}
+_ACTIVE = {o["slug"] for o in OBJEKT}
 
-_SLUGAR = [o["slug"] for o in OBJ]
-_FU = {o["slug"]: fp_underlag(o) for o in OBJ}
-_FK = {s_: fp_kalla(_BOOLI.get(s_)) for s_ in _SLUGAR}
+_SLUGS = [o["slug"] for o in OBJECTS]
+_FU = {o["slug"]: transcript_fingerprint(o) for o in OBJECTS}
+_FK = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
 
-_ST, NYA_DOK, NY_CACHE = incremental.classify(
-    _SLUGAR, CACHE, _FU, _FK, _DOK, FORST_KORNING, _AKTIVA, _IDAG_ISO,
+_ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
+    _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _ACTIVE, _TODAY_ISO,
     dokument.tillkomna)
 STATUS = {s_: cachefil.STATUSTEXT[v] for s_, v in _ST.items()}
 
@@ -560,55 +560,55 @@ STATUS = {s_: cachefil.STATUSTEXT[v] for s_, v in _ST.items()}
 # sig. For en utgangen bostad behovs sidan bara for att svara pa vad som hande
 # sedan, och ett obesvarat "vad hande sedan" ar en uppgift rapporten kan
 # redovisa rakt ut i stallet for att gissa.
-for o in OBJ:
+for o in OBJECTS:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
-    _fel = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
-            else identitet(o, f_))
-    if _fel:
-        if s_ in _AKTIVA:
-            KALLAVVIK.append("%s: %s" % (s_, _fel))
+    _error = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
+            else identity(o, f_))
+    if _error:
+        if s_ in _ACTIVE:
+            SOURCE_DEVIATIONS.append("%s: %s" % (s_, _error))
         else:
-            UTFALL_OKANT[o["namn"]] = _fel
+            UNKNOWN_OUTCOME[o["namn"]] = _error
 
 # Sager tackningstabellen "Saknas" om en handling som ligger i docs/? Se
 # dokument.motsagelser() - det ar det ena av tva satt tabellen och katalogen kan
 # glida isar, och det enda som gar at ett hall dar rapporten blir tyst falsk.
-DOKAVVIK = dokument.motsagelser(_DOK, DOKUMENTLAGE,
-                                {o["slug"]: o["namn"].split(",")[0] for o in OBJ})
+DOCUMENT_CONTRADICTIONS = dokument.motsagelser(_DOCUMENTS, DOKUMENTLAGE,
+                                {o["slug"]: o["namn"].split(",")[0] for o in OBJECTS})
 
 # Underlagskontroll fore bygget - se vakt.py. BY_SLUG byggs forst langre ned, och
 # vakten ska kora innan nagot annat hinner anvanda underlaget.
-_NAMN_AV = {o["slug"]: o["namn"] for o in OBJ}
-_HAMTDATUM = datetime.date(*[int(x) for x in _ANNONSDATUM.split("-")])
+_NAME_OF = {o["slug"]: o["namn"] for o in OBJECTS}
+_FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 
 # Sjalva objektslistan. Den bor pa Booli och inte i repot, sa den kan ha rort sig
 # utan att en enda fil har andrats - se lista.py. Avskriften lases har uppe darfor
 # att bade vakten och LISTDATUM behover den, och ALLA och inte OBJEKT skickas in:
 # en bostad som kommit tillbaka in i listan ar nagot annat an en vi aldrig sett.
-LISTA = lista.las()
-LISTA_STOPP, LISTA_VARNING = lista.avvikelser(
-    LISTA, ALLA_OBJ, datetime.date.today())
+SAVED_LIST = lista.las()
+LIST_STOPS, LIST_WARNINGS = lista.avvikelser(
+    SAVED_LIST, ALLA_OBJ, datetime.date.today())
 
-FORBIGA_VAKT = "--forbiga-vakt" in sys.argv
-VAKT_STOPP, VAKT_VARNING = vakt.kontrollera(
-    KALLAVVIK, _HAMTDATUM, datetime.date.today(),
+OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
+GUARD_STOPS, GUARD_WARNINGS = vakt.kontrollera(
+    SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
     # Bara de aktiva. Att en utgangen bostad ar sald ar inte en invandning mot
     # bygget utan hela skalet till att den star kvar i rapporten; varningen galler
     # de bostader som star i listan och som ni alltsa fortfarande tror gar att kopa.
-    salda=[o["namn"] for o in OBJ
-           if o["slug"] in _AKTIVA and (_BOOLI.get(o["slug"]) or {}).get("sald")],
+    salda=[o["namn"] for o in OBJECTS
+           if o["slug"] in _ACTIVE and (_BOOLI.get(o["slug"]) or {}).get("sald")],
     # Vakten stoppar bara pa de objekt vars status faktiskt ar "nya dokument".
     # NYA_DOK ar bredare: det som laddades ned och skrevs av i samma korning star
     # med dar, och ett stopp pa ett objekt dar avskriften redan hunnit ikapp vore
     # inte en sparr utan ett falsklarm.
-    nydok={_NAMN_AV[s_]: dokument.lista(NYA_DOK[s_])
-           for s_ in NYA_DOK if STATUS[s_] == "nya dokument"},
-    dokavvik=DOKAVVIK, listavvik=LISTA_STOPP, listvarning=LISTA_VARNING,
-    utfall_okant=UTFALL_OKANT)
+    nydok={_NAME_OF[s_]: dokument.lista(NEW_DOCUMENTS[s_])
+           for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
+    dokavvik=DOCUMENT_CONTRADICTIONS, listavvik=LIST_STOPS, listvarning=LIST_WARNINGS,
+    utfall_okant=UNKNOWN_OUTCOME)
 # Vaktens utfall skrivs ut och avgor om bygget far ske - men det sker i main(),
 # inte har. En modul som avbryter processen vid import gar inte att fraga nagot.
-VAKT_FORBIGANGEN = bool(VAKT_STOPP) and FORBIGA_VAKT
+GUARD_OVERRIDDEN = bool(GUARD_STOPS) and OVERRIDE_GUARD
 
 
 # ---------------------------------------------------------------- sidmallar
@@ -616,64 +616,64 @@ PW, PH = A4
 M = 17 * mm
 
 
-def _bakgrund(c, d):
+def _background(c, d):
     c.saveState()
     c.setFillColor(colors.HexColor("#FFFFFF"))
     c.rect(0, 0, PW, PH, stroke=0, fill=1)
     c.restoreState()
 
 
-def _sidfot(c, d):
+def _footer(c, d):
     c.saveState()
-    c.setStrokeColor(LINJE)
+    c.setStrokeColor(RULE)
     c.setLineWidth(0.5)
     c.line(M, 13 * mm, PW - M, 13 * mm)
     c.setFont(F, 7.4)
-    c.setFillColor(GRA)
-    c.drawString(M, 9 * mm, "Lägenhetsanalys Stockholm 2026   |   " + DATUMRAD)
+    c.setFillColor(GREY)
+    c.drawString(M, 9 * mm, "Lägenhetsanalys Stockholm 2026   |   " + DATE_LINE)
     c.drawRightString(PW - M, 9 * mm, "Sida %d" % c.getPageNumber())
     c.restoreState()
 
 
-def sida_normal(c, d):
-    _bakgrund(c, d)
-    _sidfot(c, d)
+def page_normal(c, d):
+    _background(c, d)
+    _footer(c, d)
 
 
-def sida_omslag(c, d):
+def page_cover(c, d):
     c.saveState()
-    c.setFillColor(MORK)
+    c.setFillColor(DARK)
     c.rect(0, PH - 118 * mm, PW, 118 * mm, stroke=0, fill=1)
     c.setFillColor(ACCENT)
     c.rect(0, PH - 122 * mm, PW, 4 * mm, stroke=0, fill=1)
     c.restoreState()
-    _sidfot(c, d)
+    _footer(c, d)
 
 
 frame_full = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="full",
                    leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-frame_omslag = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="oms",
+frame_cover = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="oms",
                      leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
 
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=18 * mm,
                       title="Analys Lägenheter – Stockholm 2026",
                       author="Claude (Opus 5)",
-                      subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJ))
+                      subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJECTS))
 doc.addPageTemplates([
-    PageTemplate(id="omslag", frames=[frame_omslag], onPage=sida_omslag),
-    PageTemplate(id="normal", frames=[frame_full], onPage=sida_normal),
+    PageTemplate(id="omslag", frames=[frame_cover], onPage=page_cover),
+    PageTemplate(id="normal", frames=[frame_full], onPage=page_normal),
 ])
 
 W = PW - 2 * M
 
 
 # ---------------------------------------------------------------- byggblock
-def bandrubrik(txt, nummer=None):
-    inner = txt if nummer is None else "%s\u00a0\u00a0\u00a0%s" % (nummer, txt)
+def band_heading(txt, number=None):
+    inner = txt if number is None else "%s\u00a0\u00a0\u00a0%s" % (number, txt)
     t = Table([[Paragraph(inner, S["h1"])]], colWidths=[W], rowHeights=[11.5 * mm])
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), MORK),
+        ("BACKGROUND", (0, 0), (-1, -1), DARK),
         ("LEFTPADDING", (0, 0), (-1, -1), 7),
         ("RIGHTPADDING", (0, 0), (-1, -1), 7),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -682,7 +682,7 @@ def bandrubrik(txt, nummer=None):
     return t
 
 
-def tabell(rader, bredder, huvud=True, zebra=True, align=None, fontsize=8.2, damp=()):
+def table(rows, widths, header=True, zebra=True, align=None, fontsize=8.2, damp=()):
     """damp ar de kroppsradsindex (0-baserade, huvudraden oraknad) som tonas ned.
 
     Nedtoningen maste tra bade bakgrunden och texten, och texten tas har och inte
@@ -693,61 +693,61 @@ def tabell(rader, bredder, huvud=True, zebra=True, align=None, fontsize=8.2, dam
     """
     st_cell = ParagraphStyle("cell%s" % fontsize, parent=S["cell"],
                              fontSize=fontsize, leading=fontsize * 1.34)
-    st_cell_d = ParagraphStyle("cell%sd" % fontsize, parent=st_cell, textColor=GRA)
+    st_cell_d = ParagraphStyle("cell%sd" % fontsize, parent=st_cell, textColor=GREY)
     st_head = ParagraphStyle("cellH%s" % fontsize, parent=S["cellH"],
                              fontSize=fontsize, leading=fontsize * 1.34)
-    _damp = set(damp)
+    _damped = set(damp)
     data = []
-    for i, r in enumerate(rader):
-        nedtonad = (i - (1 if huvud else 0)) in _damp
+    for i, r in enumerate(rows):
+        damped = (i - (1 if header else 0)) in _damped
         rad = []
         for c in r:
             if isinstance(c, Paragraph) or isinstance(c, Table):
                 rad.append(c)
-            elif huvud and i == 0:
+            elif header and i == 0:
                 rad.append(Paragraph(str(c), st_head))
             else:
-                rad.append(Paragraph(str(c), st_cell_d if nedtonad else st_cell))
+                rad.append(Paragraph(str(c), st_cell_d if damped else st_cell))
         data.append(rad)
-    t = Table(data, colWidths=bredder, repeatRows=1 if huvud else 0)
+    t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
     cmds = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3.2),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-        ("LINEBELOW", (0, 0), (-1, -2), 0.4, LINJE),
-        ("BOX", (0, 0), (-1, -1), 0.6, LINJE),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
+        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
     ]
-    if huvud:
+    if header:
         cmds += [("BACKGROUND", (0, 0), (-1, 0), ACCENT),
-                 ("LINEBELOW", (0, 0), (-1, 0), 0.8, MORK)]
+                 ("LINEBELOW", (0, 0), (-1, 0), 0.8, DARK)]
     if zebra:
-        start = 1 if huvud else 0
+        start = 1 if header else 0
         for i in range(start, len(data)):
             if (i - start) % 2 == 1:
-                cmds.append(("BACKGROUND", (0, i), (-1, i), LJUS2))
+                cmds.append(("BACKGROUND", (0, i), (-1, i), LIGHT2))
     if align:
         for col, a in align.items():
             cmds.append(("ALIGN", (col, 0), (col, -1), a))
     # Bakgrunden efter zebran, sa att den vinner over den. En nedtonad rad ska se
     # likadan ut oavsett var i tabellen den hamnar.
-    for i in _damp:
-        rad = i + (1 if huvud else 0)
+    for i in _damped:
+        rad = i + (1 if header else 0)
         cmds.append(("BACKGROUND", (0, rad), (-1, rad), DAMPBG))
     t.setStyle(TableStyle(cmds))
     return t
 
 
-def faktaruta(titel, rader, bredd=None, farg=LJUS):
-    bredd = bredd or W
-    inner = [[Paragraph(titel, S["h3"])]]
-    for r in rader:
+def fact_box(title, rows, width=None, colour=LIGHT):
+    width = width or W
+    inner = [[Paragraph(title, S["h3"])]]
+    for r in rows:
         inner.append([Paragraph(r, S["pS"])])
-    t = Table(inner, colWidths=[bredd])
+    t = Table(inner, colWidths=[width])
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), farg),
-        ("BOX", (0, 0), (-1, -1), 0.6, LINJE),
+        ("BACKGROUND", (0, 0), (-1, -1), colour),
+        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
         ("LEFTPADDING", (0, 0), (-1, -1), 7),
         ("RIGHTPADDING", (0, 0), (-1, -1), 7),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
@@ -756,33 +756,33 @@ def faktaruta(titel, rader, bredd=None, farg=LJUS):
     return t
 
 
-def bildrad(slug, bildtexter):
-    filer = [os.path.join(IMG_DIR, slug, "sel%d.jpg" % i) for i in (1, 2, 3)]
-    filer = [f for f in filer if os.path.exists(f)]
-    if not filer:
+def image_row(slug, captions):
+    files = [os.path.join(IMAGE_DIR, slug, "sel%d.jpg" % i) for i in (1, 2, 3)]
+    files = [f for f in files if os.path.exists(f)]
+    if not files:
         return Spacer(1, 1)
     from PIL import Image as PILImage
     bw = (W - 2 * 3 * mm) / 3.0
     bh = bw * 2.0 / 3.0
-    celler, texter = [], []
-    for i, f in enumerate(filer):
-        beskuren = f.replace(".jpg", "_c.jpg")
-        if not os.path.exists(beskuren):
+    cells, texts = [], []
+    for i, f in enumerate(files):
+        cropped = f.replace(".jpg", "_c.jpg")
+        if not os.path.exists(cropped):
             im = PILImage.open(f).convert("RGB")
             iw, ih = im.size
-            mal = 3.0 / 2.0
-            if iw / ih > mal:
-                nw = int(ih * mal)
+            target = 3.0 / 2.0
+            if iw / ih > target:
+                nw = int(ih * target)
                 im = im.crop(((iw - nw) // 2, 0, (iw - nw) // 2 + nw, ih))
             else:
-                nh = int(iw / mal)
-                topp = int((ih - nh) * 0.42)
-                im = im.crop((0, topp, iw, topp + nh))
+                nh = int(iw / target)
+                top = int((ih - nh) * 0.42)
+                im = im.crop((0, top, iw, top + nh))
             im.thumbnail((1200, 800))
-            im.save(beskuren, quality=88)
-        celler.append(Image(beskuren, width=bw, height=bh))
-        texter.append(Paragraph(bildtexter[i] if i < len(bildtexter) else "", S["bild"]))
-    t = Table([celler, texter], colWidths=[bw] * len(filer))
+            im.save(cropped, quality=88)
+        cells.append(Image(cropped, width=bw, height=bh))
+        texts.append(Paragraph(captions[i] if i < len(captions) else "", S["bild"]))
+    t = Table([cells, texts], colWidths=[bw] * len(files))
     t.setStyle(TableStyle([
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
@@ -795,7 +795,7 @@ def bildrad(slug, bildtexter):
     return t
 
 
-BILDTEXT = {
+CAPTIONS = {
  # --- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ["Terrassen på det övre planet, med kvällssol och Södermalm i horisonten",
                     "Vardagsrummet på entréplanet och trätrappan upp till sovdelen",
@@ -971,7 +971,7 @@ BILDTEXT = {
 # haallen tillbaka av urvalets hogsta foreningsskuld; och Hornsbergs Strand 21
 # sist, darfor att dess affar inte gar att bedoma forran anslutningsgraden vid
 # ombildningen ar kand.
-RANG_ALLA = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70",
+RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70",
              "heleneborgsgatan38", "folkungagatan118", "gotgatan69", "bellmansgatan15",
              "sanktpaulsgatan18", "skanegatan95", "robertalmstromsgatan10", "eknasvagen8b",
              "kvarngatan22", "sandelsgatan23a", "johannesplan1", "pipersvag165",
@@ -988,12 +988,12 @@ RANG_ALLA = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan7
              # med motivering - det ar den regeln som satter svansen, inte deras meriter.
              "narkesgatan2", "frejgatan37", "katarinabangata33", "hornsbergsstrand21",
              "nybodaringen89"]
-_SAKNAS = [o["slug"] for o in OBJ if o["slug"] not in RANG_ALLA]
-if _SAKNAS:
-    raise SystemExit("Objekt utan plats i rangordningen: %s" % ", ".join(_SAKNAS))
-_OKAND = [s_ for s_ in RANG_ALLA if s_ not in {o["slug"] for o in OBJ}]
-if _OKAND:
-    raise SystemExit("Rangordningen namnger objekt som inte trycks: %s" % ", ".join(_OKAND))
+_MISSING = [o["slug"] for o in OBJECTS if o["slug"] not in RANK_ALL]
+if _MISSING:
+    raise SystemExit("Objekt utan plats i rangordningen: %s" % ", ".join(_MISSING))
+_UNKNOWN = [s_ for s_ in RANK_ALL if s_ not in {o["slug"] for o in OBJECTS}]
+if _UNKNOWN:
+    raise SystemExit("Rangordningen namnger objekt som inte trycks: %s" % ", ".join(_UNKNOWN))
 
 # Tre mangder, och skillnaden mellan dem ar hela poangen med den har versionen.
 #
@@ -1006,10 +1006,10 @@ if _OKAND:
 #              vad ni ska GORA - jamforelser, ekonomi, budstrategi, rekommendation -
 #              raknas over den har mangden och aldrig over RANG_ALLA. Ett rad om en
 #              bostad som redan gatt till nagon annan ar inte forsiktig, den ar falsk.
-SALD = [s_ for s_ in RANG_ALLA if VL.OBJ[s_]["sald"]]
-UTANFOR = [s_ for s_ in RANG_ALLA
-           if VL.OBJ[s_]["sald"] or s_ not in _AKTIVA]
-RANK = [s_ for s_ in RANG_ALLA if s_ not in UTANFOR]
+SOLD = [s_ for s_ in RANK_ALL if VL.OBJ[s_]["sald"]]
+OUT_OF_PLAY = [s_ for s_ in RANK_ALL
+           if VL.OBJ[s_]["sald"] or s_ not in _ACTIVE]
+RANK = [s_ for s_ in RANK_ALL if s_ not in OUT_OF_PLAY]
 
 
 # ---------------------------------------------------------------- facit i tal
@@ -1019,39 +1019,39 @@ RANK = [s_ for s_ in RANG_ALLA if s_ not in UTANFOR]
 # median ligger i snitt X % fran det som faktiskt betalades" - sa lasaren kunde
 # inte se att de matte olika saker, och de tva sista aldrades tyst. Talen kommer
 # nu fran metod_tal.backtest() och ingen annanstans ifran.
-_MANADER = ("januari", "februari", "mars", "april", "maj", "juni", "juli",
+_MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli",
             "augusti", "september", "oktober", "november", "december")
 
 
-def _datum_text(iso):
+def _date_text(iso):
     """2026-09-02 -> 'den 2 september 2026'."""
     y, m, d = [int(x) for x in iso.split("-")]
-    return "den %d %s %d" % (d, _MANADER[m - 1], y)
+    return "den %d %s %d" % (d, _MONTHS[m - 1], y)
 
 
-def _sald_period():
+def _sold_period():
     """Nar de salda gick ur marknaden. En dag, ett spann eller ingenting alls."""
-    datum = sorted(f["borttagen"] for f in (salda.fakta(s_) for s_ in _B["per"])
+    date_of = sorted(f["borttagen"] for f in (salda.fakta(s_) for s_ in _B["per"])
                    if f and f["borttagen"])
-    if not datum:
+    if not date_of:
         return "sedan underlaget till den förra versionen samlades in"
-    if datum[0] == datum[-1]:
-        return _datum_text(datum[0])
-    a, b = datum[0].split("-"), datum[-1].split("-")
+    if date_of[0] == date_of[-1]:
+        return _date_text(date_of[0])
+    a, b = date_of[0].split("-"), date_of[-1].split("-")
     if a[:2] == b[:2]:      # samma manad: skriv den bara en gang
-        return "mellan den %d och den %s" % (int(a[2]), _datum_text(datum[-1])[4:])
-    return "mellan %s och %s" % (_datum_text(datum[0]), _datum_text(datum[-1]))
+        return "mellan den %d och den %s" % (int(a[2]), _date_text(date_of[-1])[4:])
+    return "mellan %s och %s" % (_date_text(date_of[0]), _date_text(date_of[-1]))
 
 
-def _backtest_mening():
-    fel = [v["fel"] for v in _B["per"].values()]
-    bada_hallen = any(f > 0 for f in fel) and any(f < 0 for f in fel)
+def _backtest_sentence():
+    error = [v["fel"] for v in _B["per"].values()]
+    both_ends = any(f > 0 for f in error) and any(f < 0 for f in error)
     return ("Modellens median ligger i snitt %s %% från det som faktiskt betalades%s."
             % (num(_B["medelfel"], 1),
-               ", och felen går åt båda håll" if bada_hallen else ""))
+               ", och felen går åt båda håll" if both_ends else ""))
 
 
-def _over_utgang():
+def _over_asking():
     """(namn, procent over utgangspriset) for de salda som gick over utgang.
 
     Over hela backtestmangden och inte bara de salda som star kvar i listan: det
@@ -1066,16 +1066,16 @@ def _over_utgang():
     return sorted(ut, key=lambda r: r[1])
 
 
-def _over_utgang_mening():
-    ut = _over_utgang()
+def _over_asking_sentence():
+    ut = _over_asking()
     if not ut:
         return "Inget av de sålda objekten gick över utgångspriset."
     return ("Att %s av %s gick över utgångspriset med %s–%s %% är i sig en upplysning inför "
             "de bostäder som är kvar."
-            % (ORD(len(ut)), ORD(len(_B["per"])), num(ut[0][1], 0), num(ut[-1][1], 0)))
+            % (spell(len(ut)), spell(len(_B["per"])), num(ut[0][1], 0), num(ut[-1][1], 0)))
 
 
-def _ytterfall_mening():
+def _outlier_sentence():
     """Objektet som gick langst over utgangspriset, med modellens eget fel.
 
     Avvikelsen mot modellen raknas mot MEDIANEN och inte mot slutpriset: pastaendet
@@ -1083,23 +1083,23 @@ def _ytterfall_mening():
     tal som ar namnaren. Felkolumnen i tabellen bredvid matar at andra hallet - hur
     langt modellen lag fran facit - och de tva ar darfor inte samma procent.
     """
-    ut = _over_utgang()
+    ut = _over_asking()
     if not ut:
         return "ingen av affärerna avvek påtagligt från utgångspriset"
-    namn, pct = ut[-1]
-    slug = next(s_ for s_ in _B["per"] if VL.OBJ[s_]["namn"] == namn)
+    name, pct = ut[-1]
+    slug = next(s_ for s_ in _B["per"] if VL.OBJ[s_]["namn"] == name)
     b = _B["per"][slug]
-    mot_modell = (b["slutpris"] - b["median"]) / b["median"] * 100
+    vs_model = (b["slutpris"] - b["median"]) / b["median"] * 100
     return ("<b>%s</b> gick %s %% över utgångspriset och %s %% %s vad modellen trodde"
-            % (namn, num(pct, 0), num(abs(mot_modell), 0),
-               "över" if mot_modell >= 0 else "under"))
+            % (name, num(pct, 0), num(abs(vs_model), 0),
+               "över" if vs_model >= 0 else "under"))
 
 
-SALD_PERIOD = _sald_period()
-BACKTEST_MENING = _backtest_mening()
-OVER_UTGANG_MENING = _over_utgang_mening()
-YTTERFALL_MENING = _ytterfall_mening()
-RANK_MOTIV = {
+SOLD_PERIOD = _sold_period()
+BACKTEST_SENTENCE = _backtest_sentence()
+OVER_ASKING_SENTENCE = _over_asking_sentence()
+OUTLIER_SENTENCE = _outlier_sentence()
+RANK_REASONS = {
  # --- tillkomna med listlasningen 19 september 2026
  "skanegatan95": "Den av de fem nytillkomna som svarar rakast mot det ni sagt att ni vill ha. "
                  "<b>Högst upp i huset, balkong i söderläge och en utsikt som är urvalets "
@@ -1536,54 +1536,54 @@ RANK_MOTIV = {
                       "i underlaget och ett rum helt utan fönster som räknas som boyta – raka "
                       "motsatsen till ert ljuskrav.",
 }
-BY_SLUG = {o["slug"]: o for o in OBJ}
-RANK_OBJ = [BY_SLUG[s_] for s_ in RANK]
-RANG_OBJ = [BY_SLUG[s_] for s_ in RANG_ALLA]
-_UTANFOR = set(UTANFOR)
+BY_SLUG = {o["slug"]: o for o in OBJECTS}
+RANK_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
+RANKED_OBJECTS = [BY_SLUG[s_] for s_ in RANK_ALL]
+_OUT_OF_PLAY = set(OUT_OF_PLAY)
 
 
-def utanfor(s_):
+def is_out_of_play(s_):
     """Gar bostaden inte langre att kopa? Sald, eller lyft ur den sparade listan."""
-    return s_ in _UTANFOR
+    return s_ in _OUT_OF_PLAY
 
 
-def damprader(slugs):
+def damped_rows(slugs):
     """Kroppsradsindex for de bostader som inte langre gar att kopa."""
-    return [i for i, s_ in enumerate(slugs) if utanfor(s_)]
+    return [i for i, s_ in enumerate(slugs) if is_out_of_play(s_)]
 
 
-def cellstil(s_, num=False):
+def cell_style(s_, num=False):
     """Cellstil for en tabellrad - nedtonad om bostaden inte gar att kopa.
 
     Nedtoningen ar en styckestil och inte en TEXTCOLOR i tabellen: TEXTCOLOR biter
     bara pa plain text, och cellerna har ar Paragraph, sa en TEXTCOLOR hade last
     som ett fungerande alternativ utan att gora nagonting.
     """
-    if utanfor(s_):
+    if is_out_of_play(s_):
         return S["cell_d_num"] if num else S["cell_d"]
     return S["cell"]
 
 
-def utfall_kort(s_):
+def outcome_short(s_):
     """Vad hande med bostaden? Tom strang for dem som star kvar i listan.
 
     Tre utfall och inte tva: sald, kvar till salu men lyft ur listan, och okant.
     Att slaa ihop det sista med nagot av de tva forsta vore att lata en lucka se ut
     som en uppgift.
     """
-    if not utanfor(s_):
+    if not is_out_of_play(s_):
         return ""
     o = BY_SLUG[s_]
     f = _BOOLI.get(s_) or {}
-    ur = o.get("ur_listan")
-    del_ = ("Ur listan %s · " % _datum_text(ur)[len("den "):]) if ur else ""
-    if o["namn"] in UTFALL_OKANT:
+    from_ = o.get("ur_listan")
+    del_ = ("Ur listan %s · " % _date_text(from_)[len("den "):]) if from_ else ""
+    if o["namn"] in UNKNOWN_OUTCOME:
         return del_ + "utfall okänt"
     if f.get("sald"):
         return del_ + "<b>såld %s Mkr</b>" % num(f["slutpris"] / 1e6, 2)
-    if ur:
+    if from_:
         return del_ + "låg kvar till salu"
-    return "Såld %s" % krJ(f["slutpris"]) if f.get("slutpris") else "Utgången"
+    return "Såld %s" % kr_model(f["slutpris"]) if f.get("slutpris") else "Utgången"
 
 
 # Hur listan har rort sig, raknat och inte skrivet.
@@ -1614,33 +1614,33 @@ from data_objekt import UTGANGNA as UTGANGNA_OBJ  # noqa: E402
 # senaste dag da nagot tillkom eller foll ur listan fore den har. Star ingen sadan
 # dag i materialet anvands den tidigaste som finns - formuleringen "sedan den
 # förra versionen den ..." ska inte kunna peka pa ingenting.
-LISTDATUM = LISTA["last"]
-LISTDATUM_TEXT = _datum_text(LISTDATUM)[len("den "):]
-_LISTDAGAR = sorted({d for o in OBJ + UTGANGNA_OBJ
+LIST_DATE = SAVED_LIST["last"]
+LIST_DATE_TEXT = _date_text(LIST_DATE)[len("den "):]
+_LIST_DAYS = sorted({d for o in OBJECTS + UTGANGNA_OBJ
                      for d in (o.get("tillkom"), o.get("ur_listan")) if d})
-_FORE = [d for d in _LISTDAGAR if d < LISTDATUM]
-FORRA_LISTDATUM_TEXT = _datum_text(
-    _FORE[-1] if _FORE else (_LISTDAGAR[0] if _LISTDAGAR else LISTDATUM))[len("den "):]
-ANTAL_NYA = sum(1 for o in OBJ if o["slug"] in _AKTIVA and o.get("tillkom") == LISTDATUM)
-NYA_OBJ = [o for o in OBJ if o["slug"] in _AKTIVA and o.get("tillkom") == LISTDATUM]
-UTGANGNA_NU = [o for o in UTGANGNA_OBJ if o.get("ur_listan") == LISTDATUM]
+_BEFORE = [d for d in _LIST_DAYS if d < LIST_DATE]
+PREVIOUS_LIST_DATE_TEXT = _date_text(
+    _BEFORE[-1] if _BEFORE else (_LIST_DAYS[0] if _LIST_DAYS else LIST_DATE))[len("den "):]
+COUNT_NEW = sum(1 for o in OBJECTS if o["slug"] in _ACTIVE and o.get("tillkom") == LIST_DATE)
+NEW_OBJECTS = [o for o in OBJECTS if o["slug"] in _ACTIVE and o.get("tillkom") == LIST_DATE]
+DEPARTED_NOW = [o for o in UTGANGNA_OBJ if o.get("ur_listan") == LIST_DATE]
 
 
-def _namnlista(objekt, tomt="–"):
+def _name_list_of(objects, empty="–"):
     """Namnen i en lista med 'och' fore det sista. Samma form som _LISTA, men
     definierad har uppe darfor att avsnitt 1 behover den langt fore den."""
-    n = [o["namn"] for o in objekt]
+    n = [o["namn"] for o in objects]
     if not n:
-        return tomt
+        return empty
     if len(n) == 1:
         return n[0]
     return ", ".join(n[:-1]) + " och " + n[-1]
 
 
-NYA_MENING = _namnlista(NYA_OBJ, "inget objekt")
+NEW_SENTENCE = _name_list_of(NEW_OBJECTS, "inget objekt")
 
 
-def _sald_i_listan_mening():
+def _sold_in_list_sentence():
     """Salda som annu star kvar i den sparade listan. Tom mangd ar det normala
     laget, och da ska meningen utga i stallet for att sta som "Noll av de 29".
 
@@ -1648,64 +1648,64 @@ def _sald_i_listan_mening():
     genomgaende, och det ar just det den har meningen inte handlar om. Fragan ar om
     nagon bostad ni tror gar att kopa redan ar borta.
     """
-    n = len([s_ for s_ in RANG_ALLA if s_ in _AKTIVA and VL.OBJ[s_]["sald"]])
+    n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.OBJ[s_]["sald"]])
     if not n:
         return ("Samtliga bostäder som står kvar i listan går fortfarande att köpa; de sålda "
-                "prövas mot modellen i avsnitt %d. " % NR_SALD)
+                "prövas mot modellen i avsnitt %d. " % NR_SOLD)
     return ("%s av de %s som står kvar i listan har redan gått ur marknaden och redovisas i "
-            "avsnitt %d; " % (ORD(n).capitalize(), ORD(len(OBJEKT)), NR_SALD))
+            "avsnitt %d; " % (spell(n).capitalize(), spell(len(OBJEKT)), NR_SOLD))
 # De utgangna far sitt skal med sig. En bostad faller ur listan antingen for att
 # affaren ar avslutad eller for att ni tagit bort den, och det ar tva olika
 # upplysningar - den forsta ar marknadsdata, den andra ett beslut.
-UTGANGNA_NU_MENING = ", ".join(
+DEPARTED_NOW_SENTENCE = ", ".join(
     "%s, som %s" % (o["namn"],
                     "såldes och avpublicerades" if (salda.fakta(o["slug"]) or {}).get("sald")
                     else "togs bort ur listan")
-    for o in UTGANGNA_NU) or "inget objekt"
-TOMTRATT = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["mark_ok"]]
+    for o in DEPARTED_NOW) or "inget objekt"
+LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["mark_ok"]]
 
 
-def _ram_mening():
+def _frame_sentence():
     """Vilka objekt vars budtak gar over ramen - raknat, inte skrivet.
 
     Budtaket ar J_hog plus preferenspaslaget aven nar det passerar ramen (Task.md):
     det sager vad bostaden kraver, inte vad ni har rad med. Vilka som passerar
     andras med varje omskattning och ska darfor inte sta som en handskriven lista.
     """
-    over = [o for o in RANK_OBJ if o["pris_tak"] > BUDGET]
-    if not over:
+    above = [o for o in RANK_OBJECTS if o["pris_tak"] > BUDGET]
+    if not above:
         return ("Ramen på %s Mkr binder inte i något fall – samtliga budtak ligger inom den."
                 % num(BUDGET / 1e6, 1))
-    namn = ["<b>%s</b> (%s Mkr)" % (o["namn"], num(o["pris_tak"] / 1e6, 1)) for o in over]
-    lista = ", ".join(namn[:-1]) + (" och " if len(namn) > 1 else "") + namn[-1]
+    name = ["<b>%s</b> (%s Mkr)" % (o["namn"], num(o["pris_tak"] / 1e6, 1)) for o in above]
+    lista = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
     return ("Ramen på %s Mkr binder i %s fall: %s. För övriga %s kan hela ramen användas till "
             "budet. Budtaken är satta till J_hög plus preferenspåslaget även där de passerar "
             "ramen — de säger vad bostaden kräver, inte vad ni har råd med."
-            % (num(BUDGET / 1e6, 1), ORD(len(over)), lista, ORD(len(RANK_OBJ) - len(over))))
+            % (num(BUDGET / 1e6, 1), spell(len(above)), lista, spell(len(RANK_OBJECTS) - len(above))))
 
 
-RAM_MENING = _ram_mening()
-UTAN_PRIS_ANDEL = _utan_pris_andel()
-UTAN_PRIS_MENING = _utan_pris_mening()
+FRAME_SENTENCE = _frame_sentence()
+NO_PRICE_SHARE = _without_price_share()
+NO_PRICE_SENTENCE = _without_price_sentence()
 # Jamforelseavsnitten galler de bostader som gar att kopa. De salda har ett eget
 # avsnitt; deras data ar kvar och de ingar fortfarande i kallforteckningen och i
 # jamforelseunderlaget for de ovriga.
-OBJ_AKTIV = [BY_SLUG[s_] for s_ in RANK]
+ACTIVE_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
 
 # Avsnittsnumrering. Maste sta fore avsnitt 1, som hanvisar till avsnittet
 # med de salda objekten.
-OBJ_START = 6
+FIRST_OBJECT_SECTION = 6
 # Avsnittsnumret loeper over hela rangordningen, utgangna inraknade. De far ett
 # kortare avsnitt men ett eget nummer: en rad i innehallet som pekar pa ingenting
 # vore samre an inget nummer alls, och numret ar dessutom det som binder tabellens
 # plats till avsnittet.
-AVSNITTSNR = {s_: OBJ_START + i for i, s_ in enumerate(RANG_ALLA)}
-NR_SALD = OBJ_START + len(RANG_ALLA)
-NR_REK = NR_SALD + 1
-NR_CHECK = NR_REK + 1
-NR_KALLOR = NR_REK + 2
+SECTION_NUMBER = {s_: FIRST_OBJECT_SECTION + i for i, s_ in enumerate(RANK_ALL)}
+NR_SOLD = FIRST_OBJECT_SECTION + len(RANK_ALL)
+NR_RECOMMENDATION = NR_SOLD + 1
+NR_CHECKLIST = NR_RECOMMENDATION + 1
+NR_SOURCES = NR_RECOMMENDATION + 2
 # Forst har, nar avsnittsnumren finns, gar meningen att satta ihop.
-SALD_I_LISTAN_MENING = _sald_i_listan_mening()
+SOLD_IN_LIST_SENTENCE = _sold_in_list_sentence()
 
 
 
@@ -1714,7 +1714,7 @@ SALD_I_LISTAN_MENING = _sald_i_listan_mening()
 # den ordning de tryckts: avsnitt 4 laste _AVG_MAX ur avsnitt 3, avsnitt 5
 # laste _frad ur avsnitt 4. Har ar de indata till samtliga i stallet.
 
-_gronbetyg = {
+_GREEN_RATING = {
  # Tillkomna 2026-09-19. Betygen ar satta mot annonsbilderna och inte mot saljtexten:
  # Kungsgatan 86 har inte en enda interiorbild, sa dess betyg vilar pa gardsbilden.
  "nybodaringen89": "Utmärkt", "kungsgatan86": "Svag",
@@ -1741,7 +1741,7 @@ _gronbetyg = {
 
 # Foreningstabellens rader. Star har och inte vid tabellen i avsnitt 5, eftersom
 # rantespannet i avsnitt 3 laser ur dem.
-_frad = {
+_FEE_ROWS = {
  # --- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ("2025", "5 988 kr", "59,3 %", "275 kr", "7,95 %", "753 kr", "3,14 %",
                     "15,2 Mkr"),
@@ -1800,13 +1800,13 @@ _frad = {
  "katarinabangata33": ("2026", "0 kr", "n/a", "n/a", "0 %", "ca 449 kr*", "–", "0 kr"),
 }
 
-_AVG_MAX = max(RANK_OBJ, key=lambda o: o["avgift_kvm_ar"])
+_FEE_MAX = max(RANK_OBJECTS, key=lambda o: o["avgift_kvm_ar"])
 
-_AVG_MIN = min(RANK_OBJ, key=lambda o: o["avgift_kvm_ar"])
+_FEE_MIN = min(RANK_OBJECTS, key=lambda o: o["avgift_kvm_ar"])
 
-def _LISTA(objekt):
+def _name_list(objects):
     """Namnen i en lista, med 'och' fore det sista."""
-    n = [o["namn"] for o in objekt]
+    n = [o["namn"] for o in objects]
     if not n:
         return "inget objekt"
     if len(n) == 1:
@@ -1823,17 +1823,17 @@ def cover(A):
     A(Spacer(1, 7 * mm))
     A(Paragraph("%s bostadsrätter granskade, varav %s kvar i den sparade listan: risker, "
                 "föreningsekonomi och rimligt pris"
-                % (ORD(len(OBJ)).capitalize(), ORD(len(OBJEKT))),
+                % (spell(len(OBJECTS)).capitalize(), spell(len(OBJEKT))),
                 ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
     A(Spacer(1, 4 * mm))
-    _VAKT_OMSLAG = ""
-    if VAKT_VARNING:
-        _VAKT_OMSLAG += " " + ". ".join(v[0].upper() + v[1:] for v in VAKT_VARNING) + "."
-    if VAKT_FORBIGANGEN:
-        _VAKT_OMSLAG += (" <b>Rapporten är byggd trots att underlagskontrollen sa ifrån:</b> "
-                         + "; ".join(VAKT_STOPP) + ". Bygget kördes med --forbiga-vakt, alltså "
+    _GUARD_COVER_TEXT = ""
+    if GUARD_WARNINGS:
+        _GUARD_COVER_TEXT += " " + ". ".join(v[0].upper() + v[1:] for v in GUARD_WARNINGS) + "."
+    if GUARD_OVERRIDDEN:
+        _GUARD_COVER_TEXT += (" <b>Rapporten är byggd trots att underlagskontrollen sa ifrån:</b> "
+                         + "; ".join(GUARD_STOPS) + ". Bygget kördes med --forbiga-vakt, alltså "
                          "som ett medvetet undantag. Åtgärda innan siffrorna används skarpt.")
-    A(Paragraph(OMSLAGSDATUM + _VAKT_OMSLAG,
+    A(Paragraph(COVER_DATE_TEXT + _GUARD_COVER_TEXT,
                 ParagraphStyle("t4", parent=S["pS"], textColor=colors.HexColor("#9FBAAB"),
                                fontSize=9)))
     A(Spacer(1, 26 * mm))
@@ -1841,26 +1841,26 @@ def cover(A):
     # Omslaget rymmer inte hela rangordningen nar listan vaxer, och en tabell som
     # rinner over till nasta sida tar med sig omslagets morka bakgrund dit. Har star
     # darfor toppen, och resten hanvisas till avsnitt 1.
-    OMSLAG_TAK = 10
-    _OMS = RANG_ALLA[:OMSLAG_TAK]
-    _oms = [["#", "Objekt", "Utgångspris", "Rimligt pris", "Mark"]]
-    for _i, s_ in enumerate(_OMS, 1):
+    COVER_ROW_LIMIT = 10
+    _COVER_ROWS = RANK_ALL[:COVER_ROW_LIMIT]
+    _cover = [["#", "Objekt", "Utgångspris", "Rimligt pris", "Mark"]]
+    for _i, s_ in enumerate(_COVER_ROWS, 1):
         o = BY_SLUG[s_]
-        _namn = o["namn"] + ("  (utgången)" if utanfor(s_) else "")
-        _oms.append([str(_i), _namn, kr(o["utgangspris"]),
+        _name = o["namn"] + ("  (utgången)" if is_out_of_play(s_) else "")
+        _cover.append([str(_i), _name, kr(o["utgangspris"]),
                      "%s – %s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1) + " Mkr"),
                      "Äger" if o["mark_ok"] else "Tomträtt"])
-    _t = tabell(_oms, [W * 0.05, W * 0.32, W * 0.20, W * 0.25, W * 0.18],
+    _t = table(_cover, [W * 0.05, W * 0.32, W * 0.20, W * 0.25, W * 0.18],
                 align={0: "CENTER", 2: "RIGHT", 3: "RIGHT", 4: "CENTER"}, fontsize=7.6,
-                damp=damprader(_OMS))
+                damp=damped_rows(_COVER_ROWS))
     A(_t)
     A(Spacer(1, 5 * mm))
-    _oms_utg = len(damprader(_OMS))
+    _cover_departed = len(damped_rows(_COVER_ROWS))
     A(Paragraph("De %s högst rangordnade av %s, sålda och kvarvarande i samma ordning. "
                 "%s Fullständig rangordning i avsnitt 1."
-                % (ORD(min(OMSLAG_TAK, len(RANG_ALLA))), ORD(len(RANG_ALLA)),
+                % (spell(min(COVER_ROW_LIMIT, len(RANK_ALL))), spell(len(RANK_ALL)),
                    ("%s av dem går inte längre att köpa och står nedtonade."
-                    % ORD(_oms_utg).capitalize()) if _oms_utg else ""),
+                    % spell(_cover_departed).capitalize()) if _cover_departed else ""),
                 ParagraphStyle("oms", parent=S["fot"], textColor=colors.HexColor("#9FBAAB"))))
     A(Spacer(1, 6 * mm))
     A(Paragraph("Budgetram: 12,0 Mkr för bud och omedelbar renovering. Kontantinsats 5,7 Mkr.<br/>"
@@ -1872,7 +1872,7 @@ def cover(A):
 
 def summary_and_ranking(A):
     """1. Sammanfattning."""
-    A(bandrubrik("Sammanfattning och rangordning", "1"))
+    A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s. Sedan förra körningen har "
         "%s objekt tillkommit — %s — och %s fallit ur: %s. "
@@ -1883,21 +1883,21 @@ def summary_and_ranking(A):
         "mot — de är numera slutpriser i precis de kvarter vi jämför mot, och de sålda bland dem är "
         "det facit modellen prövas emot. "
         "%s <b>%s av de %s återstår att ta ställning till</b>."
-        % (ORD(len(OBJEKT)).capitalize(), LISTDATUM_TEXT,
-           ORD(ANTAL_NYA), NYA_MENING, ORD(len(UTGANGNA_NU)), UTGANGNA_NU_MENING,
-           ORD(len(UTGANGNA_OBJ)), SALD_I_LISTAN_MENING, ORD(len(RANK)),
-           ORD(len(RANG_ALLA))), "lead"))
+        % (spell(len(OBJEKT)).capitalize(), LIST_DATE_TEXT,
+           spell(COUNT_NEW), NEW_SENTENCE, spell(len(DEPARTED_NOW)), DEPARTED_NOW_SENTENCE,
+           spell(len(UTGANGNA_OBJ)), SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
+           spell(len(RANK_ALL))), "lead"))
     A(P("Av de %s innehas %s med tomträtt%s och faller därmed på ert grundkrav. Inget av objekten "
         "kräver kritisk eller omedelbar renovering för att kunna bebos, men två — Döbelnsgatan 87 "
         "och Eknäsvägen 8B — säljs uttryckligen med renoveringsbehov, och där ligger kostnaden "
         "bredvid budet och inte i det. I en bostadsrätt äger man ytskiktet och inåt, så de tunga "
         "posterna sitter i föreningen: tak, stammar, fasad och grund. Det är därför föreningens "
         "ekonomi och underhållsplan som bär risken i den här rapporten, inte bostadens skick."
-        % (ORD(len(RANK)), ORD(len(TOMTRATT)) if TOMTRATT else "ingen",
-           (" — " + _namnlista([dict(namn="%s (%s)" % (o["forening"], o["namn"]))
-                                for o in TOMTRATT]) + " —")
-           if TOMTRATT else "")))
-    A(P(RAM_MENING))
+        % (spell(len(RANK)), spell(len(LEASEHOLD)) if LEASEHOLD else "ingen",
+           (" — " + _name_list_of([dict(namn="%s (%s)" % (o["forening"], o["namn"]))
+                                for o in LEASEHOLD]) + " —")
+           if LEASEHOLD else "")))
+    A(P(FRAME_SENTENCE))
     A(P("<b>Tre slutsatser dominerar.</b> <b>För det första</b> varierar föreningarnas finansiella "
         "styrka mer än något annat i materialet. I ena änden står de skuldfria och de nästan "
         "skuldfria — Brf Borren 350 på Heleneborgsgatan 38 med noll kronor i lån och 97 % soliditet "
@@ -1916,7 +1916,7 @@ def summary_and_ranking(A):
         "bostadsförening u.p.a. och inte en bostadsrättsförening, vilket kan begränsa er belåning, "
         "och hela dess lånestock ligger rörligt på ett år. <b>Ekhagsvägen 12</b> säljs som en bostad "
         "men är formellt två bostadsrätter. Inget av detta syns i ett utgångspris, och inget av det "
-        "prissätts av modellen. " + UTAN_PRIS_ANDEL.capitalize() + " saknar dessutom utgångspris helt."))
+        "prissätts av modellen. " + NO_PRICE_SHARE.capitalize() + " saknar dessutom utgångspris helt."))
     A(P("<b>För det tredje</b>: <b>marknaden betalar inte för höjd.</b> Medianpriset per "
         "kvadratmeter är i praktiken platt från plan två och uppåt i "
         + num(_V["n_tot"]) + " undersökta försäljningar, och det enda som syns är ett avdrag på "
@@ -1929,58 +1929,58 @@ def summary_and_ranking(A):
 
     _r = [["#", "Objekt", "Rum / yta", "Utgångspris", "Rimligt pris, Mkr", "Budtak",
            "Mark", "Grön utblick", "Ljusinsläpp"]]
-    for i, s_ in enumerate(RANG_ALLA, 1):
+    for i, s_ in enumerate(RANK_ALL, 1):
         o = BY_SLUG[s_]
-        _st = cellstil(s_)
-        yta = "%s rok / %s kvm" % (o["rum"], num(o["boarea"]))
+        _style = cell_style(s_)
+        area = "%s rok / %s kvm" % (o["rum"], num(o["boarea"]))
         if o["biarea"]:
-            yta += " +%s" % num(o["biarea"])
+            area += " +%s" % num(o["biarea"])
         mk = "Äger" if o["mark_ok"] else "<font color='#9B2C2C'><b>Tomträtt</b></font>"
-        _namn = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
+        _name = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
             o["namn"], o["omrade"].split(",")[0])
-        if utanfor(s_):
-            _namn += "<br/><font size=7 color='#5A6560'>%s</font>" % utfall_kort(s_)
-        _r.append([str(i), Paragraph(_namn, _st), yta,
+        if is_out_of_play(s_):
+            _name += "<br/><font size=7 color='#5A6560'>%s</font>" % outcome_short(s_)
+        _r.append([str(i), Paragraph(_name, _style), area,
                    kr(o["utgangspris"]),
                    "%s–%s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1)),
                    # Budtaket utgar for de utgangna. Ett tak for ett bud som inte kan
                    # laggas ar ingen uppgift, och det hade last som att fragan
                    # fortfarande star oppen.
-                   "—" if utanfor(s_) else num(o["pris_tak"] / 1e6, 1),
-                   Paragraph(mk, _st), _gronbetyg[s_], o["ljus_betyg"]])
-    A(tabell(_r, [W * 0.045, W * 0.175, W * 0.100, W * 0.115, W * 0.120, W * 0.070,
+                   "—" if is_out_of_play(s_) else num(o["pris_tak"] / 1e6, 1),
+                   Paragraph(mk, _style), _GREEN_RATING[s_], o["ljus_betyg"]])
+    A(table(_r, [W * 0.045, W * 0.175, W * 0.100, W * 0.115, W * 0.120, W * 0.070,
                   W * 0.090, W * 0.135, W * 0.130],
              align={0: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT"}, fontsize=7.0,
-             damp=damprader(RANG_ALLA)))
+             damp=damped_rows(RANK_ALL)))
     A(Spacer(1, 3 * mm))
     A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
                 "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
                 "utrustning. Budtaket är den övre gränsen plus preferenspåslaget för högt läge. "
                 "Mot de %s sålda objekten träffar modellen i snitt inom %s %%."
-                % (ORD(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
+                % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Rangordningen väger er egen kravlista: grön eller naturlig utblick, mycket ljus – gärna "
         "via översta eller näst översta våningen eller en vindsvåning – en förening som äger "
         "marken, vilja att renovera själva och en total ram på 12 Mkr.", "h3"))
-    for i, s_ in enumerate(RANG_ALLA, 1):
+    for i, s_ in enumerate(RANK_ALL, 1):
         o = BY_SLUG[s_]
-        _mark = (" <font color='#5A6560'>(%s)</font>" % utfall_kort(s_)) if utanfor(s_) else ""
+        _land = (" <font color='#5A6560'>(%s)</font>" % outcome_short(s_)) if is_out_of_play(s_) else ""
         A(Paragraph("<b>%d. %s, %s</b>%s — %s"
-                    % (i, o["namn"], o["omrade"].split(",")[0], _mark, RANK_MOTIV[s_]),
-                    S["li_d"] if utanfor(s_) else S["li"], bulletText="\u25aa"))
+                    % (i, o["namn"], o["omrade"].split(",")[0], _land, RANK_REASONS[s_]),
+                    S["li_d"] if is_out_of_play(s_) else S["li"], bulletText="\u25aa"))
 
     A(PageBreak())
 
 
 def method_and_sources(A):
     """2. Metod, källor och förutsättningar."""
-    A(bandrubrik("Metod, källor och förutsättningar", "2"))
+    A(band_heading("Metod, källor och förutsättningar", "2"))
     A(Spacer(1, 5 * mm))
     _k = [["Objekt", "Årsredovisning", "Energideklaration", "Föreningsuppgifter", "Anmärkning"]]
     # Tackningstabellen bor i data_objekt.py: den ar handskriven faktabas, och
     # dokument.py kontrollerar den mot docs/ utan att bygga rapporten.
-    _kall = DOKUMENTLAGE
+    _sources = DOKUMENTLAGE
     # Tabellen och summorna galler de bostader som fortfarande gar att kopa, alltsa
     # RANK och inte hela rangordningen.
     #
@@ -1992,9 +1992,9 @@ def method_and_sources(A):
     #
     # Posterna i DOKUMENTLAGE behalls anda nar en bostad faller ur listan (se
     # data_objekt.py); det ar tabellens urval som snavas av, inte faktabasen.
-    _TACKNING = [s_ for s_ in RANK if s_ in _kall]
-    ANTAL_AR = sum(1 for s_ in _TACKNING if "läst" in _kall[s_][0])
-    ANTAL_ED = sum(1 for s_ in _TACKNING if "äst" in _kall[s_][1])
+    _COVERAGE = [s_ for s_ in RANK if s_ in _sources]
+    COUNT_ACCOUNTS = sum(1 for s_ in _COVERAGE if "läst" in _sources[s_][0])
+    COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
     A(P("Objektslistan är hämtad ur den sparade listan på Booli den %s, och det är "
         "den listan som avgör vad som ingår: %s bostäder, varav %s är nya sedan den förra "
         "versionen den %s. För varje objekt har både Booli-annonsen och byråns egen annonssida "
@@ -2014,20 +2014,20 @@ def method_and_sources(A):
         "ska läsas med den skillnaden i minnet. "
         "Lindvallsgatan 2 har en årsredovisning, men den avser 2024 — ett år äldre än för alla "
         "andra objekt, och det är utskrivet där det har betydelse."
-        % (LISTDATUM_TEXT, ORD(len(OBJEKT)), ORD(ANTAL_NYA), FORRA_LISTDATUM_TEXT,
-           num(ANTAL_AR), num(ANTAL_ED)), "p"))
+        % (LIST_DATE_TEXT, spell(len(OBJEKT)), spell(COUNT_NEW), PREVIOUS_LIST_DATE_TEXT,
+           num(COUNT_ACCOUNTS), num(COUNT_CERTIFICATES)), "p"))
 
-    for s_ in _TACKNING:
+    for s_ in _COVERAGE:
         o = BY_SLUG[s_]
-        a, b_, c_, d_ = _kall[s_]
+        a, b_, c_, d_ = _sources[s_]
         _k.append([o["namn"], a, b_, c_, d_])
-    A(tabell(_k, [W * 0.19, W * 0.17, W * 0.16, W * 0.19, W * 0.29]))
+    A(table(_k, [W * 0.19, W * 0.17, W * 0.16, W * 0.19, W * 0.29]))
     A(Spacer(1, 3 * mm))
     A(Paragraph("Tabellen omfattar de %s bostäder som fortfarande går att köpa. De %s som fallit "
                 "ur listan redovisas med ett kortare avsnitt utan föreningsbedömning, och står "
                 "därför inte här — deras dokumentunderlag finns kvar i faktabasen, men rapporten "
                 "granskar det inte i den här versionen."
-                % (ORD(len(_TACKNING)), ORD(len(UTANFOR))), S["fot"]))
+                % (spell(len(_COVERAGE)), spell(len(OUT_OF_PLAY))), S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Slutpriser", "h3"))
@@ -2038,17 +2038,17 @@ def method_and_sources(A):
         "rapporten är noterade mellan mars och september 2026 om inget annat anges."))
 
 
-    def _medkvm(nyckel):
+    def _median_sqm(nyckel):
         """Medianpris per kvm i en fin pool - materialets eget svar pa 'vad betalar kvarteret?'."""
         import statistics
-        rader = VL.las_pool()[nyckel]["rader"]
-        return statistics.median(r["pris"] / r["boa"] for r in rader if r.get("boa"))
+        rows = VL.las_pool()[nyckel]["rader"]
+        return statistics.median(r["pris"] / r["boa"] for r in rows if r.get("boa"))
 
 
-    _POOL_MED = {k: _medkvm(k) for k in VL.las_pool()}
-    _POOL_MAX = max(_POOL_MED, key=lambda k: _POOL_MED[k])
-    _POOL_MIN = min(_POOL_MED, key=lambda k: _POOL_MED[k])
-    _POOL_SPANN = 100 * (_POOL_MED[_POOL_MAX] / _POOL_MED[_POOL_MIN] - 1)
+    _POOL_MEDIAN = {k: _median_sqm(k) for k in VL.las_pool()}
+    _POOL_MAX = max(_POOL_MEDIAN, key=lambda k: _POOL_MEDIAN[k])
+    _POOL_MIN = min(_POOL_MEDIAN, key=lambda k: _POOL_MEDIAN[k])
+    _POOL_SPREAD = 100 * (_POOL_MEDIAN[_POOL_MAX] / _POOL_MEDIAN[_POOL_MIN] - 1)
     _POOL_MAX = VL.las_pool()[_POOL_MAX]["namn"]
     _POOL_MIN = VL.las_pool()[_POOL_MIN]["namn"]
 
@@ -2063,10 +2063,10 @@ def method_and_sources(A):
      ["Nacka kommun", "60 001 kr", "4 367 000 kr", "585", "+2,5 %", "58 741 kr", "+3,0 %"],
      ["Solna kommun", "64 886 kr", "3 970 000 kr", "605", "-0,7 %", "64 142 kr", "+3,8 %"],
     ]
-    _m += [["%s†" % v["namn"], num(round(_medkvm(k), -2)) + " kr", "–", num(len(v["rader"])),
+    _m += [["%s†" % v["namn"], num(round(_median_sqm(k), -2)) + " kr", "–", num(len(v["rader"])),
             "–", "–", "–"]
-           for k, v in sorted(VL.las_pool().items(), key=lambda t: -_medkvm(t[0]))]
-    A(tabell(_m, [W * 0.19, W * 0.14, W * 0.16, W * 0.10, W * 0.14, W * 0.13, W * 0.14],
+           for k, v in sorted(VL.las_pool().items(), key=lambda t: -_median_sqm(t[0]))]
+    A(table(_m, [W * 0.19, W * 0.14, W * 0.16, W * 0.10, W * 0.14, W * 0.13, W * 0.14],
              align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT"}))
     A(Paragraph("De sju översta raderna är Svensk Mäklarstatistik, avläst 2026-09-01 respektive "
                 "2026-09-02 och 2026-09-05, med redovisningsdatum 2026-08-07. Nacka avser hela "
@@ -2083,7 +2083,7 @@ def method_and_sources(A):
                 "Poolernas medianer är råa och inte omräknade till någon bestämd storlek eller "
                 "epok — de beskriver vad som faktiskt betalats i kvarteret, medan modellen i nästa "
                 "avsnitt räknar om varje enskild rad till den bostad som värderas."
-                % (_POOL_MAX, _POOL_MIN, num(_POOL_SPANN, 0)), S["fot"]))
+                % (_POOL_MAX, _POOL_MIN, num(_POOL_SPREAD, 0)), S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Så har rimligt pris räknats fram", "h3"))
@@ -2092,7 +2092,7 @@ def method_and_sources(A):
         "på %s delmarknader — inte stadsdelar utan kvarter: Mariatorget, Katarina/Sofia, "
         "Birkastan, Nedre Östermalm och så vidare. Ett stadsdelssnitt döljer att enskilda stråk "
         "ligger 15–40 %% över eller under det, och det är i stråken bostäderna faktiskt handlas."
-        % (num(_U["n"]), ORD(_U["pooler"]))))
+        % (num(_U["n"]), spell(_U["pooler"]))))
     A(P("För varje bostad väljs jämförelseobjekt ur dess eget kvarter, inom sex månader och "
         "±15 % av boarean, med rumsantal inom ±1. Räcker det inte till fem jämförelseobjekt "
         "vidgas först tidsfönstret till 12 och sedan 18 månader, och därefter storleksbandet till "
@@ -2100,21 +2100,21 @@ def method_and_sources(A):
         "bara precision, medan ett bredare band tar in bostäder som faktiskt är något annat. När "
         "bandet vidgas börjar tidsfönstret om på sex månader: när det är bandet som binder är ett "
         "smalt fönster på ett brett band att föredra framför tvärtom. Varje vidgning flaggas i "
-        "objektets avsnitt. " + VIDGADE_MENING))
+        "objektets avsnitt. " + WIDENED_SENTENCE))
     A(P("Varje jämförelseobjekt räknas sedan om till bostadens egenskaper:", "pS"))
     A(P("<b>Boarea.</b> Marginalvärdet är skattat med minstakvadratmetod på en poolad regression "
         "över innerstadens %s delmarknader — gemensamma lutningar, en konstant per kvarter — och "
         "ger %s kr per kvadratmeter (n = %s, R² = %s). Lutningen rör sig mellan %s "
         "och %s när en delmarknad i taget utelämnas, alltså ±%s %%. Lilla Essingen, Kvarnholmen "
         "och Bergshamra har egna skattningar, eftersom deras prisnivå inte är innerstadens."
-        % (ORD(_R["pooler"]), num(round(_R["k_boa"], -2)),
+        % (spell(_R["pooler"]), num(round(_R["k_boa"], -2)),
            num(_R["n"]), num(_R["r2"], 2), num(round(_R["loo_min"], -3)),
            num(round(_R["loo_max"], -3)), num(_R["loo_spann_pct"], 1)), "pS"))
     A(P("<b>Byggnadsepok.</b> Avläst ur materialets egna medianer och inte antagen: %s. "
         "Fallet är monotont men ojämnt — nästan platt mellan 1900 och 1960, brant mellan 1930 och "
         "1990 — så justeringen görs i epoksteg. En rät linje genom samma punkter lägger på värde "
         "för varje år bakåt även inom en epok där marknaden inte gör någon skillnad alls."
-        % EPOK_MENING, "pS"))
+        % ERA_SENTENCE, "pS"))
     A(P("<b>Utrustning.</b> Hiss %s kr, balkong %s och öppen spis %s, skattade "
         "ur de %s jämförelseobjekt där Booli redovisar utrustningen (R² %s till %s). Justeringen görs "
         "bara när både bostaden och jämförelseobjektet har en redovisad lista: Booli anger vad som "
@@ -2122,14 +2122,14 @@ def method_and_sources(A):
         "De tre termerna är däremot inte lika väl underbyggda: %s"
         % (plus(_T["koef"]["elevator"]), plus(_T["koef"]["balcony"]),
            plus(_T["koef"]["fireplace"]), num(_T["n"]),
-           num(_T["r2_utan"], 3), num(_T["r2_med"], 3), UTRUSTNING_FORBEHALL), "pS"))
+           num(_T["r2_utan"], 3), num(_T["r2_med"], 3), FITTINGS_CAVEAT), "pS"))
     A(P("<b>Våningsplan.</b> Här säger materialet något oväntat. Medianpriset per kvadratmeter är "
         "platt från plan två och uppåt — %s kr/kvm för plan 2 till 6 — och det enda som syns är "
         "ett avdrag på %s %% för gatuplan. "
         "<b>Marknaden betalar alltså inte för höjd.</b> Modellen gör därför inte det heller: den "
         "drar av för gatuplan och lämnar resten platt. Att högt läge ändå är värt mycket för er "
         "hanteras i budtaket och inte i värderingen."
-        % (VANING_MENING, num(abs(100 * _V["niva"][0]), 1)), "pS"))
+        % (FLOOR_SENTENCE, num(abs(100 * _V["niva"][0]), 1)), "pS"))
     A(P("<b>Samma hus.</b> En försäljning i samma trapphus har samma läge, hus, förening, epok och "
         "hiss som bostaden vi värderar — bara lägenheten skiljer. Finns minst två sådana väger de "
         "fyra gånger så tungt som en rad ur kvarteret i övrigt. Finns bara en redovisas den vid "
@@ -2147,7 +2147,7 @@ def method_and_sources(A):
         "objekten och bär namngivna, bestående "
         "egenskaper som modellen inte kan se; var och en är motiverad i klartext i objektets "
         "avsnitt."
-        % (num(100 * VL.TREND, 1), num(VL.AVGIFT_KAPITAL), ORD(len(VL.OBJEKTSFAKTOR))), "pS"))
+        % (num(100 * VL.TREND, 1), num(VL.AVGIFT_KAPITAL), spell(len(VL.OBJEKTSFAKTOR))), "pS"))
     A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, och medianen "
         "redovisas som förväntat slutpris. <b>Budtaket</b> är den övre gränsen plus "
         "preferenspåslaget för högt läge, och är en utsaga om vad ni är beredda att bjuda — inte "
@@ -2160,7 +2160,7 @@ def method_and_sources(A):
         "bara går att skriva av och inte att räkna fram hör inte hemma i rapporten. Skillnaden "
         "som går att belägga är i stället att varje siffra här kan spåras till namngivna "
         "försäljningar, och att modellen räknar om samtliga objekt likadant."
-        % (ORD(_B["n"]).capitalize(), num(_B["medelfel"], 1))))
+        % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1))))
     A(Spacer(1, 3 * mm))
     A(P("Riskklassning", "h3"))
     A(P("Varje risk är graderad i fyra steg. I en bostadsrätt äger man ytskiktet och inåt, så "
@@ -2177,7 +2177,7 @@ def method_and_sources(A):
         "som ska kontrolleras på visningen snarare än räknas på."))
     A(Spacer(1, 3 * mm))
 
-    A(faktaruta("Inkrementell körning", [
+    A(fact_box("Inkrementell körning", [
         "Varje objekt har <i>två</i> fingerprints, och det är skillnaden mellan dem som bär signalen. Den "
         "första tas över vår egen avskrift (pris, ytor, rum, avgift, drift, våning, byggår, energiklass, "
         "förening, markupplåtelse). Den andra tas över vad annonssidan själv säger – i första hand om bostaden "
@@ -2221,24 +2221,24 @@ def method_and_sources(A):
         # tillkom och inte i cachen.
         "Status vid denna körning: "
         + ", ".join("%s = %s" % (o["namn"],
-                                 ("ny i listan %s" % LISTDATUM_TEXT)
-                                 if o.get("tillkom") == LISTDATUM else STATUS[o["slug"]])
-                    for o in OBJ) + ".",
+                                 ("ny i listan %s" % LIST_DATE_TEXT)
+                                 if o.get("tillkom") == LIST_DATE else STATUS[o["slug"]])
+                    for o in OBJECTS) + ".",
     ]
-      + (["<b>Avvikelser mot källan:</b> " + "; ".join(KALLAVVIK) + ". En sådan rad betyder att objektets "
+      + (["<b>Avvikelser mot källan:</b> " + "; ".join(SOURCE_DEVIATIONS) + ". En sådan rad betyder att objektets "
           "fingerprint mot källan inte går att lita på, och ska åtgärdas innan siffrorna används skarpt."]
-         if KALLAVVIK else [])))
+         if SOURCE_DEVIATIONS else [])))
 
     A(PageBreak())
 
 
 def financial_frame(A):
     """3. Ekonomisk ram."""
-    A(bandrubrik("Er ekonomiska ram", "3"))
+    A(band_heading("Er ekonomiska ram", "3"))
     A(Spacer(1, 5 * mm))
 
 
-    def _rantespann():
+    def _interest_range():
         """Foreningarnas egna snitträntor, avlasta ur foreningstabellen.
 
         Spannet skrevs tidigare som tal i texten och aldrades med varje ny lista:
@@ -2246,8 +2246,8 @@ def financial_frame(A):
         foreningarna langre fanns i rapporten.
         """
         v = []
-        for o in OBJ_AKTIV:
-            r = _frad.get(o["slug"])
+        for o in ACTIVE_OBJECTS:
+            r = _FEE_ROWS.get(o["slug"])
             if not r:
                 continue
             if "ca" in r[6]:
@@ -2267,7 +2267,7 @@ def financial_frame(A):
                 % (num(lo[0], 2), lo[1], num(hi[0], 2), hi[1]))
 
 
-    RANTESPANN = _rantespann()
+    INTEREST_RANGE = _interest_range()
 
     A(P("Ramen är 12,0 Mkr för bud plus kritisk och omedelbar renovering, med 5,7 Mkr i kontantinsats. "
         "Inget av objekten kräver omedelbar renovering för att kunna bebos, så hela ramen är i "
@@ -2282,29 +2282,29 @@ def financial_frame(A):
         "11,4 Mkr hamnar ni under 50 % belåningsgrad och därmed utanför det amorteringskrav som baseras på "
         "belåningsgrad.", "lead"))
     A(Spacer(1, 2 * mm))
-    A(faktaruta("Två saker som inte går att räkna på utifrån underlaget", [
+    A(fact_box("Två saker som inte går att räkna på utifrån underlaget", [
         "<b>Skuldkvotsbaserat amorteringskrav.</b> Överstiger det totala bolånet 4,5 gånger er samlade "
         "bruttoårsinkomst tillkommer 1 procentenhets amortering utöver det belåningsgradsbaserade kravet. "
         "Med 6,3 Mkr i lån går gränsen vid cirka 1,4 Mkr i gemensam bruttoinkomst per år.",
         "<b>Räntenivån.</b> Kalkylerna nedan använder 3,75 % nominell ränta och 30 % ränteavdrag, "
-        "vilket ger 2,63 % effektiv ränta. " + RANTESPANN + " Banken räknar dessutom sitt eget "
+        "vilket ger 2,63 % effektiv ränta. " + INTEREST_RANGE + " Banken räknar dessutom sitt eget "
         "kvar-att-leva-på med en betydligt högre kalkylränta.",
-    ], farg=LJUS))
+    ], colour=LIGHT))
     A(Spacer(1, 4 * mm))
 
-    _MAN_MAX = max(RANK_OBJ, key=lambda o: o["manad"])
-    _MAN_MIN = min(RANK_OBJ, key=lambda o: o["manad"])
+    _MONTHLY_MAX = max(RANK_OBJECTS, key=lambda o: o["manad"])
+    _MONTHLY_MIN = min(RANK_OBJECTS, key=lambda o: o["manad"])
 
     A(P("Månadskostnad vid vårt föreslagna maxpris", "h3"))
     _e = [["Objekt", "Föreslaget pris", "Lån", "Belån.", "Ränta netto", "Amort.", "Avgift",
            "Drift", "Totalt / mån"]]
     for s_ in RANK:
         o = BY_SLUG[s_]
-        _e.append([o["namn"], krJ(o["pris_hog"]), krJ(o["lan"]), "%s %%" % num(o["belaningsgrad"], 1),
+        _e.append([o["namn"], kr_model(o["pris_hog"]), kr_model(o["lan"]), "%s %%" % num(o["belaningsgrad"], 1),
                    kr(round(o["ranta_netto"])), kr(round(o["amort"])), kr(o["avgift"]),
                    kr(o["drift_eff"]) + ("*" if o["drift"] is None else ""),
                    Paragraph("<b>%s</b>" % kr(round(o["manad"])), S["cell"])])
-    A(tabell(_e, [W * 0.170, W * 0.115, W * 0.105, W * 0.070, W * 0.100, W * 0.090, W * 0.090,
+    A(table(_e, [W * 0.170, W * 0.115, W * 0.105, W * 0.070, W * 0.100, W * 0.090, W * 0.090,
                   W * 0.080, W * 0.180],
              align={i: "RIGHT" for i in range(1, 9)}, fontsize=7.6))
     A(Paragraph("* Driftkostnaden är inte redovisad av alla byråer; där den saknas har 900 kr/mån "
@@ -2335,37 +2335,37 @@ def financial_frame(A):
         "lån. Och en låg avgift kan vara en siffra med kort hållbarhet: Brf Loket 35-36 på "
         "Atlasgatan 20 har urvalets lägsta avgift i dag och en tredje avgiftshöjning om 8 %% "
         "beslutad från 2027, innan reliningprojektet ens är upphandlat."
-        % (kr(round(_MAN_MAX["manad"] - _MAN_MIN["manad"])),
-           num(round((_MAN_MAX["manad"] - _MAN_MIN["manad"]) * 12, -3)),
-           _AVG_MIN["namn"], num(_AVG_MIN["avgift_kvm_ar"]),
-           _AVG_MAX["namn"], num(_AVG_MAX["avgift_kvm_ar"]),
-           num(_AVG_MAX["avgift_kvm_ar"] / _AVG_MIN["avgift_kvm_ar"], 1))))
+        % (kr(round(_MONTHLY_MAX["manad"] - _MONTHLY_MIN["manad"])),
+           num(round((_MONTHLY_MAX["manad"] - _MONTHLY_MIN["manad"]) * 12, -3)),
+           _FEE_MIN["namn"], num(_FEE_MIN["avgift_kvm_ar"]),
+           _FEE_MAX["namn"], num(_FEE_MAX["avgift_kvm_ar"]),
+           num(_FEE_MAX["avgift_kvm_ar"] / _FEE_MIN["avgift_kvm_ar"], 1))))
     A(PageBreak())
 
 
 def compare_properties(A):
     """4. Jämförelse: bostäderna."""
-    A(bandrubrik("Jämförelse: bostäderna", "4"))
+    A(band_heading("Jämförelse: bostäderna", "4"))
     A(Spacer(1, 5 * mm))
 
-    def _energital(o):
+    def _energy_value(o):
         """Primarenergitalet ur energistrangen, eller None nar det inte ar redovisat."""
         import re
         m = re.search(r"(\d[\d\s]*)\s*kWh", o["energi"])
         return int(m.group(1).replace(" ", "").replace(" ", "")) if m else None
 
 
-    _MED_ENERGI = [(o["namn"], o["energi"].split(" –")[0].split(" (")[0], _energital(o))
-                   for o in RANK_OBJ if _energital(o)]
-    _ENERGI_BAST = min(_MED_ENERGI, key=lambda t: t[2])
-    _ENERGI_SAMST = max(_MED_ENERGI, key=lambda t: t[2])
-    _MED_PRIS = [o for o in RANK_OBJ if o["kvm_pris"]]
-    _KVM_MIN = min(_MED_PRIS, key=lambda o: o["kvm_pris"])
-    _KVM_MAX = max(_MED_PRIS, key=lambda o: o["kvm_pris"])
+    _MEDIAN_ENERGY = [(o["namn"], o["energi"].split(" –")[0].split(" (")[0], _energy_value(o))
+                   for o in RANK_OBJECTS if _energy_value(o)]
+    _ENERGY_BEST = min(_MEDIAN_ENERGY, key=lambda t: t[2])
+    _ENERGY_WORST = max(_MEDIAN_ENERGY, key=lambda t: t[2])
+    _MEDIAN_PRICE = [o for o in RANK_OBJECTS if o["kvm_pris"]]
+    _SQM_MIN = min(_MEDIAN_PRICE, key=lambda o: o["kvm_pris"])
+    _SQM_MAX = max(_MEDIAN_PRICE, key=lambda o: o["kvm_pris"])
 
     _b = [["Objekt", "Rum", "Boarea", "Biarea", "Våning", "Byggår", "Utgångspris",
            "kr/kvm boa", "kr/kvm golv", "Avgift/mån", "Avg/kvm/år", "Klass"]]
-    for o in OBJ_AKTIV:
+    for o in ACTIVE_OBJECTS:
         _kl = o["energi"].split(" ")[0].rstrip("–").strip()
         _b.append([o["namn"], o["rum"], "%s kvm" % num(o["boarea"]),
                    ("%s kvm" % num(o["biarea"])) if o["biarea"] else "–",
@@ -2373,7 +2373,7 @@ def compare_properties(A):
                    num(o["kvm_pris"]), num(o["kvm_pris_golv"]),
                    kr(o["avgift"]) + ("*" if o.get("avgift_anm") else ""),
                    num(o["avgift_kvm_ar"]), _kl if len(_kl) == 1 else "–"])
-    A(tabell(_b, [W * 0.138, W * 0.040, W * 0.064, W * 0.058, W * 0.062, W * 0.052, W * 0.100,
+    A(table(_b, [W * 0.138, W * 0.040, W * 0.064, W * 0.058, W * 0.062, W * 0.052, W * 0.100,
                   W * 0.076, W * 0.076, W * 0.078, W * 0.084, W * 0.050],
              align={i: "RIGHT" for i in (2, 3, 6, 7, 8, 9, 10)}, fontsize=6.9))
     A(Spacer(1, 3 * mm))
@@ -2399,23 +2399,23 @@ def compare_properties(A):
         "som värms med direktverkande el, och Alströmergatan 35, vars vindsplan värms med eldrivna "
         "element. I båda fallen träffar energiprestandan er hushållsbudget direkt. "
         "%s"
-        % (num(_KVM_MIN["kvm_pris"] or 0), _KVM_MIN["namn"],
-           num(_KVM_MAX["kvm_pris"] or 0), _KVM_MAX["namn"],
-           num(100 * ((_KVM_MAX["kvm_pris"] or 1) / (_KVM_MIN["kvm_pris"] or 1) - 1), 0),
+        % (num(_SQM_MIN["kvm_pris"] or 0), _SQM_MIN["namn"],
+           num(_SQM_MAX["kvm_pris"] or 0), _SQM_MAX["namn"],
+           num(100 * ((_SQM_MAX["kvm_pris"] or 1) / (_SQM_MIN["kvm_pris"] or 1) - 1), 0),
            num(BY_SLUG["alstromergatan35"]["pris_med"] / BY_SLUG["alstromergatan35"]["boarea"], 0),
            num(BY_SLUG["alstromergatan35"]["pris_med"] / BY_SLUG["alstromergatan35"]["golvyta"], 0),
            num(BY_SLUG["pipersvag165"]["pris_med"] / BY_SLUG["pipersvag165"]["boarea"], 0),
            num(BY_SLUG["pipersvag165"]["pris_med"] / BY_SLUG["pipersvag165"]["golvyta"], 0),
-           num(_AVG_MIN["avgift_kvm_ar"]), _AVG_MIN["namn"],
-           num(_AVG_MAX["avgift_kvm_ar"]), _AVG_MAX["namn"],
-           num(_AVG_MAX["avgift_kvm_ar"] / _AVG_MIN["avgift_kvm_ar"], 1),
-           _ENERGI_BAST[1], _ENERGI_BAST[0], _ENERGI_SAMST[1], _ENERGI_SAMST[0],
-           UTAN_PRIS_MENING)))
+           num(_FEE_MIN["avgift_kvm_ar"]), _FEE_MIN["namn"],
+           num(_FEE_MAX["avgift_kvm_ar"]), _FEE_MAX["namn"],
+           num(_FEE_MAX["avgift_kvm_ar"] / _FEE_MIN["avgift_kvm_ar"], 1),
+           _ENERGY_BEST[1], _ENERGY_BEST[0], _ENERGY_WORST[1], _ENERGY_WORST[0],
+           NO_PRICE_SENTENCE)))
     A(Spacer(1, 3 * mm))
 
     A(P("Utsikt, grönska och ljusinsläpp", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Grön/naturkänsla"]]
-    _gron = {
+    _green = {
      # --- tillkomna med listlasningen 19 september 2026
      "skanegatan95": ("Sofia kyrka mitt i Vita Bergens trädkronor rakt framför fönstren på översta "
                       "våningen, med de gamla trähusen i sluttningen nedanför och Hammarby Sjöstad "
@@ -2548,10 +2548,10 @@ def compare_properties(A):
      "katarinabangata33": ("Södermalms takåsar och Katarina kyrka från takterrassen",
                            "Svag till måttlig"),
     }
-    for o in OBJ_AKTIV:
-        a, b_ = _gron[o["slug"]]
+    for o in ACTIVE_OBJECTS:
+        a, b_ = _green[o["slug"]]
         _g.append([o["namn"], a, b_])
-    A(tabell(_g, [W * 0.20, W * 0.58, W * 0.22]))
+    A(table(_g, [W * 0.20, W * 0.58, W * 0.22]))
     A(Spacer(1, 3 * mm))
     A(P("Ert kriterium om en grön eller naturlig känsla genom fönstren skiljer objekten skarpt åt, "
         "och skalan går hela vägen. <b>Fem objekt ser natur eller vatten och inte stad</b>: "
@@ -2582,14 +2582,14 @@ def compare_properties(A):
 
 
 
-    _OVERST = [o for o in RANK_OBJ if VL.lage(VL.OBJ[o["slug"]]) == "overst"]
-    _NAST = [o for o in RANK_OBJ if VL.lage(VL.OBJ[o["slug"]]) == "nast"]
-    _LAGST = sorted((o for o in RANK_OBJ if (VL.OBJ[o["slug"]].get("vaning") or 9) <= 1),
+    _TOP_TIER = [o for o in RANK_OBJECTS if VL.lage(VL.OBJ[o["slug"]]) == "overst"]
+    _SECOND_TIER = [o for o in RANK_OBJECTS if VL.lage(VL.OBJ[o["slug"]]) == "nast"]
+    _BOTTOM_TIER = sorted((o for o in RANK_OBJECTS if (VL.OBJ[o["slug"]].get("vaning") or 9) <= 1),
                     key=lambda o: VL.OBJ[o["slug"]].get("vaning") or 9)
-    _UTAN_HISS = [o for o in RANK_OBJ if o["hiss"].lower().startswith("nej")]
+    _NO_LIFT = [o for o in RANK_OBJECTS if o["hiss"].lower().startswith("nej")]
 
 
-    def _har_hiss(o):
+    def _has_lift(o):
         return not o["hiss"].lower().startswith("nej")
 
 
@@ -2597,13 +2597,13 @@ def compare_properties(A):
     # vaningslaget och hissfaltet i stallet for att skrivas som en namnlista: den
     # handskrivna varianten namngav sju objekt nar materialet hade femton, och den
     # hade behovt skrivas om vid varje listandring utan att nagot sade ifran.
-    _HOGT_MED_HISS = [o for o in _OVERST + _NAST if _har_hiss(o)]
-    _HOGT_UTAN_HISS = [o for o in _OVERST + _NAST if not _har_hiss(o)]
+    _HIGH_WITH_LIFT = [o for o in _TOP_TIER + _SECOND_TIER if _has_lift(o)]
+    _HIGH_WITHOUT_LIFT = [o for o in _TOP_TIER + _SECOND_TIER if not _has_lift(o)]
 
     _lj = [["Objekt", "Våning", "Vad ljuset kommer ifrån", "Ljusinsläpp"]]
-    for o in OBJ_AKTIV:
+    for o in ACTIVE_OBJECTS:
         _lj.append([o["namn"], o["vaning"].split(" (")[0], o["ljus_kort"], o["ljus_betyg"]])
-    A(tabell(_lj, [W * 0.20, W * 0.10, W * 0.50, W * 0.20], align={1: "CENTER"}))
+    A(table(_lj, [W * 0.20, W * 0.10, W * 0.50, W * 0.20], align={1: "CENTER"}))
     A(Spacer(1, 3 * mm))
     A(P("Ert andra miljökriterium – mycket ljus, gärna via översta eller näst översta våningen "
         "eller en vindsvåning – rangordnar objekten nästan omvänt mot föreningsekonomin. "
@@ -2630,17 +2630,17 @@ def compare_properties(A):
         "ställa vid visning — Roslagsgatan 37 med terrassdörr i sydväst och takfönster är det "
         "tydligaste fallet, Alströmergatan 35 med 378 cm takhöjd och takfönster i två riktningar det "
         "näst tydligaste. Se dem både i juli och i november innan ni bedömer ljuset."
-        % (ORD(len(_OVERST)).capitalize(), ORD(len(RANK)), _LISTA(_OVERST),
-           ORD(len(_NAST)), _LISTA(_NAST), _LISTA(_LAGST),
-           ORD(len(_UTAN_HISS)).capitalize(), ORD(len(_HOGT_UTAN_HISS)),
-           _LISTA(_HOGT_UTAN_HISS), ORD(len(_HOGT_MED_HISS)),
-           _LISTA(_HOGT_MED_HISS))))
+        % (spell(len(_TOP_TIER)).capitalize(), spell(len(RANK)), _name_list(_TOP_TIER),
+           spell(len(_SECOND_TIER)), _name_list(_SECOND_TIER), _name_list(_BOTTOM_TIER),
+           spell(len(_NO_LIFT)).capitalize(), spell(len(_HIGH_WITHOUT_LIFT)),
+           _name_list(_HIGH_WITHOUT_LIFT), spell(len(_HIGH_WITH_LIFT)),
+           _name_list(_HIGH_WITH_LIFT))))
     A(PageBreak())
 
 
 def compare_associations(A):
     """5. Jämförelse: föreningarna."""
-    A(bandrubrik("Jämförelse: föreningarnas ekonomi", "5"))
+    A(band_heading("Jämförelse: föreningarnas ekonomi", "5"))
     A(Spacer(1, 5 * mm))
     A(P("Detta är rapportens viktigaste tabell. Köpeskillingen betalar ni en gång; föreningens ekonomi "
         "betalar ni varje månad så länge ni bor kvar – och den avgör hur stor risken är att avgiften "
@@ -2648,15 +2648,15 @@ def compare_associations(A):
     A(Spacer(1, 2 * mm))
     _f = [["Förening / objekt", "År", "Skuld per kvm", "Soliditet", "Sparande /kvm", "Ränte-\nkänslighet",
            "Årsavgift /kvm", "Snitt-\nränta", "Lån totalt", "Mark"]]
-    for o in OBJ_AKTIV:
-        r = _frad[o["slug"]]
+    for o in ACTIVE_OBJECTS:
+        r = _FEE_ROWS[o["slug"]]
         mark = "Äger" if o["mark_ok"] else "Tomträtt"
         _f.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" %
                              (o["forening"], o["namn"]), S["cell"]),
                    r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7],
                    Paragraph(("<font color='#9B2C2C'><b>%s</b></font>" % mark) if not o["mark_ok"] else mark,
                              S["cell"])])
-    A(tabell(_f, [W * 0.165, W * 0.062, W * 0.104, W * 0.082, W * 0.088, W * 0.094, W * 0.090,
+    A(table(_f, [W * 0.165, W * 0.062, W * 0.104, W * 0.082, W * 0.088, W * 0.094, W * 0.090,
                   W * 0.075, W * 0.094, W * 0.102],
              align={i: "RIGHT" for i in (2, 3, 4, 5, 6, 7, 8)}, fontsize=7.4))
     A(Paragraph("* Beräknat av oss ur årsredovisningens balansräkning respektive ur indirekt "
@@ -2871,7 +2871,7 @@ def compare_associations(A):
       "<b>Ingen årsredovisning är publicerad.</b> Annonsen anger kassa och belåning men inte "
       "intäkternas sammansättning. Samma sak här: okänt är inte detsamma som oproblematiskt."],
     ]
-    A(tabell(_i, [W * 0.26, W * 0.20, W * 0.54]))
+    A(table(_i, [W * 0.26, W * 0.20, W * 0.54]))
     A(Spacer(1, 3 * mm))
     A(P("En låg avgift som vilar på lokalhyror är inte gratis – den är en position i den "
         "kommersiella fastighetsmarknaden som ni tar utan att välja den. Fyra föreningar har en "
@@ -2898,20 +2898,20 @@ def compare_associations(A):
 
 def property_sections(A):
     """6..12  Objektsavsnitt."""
-    def objektsavsnitt(o, nr):
+    def object_section(o, nr):
         out = []
         out.append(PageBreak())
-        out.append(bandrubrik("%s — %s" % (o["namn"], o["omrade"].split(",")[0]), str(nr)))
+        out.append(band_heading("%s — %s" % (o["namn"], o["omrade"].split(",")[0]), str(nr)))
         out.append(Spacer(1, 3.5 * mm))
 
-        flagga = ""
+        flag = ""
         if not o["mark_ok"]:
-            flagga = ("<font color='#9B2C2C'><b>Uppfyller inte kravet på att föreningen ska äga marken – "
+            flag = ("<font color='#9B2C2C'><b>Uppfyller inte kravet på att föreningen ska äga marken – "
                       "redovisas kortfattat.</b></font><br/>")
         out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s" %
-                             (flagga, o["rubrik"], o["forening"], o["maklare"]), S["pS"]))
+                             (flag, o["rubrik"], o["forening"], o["maklare"]), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
-        out.append(bildrad(o["slug"], BILDTEXT[o["slug"]]))
+        out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 3.5 * mm))
 
         # faktablock i två kolumner
@@ -2934,26 +2934,26 @@ def property_sections(A):
              ["Föreningens storlek", o["storlek_forening"]],
              ["Annons (byrå)", o["maklare"]],
              ["Underlagets årtal", o["ar_ar"]],
-             ["Grön utblick", _gronbetyg[o["slug"]]]]
+             ["Grön utblick", _GREEN_RATING[o["slug"]]]]
 
-        def minitab(rows, bredd):
+        def mini_table(rows, width):
             data = [[Paragraph("<b>%s</b>" % a, S["cell"]), Paragraph(b_, S["cell"])] for a, b_ in rows]
-            t = Table(data, colWidths=[bredd * 0.42, bredd * 0.58])
+            t = Table(data, colWidths=[width * 0.42, width * 0.58])
             t.setStyle(TableStyle([
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("TOPPADDING", (0, 0), (-1, -1), 2.6),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6),
                 ("LEFTPADDING", (0, 0), (-1, -1), 5),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-                ("LINEBELOW", (0, 0), (-1, -2), 0.4, LINJE),
-                ("BOX", (0, 0), (-1, -1), 0.6, LINJE),
-                ("BACKGROUND", (0, 0), (0, -1), LJUS2),
+                ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
+                ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+                ("BACKGROUND", (0, 0), (0, -1), LIGHT2),
             ]))
             return t
 
-        kolbredd = (W - 4 * mm) / 2
-        wrap = Table([[minitab(v, kolbredd), minitab(h, kolbredd)]],
-                     colWidths=[kolbredd, kolbredd])
+        col_width = (W - 4 * mm) / 2
+        wrap = Table([[mini_table(v, col_width), mini_table(h, col_width)]],
+                     colWidths=[col_width, col_width])
         wrap.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
                                   ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                   ("RIGHTPADDING", (0, 0), (0, 0), 4 * mm),
@@ -2975,7 +2975,7 @@ def property_sections(A):
             a = nk[i]
             b_ = nk[i + half] if i + half < len(nk) else ("", "")
             rows.append([a[0], a[1], b_[0], b_[1]])
-        out.append(tabell([["Nyckeltal", "Värde", "Nyckeltal", "Värde"]] + rows,
+        out.append(table([["Nyckeltal", "Värde", "Nyckeltal", "Värde"]] + rows,
                           [W * 0.30, W * 0.20, W * 0.30, W * 0.20],
                           align={1: "RIGHT", 3: "RIGHT"}))
         out.append(Spacer(1, 2.5 * mm))
@@ -2984,14 +2984,14 @@ def property_sections(A):
 
         out.append(P("Styrkor", "h2"))
         for b_ in o["styrkor"]:
-            out.append(Paragraph(fyll(b_, o), S["li"], bulletText="\u2713"))
+            out.append(Paragraph(fill_placeholders(b_, o), S["li"], bulletText="\u2713"))
 
         out.append(P("Risker och frågetecken", "h2"))
-        for rubrik, niva, txt in o["risker"]:
-            farg = RISKCOL[niva].hexval().replace("0x", "#")
+        for heading, level, txt in o["risker"]:
+            colour = RISK_COLOUR[level].hexval().replace("0x", "#")
             out.append(Paragraph(
                 '<font color="%s"><b>%s</b></font>  <b>%s.</b> %s'
-                % (farg, niva.upper(), fyll(rubrik, o), fyll(txt, o)), S["li"], bulletText="▸"))
+                % (colour, level.upper(), fill_placeholders(heading, o), fill_placeholders(txt, o)), S["li"], bulletText="▸"))
 
         out.append(P("Prisbild och rimligt pris", "h2"))
         m = o["meta"]
@@ -3013,75 +3013,75 @@ def property_sections(A):
                        ("vån %s" % num(r["vaning"])) if r["vaning"] is not None else "–",
                        str(r["byggar"] or "–"), kr(r["pris"]), num(r["kvm"]),
                        kr(r["just"]), r["datum"]])
-        out.append(tabell(_j, [W * 0.24, W * 0.09, W * 0.08, W * 0.08, W * 0.13, W * 0.11,
+        out.append(table(_j, [W * 0.24, W * 0.09, W * 0.08, W * 0.08, W * 0.13, W * 0.11,
                                W * 0.14, W * 0.13],
                           align={1: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT", 7: "CENTER"},
                           fontsize=7.4))
         if m["hus_n"]:
             _h = sorted(m["hus"], key=lambda r: r["datum"], reverse=True)
-            _txt = ", ".join("%s, %s kvm, %s" % (r["datum"], num(r["boa"]), kr(r["pris"]))
+            _text = ", ".join("%s, %s kvm, %s" % (r["datum"], num(r["boa"]), kr(r["pris"]))
                              for r in _h[:4])
             if m["hus_viktat"]:
-                out.append(faktaruta("Sålda i samma hus – väger tyngre än övriga", [
+                out.append(fact_box("Sålda i samma hus – väger tyngre än övriga", [
                     "%s. Omräknade till den här bostadens storlek och skick motsvarar de "
                     "<b>%s</b>, mot %s för jämförelseobjekten i stort."
-                    % (_txt, krJ(m["hus_med"]), krJ(o["pris_med"])),
+                    % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"])),
                     "En försäljning i samma trapphus har samma läge, hus, förening, epok och "
                     "hiss som bostaden vi värderar – bara lägenheten skiljer. Med %d sålda i "
                     "huset väger de därför fyra gånger så tungt som en rad ur poolen i övrigt, "
                     "och prisbilden ovan är räknad med den vikten." % m["hus_n"]]))
             else:
-                out.append(faktaruta("Såld i samma hus – redovisad vid sidan av", [
+                out.append(fact_box("Såld i samma hus – redovisad vid sidan av", [
                     "%s. Omräknad till den här bostadens storlek och skick motsvarar den "
                     "<b>%s</b>, mot %s för jämförelseobjekten i stort – en skillnad på %+.0f %%."
-                    % (_txt, krJ(m["hus_med"]), krJ(o["pris_med"]),
+                    % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"]),
                        100 * (m["hus_med"] / o["pris_med"] - 1)),
                     "Det är den mest närliggande jämförelsen som finns, men det är en enda "
                     "försäljning, och underlaget säger inte om den speglar en ovanligt fin "
                     "bostad, en ovanligt ivrig köpare eller marknadsnivån. Den får därför inte "
                     "styra prisbilden ovan – den redovisas så att avvikelsen syns."]))
             out.append(Spacer(1, 2.5 * mm))
-        out.append(P(fyll(o["pris_motiv"], o) + " " + slutsats(o)))
-        out.append(P("<b>Renoveringsbehov.</b> " + fyll(o["renovering"], o)))
+        out.append(P(fill_placeholders(o["pris_motiv"], o) + " " + conclusion(o)))
+        out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovering"], o)))
         out.append(Spacer(1, 2 * mm))
 
         up = o["utgangspris"]
         if up:
             diff = o["mid"] - up
-            tredje = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
+            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
                       "<font size=15 color='#FFFFFF'><b>%s Mkr %s</b></font>" %
                       (num(abs(diff) / 1e6, 2), "över" if diff > 0 else "under"))
         else:
-            tredje = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
+            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
                       "<font size=11 color='#FFFFFF'><b>Inget utgångspris</b></font>")
         # Avrundat till narmaste tiotusen. Rutan bar en slutsats och inte en avrakning,
         # och sju signifikanta siffror i en rubrik pastar en precision modellen inte har
         # - dessutom radbryts den och blir olaslig. Samma avrundning som slutsats().
-        _intervall = "%s – %s" % (krJ(o["pris_lag"]), krJ(o["pris_hog"]))
-        _st = 15 if len(_intervall) <= 24 else 13
-        dom = Table([[
+        _interval = "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))
+        _style = 15 if len(_interval) <= 24 else 13
+        verdict = Table([[
             Paragraph("<font size=8 color='#FFFFFF'>RIMLIGT SLUTPRIS</font><br/>"
-                      "<font size=%d color='#FFFFFF'><b>%s</b></font>" % (_st, _intervall), S["cell"]),
+                      "<font size=%d color='#FFFFFF'><b>%s</b></font>" % (_style, _interval), S["cell"]),
             Paragraph("<font size=8 color='#FFFFFF'>VÅRT TAKBUD</font><br/>"
                       "<font size=15 color='#FFFFFF'><b>%s</b></font>"
-                      % krJ(o["pris_tak"]), S["cell"]),
-            Paragraph(tredje, S["cell"]),
+                      % kr_model(o["pris_tak"]), S["cell"]),
+            Paragraph(third, S["cell"]),
         ]], colWidths=[W * 0.38, W * 0.28, W * 0.34], rowHeights=[15 * mm])
-        dom.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), MORK),
+        verdict.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), DARK),
             ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("LEFTPADDING", (0, 0), (-1, -1), 8),
             ("TOPPADDING", (0, 0), (-1, -1), 3),
         ]))
-        out.append(dom)
+        out.append(verdict)
         out.append(Spacer(1, 2 * mm))
         out.append(Paragraph("Booli: %s &nbsp;|&nbsp; %s: %s" %
                              (o["url_booli"], o["maklare"], o["url_byra"]), S["fot"]))
         return out
 
 
-    def utgangenavsnitt(o, nr):
+    def departed_section(o, nr):
         """Kort avsnitt for en bostad som inte langre gar att kopa. Bilderna foljer med.
 
         Det som utgar ar allt som ar en uppmaning: risklistan, renoveringsbedomningen,
@@ -3095,40 +3095,40 @@ def property_sections(A):
         f = _BOOLI.get(s_) or {}
         out = []
         out.append(PageBreak())
-        out.append(bandrubrik("%s — %s" % (o["namn"], o["omrade"].split(",")[0]), str(nr)))
+        out.append(band_heading("%s — %s" % (o["namn"], o["omrade"].split(",")[0]), str(nr)))
         out.append(Spacer(1, 3.5 * mm))
         out.append(Paragraph(
             "<font color='#5A6560'><b>UTGÅNGEN UR DEN SPARADE LISTAN</b></font><br/>"
             "<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s"
             % (o["rubrik"], o["forening"], o["maklare"]), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
-        out.append(bildrad(s_, BILDTEXT.get(s_, [])))
+        out.append(image_row(s_, CAPTIONS.get(s_, [])))
         out.append(Spacer(1, 3.5 * mm))
 
         # Vad som hande, i klartext och med sin egen osakerhet utskriven.
-        if o["namn"] in UTFALL_OKANT:
-            vad = ("<b>Vad som hände går inte att styrka.</b> %s, så annonssidan i "
+        if o["namn"] in UNKNOWN_OUTCOME:
+            what = ("<b>Vad som hände går inte att styrka.</b> %s, så annonssidan i "
                    "<i>raw/obj/</i> svarar om en annan adress än den vi frågar om. Rapporten "
                    "påstår därför ingen försäljning och inget slutpris — uppgifterna nedan är "
-                   "de vi hade medan bostaden stod i listan." % UTFALL_OKANT[o["namn"]])
+                   "de vi hade medan bostaden stod i listan." % UNKNOWN_OUTCOME[o["namn"]])
         elif f.get("sald"):
-            _fel = 100.0 * (o["pris_med"] - f["slutpris"]) / f["slutpris"]
-            vad = ("Bostaden såldes för <b>%s</b>%s och avpublicerades. Slutpriset är källans "
+            _error = 100.0 * (o["pris_med"] - f["slutpris"]) / f["slutpris"]
+            what = ("Bostaden såldes för <b>%s</b>%s och avpublicerades. Slutpriset är källans "
                    "eget och inte vår bedömning, vilket gör affären till ett prov på modellen: "
                    "den landade på %s, alltså %s %% %s. Medianen är räknad <i>utan</i> den här "
                    "affären i jämförelseunderlaget — annars hade modellen fått se facit innan "
                    "den gissade."
                    % (kr(f["slutpris"]),
-                      (" den " + _datum_text(f["borttagen"])[len("den "):]) if f.get("borttagen") else "",
-                      krJ(o["pris_med"]), num(abs(_fel), 1),
-                      "för högt" if _fel > 0 else "för lågt"))
+                      (" den " + _date_text(f["borttagen"])[len("den "):]) if f.get("borttagen") else "",
+                      kr_model(o["pris_med"]), num(abs(_error), 1),
+                      "för högt" if _error > 0 else "för lågt"))
         else:
-            vad = ("Bostaden låg fortfarande till salu när annonssidan senast lästes, så den "
+            what = ("Bostaden låg fortfarande till salu när annonssidan senast lästes, så den "
                    "lyftes ur listan som ett beslut och inte av marknaden. Prisbedömningen "
                    "nedan står kvar oförändrad.")
-        out.append(faktaruta("Ur den sparade listan %s"
-                             % (_datum_text(o["ur_listan"])[len("den "):] if o.get("ur_listan")
-                                else "under arbetets gång"), [vad], farg=DAMPBG))
+        out.append(fact_box("Ur den sparade listan %s"
+                             % (_date_text(o["ur_listan"])[len("den "):] if o.get("ur_listan")
+                                else "under arbetets gång"), [what], colour=DAMPBG))
         out.append(Spacer(1, 3.5 * mm))
 
         # Faktarutan star kvar i sin helhet. Den ar bostadens egenskaper, och det ar
@@ -3146,30 +3146,30 @@ def property_sections(A):
              ["Energiprestanda", o["energi"]],
              ["Förening", o["forening"]],
              ["Markupplåtelse", o["mark"]],
-             ["Grön utblick", _gronbetyg[s_]],
-             ["Rimligt pris", "%s – %s" % (krJ(o["pris_lag"]), krJ(o["pris_hog"]))],
+             ["Grön utblick", _GREEN_RATING[s_]],
+             ["Rimligt pris", "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))],
              ["Slutpris", kr(f["slutpris"]) if f.get("sald") else "—"],
              ["Annons (byrå)", o["maklare"]]]
 
-        def minitab(rows, bredd):
+        def mini_table(rows, width):
             d = [[Paragraph("<b>%s</b>" % a, S["cell"]), Paragraph(str(b_), S["cell"])]
                  for a, b_ in rows]
-            t = Table(d, colWidths=[bredd * 0.42, bredd * 0.58])
+            t = Table(d, colWidths=[width * 0.42, width * 0.58])
             t.setStyle(TableStyle([
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("TOPPADDING", (0, 0), (-1, -1), 2.6),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6),
                 ("LEFTPADDING", (0, 0), (-1, -1), 5),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-                ("LINEBELOW", (0, 0), (-1, -2), 0.4, LINJE),
-                ("BOX", (0, 0), (-1, -1), 0.6, LINJE),
-                ("BACKGROUND", (0, 0), (0, -1), LJUS2),
+                ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
+                ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+                ("BACKGROUND", (0, 0), (0, -1), LIGHT2),
             ]))
             return t
 
-        kolbredd = (W - 4 * mm) / 2
-        wrap = Table([[minitab(v, kolbredd), minitab(h, kolbredd)]],
-                     colWidths=[kolbredd, kolbredd])
+        col_width = (W - 4 * mm) / 2
+        wrap = Table([[mini_table(v, col_width), mini_table(h, col_width)]],
+                     colWidths=[col_width, col_width])
         wrap.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
                                   ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                   ("RIGHTPADDING", (0, 0), (0, 0), 4 * mm),
@@ -3187,9 +3187,9 @@ def property_sections(A):
         return out
 
 
-    for s_ in RANG_ALLA:
-        _avs = utgangenavsnitt if utanfor(s_) else objektsavsnitt
-        for fl in _avs(BY_SLUG[s_], AVSNITTSNR[s_]):
+    for s_ in RANK_ALL:
+        _section = departed_section if is_out_of_play(s_) else object_section
+        for fl in _section(BY_SLUG[s_], SECTION_NUMBER[s_]):
             A(fl)
 
 
@@ -3201,36 +3201,36 @@ def sold_properties(A):
     # den mangden: visade tabellen bara de salda som rakar finnas kvar i listan
     # skulle den sag "ett objekt" medan meningen bredvid sade "atta salda", och
     # lasaren hade ingen chans att se att det var tva olika mangder.
-    A(bandrubrik("Sålda objekt – rapportens eget prov", str(NR_SALD)))
+    A(band_heading("Sålda objekt – rapportens eget prov", str(NR_SOLD)))
     A(Spacer(1, 5 * mm))
-    _SALD_ALLA = sorted(_B["per"], key=lambda k: salda.fakta(k)["borttagen"] or "")
-    _SALD_UT = [k for k in _SALD_ALLA if k not in _AKTIVA]
+    _SOLD_ALL = sorted(_B["per"], key=lambda k: salda.fakta(k)["borttagen"] or "")
+    _SOLD_OUT = [k for k in _SOLD_ALL if k not in _ACTIVE]
     A(P("%s bostäder i underlaget har sålts under arbetets gång, och %s. Ingen av dem går längre "
         "att köpa, men <b>de behåller sin plats i rangordningen</b> och sitt underlag, och det av "
         "två skäl: de är numera slutpriser i precis de kvarter vi jämför mot och ingår i "
         "jämförelseunderlaget för de bostäder som är kvar, och de är det enda facit vi har på hur "
         "väl bedömningarna faktiskt träffar. Det här avsnittet samlar provet; varje bostads eget "
         "avsnitt står kvar på sin plats i ordningen."
-        % (ORD(len(_SALD_ALLA)).capitalize(),
-           ("samtliga har fallit ur den sparade listan" if not SALD else
+        % (spell(len(_SOLD_ALL)).capitalize(),
+           ("samtliga har fallit ur den sparade listan" if not SOLD else
             "%s av dem står kvar i den sparade listan medan %s fallit ur den"
-            % (ORD(len(SALD)), ORD(len(_SALD_UT))))), "lead"))
+            % (spell(len(SOLD)), spell(len(_SOLD_OUT))))), "lead"))
     _sa = [["Objekt", "Rang", "I listan", "Utgångspris", "Slutpris", "Mot utgång",
             "Modellens median", "Modellfel", "Såld"]]
-    for s_ in _SALD_ALLA:
+    for s_ in _SOLD_ALL:
         f = VL.OBJ[s_]
         b = _B["per"][s_]
-        _fakta = salda.fakta(s_)
+        _facts = salda.fakta(s_)
         _sa.append([f["namn"],
                     # Rangen star med sedan de salda behoell sin plats i ordningen: det
                     # ar den siffran lasaren jamfor med, och utan den blir tabellen en
                     # lista over bostader som inte langre finns nagon annanstans.
-                    str(RANG_ALLA.index(s_) + 1) if s_ in RANG_ALLA else "–",
-                    "Ja" if s_ in _AKTIVA else "Utgången",
+                    str(RANK_ALL.index(s_) + 1) if s_ in RANK_ALL else "–",
+                    "Ja" if s_ in _ACTIVE else "Utgången",
                     kr(f["utgangspris"]), kr(f["slutpris"]),
-                    _fakta["diff"] or "–", kr(b["median"]),
-                    "%+.0f %%" % b["fel"], _fakta["borttagen"] or "–"])
-    A(tabell(_sa, [W * 0.18, W * 0.06, W * 0.09, W * 0.115, W * 0.115, W * 0.09, W * 0.13,
+                    _facts["diff"] or "–", kr(b["median"]),
+                    "%+.0f %%" % b["fel"], _facts["borttagen"] or "–"])
+    A(table(_sa, [W * 0.18, W * 0.06, W * 0.09, W * 0.115, W * 0.115, W * 0.09, W * 0.13,
                    W * 0.10, W * 0.11],
              align={1: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT", 7: "RIGHT",
                     8: "CENTER"},
@@ -3242,12 +3242,12 @@ def sold_properties(A):
         "de här kvarteren går att räkna fram med rimlig träffsäkerhet, och att en enskild "
         "budgivning ändå kan sluta var som helst: %s. Ett intervall är en förväntan om ett "
         "normalutfall, inte ett tak för vad någon annan är beredd att betala."
-        % (BACKTEST_MENING, YTTERFALL_MENING), "p"))
+        % (BACKTEST_SENTENCE, OUTLIER_SENTENCE), "p"))
     A(Spacer(1, 2 * mm))
     A(P("%s Utgångspriserna i det här segmentet är satta för att dra folk till visning, inte för "
         "att beskriva vad bostaden kostar. Räkna med att betala över utgång, och läs modellens "
         "intervall och inte annonsen som utgångspunkt för vad som är rimligt."
-        % OVER_UTGANG_MENING, "p"))
+        % OVER_ASKING_SENTENCE, "p"))
     A(PageBreak())
 
     A(PageBreak())
@@ -3255,7 +3255,7 @@ def sold_properties(A):
 
 def recommendation(A):
     """13. Rekommendation och budstrategi."""
-    A(bandrubrik("Rekommendation och budstrategi", str(NR_REK)))
+    A(band_heading("Rekommendation och budstrategi", str(NR_RECOMMENDATION)))
     A(Spacer(1, 5 * mm))
     A(P("Sedan förra versionen har %s objekt tillkommit — %s — och %s fallit ur. Rangordningen är "
         "därmed inte omkullkastad, men den är omräknad: de nya objekten är invägda på sina "
@@ -3263,10 +3263,10 @@ def recommendation(A):
         "är skattade på nytt ur ett underlag som vuxit med %s pooler. %s bostäder står kvar att ta "
         "ställning till, och av dem faller %s på formell grund: %s innehas med tomträtt, vilket "
         "bryter mot ert grundkrav."
-        % (ORD(ANTAL_NYA), NYA_MENING, ORD(len(UTGANGNA_NU)), ORD(1),
-           ORD(len(RANK)).capitalize(),
-           ORD(len(TOMTRATT)) if TOMTRATT else "inget",
-           _LISTA(TOMTRATT) if TOMTRATT else "–"), "lead"))
+        % (spell(COUNT_NEW), NEW_SENTENCE, spell(len(DEPARTED_NOW)), spell(1),
+           spell(len(RANK)).capitalize(),
+           spell(len(LEASEHOLD)) if LEASEHOLD else "inget",
+           _name_list(LEASEHOLD) if LEASEHOLD else "–"), "lead"))
     A(P("Prisbilderna nedan kommer ur modellen och inte ur en handbedömning. Den räknar om "
         "jämförbara slutpriser i bostadens eget kvarter till dess storlek, byggnadsepok, "
         "våningsplan och utrustning, och redovisar intervallet som 25:e till 75:e percentilen. "
@@ -3275,7 +3275,7 @@ def recommendation(A):
         "varken en förenings balansräkning, ett beslutat reliningprojekt eller det förhållandet att "
         "ett köp formellt avser två bostadsrätter. Sådant står i objektets eget avsnitt och ska "
         "vägas in <i>vid sidan av</i> intervallet, inte i det."
-        % (ORD(_B["n"]), num(_B["medelfel"], 1))))
+        % (spell(_B["n"]), num(_B["medelfel"], 1))))
     A(Spacer(1, 2 * mm))
 
     A(P("Om ni bara ska lägga bud på ett objekt", "h2"))
@@ -3288,7 +3288,7 @@ def recommendation(A):
         "65 kWh/kvm och år mot ett nybyggnadskrav på 80, markvärmepump och fjärrvärme – och en "
         "avgift som inkluderar värme, vatten, tv och "
         "bredband. Modellen landar på %s, och bostaden behöver ingenting."
-        % krJ(BY_SLUG["roslagsgatan37"]["pris_med"])))
+        % kr_model(BY_SLUG["roslagsgatan37"]["pris_med"])))
     A(P("Invändningen är föreningen, och den är verklig. Brf Hvilan har 7 321 kr/kvm i skuld, ett "
         "sparande på noll två år i rad, i praktiken ingen amortering och en soliditet på 61 % som i "
         "sin helhet vilar på en uppskrivningsfond om 50,4 Mkr. Styrelsen anger att inga större "
@@ -3306,8 +3306,8 @@ def recommendation(A):
         "högsta sparande och amorterar 1,0 Mkr om året. Två invändningar står kvar: avgiften, som "
         "inte går att förhandla bort, och att hela lånestocken villkorsändrades i januari 2026 från "
         "urvalets lägsta ränta."
-        % (krJ(BY_SLUG["disponentgatan6"]["meta"]["hus_med"]),
-           krJ(BY_SLUG["disponentgatan6"]["pris_med"]))))
+        % (kr_model(BY_SLUG["disponentgatan6"]["meta"]["hus_med"]),
+           kr_model(BY_SLUG["disponentgatan6"]["pris_med"]))))
     # Har stod tidigare Fleminggatan 70. Den lyftes ur den sparade listan 2026-09-19 och gar
     # inte langre att buda pa, sa den hor inte hemma i ett avsnitt om vad ni ska gora - se
     # regeln om RANK. Platsen gar till det hogst rankade objekt som faktiskt ar kopbart.
@@ -3325,14 +3325,14 @@ def recommendation(A):
         "tur, vilket annonsen inte nämner alls. Ett stambyte efter köpet river dessutom upp "
         "badrummet från 2021. Begär årsredovisningen och styrelsens besked om stammarna; faller de "
         "svaren rätt hör bostaden hemma bland de tre första."
-        % krJ(BY_SLUG["skanegatan95"]["pris_med"])))
+        % kr_model(BY_SLUG["skanegatan95"]["pris_med"])))
     A(P("<b>Heleneborgsgatan 38</b> ger urvalets bästa utblick — Riddarfjärden och Stadshuset åt "
         "ett håll, Långholmens klippor åt det andra — i en helt skuldfri förening som äger marken. "
         "Problemet är priset. Modellen säger %s och budtaket %s, vilket ligger över er ram. Det är "
         "alltså inte bostaden som är fel värderad utan pengarna som tar slut. Lägg därtill att de "
         "rum som bär utsikten vetter mot norr."
-        % (krJ(BY_SLUG["heleneborgsgatan38"]["pris_med"]),
-           krJ(BY_SLUG["heleneborgsgatan38"]["pris_tak"]))))
+        % (kr_model(BY_SLUG["heleneborgsgatan38"]["pris_med"]),
+           kr_model(BY_SLUG["heleneborgsgatan38"]["pris_tak"]))))
     A(P("<b>Götgatan 69</b> är på bostadens meriter ett topp-tre-objekt — högst upp med hiss, stor "
         "privat terrass, öppen planlösning, loft, och 2 937 kr i månaden — men <b>frågan om "
         "belåning måste avgöras först</b>. Bf Höken n:o 20 u.p.a. är en bostadsförening och inte en "
@@ -3344,8 +3344,8 @@ def recommendation(A):
         "en lägenhet i samma hus gick i juni för 12,6 Mkr, vilket omräknat motsvarar %s för den här "
         "bostaden. <b>Den frågan måste besvaras före bud</b>, och den besvaras enklast genom att be "
         "mäklaren förklara just den försäljningen."
-        % (krJ(BY_SLUG["bellmansgatan15"]["pris_med"]),
-           krJ(BY_SLUG["bellmansgatan15"]["meta"]["hus_med"]))))
+        % (kr_model(BY_SLUG["bellmansgatan15"]["pris_med"]),
+           kr_model(BY_SLUG["bellmansgatan15"]["meta"]["hus_med"]))))
     A(Spacer(1, 2 * mm))
 
     A(P("<b>Sankt Paulsgatan 18</b> är det nya objekt som passar kravlistan bäst. Femte våningen "
@@ -3360,14 +3360,14 @@ def recommendation(A):
         "Två saker att veta om siffran: annonsen är en 'Kommande'-publicering utan utgångspris, "
         "och den redovisar inte den öppna spis som syns på bilderna, så modellen har prissatt "
         "bostaden utan den."
-        % krJ(BY_SLUG["sanktpaulsgatan18"]["pris_med"])))
+        % kr_model(BY_SLUG["sanktpaulsgatan18"]["pris_med"])))
     A(P("Gränsfall", "h2"))
     A(P("<b>Eknäsvägen 8B</b> har urvalets bredaste ljusinsläpp — gavelläge högst upp med fönster i "
         "tre väderstreck och sjöutsikt över Mälaren — och betalar för det med avsaknad av hiss, en "
         "förening med sexton medlemmar och 31 %% soliditet, en årsavgift bland urvalets högsta per "
         "kvadratmeter och ett kök som behöver göras om. Modellen säger %s. Buda om ni kan leva med tre trappor "
         "och har begärt underhållsplanen först."
-        % krJ(BY_SLUG["eknasvagen8b"]["pris_med"])))
+        % kr_model(BY_SLUG["eknasvagen8b"]["pris_med"])))
     A(P("<b>Teknologgatan 7C</b> och <b>Alströmergatan 35</b> är varandras spegelbilder. Båda är "
         "utmärkta bostäder högst upp med uteplats och eldstad. Teknologgatan har den starkaste "
         "föreningen i den här gruppen — 100 %% avgiftsfinansierad, 89 %% soliditet — men saknar hiss "
@@ -3375,8 +3375,8 @@ def recommendation(A):
         "entréplanet och urvalets kanske mest karaktärsfulla vindsvåning, men föreningen är "
         "urvalets svagaste med 14 390 kr/kvm i skuld och 11 %% soliditet. Modellen säger %s "
         "respektive %s."
-        % (krJ(BY_SLUG["teknologgatan7c"]["pris_med"]),
-           krJ(BY_SLUG["alstromergatan35"]["pris_med"]))))
+        % (kr_model(BY_SLUG["teknologgatan7c"]["pris_med"]),
+           kr_model(BY_SLUG["alstromergatan35"]["pris_med"]))))
     A(P("<b>Ekhagsvägen 12</b> ger urvalets näst största boarea, två badrum och en fri sikt över Lilla "
         "Värtan med Nationalstadsparken utanför porten, till %s kr/kvm — lågt i kronor. Men "
         "bostaden ligger på plan 1+2 av 3, föreningen har 8 350 kr/kvm i skuld, och köpet avser "
@@ -3390,7 +3390,7 @@ def recommendation(A):
         "nedtaget i varje lägenhet. Utgångspriset på %s ser lågt ut mot modellens %s just därför. "
         "Buda bara om ni har läst stämmoprotokollets punkt 18 och accepterar både kostnaden och "
         "olägenheten."
-        % (kr(BY_SLUG["atlasgatan20"]["utgangspris"]), krJ(BY_SLUG["atlasgatan20"]["pris_med"]))))
+        % (kr(BY_SLUG["atlasgatan20"]["utgangspris"]), kr_model(BY_SLUG["atlasgatan20"]["pris_med"]))))
     A(Spacer(1, 2 * mm))
 
     A(P("<b>Sandelsgatan 23A</b> är urvalets tryggaste förening och dess mest inflyttningsklara "
@@ -3404,8 +3404,8 @@ def recommendation(A):
         "som bär nästan sextio procent av föreningens intäkter, och att bostaden varken ligger "
         "högst upp eller har en riktig balkong. Gå på visning för att kalibrera vad den nivån "
         "köper på Gärdet — men räkna inte med att vinna budgivningen."
-        % (krJ(BY_SLUG["sandelsgatan23a"]["pris_med"]),
-           krJ(BY_SLUG["sandelsgatan23a"]["pris_tak"]))))
+        % (kr_model(BY_SLUG["sandelsgatan23a"]["pris_med"]),
+           kr_model(BY_SLUG["sandelsgatan23a"]["pris_tak"]))))
     A(P("<b>Kvarnholmsvägen 126</b> är det svåraste avgörandet i hela listan, därför att bostaden "
         "och föreningen pekar så långt åt var sitt håll. Bostaden svarar bättre mot era två "
         "miljökriterier än något annat objekt: högst upp i huset med hiss, stor balkong i direkt "
@@ -3420,7 +3420,7 @@ def recommendation(A):
         "årsredovisning finns inte ännu. Buda bara efter att ha läst styrelsens senaste "
         "ekonomiska rapport och budgeten för 2027, och räkna på månadskostnaden vid planens år 5 "
         "och inte vid dagens avgift."
-        % (krJ(BY_SLUG["kvarnholmsvagen126"]["pris_med"]),
+        % (kr_model(BY_SLUG["kvarnholmsvagen126"]["pris_med"]),
            kr(BY_SLUG["kvarnholmsvagen126"]["utgangspris"]))))
     A(P("Vad vi avråder från", "h2"))
     A(P("<b>Riddargatan 54.</b> Här avråder vi trots att modellen säger att bostaden är billig, "
@@ -3436,12 +3436,12 @@ def recommendation(A):
         "och ventilation inom samma decennium. Och det ni faktiskt får för pengarna är två rum och "
         "kök i ett hus utan hiss."
         % (kr(BY_SLUG["riddargatan54"]["utgangspris"]), num(BY_SLUG["riddargatan54"]["kvm_pris"]),
-           krJ(BY_SLUG["riddargatan54"]["pris_med"]), krJ(BY_SLUG["riddargatan54"]["pris_tak"]))))
+           kr_model(BY_SLUG["riddargatan54"]["pris_med"]), kr_model(BY_SLUG["riddargatan54"]["pris_tak"]))))
     A(P("<b>Mjölnarvägen 26</b> har en av urvalets vackraste utsikter och det sämsta priset. "
         "Utgångspriset på %s förutsätter att Kvarnholmen betalar omkring 125 000 kr/kvm; modellen "
         "landar på %s. Därtill sju medlemmar som delar på allt i ett hus från 1913 med 227 tkr i "
         "kassa. Lägg gärna ett bud i nivå med modellen och var beredd att gå därifrån."
-        % (kr(BY_SLUG["mjolnarvagen26"]["utgangspris"]), krJ(BY_SLUG["mjolnarvagen26"]["pris_med"]))))
+        % (kr(BY_SLUG["mjolnarvagen26"]["utgangspris"]), kr_model(BY_SLUG["mjolnarvagen26"]["pris_med"]))))
     A(P("<b>Döbelnsgatan 87</b> och <b>Danderydsgatan 28B</b> avråder vi från av samma skäl: båda "
         "ligger en halvtrappa upp, vilket är det sämsta ljusläget i hela urvalet och det enda av "
         "era kriterier som inte går att renovera fram. Döbelnsgatan har i gengäld urvalets näst "
@@ -3451,8 +3451,8 @@ def recommendation(A):
         "inte i er ram. Danderydsgatan landar på %s och ryms — men föreningen har 8 852 kr/kvm i "
         "skuld, fyra förlustår i rad och en räntekänslighet på 13,3 %%, och mäklarunderlaget saknar "
         "både rumsbeskrivning och uppgift om underhåll."
-        % (krJ(BY_SLUG["dobelnsgatan87"]["pris_med"]), krJ(BY_SLUG["dobelnsgatan87"]["pris_tak"]),
-           krJ(BY_SLUG["danderydsgatan28b"]["pris_med"]))))
+        % (kr_model(BY_SLUG["dobelnsgatan87"]["pris_med"]), kr_model(BY_SLUG["dobelnsgatan87"]["pris_tak"]),
+           kr_model(BY_SLUG["danderydsgatan28b"]["pris_med"]))))
     A(P("<b>Hornsbergs Strand 21</b> utgår på formell grund — fastigheten innehas med tomträtt, "
         "och avgälden på 2,54 Mkr räknas om 2030-01-01 — men det är inte huvudskälet. Huvudskälet "
         "är att <b>affären inte går att bedöma med det underlag som finns</b>. Föreningen bildades "
@@ -3471,21 +3471,21 @@ def recommendation(A):
         "avsnitt %d först."
         % (kr(BY_SLUG["hornsbergsstrand21"]["utgangspris"]),
            num(BY_SLUG["hornsbergsstrand21"]["kvm_pris"]),
-           krJ(BY_SLUG["hornsbergsstrand21"]["pris_med"]),
-           AVSNITTSNR["hornsbergsstrand21"])))
+           kr_model(BY_SLUG["hornsbergsstrand21"]["pris_med"]),
+           SECTION_NUMBER["hornsbergsstrand21"])))
     A(P("<b>Katarina Bangata 33</b> utgår på formell grund: fastigheten innehas med tomträtt och "
         "avgäldsavtalet omförhandlas 2028. Se avsnitt %d. Utöver det saknar ett rum fönster men "
         "räknas in i boytan, och areauppgifterna spretar mellan 70, 80 och 90 kvm i olika "
         "handlingar. Noteras bör också att <b>utgångspriset dragits in</b>: annonsen låg på "
         "11 895 000 kr, vilket var %s över modellens bedömning, men redovisar sedan listläsningen "
         "den 19 september inget pris alls."
-        % (AVSNITTSNR["katarinabangata33"],
+        % (SECTION_NUMBER["katarinabangata33"],
            kr(11895000 - BY_SLUG["katarinabangata33"]["pris_med"]))))
     A(Spacer(1, 3 * mm))
 
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
-    _kom = {
+    _came = {
      # --- tillkomna med listlasningen 19 september 2026
      "skanegatan95": "Två frågor före allt annat, och båda kan avgöra om ni ska buda alls. "
                      "<b>Är stammarna bytta?</b> Huset är från 1968 och annonsen nämner det inte – "
@@ -3639,12 +3639,12 @@ def recommendation(A):
         start = o["pris_lag"] - 400000
         if o["utgangspris"]:
             start = max(o["utgangspris"], start)
-        _bs.append([o["namn"], krJ(start), krJ(o["pris_med"]), krJ(o["pris_tak"]),
-                    fyll(_kom[s_], o)])
-    A(tabell(_bs, [W * 0.185, W * 0.115, W * 0.115, W * 0.115, W * 0.47],
+        _bs.append([o["namn"], kr_model(start), kr_model(o["pris_med"]), kr_model(o["pris_tak"]),
+                    fill_placeholders(_came[s_], o)])
+    A(table(_bs, [W * 0.185, W * 0.115, W * 0.115, W * 0.115, W * 0.47],
              align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}))
     A(Paragraph("Startbud är det högre av utgångspriset och riktbudet minus 400 tkr; "
-                + UTAN_PRIS_ANDEL + " objekt saknar utgångspris helt. "
+                + NO_PRICE_SHARE + " objekt saknar utgångspris helt. "
                 "Riktbudet är modellens median, alltså det förväntade normalutfallet. Takbudet är "
                 "J_hög plus preferenspåslaget för högt läge – 4 % för översta våningen, 2 % för "
                 "näst översta – och är en utsaga om vad ni är beredda att bjuda, inte om vad "
@@ -3660,7 +3660,7 @@ def recommendation(A):
 
 def pre_bid_checklist(A):
     """14. Att kontrollera före bud."""
-    A(bandrubrik("Att kontrollera före bud", str(NR_CHECK)))
+    A(band_heading("Att kontrollera före bud", str(NR_CHECKLIST)))
     A(Spacer(1, 5 * mm))
     A(P("Gemensamt för alla objekt", "h2"))
     for _b in [
@@ -4029,20 +4029,20 @@ def pre_bid_checklist(A):
     }
     for s_ in RANK:
         _c.append([BY_SLUG[s_]["namn"], _check[s_]])
-    A(tabell(_c, [W * 0.22, W * 0.78]))
+    A(table(_c, [W * 0.22, W * 0.78]))
 
     A(PageBreak())
 
 
 def sources_section(A):
     """15. Källor."""
-    A(bandrubrik("Källor", str(NR_KALLOR)))
+    A(band_heading("Källor", str(NR_SOURCES)))
     A(Spacer(1, 5 * mm))
     A(P("Annonser", "h3"))
     _ka = [["Objekt", "Booli", "Byråns annonssida"]]
-    for o in OBJ:
+    for o in OBJECTS:
         _ka.append([o["namn"], o["url_booli"], o["url_byra"]])
-    A(tabell(_ka, [W * 0.20, W * 0.24, W * 0.56], fontsize=7))
+    A(table(_ka, [W * 0.20, W * 0.24, W * 0.56], fontsize=7))
 
     A(P("Föreningsdokument som lästs i original", "h3"))
     # Forteckningen genereras ur docs/kallor.json och skrivs inte for hand. Skalet ar
@@ -4056,21 +4056,21 @@ def sources_section(A):
                "objektsbeskrivning": "Objektsbeskrivning", "fragelista": "Frågelista",
                "besiktning": "Besiktningsprotokoll", "ekonomiskplan": "Ekonomisk plan"}
     _MANIFEST = _KALLOR.las_manifest() or _KALLOR.bygg()[0]
-    _FOR = {o["slug"]: (o["forening"], o["namn"]) for o in OBJ}
-    _krader = []
-    for _fil, _post in sorted(_MANIFEST.items()):
-        _slug = _post.get("objekt")
-        if _slug not in _FOR:
+    _ASSOCIATION_OF = {o["slug"]: (o["forening"], o["namn"]) for o in OBJECTS}
+    _source_rows = []
+    for _file, _entry in sorted(_MANIFEST.items()):
+        _slug = _entry.get("objekt")
+        if _slug not in _ASSOCIATION_OF:
             continue
-        _ar = "".join(c for c in _fil.rsplit("_", 1)[-1] if c.isdigit())[:4]
-        _namn = _DOKTYP.get(_post.get("typ"), _post.get("typ") or "Dokument")
-        if _ar:
-            _namn += " " + _ar
-        _krader.append([_namn, "%s" % _FOR[_slug][0], _FOR[_slug][1],
-                        _post.get("hamtad") or "–"])
+        _year = "".join(c for c in _file.rsplit("_", 1)[-1] if c.isdigit())[:4]
+        _name = _DOKTYP.get(_entry.get("typ"), _entry.get("typ") or "Dokument")
+        if _year:
+            _name += " " + _year
+        _source_rows.append([_name, "%s" % _ASSOCIATION_OF[_slug][0], _ASSOCIATION_OF[_slug][1],
+                        _entry.get("hamtad") or "–"])
     _kd = [["Dokument", "Förening", "Objekt", "Hämtad"]]
-    _kd += sorted(_krader, key=lambda r: (r[1], r[0]))
-    A(tabell(_kd, [W * 0.22, W * 0.32, W * 0.28, W * 0.18], fontsize=7.2))
+    _kd += sorted(_source_rows, key=lambda r: (r[1], r[0]))
+    A(table(_kd, [W * 0.22, W * 0.32, W * 0.28, W * 0.18], fontsize=7.2))
     A(Paragraph("Dokumenten ligger sparade i <i>src/docs</i> och förtecknas i "
                 "<i>src/docs/kallor.json</i> tillsammans med den adress de hämtades från, där den "
                 "gått att bevara. Tabellen ovan genereras ur det manifestet och skrivs inte för "
@@ -4099,7 +4099,7 @@ def sources_section(A):
       "Solna kommun. Redovisningsdatum 2026-08-07, för Kungsholmen 2026-09-08."],
      ["Booli, öppna slutprislistor per område", "Enskilda slutpriser med adress, yta, rum, pris, "
       "kr/kvm, våning och försäljningsdatum för rapportens %s delmarknader: %s. Sammanlagt %s "
-      "rader." % (ORD(_U["pooler"]), ", ".join(sorted(v["namn"] for v in VL.las_pool().values())),
+      "rader." % (spell(_U["pooler"]), ", ".join(sorted(v["namn"] for v in VL.las_pool().values())),
                   num(_U["n"]))],
      ["Booli, föreningssida, och allabrf.se", "Låneskuld, antal lägenheter, totalyta, markinnehav och "
       "avgiftsnivå för BRF Brunnsvikens Park, som inte publicerar någon årsredovisning."],
@@ -4109,20 +4109,20 @@ def sources_section(A):
      ["Nacka kommun, planprogram Kvarnholmen", "Utbyggnad av skola och förskola samt kommunikationer "
       "(Kvarnholmsförbindelsen och Sjövägen linje 80)."],
     ]
-    A(tabell(_kp, [W * 0.30, W * 0.70]))
+    A(table(_kp, [W * 0.30, W * 0.70]))
 
     A(Spacer(1, 5 * mm))
 
 
 def disclaimer(A):
     """16. Förbehåll."""
-    A(bandrubrik("Förbehåll", str(NR_KALLOR + 1)))
+    A(band_heading("Förbehåll", str(NR_SOURCES + 1)))
     A(Spacer(1, 5 * mm))
     A(P("Rapporten är en sammanställning och tolkning av offentligt tillgängligt material. "
         "Objektslistan är hämtad ur den sparade listan på Booli den %s, och "
         "annonser, föreningsdokument och jämförelseunderlag har hämtats mellan den 1 och den "
         "18 september 2026. Den är inte en värdering enligt god värderarsed, inte en besiktning och "
-        "inte finansiell rådgivning." % LISTDATUM_TEXT))
+        "inte finansiell rådgivning." % LIST_DATE_TEXT))
     A(P("Prisintervallen är bedömningar grundade på jämförbara försäljningar och på föreningarnas "
         "redovisade ekonomi. Enskilda budgivningar avviker regelbundet både uppåt och nedåt från "
         "sådana intervall, särskilt för unika objekt som vindsvåningar och lägenheter med utsikt, "
@@ -4224,17 +4224,17 @@ def main():
     nasta korning se samma lage som den har gjorde, inte tro att allt redan ar
     analyserat.
     """
-    if vakt.rapportera(VAKT_STOPP, VAKT_VARNING, FORBIGA_VAKT):
+    if vakt.rapportera(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
         return 1
     doc.build(story())
-    cachefil.skriv(NY_CACHE)
+    cachefil.skriv(NEXT_CACHE)
     print("Skrev %s" % OUT)
-    for slug in [o["slug"] for o in OBJ]:
+    for slug in [o["slug"] for o in OBJECTS]:
         print("  %-26s %-14s %s"
               % (slug, STATUS[slug],
-                 dokument.lista(NYA_DOK[slug]) if slug in NYA_DOK else ""))
-    for avvikelse in KALLAVVIK:
-        print("  AVVIKELSE  %s" % avvikelse)
+                 dokument.lista(NEW_DOCUMENTS[slug]) if slug in NEW_DOCUMENTS else ""))
+    for deviation in SOURCE_DEVIATIONS:
+        print("  AVVIKELSE  %s" % deviation)
     return 0
 
 
