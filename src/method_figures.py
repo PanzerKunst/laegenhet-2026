@@ -285,38 +285,38 @@ def backtest():
 
 if __name__ == "__main__":
     u = evidence()
-    print("UNDERLAG   %d rader i %d pooler, %s .. %s" % (u["n"], u["pooler"], u["aldst"], u["nyast"]))
-    print("           horisont %s, varderingsdag %s, alder %d man, %d berikade"
+    print("MATERIAL   %d rows in %d pools, %s .. %s" % (u["n"], u["pooler"], u["aldst"], u["nyast"]))
+    print("           horizon %s, valuation day %s, age %d mo, %d enriched"
           % (u["horisont"], u["varderingsdag"], u["alder_man"], u["berikade"]))
 
     r = regression()
     print("\nK_BOA      %.0f kr/kvm  (n=%d, %d pooler, R2=%.3f)"
           % (r["k_boa"], r["n"], r["pooler"], r["r2"]))
-    print("           leave-one-out %.0f - %.0f, alltsa +/-%.1f %%"
+    print("           leave-one-out %.0f - %.0f, i.e. +/-%.1f %%"
           % (r["loo_min"], r["loo_max"], r["loo_spann_pct"]))
 
     e = eras()
     print("\nEPOK")
     for g, level in e["tabell"]:
         name = "<%d" % g if g < 9999 else "1990+"
-        print("  %-8s n=%-4d median %8.0f kr/kvm   niva %.3f"
+        print("  %-8s n=%-4d median %8.0f kr/kvm   level %.3f"
               % (name, e["n"][g], e["median"][g] or 0, level))
     if e["tunna"]:
-        print("  tunna buckets (bar granne): %s" % e["tunna"])
+        print("  thin buckets (carry neighbour): %s" % e["tunna"])
 
     v = floors()
-    print("\nVANING     (bas: plan 2 och uppat, %.0f kr/kvm)" % v["bas"])
+    print('\nFLOOR      (base: floor 2 and up, %.0f kr/m2)' % v["bas"])
     for plan in sorted(v["median"]):
         if plan > 6:
             continue
-        extra = "   avdrag %+.1f %%" % (100 * v["niva"][plan]) if plan in v["niva"] else ""
-        print("  plan %-3d n=%-4d median %8.0f%s" % (plan, v["n"][plan], v["median"][plan], extra))
+        extra = "   deduction %+.1f %%" % (100 * v["niva"][plan]) if plan in v["niva"] else ""
+        print("  floor %-2d n=%-4d median %8.0f%s" % (plan, v["n"][plan], v["median"][plan], extra))
 
     t = fittings()
-    print("\nUTRUSTNING n=%d  R2 %.3f -> %.3f" % (t["n"], t["r2_utan"], t["r2_med"]))
+    print('\nFITTINGS   n=%d  R2 %.3f -> %.3f' % (t["n"], t["r2_utan"], t["r2_med"]))
     for a, kr in t["koef"].items():
-        print("  %-10s %+10.0f kr   (finns i %d av %d)" % (a, kr, t["finns"][a], t["n"]))
-    print("  svagast identifierad: %s" % t["svagast"])
+        print("  %-10s %+10.0f kr   (present in %d of %d)" % (a, kr, t["finns"][a], t["n"]))
+    print("  weakest identified: %s" % t["svagast"])
 
     b = backtest()
-    print("\nBACKTEST   %.1f %% medelfel mot %d salda" % (b["medelfel"], b["n"]))
+    print('\nBACKTEST   %.1f %% mean error against %d sold' % (b["medelfel"], b["n"]))
