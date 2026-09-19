@@ -57,6 +57,16 @@ import booli
 import kallor
 import dokument
 from uppdatera import _hamta
+from common import pdf as pdf_tools
+
+# Meningarna bor har och inte i common/: de las av den som kor hamtningen.
+PDF_MEDDELANDEN = {
+    "not_a_pdf":     "       svaret ar inte en PDF (%s) - hoppas over",
+    "no_text_layer": "       PDF:en ar inskannad utan textlager - inget utdrag skrivet",
+    "unreadable":    "       kunde inte lasa ut text (%s)",
+    "no_pdftotext":  "       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner",
+}
+
 from data_objekt import ALLA, OBJEKT
 
 RAW = os.path.join(HERE, "raw")
@@ -159,68 +169,14 @@ def _ar_av(url, typ):
 
 
 def _txt(pdf):
-    """Skriver utdrag till text/. Returnerar True om det gick.
-
-    Utdragen ligger i text/ och inte bredvid PDF:en - det ar den uppdelning repot
-    redan har, och kallor.py raknar tackning over docs/ och ska inte borja hitta
-    .txt dar.
-
-    pdftotext -layout ar det som gjort de befintliga avskrifterna, och layouten ar
-    inte kosmetik: en arsredovisning satter resultat, balans och noter i kolumner,
-    och en extraktion som slar ihop dem till en radstrang gor talen olasbara. pypdf
-    ar reservlaget for den som inte har poppler installerat - det ger lasbar text
-    men inte kolumnerna, och skillnaden syns direkt i filen. Inskannade dokument
-    utan textlager ger en tom fil, och da lamnas ingen alls: en tom .txt ser ut som
-    ett gjort utdrag.
-    """
-    os.makedirs(TEXT, exist_ok=True)
+    """Skriver utdraget i text/. Returnerar True om det gick."""
     ut = os.path.join(TEXT, os.path.basename(pdf)[:-4] + ".txt")
-    try:
-        subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", pdf, ut],
-                       check=True, capture_output=True)
-        if os.path.getsize(ut) > 200:
-            return True
-        os.remove(ut)
-        print("       PDF:en ar inskannad utan textlager - inget utdrag skrivet")
-        return False
-    except (OSError, subprocess.CalledProcessError):
-        pass
-    try:
-        from pypdf import PdfReader
-        sidtext = [(s.extract_text() or "") for s in PdfReader(pdf).pages]
-    except Exception as e:
-        print("       kunde inte lasa ut text (%s)" % type(e).__name__)
-        return False
-    text = "\n\n".join(sidtext)
-    if len(text.strip()) < 200:
-        print("       PDF:en ar inskannad utan textlager - inget utdrag skrivet")
-        return False
-    with open(ut, "w", encoding="utf-8") as f:
-        f.write(text)
-    print("       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner")
-    return True
+    return pdf_tools.extract_text(pdf, ut, PDF_MEDDELANDEN)
 
 
 def _spara(url, mal, ref):
-    """Laddar ned en handling. Returnerar True om filen kom pa plats.
-
-    ref ar annonssidans adress. Flera av valven - Vitecs dokumentserver,
-    media.fastighetsbyran, crm.fasad - lamnar ut filen bara till den som ser ut att
-    ha foljt en lank dit, och en nedladdning utan referer far da samma HTML-svar
-    som en utgangen lank.
-    """
-    rb = _hamta(url, minsta=1000, ref=ref)
-    if rb is None:
-        return False
-    # En maklarlank som gatt ut svarar med en HTML-sida och status 200, inte med
-    # 404. Utan det har provet hade docs/ fyllts med inloggningssidor som heter
-    # .pdf, och dokument.py hade raknat dem som handlingar.
-    if not rb.startswith(b"%PDF"):
-        print("       svaret ar inte en PDF (%s) - hoppas over" % rb[:16])
-        return False
-    with open(mal, "wb") as f:
-        f.write(rb)
-    return True
+    """Laddar ned en handling. Returnerar True om filen kom pa plats."""
+    return pdf_tools.save(_hamta, url, mal, ref, PDF_MEDDELANDEN)
 
 
 def genomgang(slugar, torrkor=False, bara_lista=False):
