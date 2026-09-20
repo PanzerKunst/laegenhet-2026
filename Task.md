@@ -44,7 +44,7 @@ För varje lägenhet ska du analysera:
 
      Modellen är enda källan till J och till budtaket. Den löpande texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte innehålla egna prisintervall eller egna takbud. Annars trycker rapporten två olika svar på samma fråga i samma dokument, och det syns inte vid genomläsning. Kostnader i kronor (renovering, stambyte, underhåll) är inte prisbedömningar och berörs inte av regeln.
 
-  6. **Preferenspåslag – en utsaga om oss, inte om bostaden.** J säger vad marknaden betalar. Högt läge är värt mer än så för oss, och vi är beredda att bjuda över marknaden för det: **+4 % på budtaket för översta våningen, +2 % för näst översta.**
+  6. **Preferenspåslag – en utsaga om oss, inte om bostaden.** J säger vad marknaden betalar. Högt läge är värt mer än så för oss, och vi är beredda att bjuda över marknaden för det: **+2 % på budtaket för översta våningen, +2 % för näst översta.**
 
      Påslaget läggs på **budtaket** och aldrig på J. De två ska hållas isär och redovisas var för sig, precis som husanalysen håller isär vad huset är värt från vad vi får bjuda.
 

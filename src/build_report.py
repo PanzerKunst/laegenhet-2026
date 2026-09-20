@@ -337,6 +337,20 @@ def spell(n):
     return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
 
 
+def pref_text():
+    """"2 % for oversta och nast oversta vaningen" -- or two figures if they part.
+
+    The premium is written out in two places in the report. Both read it from
+    valuation.PREFERENCE rather than spelling the percentages, so that a change
+    to the model cannot leave a stale figure standing in the prose.
+    """
+    top, next_ = VL.PREFERENCE["overst"], VL.PREFERENCE["nast"]
+    if top == next_:
+        return num(100 * top, 0) + " % för översta och näst översta våningen"
+    return (num(100 * top, 0) + " % för översta våningen och "
+            + num(100 * next_, 0) + " % för näst översta")
+
+
 def _era_sentence():
     name = {1900: "≤1899 betalar", 1930: "1900–29", 1960: "1930–59",
             1990: "1960–89", 9999: "1990+"}
@@ -786,6 +800,18 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med listlasningen 20 september 2026. Tva av de tre saljs som
+ # kommande forsaljningar, och for dem finns inga interiorbilder publicerade:
+ # planritningen ar det enda som visar bostaden inifran, och den far darfor en
+ # plats i stallet for en bild som inte finns.
+ "norrastationsgatan62b": ["Innergården med växthus och grillplatser",
+                           "Norra Stationsparken utanför porten, med Café Volta i huset",
+                           "Planlösningen: fyra rum, två badrum och balkong mot gården"],
+ "hagagatan14": ["Sällskapsrummet med fiskbensparkett, stuckatur och speglade pardörrar",
+                 "Fönstret mot gatan, och den fungerande eldstaden",
+                 "Balkongen mot innergården, i morgon- och förmiddagssol"],
+ "vastmannagatan22": ["Fasaden mot Västmannagatan – huset uppfördes 1898",
+                      "Planlösningen: tre rum, ett badrum och uteplats från sovrum 1"],
  # --- tillkommet med listlasningen 19 september 2026
  "roslagsgatan32": ["Sällskapsytan i hörnet, högst upp: fönster i två väderstreck och takåsar utanför",
                     "Fönstren i fil genom köket och vidare in i nästa rum – kalkstensö och stuckatur",
@@ -946,26 +972,26 @@ CAPTIONS = {
 #   folkungagatan118    place 6. Top floor, corner position, roof terrace and
 #                       green roofscape towards Vita bergen. Energy class F holds
 #                       it back.
-#   robertalmstromsgatan10  place 10. Attic flat with panoramic windows and a
+#   robertalmstromsgatan10  place 11. Attic flat with panoramic windows and a
 #                       south-west terrace, but a rooftop view rather than
 #                       greenery, and only 54 m2 of living area.
-#   johannesplan1       place 14. A 3.5 m ceiling and a south-facing balcony, but
+#   johannesplan1       place 15. A 3.5 m ceiling and a south-facing balcony, but
 #                       the park is a churchyard park and not a natural outlook
 #                       -- and the sale went 26 % over the model, the selection's
 #                       largest miss.
-#   hantverkargatan81   place 21. South-facing balcony, but onto a paved
+#   hantverkargatan81   place 24. South-facing balcony, but onto a paved
 #                       courtyard without greenery, and not the top floor.
-#   atlasgatan11        place 24. Floor 2 of 5 onto an enclosed courtyard;
+#   atlasgatan11        place 28. Floor 2 of 5 onto an enclosed courtyard;
 #                       moderate light.
-#   torstenssonsgatan8  place 29. The ground floor fails the light requirement,
+#   torstenssonsgatan8  place 33. The ground floor fails the light requirement,
 #                       but the planning permission for a private terrace onto
 #                       the courtyard is a real upside.
-#   nybrogatan73a       place 33. Floor 1, windows on one side, courtyard
+#   nybrogatan73a       place 40. Floor 1, windows on one side, courtyard
 #                       outlook.
-#   narkesgatan2        place 36. The right block, but the evidence does not
+#   narkesgatan2        place 44. The right block, but the evidence does not
 #                       stretch to an assessment -- not even the floor is
 #                       reported.
-#   frejgatan37         place 37, beside Katarinabangatan 33. A leasehold, that
+#   frejgatan37         place 45, beside Katarinabangatan 33. A leasehold, that
 #                       is the same formal footing, and that outweighs light and
 #                       outlook.
 #
@@ -982,6 +1008,30 @@ CAPTIONS = {
 # by a weak green outlook -- an explicit criterion in Task.md -- by the lift
 # that is not built yet, and by the tenure form, which is a share in a
 # bostadsforening and not a bostadsratt.
+#
+# Three objects arrived with the list reading of 20 September 2026, and all
+# three are placed on the same two axes as the rest -- the floor and the
+# association -- rather than on the condition of the flat:
+#
+#   hagagatan14         place 27. The selection's strongest balance sheet
+#                       (3 440 kr/m2, 1.96 % average rate, a surplus) behind
+#                       one of its weakest floors: 1 of 5 onto a narrow
+#                       street. Energy class F and a tenure form that is a
+#                       share in a bostadsforening, not a bostadsratt, hold it
+#                       down further.
+#   norrastationsgatan62b  place 34. The best flat in the selection and the
+#                       worst balance sheet behind it. Four rooms, two
+#                       bathrooms, new production 2022, energy class C -- and
+#                       16 946 kr/m2 of association debt, about 1.42 MSEK
+#                       carried by this flat, with 66 % of the loans repricing
+#                       in December 2026. Floor 6 of 8 earns no preference
+#                       premium either.
+#   vastmannagatan22    place 39, beside Danderydsgatan 28B, which shares its
+#                       half-flight floor. The ceiling height and the private
+#                       patio are real, but the board has announced a fee rise
+#                       of at least 10 % for 2026 after four straight loss
+#                       years, and the pipes' assessed remaining life runs out
+#                       this year.
 RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70",
              "heleneborgsgatan38", "folkungagatan118", "gotgatan69", "bellmansgatan15",
              "sanktpaulsgatan18", "skanegatan95", "robertalmstromsgatan10", "eknasvagen8b",
@@ -990,15 +1040,24 @@ RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70
              "artillerigatan85",
              "valhallavagen172", "bravallagatan9b", "hantverkargatan81", "lindvallsgatan2",
              "karlbergsvagen78",
+             "hagagatan14",
              "atlasgatan11", "alstromergatan35", "bellmansgatan19", "tulegatan25",
-             "atlasgatan20", "torstenssonsgatan8", "mjolnarvagen26", "ostgotagatan19",
+             "atlasgatan20", "torstenssonsgatan8", "norrastationsgatan62b",
+             "mjolnarvagen26", "ostgotagatan19",
              "amarantergrand1",
-             "danderydsgatan28b", "nybrogatan73a", "dobelnsgatan87", "kungsgatan86",
+             "danderydsgatan28b", "vastmannagatan22",
+             "nybrogatan73a", "dobelnsgatan87",
              "riddargatan54",
-             # The last four are the associations that do not own their land. Task.md says
-             # only associations that own the land are eligible and that the rest are still
+             # The tail is the associations that do not own their land. Task.md says only
+             # associations that own the land are eligible and that the rest are still
              # reported briefly with a reason -- it is that rule which sets the tail, not
-             # their merits.
+             # their merits. Kungsgatan 86 joined it on 2026-09-20: its 2023 accounts, pulled
+             # from the broker's document vault, say the property is held on a ground lease.
+             # Nothing on Booli or in the advert did, so it stood here as a freeholder until
+             # the vault was opened. It is placed first among them on its merits -- the
+             # association is debt-free -- and narkesgatan2 stands here for a different
+             # reason: not a lease but an evidence base too thin to rank on.
+             "kungsgatan86",
              "narkesgatan2", "frejgatan37", "katarinabangata33", "hornsbergsstrand21",
              "nybodaringen89"]
 _MISSING = [o["slug"] for o in OBJECTS if o["slug"] not in RANK_ALL]
@@ -1102,6 +1161,56 @@ BACKTEST_SENTENCE = _backtest_sentence()
 OVER_ASKING_SENTENCE = _over_asking_sentence()
 OUTLIER_SENTENCE = _outlier_sentence()
 RANK_REASONS = {
+ # --- tillkomna med listlasningen 20 september 2026
+ "hagagatan14": "<b>Urvalets starkaste förening bakom en av dess svagaste våningar.</b> "
+                "BF Eken nr 2 bär 3 440 kr/kvm i skuld, 1,96 % i snittränta – urvalets lägsta – "
+                "positivt resultat, ett sparande som steg från 27 till 135 kr/kvm, en yttre fond "
+                "på 1,28 Mkr och marken i egen ägo sedan 1909. Avgiften är 3 711 kr, 566 kr/kvm "
+                "och år, med värme och vatten inkluderat. Bostaden själv är ett välbevarat "
+                "sekelskifte: 81 kvm genomgående med fiskbensparkett, takstuckatur, speglade "
+                "pardörrar, <b>fungerande eldstad</b>, <b>badrum renoverat 2025</b>, hiss, "
+                "klädkammare, två förråd och en stor möblerbar balkong mot en lugn gård i "
+                "morgonsol. Tre saker håller ned den. <b>Våning 1 av 5</b> – en och en halv "
+                "trappa upp mot en smal gata är det motsatta av det ni satte högst, och det är "
+                "här och inte i ekonomin placeringen avgörs. <b>Energiklass F</b>, 162 mot "
+                "kravets 85, med värmekostnaden som föreningens tyngsta driftpost. Och "
+                "upplåtelseformen är <b>andel i bostadsförening</b>, inte bostadsrätt – "
+                "skattemässigt likställd, men alla banker belånar inte andelsrätter, och det är "
+                "en fråga ni måste ställa till er egen bank innan ni budar. Därtill: stammarna "
+                "är från 1990–91, spolade och filmade 2025 men inte bytta, och den posten står "
+                "inte i underhållsplanen fram till 2030.",
+ "norrastationsgatan62b": "<b>Urvalets bästa bostad och dess sämsta balansräkning, i samma "
+                "objekt.</b> Fyra rum om 83,5 kvm med tre separata sovrum, <b>två badrum</b>, "
+                "tvättmaskin och torktumlare i bostaden, klädkammare, treglasfönster, "
+                "<b>energiklass C</b> och en byggnad från 2022 uppförd enligt Svanen – ingenting "
+                "behöver göras, och ingen annan bostad i urvalet kan säga det med samma "
+                "täckning. Balkongen vetter mot en stor planterad innergård med växthus och "
+                "grillplatser, och utanför porten ligger Norra Stationsparken. Men Brf Haga "
+                "Venue bär <b>16 946 kr/kvm i skuld, urvalets högsta med god marginal</b>, "
+                "vilket på bostadens yta motsvarar omkring <b>1,42 Mkr som följer med köpet</b> "
+                "utan att synas i priset. Räntekänsligheten är 19,5 %, också urvalets högsta, "
+                "och <b>86,7 av 130,9 Mkr villkorsändras i december 2026</b> – varav 44,2 Mkr "
+                "från 2,21 %, en ränta som ligger under marknaden i dag. Året gav −5,6 Mkr, "
+                "kassan föll från 7,2 till 2,3 Mkr, och föreningen har <b>ingen underhållsplan</b>. "
+                "Till det kommer att våning 6 av 8 varken är översta eller näst översta, att "
+                "ingen interiörbild är publicerad, och att huset saknar det sekelskiftesvärde "
+                "som bär de flesta objekten ovanför i listan. Placeringen är alltså inte en dom "
+                "över bostaden utan över vad den kostar att äga.",
+ "vastmannagatan22": "Ett sekelskifte med ovanligt goda mått – <b>takhöjd kring 3,20 meter</b>, "
+                "stora fönster med bågformade överstycken, stuckatur, originalgolv i furu, "
+                "ståtlig kakelugn, ett kök med matplats för tio till tolv och en <b>egen "
+                "uteplats</b> mot gården, vilket är ovanligt på den här höjden. Föreningen äger "
+                "marken och är lågt belånad: 4 071 kr/kvm, 3,73 Mkr totalt. Två saker drar ned "
+                "den, och båda står i årsredovisningen och inte i annonsen. Den första är "
+                "ekonomisk riktning snarare än nivå: <b>styrelsen skriver att årsavgifterna "
+                "måste höjas med minst tio procent under 2026</b>, efter fyra raka förlustår och "
+                "ett sparande på −108 kr/kvm – och med elva lägenheter och inte en enda lokal "
+                "finns ingenting annat än avgiften att ta av. Den andra är rörstammarna: bytta "
+                "1997–98, och vid filmningen 2014 bedömda ha tio till femton år kvar, alltså "
+                "till någonstans mellan 2024 och 2029. Underhållsplanen till 2033 nämner dem "
+                "inte. Därtill <b>våning 0,5 av 5</b>, det lägsta läget bland urvalets treor i "
+                "innerstaden, och ett underlag utan en enda interiörbild – skicket är beskrivet "
+                "men inte visat.",
  # --- tillkommet med listlasningen 19 september 2026
  "roslagsgatan32": "Den billigaste bostaden att <b>äga</b> i hela urvalet, och en av de "
                    "ljusaste. <b>Översta våningen, 4 av 4, i hörnläge med fem stora fönster "
@@ -1172,20 +1281,23 @@ RANK_REASONS = {
                     "ljuddämpning och källaröversvämningar. Till det: energiklass F, och "
                     "<b>ingen balkong – stämmans balkongbeslut undantar uttryckligen den "
                     "översta våningen</b>, så möjligheten är stängd och inte bara obefintlig.",
- "kungsgatan86": "Den bostad i urvalet vi vet minst om, och samtidigt den dyraste modellen "
-                 "räknar fram. Annonsen är en 'Kommande'-publicering: <b>inget utgångspris, "
-                 "ingen faktaruta, inte en enda dokumentlänk och inte en enda interiörbild</b> – "
-                 "de sex publicerade bilderna visar fasaden, trapphuset, gården och en "
-                 "planritning. Vad vi vet är att det är 97 kvm med fyra rum och tre sovrum i ett "
-                 "hus från 1888, med fungerande kakelugn, stuckatur, balkong i väster, hiss och "
-                 "en takhöjd på cirka 3,41 meter som är den högsta redovisade i urvalet. Det är "
-                 "en stark bostad på papperet. Två saker drar ner den. Föreningsbedömningen "
-                 "vilar helt på en mening i säljtexten – att Brf Härolden 32 är skuldfri och har "
-                 "god kassa – och <b>om föreningen ens äger marken är obesvarat</b>; båda är "
-                 "frågor som besvaras på fem minuter av den som har handlingarna, men de är inte "
-                 "besvarade. Och modellens median för Östra Kungsholmen landar på 13,6 Mkr, "
-                 "alltså <b>över er budget på 12 Mkr</b> innan budgivningen ens börjat. Begär "
-                 "årsredovisningen och ett prisindikativ innan ni lägger tid på visningen.",
+ "kungsgatan86": "<b>Utgår på formell grund: fastigheten innehas med tomträtt.</b> Det visste "
+                 "vi inte i förra versionen. Annonsen är fortfarande en 'Kommande'-publicering "
+                 "utan utgångspris, utan faktaruta och utan en enda interiörbild, men "
+                 "<b>föreningens årsredovisning låg i mäklarens dokumentvalv</b>, och den säger "
+                 "två saker som ingen annan källa sade. Den ena bekräftar säljtexten: Brf "
+                 "Härolden 32 är skuldfri sedan 2022, med 96 % soliditet och noll "
+                 "räntekänslighet – urvalets starkaste balansräkning. Den andra tar bort "
+                 "bostaden ur rangordningen: <b>Härolden 32 är upplåten med tomträtt sedan "
+                 "1993</b>, och avgälden är avtalad att stiga från 164 000 kr om året till "
+                 "253 600 kr från mars 2024 och 368 500 kr från år fem – en ökning på 125 % i "
+                 "en förening som omsätter 961 tkr. Bostaden i sig är stark: 97 kvm, fyra rum, "
+                 "tre sovrum, fungerande kakelugn, stuckatur, balkong i väster, hiss och "
+                 "<b>urvalets högsta redovisade takhöjd, cirka 3,41 meter</b>. Men "
+                 "energideklarationen, som låg i samma valv, ger klass F – 187 mot kravets 85 – "
+                 "och modellens median för Östra Kungsholmen ligger över er ram. Skulle ni "
+                 "vilja frångå grundkravet är det här den tomträtt som är minst dålig: "
+                 "föreningen har full lånekapacitet kvar att möta avgälden med.",
  "nybodaringen89": "Sist, och det är regeln och inte bostaden som avgör det. På era egna "
                    "kriterier är den mycket stark: <b>124 kvm – urvalets största</b> – i två "
                    "etage med egen trappa, två helkaklade badrum med golvvärme, en stor terrass "
@@ -1430,8 +1542,10 @@ RANK_REASONS = {
                      "med takfönster i två riktningar, 378 cm takhöjd som mest, öppet bjälklag, "
                      "synligt murverk, braskamin, sovloft, två renoverade badrum och balkong i "
                      "solläge – till 3 620 kr i månaden. Men Brf Ankaret 23 har "
-                     "<b>urvalets högsta skuld (14 390 kr/kvm), lägsta soliditet (11 %) och "
-                     "högsta räntekänslighet (15,51 %)</b>, fyra förlustår i rad och avgiftshöjningar "
+                     "<b>urvalets näst högsta skuld (14 390 kr/kvm), lägsta soliditet (11 %) och "
+                     "näst högsta räntekänslighet (15,51 %)</b> – i båda fallen passerad bara av "
+                     "nyproduktionen på Norra Stationsgatan 62B, och till skillnad från den av "
+                     "en förening som lånat upp sig i efterhand. Därtill fyra förlustår i rad och avgiftshöjningar "
                      "på 15 % och 12 % två år i rad. Snitträntan på 2,08 % är urvalets lägsta, "
                      "vilket betyder att risken ligger helt på uppsidan. Därtill värms vindsplanet "
                      "med eldrivna element som ni betalar själva, och 26 av 81 kvadratmeter är "
@@ -1440,8 +1554,9 @@ RANK_REASONS = {
                     "<b>3,4 meter i takhöjd</b>, fungerande kakelugn från byggnadsåret 1896, "
                     "stuckaturer, höga bröstpaneler och en genomgående planlösning med fönster åt "
                     "två väderstreck, plus en rymlig balkong mot en stor, lummig gård intill "
-                    "Van der Nootska palatset. Energiklass D med 91 kWh/kvm är näst bäst i "
-                    "urvalet, efter att direktverkande el konverterades till vattenburen "
+                    "Van der Nootska palatset. Energiklass D med 91 kWh/kvm är urvalets tredje "
+                    "bästa primärenergital, efter Roslagsgatan 37 (65) och Riddargatan 54 (74), "
+                    "sedan direktverkande el konverterades till vattenburen "
                     "fjärrvärme 2023. Det som drar ned: <b>huset saknar hiss</b> och bostaden "
                     "ligger på våning 2 av 3, och föreningens sparande är i praktiken noll "
                     "(23 kr/kvm) med ett resultat på −423 tkr, trots en avgiftshöjning på 10 % i "
@@ -1702,11 +1817,18 @@ def _sold_in_list_sentence():
 # either because the sale has closed or because you removed it, and those are
 # two different pieces of information -- the first is market data, the second a
 # decision.
+# The sentence reads "och tva fallit ur: X och Y" -- so when nothing has
+# fallen out there is nothing to name, and the colon has to go with it. Saying
+# "noll fallit ur: inget objekt" twice over is the kind of small
+# generated
+# tarvlighet som far en lasare att misstro resten av sidan.
 DEPARTED_NOW_SENTENCE = ", ".join(
     "%s, som %s" % (o["name"],
                     "såldes och avpublicerades" if (sold.facts_of(o["slug"]) or {}).get("sald")
                     else "togs bort ur listan")
-    for o in DEPARTED_NOW) or "inget objekt"
+    for o in DEPARTED_NOW)
+DEPARTED_NOW_CLAUSE = (("%s fallit ur: %s" % (spell(len(DEPARTED_NOW)), DEPARTED_NOW_SENTENCE))
+                       if DEPARTED_NOW else "inget fallit ur")
 LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
 
 
@@ -1766,6 +1888,11 @@ _GREEN_RATING = {
  # against the sales text: Kungsgatan 86 has not a single interior picture, so
  # its rating rests on the courtyard shot.
  "roslagsgatan32": "Svag",
+ # Added 2026-09-20. Vastmannagatan 22 has no photograph of the courtyard at all --
+ # only the facade and the floor plan are published -- so it gets no rating rather
+ # than a rating taken from the sales text.
+ "norrastationsgatan62b": "God", "hagagatan14": "Måttlig",
+ "vastmannagatan22": "Ej bedömd",
  "nybodaringen89": "Utmärkt", "kungsgatan86": "Svag",
  "bravallagatan9b": "Svag", "skanegatan95": "Utmärkt",
  "amarantergrand1": "Mycket god",
@@ -1792,6 +1919,13 @@ _GREEN_RATING = {
 # The association table's rows. They sit here and not beside the table in
 # section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
+ # --- tillkomna med listlasningen 20 september 2026
+ "norrastationsgatan62b": ("2025", "16 946 kr", "84 %", "118 kr", "19,5 %", "867 kr", "3,26 %",
+                           "130,9 Mkr"),
+ "hagagatan14": ("2025", "3 440 kr", "8 %◊◊◊", "135 kr", "6,1 %", "566 kr", "1,96 %",
+                 "5,64 Mkr"),
+ "vastmannagatan22": ("2025", "4 071 kr", "0 %◊◊◊", "−108 kr", "6,6 %", "617 kr",
+                      "3,18 %", "3,73 Mkr"),
  # --- tillkommet med listlasningen 19 september 2026
  "roslagsgatan32": ("2025", "6 593 kr", "3,0 %§§§", "12 kr", "14,6 %", "453 kr", "2,62 %",
                     "10,78 Mkr"),
@@ -1802,8 +1936,8 @@ _FEE_ROWS = {
                      "ca 5,5 Mkr¶¶"),
  "amarantergrand1": ("2025", "5 504 kr", "–◊◊", "198 kr", "9 %", "597 kr", "ej angiven",
                      "ej angiven"),
- "kungsgatan86": ("—◊", "ej angiven◊", "–◊", "–◊", "–◊", "674 kr◊", "–◊", "ej angiven◊"),
- "skanegatan95": ("—◊", "ca 2 462 kr◊", "–◊", "–◊", "–◊", "762 kr◊", "–◊", "ej angiven◊"),
+ "kungsgatan86": ("2023◊", "0 kr", "96 %", "40 kr", "0 %", "659 kr", "–", "0 kr"),
+ "skanegatan95": ("—◊◊◊◊", "ca 2 462 kr◊◊◊◊", "–", "–", "–", "762 kr◊◊◊◊", "–", "ej angiven"),
  "sanktpaulsgatan18": ("2025", "1 560 kr¶", "38 %", "57 kr", "2,59 %", "601 kr", "3,47 %",
                        "6,61 Mkr"),
  "sandelsgatan23a": ("2025", "3 291 kr", "80 %", "315 kr†††", "6,13 %", "537 kr",
@@ -1912,7 +2046,7 @@ def summary_and_ranking(A):
     A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s. Sedan förra körningen har "
-        "%s objekt tillkommit — %s — och %s fallit ur: %s. "
+        "%s objekt tillkommit — %s — och %s. "
         "Sammanlagt %s objekt har fallit ur listan under arbetets gång. <b>De står kvar i "
         "rangordningen, nedtonade</b>, med bilder, fakta och prisbedömning men utan budtak: de går "
         "inte att köpa, och ett tak för ett bud som inte kan läggas är ingen uppgift. Skälet till "
@@ -1921,7 +2055,7 @@ def summary_and_ranking(A):
         "det facit modellen prövas emot. "
         "%s <b>%s av de %s återstår att ta ställning till</b>."
         % (spell(len(ACTIVE)).capitalize(), LIST_DATE_TEXT,
-           spell(COUNT_NEW), NEW_SENTENCE, spell(len(DEPARTED_NOW)), DEPARTED_NOW_SENTENCE,
+           spell(COUNT_NEW), NEW_SENTENCE, DEPARTED_NOW_CLAUSE,
            spell(len(UTGANGNA_OBJ)), SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
            spell(len(RANK_ALL))), "lead"))
     A(P("Av de %s innehas %s med tomträtt%s och faller därmed på ert grundkrav. Inget av objekten "
@@ -1959,8 +2093,8 @@ def summary_and_ranking(A):
         + num(_V["n_tot"]) + " undersökta försäljningar, och det enda som syns är ett avdrag på "
         + num(abs(100 * _V["niva"][0]), 1) + " % för "
         "gatuplan. Högt läge är alltså värt mycket för er utan att kosta något extra — ni "
-        "konkurrerar inte med en budgivarskara som jagar samma egenskap. Preferenspåslaget på 4 % "
-        "för översta våningen och 2 % för näst översta ligger därför på budtaket och aldrig i "
+        "konkurrerar inte med en budgivarskara som jagar samma egenskap. Preferenspåslaget på "
+        + pref_text() + " ligger därför på budtaket och aldrig i "
         "värderingen: det är en beredskap ni sällan behöver använda, inte en kostnad att räkna med."))
     A(Spacer(1, 2 * mm))
 
@@ -2462,6 +2596,24 @@ def compare_properties(A):
     A(P("Utsikt, grönska och ljusinsläpp", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Grön/naturkänsla"]]
     _green = {
+     # --- tillkomna med listlasningen 20 september 2026
+     "norrastationsgatan62b": ("Balkongen vetter in mot kvarterets egen innergård – planterad, "
+                               "med uppvuxna träd, växthus, grillplatser och sittbänkar – och "
+                               "utanför porten ligger Norra Stationsparken. Grönskan finns, men "
+                               "den är anlagd och ligger sex våningar nedanför; vad fönstren åt "
+                               "gatusidan möter redovisar annonsen inte, och ingen interiörbild "
+                               "är publicerad",
+                               "God – anlagd grönska på gården och park utanför, men ingen vy"),
+     "hagagatan14": ("Sällskapsrummet vetter mot Hagagatan och de motstående sekelskiftes"
+                     "fasaderna; balkongen mot en sluten innergård med krukväxter, klängväxter "
+                     "och uteplatser. Vasaparken och Observatorielunden ligger några minuters "
+                     "promenad bort, men syns inte härifrån",
+                     "Måttlig – gårdsgrönska i kruka, ingen grön vy"),
+     "vastmannagatan22": ("Bostaden har en egen uteplats mot den gemensamma innergården, och "
+                          "annonsen kallar gården lugn. <b>Någon bild av gården finns inte</b> – "
+                          "det enda publicerade är fasaden och planritningen, så påståendet går "
+                          "inte att kontrollera. Tegnérlunden ligger två kvarter bort",
+                          "Ej bedömd – gården är beskriven men inte visad"),
      # --- tillkommet med listlasningen 19 september 2026
      "roslagsgatan32": ("Ingen grönska i vyn. Mäklaren skriver 'grönskande innergård', men "
                         "annonsens egen balkongbild visar en sluten gård av fasader, tak och "
@@ -2759,13 +2911,21 @@ def compare_associations(A):
                 "††† Brf Ryttmästaren 12:s sparande på 315 kr/kvm innehåller en momsåterbetalning "
                 "av engångskaraktär om 444 tkr; föreningen skriver själv ut det. Underliggande nivå "
                 "ligger kring 106–196 kr/kvm. "
-                "◊ <b>Brf Härolden 32 (Kungsgatan 86) och Brf Keders (Skånegatan 95) har inget "
-                "publicerat föreningsunderlag alls.</b> Båda annonserna är kommande "
-                "försäljningar utan dokumentlänkar. De tal som står i deras rader är antingen "
-                "räknade ur månadsavgiften eller hämtade ur säljtexten, och ingenting är "
-                "kontrollerat mot en handling. Raderna står med för att luckan ska synas i "
-                "tabellen i stället för att tigas ihjäl — de ska inte läsas som jämförbara med "
-                "de övriga. Begär årsredovisning innan ni budar på någon av dem. "
+                "◊ <b>Brf Härolden 32 (Kungsgatan 86) redovisas på 2023 års siffror</b>, den "
+                "senaste publicerade. Talen är hämtade ur årsredovisningen och inte ur "
+                "säljtexten — den hittades i mäklarens dokumentvalv 2026-09-20 — men de är två "
+                "år gamla, och under tiden har tomträttsavgälden stigit från 164 till 254 tkr "
+                "om året utan att vi vet vad som hänt med avgiften. Raden saknar snittränta av "
+                "det enkla skälet att föreningen inte har några lån. "
+                "◊◊◊◊ <b>Brf Keders (Skånegatan 95) har inget publicerat föreningsunderlag "
+                "alls.</b> Annonsen är en kommande försäljning utan dokumentlänkar, och "
+                "dokumentvalvet kontrollerades i webbläsaren 2026-09-20 utan att någon handling "
+                "fanns där. De tal som står i raden är antingen räknade ur månadsavgiften eller "
+                "hämtade ur säljtexten, och ingenting är kontrollerat mot en handling. Raden "
+                "står med för att luckan ska synas i tabellen i stället för att tigas ihjäl — "
+                "den ska inte läsas som jämförbar med de övriga. Begär årsredovisning innan ni "
+                "budar. "
+                "◊◊◊ <b>BF Eken nr 2 u.p.a. (Hagagatan 14) och Brf Facklan (Västmannagatan 22)</b> är samma fälla som §§§ ovan, fast åt motsatt håll mot uppskrivningarna: båda äger sina hus sedan 1909 respektive 1925 och bokför dem till den tidens anskaffningskostnad, så soliditeten mäter bokföringens ålder och inte föreningens styrka. BF Eken har 5,6 Mkr i skuld mot ett taxeringsvärde på 79,9 Mkr, Facklan 3,7 Mkr mot 44,8 Mkr. Läs skulden per kvadratmeter i stället. "
                 "◊◊ Brf Päronet 3 (Amarantergränd 1) redovisar ingen soliditet i sin "
                 "flerårsöversikt. Det egna kapitalet är 5,3 Mkr, men det innehåller en "
                 "uppskrivningsfond om 8,8 Mkr — varav 3,0 Mkr skrevs upp som markvärde under "
@@ -2787,11 +2947,16 @@ def compare_associations(A):
         "under 2025 genom att sälja en hyresrätt, Brf Loket 35-36 (Atlasgatan 20) på 1 685 kr och "
         "Brf Killingen 11 (Döbelnsgatan 87) på 1 697 kr. Brf Nederland mindre 13 (Kvarngatan 22) och "
         "Brf Magdalena 4 (Bellmansgatan 15) hör hemma i samma skikt. "
-        "<b>I andra änden ligger Brf Ankaret 23 på Alströmergatan 35 med 14 390 kr/kvm</b> — nästan "
-        "dubbelt så högt som näst högsta noteringen — följd av Brf Vakteln 4-5 (Danderydsgatan 28B) "
+        "<b>I andra änden ligger Brf Haga Venue på Norra Stationsgatan 62B med 16 946 kr/kvm</b> — "
+        "urvalets högsta notering och tio gånger den lägsta belånade — följd av Brf Ankaret 23 "
+        "(Alströmergatan 35) på 14 390 kr, Brf Vakteln 4-5 (Danderydsgatan 28B) "
         "på 8 852 kr, Brf Thuleborg (Tulegatan 25) på 8 421 kr, Brf Ekhagentolv på 8 350 kr, "
         "Brf Sturen Mindre 2 (Östgötagatan 19) på 8 059 kr och Brf Hvilan (Roslagsgatan 37) på "
-        "7 321 kr. "
+        "7 321 kr. <b>De två högsta är av olika slag.</b> Ankaret 23 är en gammal förening som "
+        "lånat upp; Haga Venue är nyproduktion från 2022, där skulden fanns från början och "
+        "byggherren satte den. Det är den vanligaste formen av dold kostnad i nyproduktion: "
+        "priset ser lägre ut per kvadratmeter, och skillnaden ligger i föreningens balansräkning "
+        "i stället. På 83,5 kvm motsvarar 16 946 kr/kvm omkring 1,42 Mkr. "
         "Två saker är värda att läsa ut ur den listan. Den ena är att <b>en låg skuld i dag inte är "
         "detsamma som en låg skuld i morgon</b>: Brf Loket 35-36 anger själv att relining och "
         "delvis stambyte startar kvartal ett 2027 och ökar lånen med 6–10 Mkr, vilket från "
@@ -2800,15 +2965,20 @@ def compare_associations(A):
         "fyra år, driven av 1,0 Mkr i årlig amortering ur den löpande verksamheten. Riktningen är "
         "lika viktig som nivån, och den syns bara i flerårsöversikten."))
     A(P("<b>Räntekänsligheten</b> anger hur många procent årsavgiften behöver höjas för att "
-        "kassaflödet ska bibehållas om snitträntan stiger en procentenhet. <b>Brf Ankaret 23 ligger "
-        "högst på 15,51 %</b>, följd av Brf Vakteln 4-5 på 13,29 %, Brf Ekhagentolv på 9,52 %, "
+        "kassaflödet ska bibehållas om snitträntan stiger en procentenhet. <b>Brf Haga Venue ligger "
+        "högst på 19,54 %</b>, följd av Brf Ankaret 23 på 15,51 %, Brf Vakteln 4-5 på 13,29 %, "
+        "Brf Ekhagentolv på 9,52 %, "
         "Brf Thuleborg på 8,5 %, Brf Riddaren på 8,32 % och Brf Sturen Mindre 2 på 8,03 %. I "
         "motsatt ände ligger de skuldfria på noll, och därefter Brf Valhallavägen 172 på 2,54 %, "
         "Brf Killingen 11 på 2,56 % och Brf Magdalena 4 på 2,59 %. "
         "Läs alltid räntekänsligheten tillsammans med <b>snitträntan och dess "
         "villkorsändringsdatum</b>. Flera av föreningarna med hög känslighet har i dag ovanligt låga "
         "räntor — Brf Ankaret 23 ligger på 2,08 % och Brf Vakteln 4-5 på 2,04 % — vilket betyder att "
-        "risken ligger helt på uppsidan. Bf Höken n:o 20 (Götgatan 69) är ytterlighetsfallet i "
+        "risken ligger helt på uppsidan. <b>Brf Haga Venue är det tydligaste fallet</b>: 86,7 av "
+        "130,9 Mkr villkorsändras i december 2026, varav 44,2 Mkr från 2,21 %, och med 19,54 % i "
+        "känslighet är det den enda föreningen i urvalet där en enskild villkorsändringsdag kan "
+        "flytta avgiften märkbart. "
+        "Bf Höken n:o 20 (Götgatan 69) är ytterlighetsfallet i "
         "konstruktion snarare än i nivå: hela lånestocken lades 2025 om på ett år med rörlig ränta, "
         "Stibor plus 0,8 %, vilket är billigt i dag och helt oskyddat i morgon. Brf Vakteln 4-5 är "
         "motexemplet — 28 Mkr omförhandlades 2025 till 2,38–2,83 % med spridning över ett, tre och "
@@ -2820,7 +2990,11 @@ def compare_associations(A):
         "Bf Höken n:o 20 på 378 kr, Brf Ekhagentolv på 332 kr och Brf Vridmaskinen 3 på 286 kr. "
         "<b>Fyra föreningar sparar i praktiken ingenting</b>: Brf Hvilan (0 kr två år i rad), "
         "Brf Killingen 11 (0 kr), Brf Paris 11, 12, 13 (23 kr) och Brf Valhallavägen 172 (29 kr) — "
-        "och Brf Riddaren ligger på minus 27 kr. Det är inte i sig ett larm: tre av dem är lågt "
+        "och två sparar mindre än ingenting: Brf Riddaren ligger på minus 27 kr och "
+        "<b>Brf Facklan (Västmannagatan 22) på minus 108 kr, fjärde året i rad med negativt "
+        "sparande</b>. Facklan är det enda fallet i urvalet där styrelsen redan dragit slutsatsen "
+        "själv och skrivit ut den: årsavgifterna höjs med minst tio procent under 2026. "
+        "Det är inte i sig ett larm: tre av dem är lågt "
         "belånade och har därmed låneutrymme att falla tillbaka på. Men det betyder att kommande "
         "underhåll måste finansieras med nyupplåning eller avgiftshöjning, inte ur egen kassa, och "
         "det är just därför underhållsplanen är den handling ni ska begära i samtliga fyra fall."))
@@ -2833,7 +3007,15 @@ def compare_associations(A):
         "enligt K2 till anskaffningsvärde utan en krona i uppskrivning, med taxeringsvärden långt "
         "över det bokförda. Det är urvalets två oreserverat starka balansräkningar. I andra änden "
         "står Brf Ankaret 23 på 11 %, vilket betyder att bufferten i praktiken är förbrukad och att "
-        "villkoren vid nyupplåning försämras — just när föreningen behöver låna."))
+        "villkoren vid nyupplåning försämras — just när föreningen behöver låna. "
+        "<b>Och så finns den motsatta fällan, som nu gäller tre rader i tabellen</b>: "
+        "Bf Rosengården u.p.a. (Roslagsgatan 32) på 3 %, BF Eken nr 2 u.p.a. (Hagagatan 14) på "
+        "8 % och Brf Facklan (Västmannagatan 22) på 0 % är alla föreningar som äger sina hus "
+        "sedan 1909, 1917 respektive 1925 och bokför dem till den tidens anskaffningskostnad. "
+        "Soliditeten mäter där bokföringens ålder och inte föreningens styrka: BF Eken har "
+        "5,6 Mkr i skuld mot ett taxeringsvärde på 79,9 Mkr, och Facklan 3,7 Mkr mot 44,8 Mkr. "
+        "<b>Läs skulden per kvadratmeter i stället</b> — 3 440 respektive 4 071 kr, alltså i den "
+        "nedre halvan av urvalet."))
     A(Spacer(1, 3 * mm))
 
     A(P("Intäktsstruktur – den underskattade risken", "h3"))
@@ -3333,7 +3515,7 @@ def recommendation(A):
     """The recommendation and bid strategy."""
     A(band_heading("Rekommendation och budstrategi", str(NR_RECOMMENDATION)))
     A(Spacer(1, 5 * mm))
-    A(P("Sedan förra versionen har %s objekt tillkommit — %s — och %s fallit ur. Rangordningen är "
+    A(P("Sedan förra versionen har %s objekt tillkommit — %s — och %s fallit ur listan. Rangordningen är "
         "därmed inte omkullkastad, men den är omräknad: de nya objekten är invägda på sina "
         "meriter och inte lagda sist, jämförelseavsnitten är gjorda om, och samtliga prisbilder "
         "är skattade på nytt ur ett underlag som vuxit med %s pooler. %s bostäder står kvar att ta "
@@ -3555,14 +3737,68 @@ def recommendation(A):
         "räknas in i boytan, och areauppgifterna spretar mellan 70, 80 och 90 kvm i olika "
         "handlingar. Noteras bör också att <b>utgångspriset dragits in</b>: annonsen låg på "
         "11 895 000 kr, vilket var %s över modellens bedömning, men redovisar sedan listläsningen "
-        "den 19 september inget pris alls."
+        "den 19 september inget pris alls. Föreningens årsredovisning, som nu är läst, lägger "
+        "till två saker som varken annonsen eller styrelsens svar i mars nämnde: avgiften har "
+        "höjts <b>10 %% från 2025 och ytterligare 15 %% från 2026</b>, och styrelsen beslutade "
+        "redan i september 2025 om en <b>stamrenovering genom relining med byggstart tredje "
+        "kvartalet 2026</b>. Den skuldfrihet som bär den låga avgiften är alltså på väg att "
+        "kosta något."
         % (SECTION_NUMBER["katarinabangata33"],
            kr(11895000 - BY_SLUG["katarinabangata33"]["pris_med"]))))
+    A(Spacer(1, 3 * mm))
+
+    A(P("<b>Kungsgatan 86</b> utgår på samma formella grund, och det är den här omgångens "
+        "tydligaste exempel på varför dokumentvalven är värda en runda. Annonsen har varken "
+        "utgångspris, faktaruta eller dokumentlänkar, och varken den eller Booli sade något om "
+        "marken; bostaden stod därför i förra versionen som en förening som äger sin tomt. "
+        "<b>Årsredovisningen låg i mäklarens valv</b> och säger att fastigheten Härolden 32 är "
+        "upplåten med tomträtt sedan 1993, med en avgäld som enligt avtal stiger från 164 000 kr "
+        "om året till 253 600 kr från mars 2024 och 368 500 kr från år fem — i en förening som "
+        "omsätter 961 tkr. Samma handling bekräftar däremot säljtexten: föreningen är skuldfri "
+        "sedan 2022 med 96 %% soliditet, och har därmed full lånekapacitet kvar att möta "
+        "avgälden med. Se avsnitt %d." % SECTION_NUMBER["kungsgatan86"]))
     A(Spacer(1, 3 * mm))
 
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
     _came = {
+     # --- tillkomna med listlasningen 20 september 2026
+     "norrastationsgatan62b": "Allt här handlar om föreningen, inte om bostaden. <b>Räkna om "
+                              "avgiften för december 2026</b>: 86,7 av 130,9 Mkr villkorsändras "
+                              "då, och 44,2 Mkr av dem löper i dag på 2,21 %. Be styrelsen om "
+                              "sin egen kalkyl för utfallet och om beslut om avgiftsnivå för "
+                              "2027. <b>Begär protokollet från tvåårsbesiktningen och "
+                              "åtgärdsplanen</b> – det är den enda handling som säger något om "
+                              "byggkvaliteten i ett hus från 2022, och årsredovisningen "
+                              "redovisar varken fynden eller kostnaden. Fråga när föreningen "
+                              "avser att upprätta en underhållsplan; den saknas. Fråga också "
+                              "vad som gäller för den tomma lokalen – Brillo Pizzas inflyttning "
+                              "är framskjuten till 2026 – och om garagebolaget Haga Boulevard "
+                              "parkering AB, som föreningen är delägare i. Och begär "
+                              "interiörbilder eller en visning innan bud: ingen bild inifrån "
+                              "bostaden är publicerad.",
+     "hagagatan14": "<b>Ring banken först.</b> Upplåtelseformen är andel i bostadsförening, inte "
+                    "bostadsrätt, och alla långivare belånar inte andelsrätter på samma villkor "
+                    "– får ni nej är resten överflödigt. Därefter stammarna: el och VA byttes "
+                    "1990–91, och föreningen spolade och filmade avloppen 2025. <b>Begär "
+                    "filmningsprotokollet</b> och styrelsens skriftliga bedömning av när ett "
+                    "stambyte behövs; posten finns inte i underhållsplanen fram till 2030 och är "
+                    "den enda stora som återstår. Fråga efter <b>kökets ålder</b> – badrummet är "
+                    "daterat till 2025 i annonsen, köket är inte daterat alls – och efter "
+                    "lokalhyresavtalens löptider, eftersom två lokaler bär en tredjedel av "
+                    "intäkterna. Gå på visningen vid en tid då ni ser hur mycket dagsljus som "
+                    "når in en och en halv trappa upp mot gatan.",
+     "vastmannagatan22": "<b>Utgå från att avgiften höjs minst tio procent 2026</b> – det står i "
+                         "årsredovisningen, inte i annonsen – och be styrelsen om beslutet och "
+                         "om nivån. Fråga sedan om stammarna: rörstambytet är från 1997–98 och "
+                         "vid filmningen 2014 bedömdes tio till femton år återstå, alltså fram "
+                         "till någonstans mellan 2024 och 2029. <b>Be om en färsk filmning</b>; "
+                         "i en förening med elva lägenheter och inga lokalintäkter är det den "
+                         "enskilt viktigaste uppgiften. Begär interiörbilder eller en "
+                         "objektsbeskrivning – skicket beskrivs som mycket fint renoverat men är "
+                         "varken daterat eller visat – och be om besked om arean, som är 78 kvm "
+                         "enligt mätning och 76 enligt lägenhetsregistret. Kontrollera slutligen "
+                         "att uteplatsen är upplåten till bostaden och inte bara nyttjad.",
      # --- tillkommet med listlasningen 19 september 2026
      "roslagsgatan32": "<b>Ring banken innan visningen.</b> Upplåtelseformen är andel i en "
                        "bostadsförening, inte bostadsrätt, och alla långivare belånar inte "
@@ -3595,12 +3831,15 @@ def recommendation(A):
                         "och restaurangen har redan kostat föreningen pengar. Fråga slutligen om "
                         "avgiften ska höjas en tredje gång 2026 efter de två på 15 %. Balkong går "
                         "inte att få – stämmobeslutet undantar översta våningen.",
-     "kungsgatan86": "Ingenting går att bedöma förrän handlingarna finns. Begär <b>årsredovisning, "
-                     "stadgar och energideklaration</b>, och ställ den fråga som inte ens är "
-                     "besvarad i grunden: <b>äger föreningen marken?</b> Be om bekräftelse på att "
-                     "föreningen är skuldfri, och om vad stambytet 1995 omfattade. Begär också ett "
-                     "prisindikativ innan ni lägger tid på visning – modellens median ligger på "
-                     "13,6 Mkr, över er budget, och annonsen har varken pris eller interiörbilder.",
+     "kungsgatan86": "<b>Utgår: tomträtt.</b> Årsredovisningen 2023 svarade på frågan som "
+                     "annonsen aldrig ställde, och svaret var tomträtt sedan 1993 med en avgäld "
+                     "avtalad att stiga från 164 till 368,5 tkr om året. Skulle ni ändå gå "
+                     "vidare: begär <b>årsredovisningen för 2025</b> – den vi har är två år "
+                     "gammal och visar redan ett resultat på −567 tkr – och styrelsens besked "
+                     "om vad avgäldstrappan gör med årsavgiften. Begär också underhållsplanen, "
+                     "vad renoveringen 1994–95 omfattade, bostadens eget skick rumsvis med "
+                     "köks- och badrumsålder, våtrumsintyg, andelstal och sotningsprotokoll för "
+                     "kakelugnen. Annonsen har inte en enda interiörbild.",
      "nybodaringen89": "Utgår: tomträtt. Om ni ändå går vidare är det en enda fråga som avgör allt "
                        "annat – <b>begär föreningens underlag inför omförhandlingen av "
                        "tomträttsavtalet 2027</b>, stadens senaste avgäldsförslag och styrelsens "
@@ -3734,8 +3973,8 @@ def recommendation(A):
     A(Paragraph("Startbud är det högre av utgångspriset och riktbudet minus 400 tkr; "
                 + NO_PRICE_SHARE + " objekt saknar utgångspris helt. "
                 "Riktbudet är modellens median, alltså det förväntade normalutfallet. Takbudet är "
-                "J_hög plus preferenspåslaget för högt läge – 4 % för översta våningen, 2 % för "
-                "näst översta – och är en utsaga om vad ni är beredda att bjuda, inte om vad "
+                "J_hög plus preferenspåslaget för högt läge – " + pref_text() + " – och är en "
+                "utsaga om vad ni är beredda att bjuda, inte om vad "
                 "marknaden betalar. Marknaden i underlaget betalar nämligen inget alls för höjd: "
                 "medianpriset per kvadratmeter är platt från plan två och uppåt, och det enda som "
                 "syns är ett avdrag på " + num(abs(100 * _V["niva"][0]), 1) + " % för gatuplan. "
@@ -3783,6 +4022,35 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     # --- tillkomna med listlasningen 20 september 2026
+     "norrastationsgatan62b": "Styrelsens kalkyl för villkorsändringen i december 2026 – 86,7 av "
+                              "130,9 Mkr sätts om samma månad, varav 44,2 Mkr från 2,21 % – och "
+                              "besked om avgiftsnivån för 2027. Protokollet från "
+                              "tvåårsbesiktningen 2025 och den åtgärdsplan som hör till den; "
+                              "varken fynd eller kostnader framgår av årsredovisningen. När en "
+                              "underhållsplan ska upprättas – föreningen har ingen. Vad som "
+                              "gäller för den tomma lokalen och för garagebolaget Haga Boulevard "
+                              "parkering AB. Interiörbilder eller visning: ingen bild inifrån "
+                              "bostaden är publicerad. Bostadsrättstillägg och vad "
+                              "bredbandstillägget om 132 kr/mån omfattar.",
+     "hagagatan14": "<b>Er banks besked om andel i bostadsförening</b> – ställ frågan innan ni "
+                    "lägger tid på resten. Filmningsprotokollet från stamspolningen 2025 och "
+                    "styrelsens skriftliga bedömning av när stambyte behövs; el- och VA-stammarna "
+                    "är från 1990–91 och posten finns inte i underhållsplanen till 2030. Kökets "
+                    "ålder – badrummet är daterat till 2025, köket är odaterat. Lokalhyres"
+                    "avtalens löptider; två lokaler bär en tredjedel av intäkterna. "
+                    "Energideklarationens åtgärdsförslag. Andelstalet 4,93975 % och "
+                    "nettoskuldsättningen 217 653 kr, samt vad bredbandstillägget om 219 kr/mån "
+                    "omfattar.",
+     "vastmannagatan22": "Styrelsens beslut om avgiftshöjningen 2026 – årsredovisningen säger "
+                         "minst tio procent, annonsen säger ingenting – och vilken nivå den "
+                         "landar på. En <b>färsk filmning av avloppsstammarna</b>: rörstambytet "
+                         "är från 1997–98 och bedömdes 2014 ha tio till femton år kvar. "
+                         "Underhållsplanen 2016–2033 i sin helhet, och vad takarbetet 2026 "
+                         "beräknas kosta. Interiörbilder eller objektsbeskrivning – skicket är "
+                         "beskrivet men inte visat och inte daterat. Areabeskedet: 78 kvm enligt "
+                         "mätning mot 76 enligt lägenhetsregistret. Att uteplatsen är upplåten "
+                         "till bostaden och inte bara nyttjad, och vilket väderstreck den har.",
      # --- tillkommet med listlasningen 19 september 2026
      "roslagsgatan32": "Bankens skriftliga besked om att den belånar en andel i en "
                        "bostadsförening, och på vilken belåningsgrad – detta först av allt. "
@@ -3819,13 +4087,16 @@ def pre_bid_checklist(A):
                         "skick rumsvis, och köks- och badrumsålder – annonsen har inte en enda "
                         "interiörbild. Vad fönstren faktiskt vetter mot, och om någon del av "
                         "bostaden har takfönster. Bekräftelse på att balkong inte är möjlig.",
-     "kungsgatan86": "Allt. Årsredovisning, stadgar och energideklaration saknas helt. "
-                     "<b>Äger föreningen marken?</b> Är den skuldfri, och vad står det i "
-                     "balansräkningen? Vad omfattade stambytet 1995 och vad lämnades? Bostadens "
-                     "eget skick: köksålder, badrumsålder, våtrumsintyg – det finns inte en enda "
-                     "interiörbild att gå på. Väderstreck för rummen och för balkongen. "
-                     "Kakelugnens status och sotningsprotokoll. Andelstal. Och ett prisindikativ: "
-                     "modellen landar över er budget, och det bör ni veta före visningen.",
+     "kungsgatan86": "<b>Årsredovisningen för 2025</b> – den vi läst avser 2023, och sedan dess "
+                     "har tomträttsavgälden stigit 90 tkr om året. Styrelsens besked om vad "
+                     "avgäldstrappan till 368 500 kr gör med årsavgiften, och om något beslut "
+                     "redan är fattat. Underhållsplanen, som finns men inte är publicerad. Vad "
+                     "renoveringen 1994–95 omfattade och vad som lämnades. Lokalhyresavtalet, "
+                     "som löper ut 2026-08-31. Bostadens eget skick: köksålder, badrumsålder, "
+                     "våtrumsintyg – det finns inte en enda interiörbild att gå på. Väderstreck "
+                     "för rummen och för balkongen. Kakelugnens status och sotningsprotokoll. "
+                     "Andelstal. Och ett prisindikativ, eftersom modellen landar över er "
+                     "budget.",
      "nybodaringen89": "Föreningens underlag inför omförhandlingen av tomträttsavtalet 2027: "
                        "stadens senaste avgäldsförslag, föreningens egen beräkning och styrelsens "
                        "besked om vad det gör med årsavgiften. Vilka räntebindningar som förfaller "
@@ -4222,7 +4493,7 @@ def disclaimer(A):
     A(P("Rapporten är en sammanställning och tolkning av offentligt tillgängligt material. "
         "Objektslistan är hämtad ur den sparade listan på Booli den %s, och "
         "annonser, föreningsdokument och jämförelseunderlag har hämtats mellan den 1 och den "
-        "18 september 2026. Den är inte en värdering enligt god värderarsed, inte en besiktning och "
+        "20 september 2026. Den är inte en värdering enligt god värderarsed, inte en besiktning och "
         "inte finansiell rådgivning." % LIST_DATE_TEXT))
     A(P("Prisintervallen är bedömningar grundade på jämförbara försäljningar och på föreningarnas "
         "redovisade ekonomi. Enskilda budgivningar avviker regelbundet både uppåt och nedåt från "

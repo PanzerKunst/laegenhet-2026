@@ -194,7 +194,11 @@ def _utrustning(o_am, r_am):
 # That the market does not price height is itself worth knowing: you are not
 # competing with a field of bidders chasing the same thing, so the premium is a
 # readiness you will seldom need to use -- not a cost you expect to incur.
-PREFERENCE = {"overst": 0.04, "nast": 0.02}
+#
+# Both levels carry the same figure. The top floor was once worth twice the
+# next-to-top one here, but the buyers do not separate them, and neither does
+# the material -- the curve is flat from floor two and up.
+PREFERENCE = {"overst": 0.02, "nast": 0.02}
 
 
 def location(o):

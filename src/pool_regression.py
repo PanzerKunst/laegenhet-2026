@@ -44,7 +44,18 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # ostra_kungsholmen through Kungsholmen -- but without their own rows
              # contributing to the estimate. The same reason as for hornsberg above: the
              # placement should be a decision and not a by-product.
-             "sofo", "ostra_kungsholmen"]
+             "sofo", "ostra_kungsholmen",
+             # Tillkomna 2026-09-20. hagamalm ar innerstad i varje mening --
+             # sekelskifteskvarteren norr om Odenplan -- och hor hemma har utan
+             # reservation. hagastaden ar ett medvetet gransfall: kvarteret
+             # ligger innanfor tullarna och i Vasastan, men bestandet ar
+             # nyproduktion fran 2019-2023 och inte sekelskifte. Prisnivan
+             # skiljer sig, och den skillnaden bar poolens egen konstant.
+             # Lutningen -- vad en kvadratmeter till ar vard -- ar daremot
+             # rimligen densamma innanfor tullarna oavsett byggar, och med
+             # 34 egna affarer bidrar poolen till skattningen i stallet for
+             # att bara lana den.
+             "hagamalm", "hagastaden"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is

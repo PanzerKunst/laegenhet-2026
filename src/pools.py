@@ -94,6 +94,24 @@ FINE = {
  # kvarter (Pipersgatan, Scheelegatan, Kungsholmsgatan, Kungsholms Kyrkoplan),
  # medan Framre ligger vasterut kring Fridhemsplan.
  "ostra_kungsholmen": ("Östra Kungsholmen", 874670),
+ # Added 2026-09-20 with the re-read list. Both are chosen the same way as
+ # above: the most granular of Booli's own names that still yields a pool
+ # worth fetching.
+ #
+ # hagastaden (96512) for Norra Stationsgatan 62B. The alternative was the
+ # street itself (Norra Stationsgatan, 125438). Hagastaden bar 34 affarer pa
+ # 77 dagar och bestar av kvarteren runt objektet -- Torsplan, Sonja
+ # Kovalevskys gata, Gavlegatan, Hagaesplanaden, Norra Stationsgatan -- alltsa
+ # samma nyproduktion fran samma ar. Det ar ovanligt for en fin pool att vara
+ # sa homogen, och har ar det en fordel: bostaden ar sjalv nyproduktion, och
+ # Vasastans sekelskifte ar en samre jamforelse an grannkvarteret.
+ "hagastaden":       ("Hagastaden", 96512),
+ # hagamalm (874686) for Hagagatan 14. Boolis mest granulara namn pa objektet
+ # utover gatan sjalv, och poolen ar tat: 35 affarer pa 18 dagar, med
+ # Upplandsgatan, Hagagatan, Tre Liljor, Frejgatan, Vastmannagatan och
+ # Surbrunnsgatan -- kvarteren kring Odenplan norrut. Sibirien ligger oster om
+ # dem och tule soder om; hagamalm ar objektets egna kvarter.
+ "hagamalm":         ("Hagamalm", 874686),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -139,6 +157,15 @@ OBJECT_POOL = {
  "valhallavagen172":       ("karlaplan", "ostermalm"),
  "mjolnarvagen26":         ("kvarnholmen", "sicklaon"),
  "katarinabangata33":      ("tullgarden", "sodermalm"),
+ # -- tillkomna med listlasningen 20 september 2026
+ "norrastationsgatan62b":  ("hagastaden", "vasastan"),
+ "hagagatan14":            ("hagamalm", "vasastan"),
+ # Vastmannagatan 22 far sabbatsberg och inte tegnerlunden (888829), som ar
+ # Boolis mest granulara namn pa adressen: tegnerlunden bar 32 affarer men de
+ # spanner over 584 dagar, medan sabbatsberg bar 35 pa 46. Samma avvagning som
+ # for hornsberg och arstaberg, med samma slutsats -- och Vastmannagatan ligger
+ # i sabbatsberg-poolen med egna affarer.
+ "vastmannagatan22":       ("sabbatsberg", "vasastan"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),
