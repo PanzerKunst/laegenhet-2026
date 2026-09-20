@@ -104,6 +104,7 @@ FINE = {
 # rangordningen.
 OBJECT_POOL = {
  # -- aktiva, ur den sparade listan pa Booli
+ "roslagsgatan32":         ("sibirien", "vasastan"),
  "nybodaringen89":         ("arstaberg", "hagersten_liljeholmen"),
  "kungsgatan86":           ("ostra_kungsholmen", "kungsholmen"),
  "bravallagatan9b":        ("birkastan", "vasastan"),

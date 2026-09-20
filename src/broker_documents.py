@@ -60,8 +60,10 @@ sys.path.insert(0, HERE)
 import booli
 import source_manifest
 import document_set
+import document_watch
 from refresh_listings import _fetch
 from common import pdf as pdf_tools
+from common import vault
 
 # The sentences belong here and not in common/: they are read by whoever runs
 # the fetch.
@@ -200,6 +202,12 @@ def sweep(slugs, dry_run=False, list_only=False):
     har = document_set.present(list(slugs))
     nedladdat, okontrollerbara, fel = {}, [], []
     forst = True
+    # {slug: types the vault turned out to hold}, accumulated rather than
+    # stamped as we go. A property can have two saved vaults -- two agencies,
+    # or one listing fetched twice -- and stamping inside the row loop would
+    # let the second row's findings overwrite the first's rather than join
+    # them.
+    lasta_valv = {}
 
     for s in slugs:
         rows = kanda.get(s)
@@ -234,9 +242,23 @@ def sweep(slugs, dry_run=False, list_only=False):
 
             funna = links(html, row["url"])
             if not funna:
+                # Deliberately NOT stamped in the vault ledger. No links in
+                # delivered HTML is not evidence of no documents -- it is
+                # evidence that this page keeps its vault somewhere a fetcher
+                # cannot reach, and stamping it would turn "we could not look"
+                # into "we looked and there was nothing". That is exactly the
+                # silent gap document_watch.py exists to keep open until
+                # someone closes it in a browser.
                 okontrollerbara.append((s, row["url"]))
                 print("  %-26s no document links in HTML - uncheckable without a browser" % s)
                 continue
+
+            # The vault was read. Recorded whatever comes of it, including when
+            # every document found is one we already hold: the ledger records
+            # that somebody looked on this date, which is a different question
+            # from whether the look produced a file.
+            lasta_valv.setdefault(s, set()).update(funna)
+
             saknade = [t for t in sorted(funna) if t not in har[s]]
             if not saknade:
                 print("  %-26s %d documents, none new" % (s, len(funna)))
@@ -266,6 +288,9 @@ def sweep(slugs, dry_run=False, list_only=False):
                     print("       fetched %s" % os.path.basename(mal))
             if klara:
                 nedladdat.setdefault(s, []).extend(klara)
+
+    for s, funna in lasta_valv.items():
+        document_watch.record(s, vault.FETCHER, sorted(funna))
     return nedladdat, okontrollerbara, fel
 
 
@@ -306,8 +331,19 @@ if __name__ == "__main__":
               % len(uncheckable))
         print("the agency own document server, and cannot be checked from here. Open")
         print("them in Claude-in-Chrome to see whether anything has arrived:")
+        # What to look FOR, and not only where to look. A bare list of
+        # addresses leaves the reader to work out which documents are still
+        # outstanding on each one, and that is precisely the step that gets
+        # skipped when the round is done in a hurry.
+        wanted = document_watch.missing(slugs)
         for s, u in sorted(uncheckable):
             print("  %-26s %s" % (s, u))
+            if s in wanted:
+                print("  %-26s   saknar: %s" % ("", document_set.describe(wanted[s])))
+        print("\nWhen the round is done, record it so the guard can clear:")
+        print("  python document_watch.py --chrome %s"
+              % " ".join(sorted({s for s, _ in uncheckable})))
+        print("  ... adding --fynd <typ> ... for whichever object turned out to have one.")
     if failed:
         print('\n%d pages could not be read:' % len(failed))
         for s, reason in failed:

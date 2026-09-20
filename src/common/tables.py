@@ -19,6 +19,12 @@ table. A hairline between the body rows carries the structure, the header's own
 dark background separates it from the body without needing a rule under it, and
 the last row ends without one, because a rule under the final row reads as half
 a frame that someone forgot to finish.
+
+A row can also be a link to the section that the row is a summary of, which is
+what Anchor and LinkTable below are for. Both reports print a ranking table
+early and a section per property later, and in a report of a hundred pages the
+distance between the two is the whole difference between a table that can be
+used and one that can only be read.
 """
 
 from reportlab.lib.styles import ParagraphStyle
@@ -28,6 +34,76 @@ PAD_V = 3.6       # vertical cell padding, in points
 PAD_H = 5         # horizontal cell padding
 ROW_RULE = 0.35   # the hairline between two body rows
 LEADING = 1.34    # line spacing as a multiple of the font size
+
+
+class Anchor(Flowable):
+    """A named place in the document for a table row to point at.
+
+    Zero height and nothing drawn: all it does is name the page it lands on,
+    so that linkRect() somewhere else has somewhere to send the reader. It is
+    placed at the top of a section, after the page break, and the jump
+    therefore lands on the whole page rather than on a coordinate inside it --
+    which is what is wanted here, since every section the rows point at starts
+    on a page of its own.
+    """
+
+    def __init__(self, name):
+        Flowable.__init__(self)
+        self.name = name
+        self.width = self.height = 0
+
+    def wrap(self, availWidth, availHeight):
+        return 0, 0
+
+    def draw(self):
+        self.canv.bookmarkPage(self.name)
+
+
+class LinkTable(Table):
+    """A Table whose rows can be links to an Anchor elsewhere in the document.
+
+    The whole row is the click target and not only the text in it, which is
+    why this is a link rectangle drawn over the row and not an <a> around the
+    cell contents: a summary row is read as one line, and half of it being
+    dead would read as a bug.
+
+    The destination travels on the Paragraph in the row's first cell rather
+    than in a table of row numbers, because a long table splits across pages
+    and ReportLab builds each part as a new instance of this class with a
+    slice of the same cell contents. A row number would mean one thing before
+    the split and another after it; the Paragraph is the same object wherever
+    it ends up.
+    """
+
+    @staticmethod
+    def _dest(cell):
+        """The destination on a cell, which by draw time is wrapped.
+
+        A cell holding a Flowable is repacked during layout into a tuple of
+        flowables, so the Paragraph the destination was written on is no
+        longer the cell itself but sits inside it.
+        """
+        dest = getattr(cell, "_row_dest", None)
+        if dest:
+            return dest
+        for part in (cell if isinstance(cell, (list, tuple)) else ()):
+            dest = getattr(part, "_row_dest", None)
+            if dest:
+                return dest
+        return None
+
+    def draw(self):
+        Table.draw(self)
+        # _rowpositions[i] is the top of row i and [i+1] its bottom, both
+        # relative to the table's own origin -- the same coordinates the cell
+        # backgrounds are painted in, and the ones linkRect(relative=1) wants.
+        for i, row in enumerate(self._cellvalues):
+            dest = self._dest(row[0]) if row else None
+            if dest:
+                self.canv.linkRect("", dest,
+                                   (0, self._rowpositions[i + 1],
+                                    self._width, self._rowpositions[i]),
+                                   relative=1, thickness=0)
 
 
 class Tables(object):
@@ -82,13 +158,19 @@ class Tables(object):
                 for s in (self.cell, self.damped, self.head))
         return self._sized[fontsize]
 
-    def table(self, rows, widths, align=None, fontsize=None, damp=()):
+    def table(self, rows, widths, align=None, fontsize=None, damp=(), links=None):
         """rows[0] is the header row and the rest is the body.
 
         align maps a column index to a ReportLab alignment name and reaches the
         body only -- the header stays left, over a right-aligned column as over
         any other. damp is the body-row indices (0-based, the header not
         counted) to tone down.
+
+        links maps a body-row index, counted the same way, to the name of an
+        Anchor() elsewhere in the document; the whole row then becomes a link
+        to it. Nothing about the row changes visually -- a summary table that
+        underlined half its cells would read as a web page, and the rows are
+        still meant to be read on paper.
 
         A cell may be a ready-made Paragraph, in which case it is placed as it
         is; anything else is turned into one here. The toning of a damped row
@@ -104,8 +186,11 @@ class Tables(object):
             style = head if i == 0 else (damped if i - 1 in toned else cell)
             data.append([c if isinstance(c, Flowable)
                          else Paragraph(self.escape(c), style) for c in row])
-        t = Table(data, colWidths=widths, repeatRows=1,
-                  **({"hAlign": self.halign} if self.halign else {}))
+        for i, dest in (links or {}).items():
+            if data[i + 1]:
+                data[i + 1][0]._row_dest = dest
+        t = LinkTable(data, colWidths=widths, repeatRows=1,
+                      **({"hAlign": self.halign} if self.halign else {}))
         cmds = [
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), PAD_H),

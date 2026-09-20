@@ -179,6 +179,7 @@ from facts import ALL as ALLA_OBJ  # noqa: E402
 import fingerprints  # noqa: E402
 from common import incremental  # noqa: E402
 import document_set  # noqa: E402
+import document_watch  # noqa: E402
 
 _POOL = VL.read_pools()
 # The listing pages' own particulars. Needed already in enrich() for days on
@@ -634,7 +635,14 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     new_documents={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
     document_contradictions=DOCUMENT_CONTRADICTIONS, list_stops=LIST_STOPS, list_warnings=LIST_WARNINGS,
-    unknown_outcome=UNKNOWN_OUTCOME)
+    unknown_outcome=UNKNOWN_OUTCOME,
+    # The other half of the document rule. new_documents covers documents that
+    # have landed in docs/ and not been read; this covers documents the coverage
+    # table denies on an object nobody has been back to the broker for since the
+    # advert was last fetched. The active ones only: a departed property's vault
+    # is shut and its evidence is deliberately frozen, so sending anyone to look
+    # would be an errand with no possible outcome.
+    vault_overdue=document_watch.overdue(sorted(_ACTIVE), _NAME_OF))
 # The guard's verdict is printed and decides whether the build may proceed --
 # but that happens in main(), not here. A module that terminates the process on
 # import cannot be asked anything.
@@ -778,6 +786,10 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkommet med listlasningen 19 september 2026
+ "roslagsgatan32": ["Sällskapsytan i hörnet, högst upp: fönster i två väderstreck och takåsar utanför",
+                    "Fönstren i fil genom köket och vidare in i nästa rum – kalkstensö och stuckatur",
+                    "Balkongen mot gården: stadens fasader och tak, och ställningarna för takprojektet"],
  # --- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ["Terrassen på det övre planet, med kvällssol och Södermalm i horisonten",
                     "Vardagsrummet på entréplanet och trätrappan upp till sovdelen",
@@ -964,11 +976,18 @@ CAPTIONS = {
 # 126 on the selection's best natural outlook but held back by the selection's
 # highest association debt; and Hornsbergs Strand 21 last, because its sale
 # cannot be judged until the conversion take-up rate is known.
+# Roslagsgatan 32 arrived with the list reading of 19 September 2026 and is
+# placed on the same two axes as the rest: the selection's best economics and a
+# light rating matching Teknologgatan 7C just above it, held down to eighteenth
+# by a weak green outlook -- an explicit criterion in Task.md -- by the lift
+# that is not built yet, and by the tenure form, which is a share in a
+# bostadsforening and not a bostadsratt.
 RANK_ALL = ["roslagsgatan37", "disponentgatan6", "bastugatan55", "fleminggatan70",
              "heleneborgsgatan38", "folkungagatan118", "gotgatan69", "bellmansgatan15",
              "sanktpaulsgatan18", "skanegatan95", "robertalmstromsgatan10", "eknasvagen8b",
              "kvarngatan22", "sandelsgatan23a", "johannesplan1", "pipersvag165",
-             "teknologgatan7c", "kvarnholmsvagen126", "ekhagsvagen12", "artillerigatan85",
+             "teknologgatan7c", "roslagsgatan32", "kvarnholmsvagen126", "ekhagsvagen12",
+             "artillerigatan85",
              "valhallavagen172", "bravallagatan9b", "hantverkargatan81", "lindvallsgatan2",
              "karlbergsvagen78",
              "atlasgatan11", "alstromergatan35", "bellmansgatan19", "tulegatan25",
@@ -1083,6 +1102,30 @@ BACKTEST_SENTENCE = _backtest_sentence()
 OVER_ASKING_SENTENCE = _over_asking_sentence()
 OUTLIER_SENTENCE = _outlier_sentence()
 RANK_REASONS = {
+ # --- tillkommet med listlasningen 19 september 2026
+ "roslagsgatan32": "Den billigaste bostaden att <b>äga</b> i hela urvalet, och en av de "
+                   "ljusaste. <b>Översta våningen, 4 av 4, i hörnläge med fem stora fönster "
+                   "i fil</b> – ljuset kommer från mer än ett väderstreck, ingen bor ovanför, "
+                   "och sovrummet ligger åt andra hållet mot en tyst gård med balkong i "
+                   "morgonsol. Avgiften är 419 kr/kvm och år, näst lägst i urvalet, men "
+                   "bostaden är den <b>enda där hushållselen ingår</b> – utöver avgiften är "
+                   "driftkostnaden 1 560 kr om året, alltså försäkringen, vilket gör den "
+                   "billigast i urvalet att faktiskt bo i. Föreningen sålde vinden, amorterade 4,0 Mkr och lät skulden falla "
+                   "från 9 032 till 6 593 kr/kvm – och samma vindsaffär betalar just nu "
+                   "takomläggning, hiss och trapphus, alltså de två dyraste posterna i ett hus "
+                   "från 1884, utan avgiftshöjning. Bostaden är dessutom genomgående "
+                   "renoverad och behöver ingenting. Tre saker håller ned den. <b>Utblicken "
+                   "är stad och inte grön</b>: mäklaren skriver 'grönskande innergård', men "
+                   "annonsens egen balkongbild visar en sluten gård av fasader och tak – det "
+                   "är det kriterium ni själva satt högst tillsammans med ljuset, och här "
+                   "levereras bara det ena. <b>Hissen finns ännu inte</b> utan byggs och ska "
+                   "vara klar hösten 2026; till dess är det fyra trappor. Och upplåtelseformen "
+                   "är <b>andel i en bostadsförening</b>, inte bostadsrätt – skattemässigt "
+                   "likställd, men alla banker belånar inte andelsrätter, vilket både är en "
+                   "fråga ni måste ställa till er egen bank före bud och en förklaring till "
+                   "att köparkretsen, och därmed priset vid en framtida försäljning, är "
+                   "smalare. Modellen sätter ändå ett rimligt pris över utgångspriset, så "
+                   "objektet är prissatt med marginal.",
  # --- tillkomna med listlasningen 19 september 2026
  "skanegatan95": "Den av de fem nytillkomna som svarar rakast mot det ni sagt att ni vill ha. "
                  "<b>Högst upp i huset, balkong i söderläge och en utsikt som är urvalets "
@@ -1534,6 +1577,16 @@ def damped_rows(slugs):
     return [i for i, s_ in enumerate(slugs) if is_out_of_play(s_)]
 
 
+def anchor(s_):
+    """The name of the place in the PDF where this property's section begins.
+
+    One function rather than the string written at both ends, because a link
+    to a name nobody bookmarked is not a dead link in ReportLab -- it is an
+    exception when the document is saved.
+    """
+    return "bostad-" + s_
+
+
 def cell_style(s_, num=False):
     """Cell style for a table row -- toned down when the property cannot be bought.
 
@@ -1712,6 +1765,7 @@ _GREEN_RATING = {
  # Added 2026-09-19. The ratings are set against the listing photographs and not
  # against the sales text: Kungsgatan 86 has not a single interior picture, so
  # its rating rests on the courtyard shot.
+ "roslagsgatan32": "Svag",
  "nybodaringen89": "Utmärkt", "kungsgatan86": "Svag",
  "bravallagatan9b": "Svag", "skanegatan95": "Utmärkt",
  "amarantergrand1": "Mycket god",
@@ -1738,6 +1792,9 @@ _GREEN_RATING = {
 # The association table's rows. They sit here and not beside the table in
 # section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
+ # --- tillkommet med listlasningen 19 september 2026
+ "roslagsgatan32": ("2025", "6 593 kr", "3,0 %§§§", "12 kr", "14,6 %", "453 kr", "2,62 %",
+                    "10,78 Mkr"),
  # --- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ("2025", "5 988 kr", "59,3 %", "275 kr", "7,95 %", "753 kr", "3,14 %",
                     "15,2 Mkr"),
@@ -1832,33 +1889,17 @@ def cover(A):
     A(Paragraph(COVER_DATE_TEXT + _GUARD_COVER_TEXT,
                 ParagraphStyle("t4", parent=S["pS"], textColor=colors.HexColor("#9FBAAB"),
                                fontSize=9)))
-    A(Spacer(1, 26 * mm))
-
-    # The cover cannot hold the whole ranking as the list grows, and a table
-    # spilling onto the next page carries the cover's dark background with it. The
-    # top sits here, therefore, and the rest is referred to section 1.
-    COVER_ROW_LIMIT = 10
-    _COVER_ROWS = RANK_ALL[:COVER_ROW_LIMIT]
-    _cover = [["#", "Objekt", "Utgångspris", "Rimligt pris", "Mark"]]
-    for _i, s_ in enumerate(_COVER_ROWS, 1):
-        o = BY_SLUG[s_]
-        _name = o["name"] + ("  (utgången)" if is_out_of_play(s_) else "")
-        _cover.append([str(_i), _name, kr(o["asking_price"]),
-                     "%s – %s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1) + " Mkr"),
-                     "Äger" if o["owns_land"] else "Tomträtt"])
-    _t = table(_cover, [W * 0.05, W * 0.32, W * 0.20, W * 0.25, W * 0.18],
-                align={0: "CENTER", 2: "RIGHT", 3: "RIGHT", 4: "CENTER"}, fontsize=7.6,
-                damp=damped_rows(_COVER_ROWS))
-    A(_t)
-    A(Spacer(1, 5 * mm))
-    _cover_departed = len(damped_rows(_COVER_ROWS))
-    A(Paragraph("De %s högst rangordnade av %s, sålda och kvarvarande i samma ordning. "
-                "%s Fullständig rangordning i avsnitt 1."
-                % (spell(min(COVER_ROW_LIMIT, len(RANK_ALL))), spell(len(RANK_ALL)),
-                   ("%s av dem går inte längre att köpa och står nedtonade."
-                    % spell(_cover_departed).capitalize()) if _cover_departed else ""),
-                ParagraphStyle("oms", parent=S["fot"], textColor=colors.HexColor("#9FBAAB"))))
-    A(Spacer(1, 6 * mm))
+    # The cover used to print the ten highest ranked in a table here. It was
+    # dropped: the same ranking stands a page later in section 1, complete and
+    # with every column, and printing its top on the cover made the reader
+    # meet the list twice and compare two cuts of it before the report had
+    # said what it measures. What the cover answers is how much was examined,
+    # as of when, and on what frame -- the ranking itself belongs in section 1.
+    # Down past the dark band, which page_cover paints to a fixed 118 mm and
+    # which now holds the title, the count and the dating and nothing else.
+    # The two lines below it are the only thing left on the cover, and they
+    # belong on the white the way they always did.
+    A(Spacer(1, 47 * mm))
     A(Paragraph("Budgetram: 12,0 Mkr för bud och omedelbar renovering. Kontantinsats 5,7 Mkr.<br/>"
                 "Analys framtagen av Claude (Opus 5). Läs förbehållet på sista sidan.", S["fot"]))
 
@@ -1947,7 +1988,8 @@ def summary_and_ranking(A):
     A(table(_r, [W * 0.045, W * 0.175, W * 0.100, W * 0.115, W * 0.120, W * 0.070,
                   W * 0.090, W * 0.135, W * 0.130],
              align={0: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT"}, fontsize=7.0,
-             damp=damped_rows(RANK_ALL)))
+             damp=damped_rows(RANK_ALL),
+             links={i: anchor(s_) for i, s_ in enumerate(RANK_ALL)}))
     A(Spacer(1, 3 * mm))
     A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
                 "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
@@ -1962,8 +2004,13 @@ def summary_and_ranking(A):
     for i, s_ in enumerate(RANK_ALL, 1):
         o = BY_SLUG[s_]
         _land = (" <font color='#5A6560'>(%s)</font>" % outcome_short(s_)) if is_out_of_play(s_) else ""
-        A(Paragraph("<b>%d. %s, %s</b>%s — %s"
-                    % (i, o["name"], o["district"].split(",")[0], _land, RANK_REASONS[s_]),
+        # The whole entry links to the property's own section, as the row in
+        # the table above does. No colour and no underline: the report is read
+        # on paper as often as on a screen, and a tinted list would say "web
+        # page" on both.
+        A(Paragraph('<a href="#%s"><b>%d. %s, %s</b>%s — %s</a>'
+                    % (anchor(s_), i, o["name"], o["district"].split(",")[0],
+                       _land, RANK_REASONS[s_]),
                     S["li_d"] if is_out_of_play(s_) else S["li"], bulletText="\u25aa"))
 
     A(PageBreak())
@@ -2415,6 +2462,14 @@ def compare_properties(A):
     A(P("Utsikt, grönska och ljusinsläpp", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Grön/naturkänsla"]]
     _green = {
+     # --- tillkommet med listlasningen 19 september 2026
+     "roslagsgatan32": ("Ingen grönska i vyn. Mäklaren skriver 'grönskande innergård', men "
+                        "annonsens egen balkongbild visar en sluten gård av fasader, tak och "
+                        "skorstenar – plus byggnadsställningarna för takprojektet. Från "
+                        "gatusidan ses kvarterets takåsar. Vanadislunden ligger ett par kvarter "
+                        "bort, Hagaparken och Lill-Jansskogen på promenadavstånd",
+                        "Svag – utblicken är stad, och annonsordet motsägs av annonsens egen "
+                        "bild; ljuset är däremot urvalets bättre"),
      # --- tillkomna med listlasningen 19 september 2026
      "skanegatan95": ("Sofia kyrka mitt i Vita Bergens trädkronor rakt framför fönstren på översta "
                       "våningen, med de gamla trähusen i sluttningen nedanför och Hammarby Sjöstad "
@@ -2670,6 +2725,13 @@ def compare_associations(A):
                 "§ Samma sak gäller Brf Thuleborg (Tulegatan 25), vars soliditet i sin helhet vilar "
                 "på att marken skrevs upp från 7 till 17 Mkr under 2024; rensat för uppskrivningen "
                 "är det egna kapitalet cirka −8,8 Mkr. "
+                "§§§ <b>Bf Rosengården u.p.a. (Roslagsgatan 32) är också en bostadsförening</b>, "
+                "och dess soliditet på 3,0 % är den motsatta fällan mot uppskrivningarna ovan: "
+                "fastigheten står kvar till 1917 års anskaffningskostnad och är bokförd till "
+                "14,6 Mkr, medan taxeringsvärdet ensamt är 81,5 Mkr. Talet är alltså för lågt av "
+                "bokföringsskäl, inte för högt – mot ett rimligt marknadsvärde ligger den verkliga "
+                "belåningsgraden kring tio procent. Läs raden på skulden per kvadratmeter, som föll "
+                "från 9 032 till 6 593 kr under 2025 när vinden såldes och 4,0 Mkr amorterades. "
                 "§§ Bf Höken n:o 20 u.p.a. (Götgatan 69) är en bostadsförening och redovisar "
                 "<i>andelsyta</i>, inte bostadsrättsyta. Siffran är jämförbar i storleksordning men "
                 "inte definitionsmässigt identisk med de övriga. "
@@ -2913,6 +2975,45 @@ def property_sections(A):
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 3.5 * mm))
 
+        # The three figures the section exists to produce, directly under the
+        # pictures and above the facts they are drawn from -- the same place
+        # the house report puts its own. It used to close the section, which
+        # meant the reader met the price reasoning before the price and had to
+        # read the section twice: once to find out what we would bid, once to
+        # find out why.
+        up = o["asking_price"]
+        if up:
+            diff = o["mid"] - up
+            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
+                      "<font size=15 color='#FFFFFF'><b>%s Mkr %s</b></font>" %
+                      (num(abs(diff) / 1e6, 2), "över" if diff > 0 else "under"))
+        else:
+            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
+                      "<font size=11 color='#FFFFFF'><b>Inget utgångspris</b></font>")
+        # Rounded to the nearest ten thousand. The box carries a conclusion and not a
+        # settlement, and seven significant figures in a heading assert a precision the
+        # model does not have -- besides which it wraps and becomes unreadable. The same
+        # rounding as conclusion().
+        _interval = "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))
+        _style = 15 if len(_interval) <= 24 else 13
+        verdict = Table([[
+            Paragraph("<font size=8 color='#FFFFFF'>RIMLIGT SLUTPRIS</font><br/>"
+                      "<font size=%d color='#FFFFFF'><b>%s</b></font>" % (_style, _interval), S["cell"]),
+            Paragraph("<font size=8 color='#FFFFFF'>VÅRT TAKBUD</font><br/>"
+                      "<font size=15 color='#FFFFFF'><b>%s</b></font>"
+                      % kr_model(o["pris_tak"]), S["cell"]),
+            Paragraph(third, S["cell"]),
+        ]], colWidths=[W * 0.38, W * 0.28, W * 0.34], rowHeights=[15 * mm])
+        verdict.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), DARK),
+            ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ]))
+        out.append(verdict)
+        out.append(Spacer(1, 4 * mm))
+
         # fact block in two columns
         v = [["Utgångspris", kr(o["asking_price"]) if o["asking_price"] else "Ej angivet i annonsen"],
              ["Pris per kvm boarea", (num(o["kvm_pris"]) + " kr") if o["kvm_pris"] else "–"],
@@ -3043,39 +3144,6 @@ def property_sections(A):
         out.append(P(fill_placeholders(o["price_reason"], o) + " " + conclusion(o)))
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
         out.append(Spacer(1, 2 * mm))
-
-        up = o["asking_price"]
-        if up:
-            diff = o["mid"] - up
-            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
-                      "<font size=15 color='#FFFFFF'><b>%s Mkr %s</b></font>" %
-                      (num(abs(diff) / 1e6, 2), "över" if diff > 0 else "under"))
-        else:
-            third = ("<font size=8 color='#FFFFFF'>MOT UTGÅNGSPRIS</font><br/>"
-                      "<font size=11 color='#FFFFFF'><b>Inget utgångspris</b></font>")
-        # Rounded to the nearest ten thousand. The box carries a conclusion and not a
-        # settlement, and seven significant figures in a heading assert a precision the
-        # model does not have -- besides which it wraps and becomes unreadable. The same
-        # rounding as conclusion().
-        _interval = "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))
-        _style = 15 if len(_interval) <= 24 else 13
-        verdict = Table([[
-            Paragraph("<font size=8 color='#FFFFFF'>RIMLIGT SLUTPRIS</font><br/>"
-                      "<font size=%d color='#FFFFFF'><b>%s</b></font>" % (_style, _interval), S["cell"]),
-            Paragraph("<font size=8 color='#FFFFFF'>VÅRT TAKBUD</font><br/>"
-                      "<font size=15 color='#FFFFFF'><b>%s</b></font>"
-                      % kr_model(o["pris_tak"]), S["cell"]),
-            Paragraph(third, S["cell"]),
-        ]], colWidths=[W * 0.38, W * 0.28, W * 0.34], rowHeights=[15 * mm])
-        verdict.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), DARK),
-            ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ]))
-        out.append(verdict)
-        out.append(Spacer(1, 2 * mm))
         out.append(Paragraph("Booli: %s &nbsp;|&nbsp; %s: %s" %
                              (o["url_booli"], o["agent"], o["url_agency"]), S["fot"]))
         return out
@@ -3193,6 +3261,11 @@ def property_sections(A):
         _section = departed_section if is_out_of_play(s_) else object_section
         for fl in _section(BY_SLUG[s_], SECTION_NUMBER[s_]):
             A(fl)
+            # Straight after the page break the section opens with, so that a
+            # row in section 1 lands on the top of the page the property
+            # starts on and not somewhere down it.
+            if isinstance(fl, PageBreak):
+                A(tables.Anchor(anchor(s_)))
 
 
 def sold_properties(A):
@@ -3490,6 +3563,17 @@ def recommendation(A):
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
     _came = {
+     # --- tillkommet med listlasningen 19 september 2026
+     "roslagsgatan32": "<b>Ring banken innan visningen.</b> Upplåtelseformen är andel i en "
+                       "bostadsförening, inte bostadsrätt, och alla långivare belånar inte "
+                       "andelsrätter på samma villkor – får ni nej är resten av frågorna "
+                       "överflödiga. Därefter tidplanen: <b>begär entreprenadkontraktet för "
+                       "vinds-, tak- och hissprojektet</b>, med färdigdatum och vitesklausul, "
+                       "samt styrelseprotokollen från avtalstvisten 2025. Hissen är inbakad i "
+                       "prisbilden men finns inte ännu. Fråga också efter lokalhyresavtalens "
+                       "löptider – fem lokaler bär mer av intäkterna än medlemmarna gör – och "
+                       "efter radonresultatet från 2025. Slutligen: gå ut på balkongen. Annonsen "
+                       "säger grönskande innergård, bilden visar fasader och ställningar.",
      # --- tillkomna med listlasningen 19 september 2026
      "skanegatan95": "Två frågor före allt annat, och båda kan avgöra om ni ska buda alls. "
                      "<b>Är stammarna bytta?</b> Huset är från 1968 och annonsen nämner det inte – "
@@ -3699,6 +3783,18 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     # --- tillkommet med listlasningen 19 september 2026
+     "roslagsgatan32": "Bankens skriftliga besked om att den belånar en andel i en "
+                       "bostadsförening, och på vilken belåningsgrad – detta först av allt. "
+                       "Entreprenadkontraktet för vinds-, tak- och hissprojektet med färdigdatum "
+                       "och vitesklausul, samt styrelseprotokollen från avtalstvisten under 2025. "
+                       "Besked om hissen går ända upp till plan 4. De fem lokalhyresavtalens "
+                       "löptider och hyresnivåer – de bär mer av intäkterna än årsavgifterna gör. "
+                       "Vilken yta som gäller: mätbevisets 69 kvm eller föreningens registrerade "
+                       "66 kvm, och vilken andelstalet 3,89 % är räknat på. Resultatet av "
+                       "radonmätningen 2025 och senaste OVK-protokoll. Om eldstaden i tornrummet "
+                       "får installeras och om skorstensstocken är brukbar – sotarintyg. "
+                       "Väderstreck för de fem fönstren, och balkongens faktiska utblick.",
      # --- tillkomna med listlasningen 19 september 2026
      "skanegatan95": "Årsredovisningen, som saknas helt – och med den kassan på 8,8 Mkr och "
                      "belåningen på 2 462 kr/kvm, som i dag bara står i säljtexten. Stammarnas "

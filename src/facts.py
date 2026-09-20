@@ -3650,7 +3650,7 @@ ALL = [
   agent="Simon Crest",
   url_booli="https://www.booli.se/annons/6251128",
   url_agency="https://simoncrest.se/object/gotgatan-69/",
-  asking_price=None, living_area=58, secondary_area=4, rooms="2,5", fee=2937, running_costs=None,
+  asking_price=8995000, living_area=58, secondary_area=4, rooms="2,5", fee=2937, running_costs=650,
   floor="6 av 6", lift="Ja", balcony="Ja, stor privat terrass",
   build_year="1909 (värdeår 1930)",
   energy="D – 95 kWh/kvm/år primärenergital mot ett nybyggnadskrav på 74 (giltig till 2030-12-08)",
@@ -3746,7 +3746,10 @@ ALL = [
     "Oförändrade årsavgifter beslutade för 2026.",
     "Badrum med badkar, tvättmaskin och torktumlare; loft för kontor eller gästrum.",
   ],
-  price_reason="Inget utgångspris är publicerat. Medborgarplatsen är en tät delmarknad och "
+  price_reason="Utgångspriset publicerades den 19 september 2026 och motsvarar 155 100 kr/kvm "
+             "boarea. Det är det högsta kvadratmeterpriset bland de sjutton objekt i urvalet "
+             "som över huvud taget har publicerat ett utgångspris – knappt före Riddargatan 54 "
+             "– och en nivå som förutsätter att terrassen och våningsplanet betalas fullt ut. Medborgarplatsen är en tät delmarknad och "
              "prisbilden vilar på ett rimligt underlag. Det som talar upp är kombinationen "
              "översta våningen, hiss och en stor privat terrass – tillsammans med en avgift på "
              "2 937 kr/mån och en förening med låg skuld och starkt resultat. Det som talar ned "
@@ -4764,6 +4767,199 @@ ALL = [
  # -- arrived with the list reading of 2026-09-19. Five properties entered the
  # saved list between 18 and 19 September; all were published on 2026-09-18.
  dict(
+  slug="roslagsgatan32", added_on="2026-09-19",
+  name="Roslagsgatan 32",
+  district="Vasastan, Stockholm",
+  heading="2,5 rok, 69 kvm, hörnvåning 4 av 4",
+  agent="Eklund Stockholm New York",
+  url_booli="https://www.booli.se/annons/6274789",
+  url_agency="https://www.esny.se/objekt/roslagsgatan-32-2/",
+  asking_price=9490000, living_area=69, secondary_area=0, rooms="2,5", fee=2409, running_costs=130,
+  floor="4 av 4", lift="Ja – men hissen är under byggnation och beräknas klar hösten 2026",
+  balcony="Ja, mot lugn innergård i morgon- och förmiddagssol",
+  build_year="1884 (årsredovisningen anger 1883)",
+  energy="E – 109 kWh/kvm/år mot ett nybyggnadskrav på 74; fjärrvärme (deklarationen från "
+         "2021-11-05, giltig till 2031-11-05). Klassbokstaven står inte i sammanfattningen "
+         "utan är beräknad av oss ur förhållandet mellan primärenergitalet och kravet.",
+  association="Bf Rosengården u.p.a.", org_number="702001-8136",
+  land="Äganderätt – föreningen köpte fastigheten Väduren 7 den 29 september 1917 och äger "
+       "marken (tomtareal 837 kvm)", owns_land=True,
+  association_size="31 lägenheter (1 634,5 kvm) + 5 hyresrättslokaler (291 kvm) och ett förråd, "
+                   "totalyta 1 925,5 kvm. Adresserna är Roslagsgatan 32 och Frejgatan 21. "
+                   "48 medlemmar, 1 överlåtelse under 2025. Bostaden bär andelen 3,89 %. "
+                   "Tvättstuga med två maskiner, torktumlare, torkskåp och mangel i källaren, "
+                   "barnvagns- och cykelförvaring, cykelrum på gården och möteslokal i källaren. "
+                   "I avgiften ingår värme, vatten, bredband, kabel-tv och <b>hushållsel</b>.",
+  accounts_year="2025",
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsyta", "6 593 kr (2024: 9 032 kr)"),
+    ("Räntebärande skuld totalt", "10,8 Mkr (2024: 14,8 Mkr)"),
+    ("Soliditet (se risk nedan)", "3,0 %"),
+    ("Sparande / kvm totalyta", "12 kr (2024: -146 kr)"),
+    ("Räntekänslighet", "14,6 % (2024: 19,9 %)"),
+    ("Årsavgift / kvm bostadsyta", "453 kr"),
+    ("Genomsnittlig skuldränta", "2,62 % (Handelsbanken, 2,53–2,71 %)"),
+    ("Årets resultat", "+461 898 kr (2024: -524 463 kr)"),
+    ("Årsavgifternas andel av intäkter", "28,9 %"),
+    ("Taxeringsvärde", "81,5 Mkr mot 14,6 Mkr i bokfört värde"),
+  ],
+  maintenance_done="Fasadrenovering och byte till 3-glasfönster 1986. Samtliga V/A-stammar i kök "
+                  "och badrum bytta 1995, samtidigt som elstigarna byttes och trappuppgångarna "
+                  "renoverades. Målning av tak 2001, utvändig fönstermålning 2009, renovering "
+                  "och målning av husets sockel samt stamspolning 2010, renovering av tvättstugan "
+                  "med nya maskiner 2011, ommålning av taket mot Frejgatan 2014, spolning av "
+                  "avloppsstammarna 2016 och <b>balkongbygge 2021</b>.",
+  maintenance_plan="<b>Vindsomvandlingen pågår just nu</b> och omfattar takomläggning samt "
+                 "byggnation av hiss och renovering av trapphus. Enligt både mäklaren och "
+                 "årsredovisningen ska den vara klar före utgången av 2026. Projektet är "
+                 "finansierat av vindsförsäljningen: 6,3 Mkr står som inbetalning vind i "
+                 "balansräkningen per 2025-12-31, och föreningen amorterade 4,0 Mkr under året. "
+                 "Därutöver finns en aktuell underhållsplan.",
+  view="Hörnläget högst upp ger fri sikt ut över kvarterets tak och fasader från de fem "
+         "fönstren i fil, och balkongen vetter in mot den lugna innergården i morgon- och "
+         "förmiddagssol. <b>Men utblicken är stadens, inte naturens.</b> Mäklaren skriver "
+         "'grönskande innergård'; på annonsens egen balkongbild syns en sluten gård av gula "
+         "och röda fasader, tak och skorstenar, och några krukväxter på balkongräcket – ingen "
+         "trädkrona. Vi redovisar det som stadsutblick i gott ljus, inte som grön utsikt. "
+         "Grönskan finns i stället på gångavstånd: Vanadislunden ett par kvarter bort, "
+         "Hagaparken och Lill-Jansskogen längre men gångbart. Det här är urvalets tydligaste "
+         "fall där annonsordet och bilden säger olika saker – gå ut på balkongen vid visningen "
+         "innan ni värderar utsikten.",
+  light="<b>Översta våningen, 4 av 4, i hörnläge</b> – och hörnläget är hela poängen: "
+       "sällskapsytan har <b>fem stora fönster i fil</b> mot gatan och i vinkel, vilket ger "
+       "ljus från mer än ett väderstreck över dagen. Sovrummet vetter åt andra hållet, mot "
+       "gården, med utgång till balkongen och morgonsol. Takhöjden är sekelskiftets, fönstren "
+       "högresta, och tornrummet som i dag används som vardagsrum har fönster i vinkeln. "
+       "Ingenting skymmer ovanifrån eftersom huset tar slut här. Annonsbilderna bekräftar "
+       "ljuset: fönstren står i fil genom två rum i fil och kastar ljus ända in i nästa rum. "
+       "Två saker att kontrollera på plats: exakt vilka väderstreck de fem fönstren vetter mot "
+       "– annonsen säger att de ligger mot gatan samt i vinkel, men inte åt vilket håll – och "
+       "hur mycket ljus balkongsidan faktiskt får, eftersom <b>byggnadsställningarna för "
+       "vinds- och takprojektet står uppe på gårdsfasaden</b> och syns på annonsens egen "
+       "balkongbild.",
+  light_rating="Mycket god",
+  light_short="Översta våningen i hörnläge, fem fönster i fil, balkong mot tyst gård",
+  condition="Genomgående smakfullt renoverad sekelskiftesbostad. Plankgolv i original i hallen, "
+        "säkerhetsdörr, bevarade stuckaturer, speglar och högresta fönster. Kök med generös "
+        "matplats, köksö och platsbyggd bokhylla; bänkskiva, stänkskydd och köksö i kalksten "
+        "(Jura Grey), all maskinell utrustning inklusive diskmaskin. Badrum i gott skick utfört "
+        "i microcement med dusch, wc, tvättställ och golvvärme. Tvättmaskin installerad i "
+        "sovrummet, platsbyggd garderob. Rymligt förråd. Planlösningen går att disponera som "
+        "3 rok.",
+  risks=[
+    ("Bostadsförening med andelsrätt – inte bostadsrätt", "Hög",
+     "Bf Rosengården är en <b>bostadsförening u.p.a.</b>, en äldre associationsform från tiden "
+     "före 1930 års bostadsrättslag, och upplåtelseformen är <b>andel i bostadsförening</b> och "
+     "inte bostadsrätt. Föreningen är visserligen ett äkta privatbostadsföretag, så "
+     "skattemässigt är den likställd med en bostadsrättsförening, och u.p.a. betyder att "
+     "medlemmarna saknar personligt ansvar för föreningens skulder. Men bostadsrättslagens "
+     "skyddsregler gäller inte automatiskt utan ersätts av stadgarna, och framför allt: alla "
+     "banker belånar inte andelsrätter på samma villkor som bostadsrätter, en del inte alls. "
+     "<b>Kontrollera med er bank innan ni budar</b> – den frågan måste vara besvarad före "
+     "visningen, inte efter. Samma sak gäller nästa köpare, vilket gör andrahandsmarknaden "
+     "tunnare."),
+    ("Lokalhyrorna är större än årsavgifterna", "Hög",
+     "Fem hyresrättslokaler drar in 950 159 kr mot medlemmarnas 740 492 kr i årsavgifter – "
+     "årsavgifterna utgör bara 28,9 % av de totala rörelseintäkterna. Det är förklaringen till "
+     "den mycket låga avgiften, och det är också risken: står lokalerna tomma eller faller "
+     "hyrorna måste avgiften höjas. En halvering av lokalintäkterna motsvarar teoretiskt en "
+     "avgiftshöjning på drygt 60 %. Begär hyreskontraktens löptider och vilka hyresgästerna är."),
+    ("Hissen finns ännu inte", "Medel",
+     "Annonsen anger hiss, men i klartext: <b>hissen håller på att byggas</b> och beräknas klar "
+     "under hösten 2026. Fram till dess är det fyra trappor till fots till översta våningen. "
+     "Prisbilden i modellen vilar på jämförelseobjekt med hiss, och bostaden värderas alltså "
+     "som om hissen fanns – se även risken om egenskaperna nedan. Blir projektet försenat är "
+     "det den bostaden ni äger under tiden. Begär entreprenadkontraktets tidplan och vad som "
+     "gäller vid försening."),
+    ("Vindsprojektet har redan haft avtalstvist", "Medel",
+     "Styrelsen skriver rakt ut att året präglats av meningsskiljaktigheter kring avtalsfrågor "
+     "med totalentreprenören, att det krävde en extrastämma, och att frågorna kunde avslutas "
+     "först i slutet av 2025. Tak, hiss och trapphus hänger alla på att projektet går i mål. "
+     "6,3 Mkr står som inbetalning vind i balansräkningen och är ännu inte intäktsförd. Går "
+     "projektet i stå är det föreningen som sitter med ett halvfärdigt tak. Begär "
+     "styrelseprotokoll och den senaste lägesrapporten."),
+    ("Soliditeten på 3 % ser sämre ut än den är", "Medel",
+     "Tre procents soliditet låter alarmerande, men fastigheten är bokförd till 14,6 Mkr medan "
+     "taxeringsvärdet ensamt är 81,5 Mkr – föreningen köpte huset 1917 för 386 000 kr och har "
+     "aldrig skrivit upp det. Mot ett rimligt marknadsvärde är den verkliga belåningsgraden "
+     "omkring tio procent. Läs i stället skulden per kvadratmeter (6 593 kr), som ligger i "
+     "urvalets lägre halva och dessutom föll från 9 032 kr under året. Nyckeltalet är "
+     "med här för att det annars ser ut som en varningssignal i tabellen; det ska läsas, "
+     "inte bortses från, men det mäter bokföring och inte betalningsförmåga."),
+    ("Sparandet är tunt och 6 Mkr förfaller inom ett år", "Medel",
+     "Sparandet är 12 kr/kvm – knappt över noll, om än en förbättring från -146 kr. Av lånen "
+     "förfaller 6,0 Mkr till omsättning inom tolv månader. Räntorna är i dag låga (2,53–2,71 % "
+     "hos Handelsbanken) och styrelsen räknar med förlängning, men räntekänsligheten är "
+     "14,6 %: varje procentenhet motsvarar knappt 15 % av årsavgifterna. Årets resultat är "
+     "dessutom positivt delvis tack vare en momsåterbetalning på 795 tkr, som är en engångspost."),
+    ("Boarean är omtvistad mellan mätbevis och förening", "Låg",
+     "Mäklaren anger 69 kvm enligt mätbevis men noterar att <b>föreningen har lägenheten "
+     "registrerad som 66 kvm</b>. Tre kvadratmeter är 4 % av ytan och därmed inte försumbara i "
+     "en prisbedömning per kvadratmeter. Modellen räknar på 69 kvm eftersom mätbeviset är den "
+     "färskare och mer specifika uppgiften, men skillnaden bör lyftas med mäklaren."),
+    ("Två av bostadens tre redovisade egenskaper är löften, inte fakta", "Medel",
+     "Modellens utrustningsterm läser bostadens egenskaper ur annonssidan, som anger "
+     "<b>hiss, balkong och eldstad</b>. Balkongen finns. De andra två gör det inte, ännu: "
+     "hissen håller på att byggas, och om eldstaden säger mäklarens egen text bara att det "
+     "från tornrummet <b>finns möjlighet att installera</b> eldstad eller kakelugn – vilket "
+     "inte är samma sak som en eldstad. Bostaden jämförs alltså mot sålda objekt som "
+     "faktiskt har hiss och eldstad, och prisbedömningen är därmed <b>något för hög sett "
+     "till vad som finns på plats i dag</b>. Den är däremot rimlig sett till vad bostaden är "
+     "när takprojektet är klart. Det är skillnaden mellan de två som är risken, och den "
+     "bärs av tidplanen. Vill ni ha eldstaden, kontrollera att skorstensstocken är brukbar "
+     "och att föreningen tillåter installationen – annars är det en kostnad och inte en "
+     "egenskap."),
+    ("Radon är inte mätt och OVK bara delvis utförd", "Låg",
+     "Energideklarationen från 2021 anger radonmätning Inte utförd och ventilationskontroll "
+     "Delvis utförd. Årsredovisningen visar visserligen en kostnad för radonmätning under 2025, "
+     "så något har gjorts sedan dess – begär resultatet, och det senaste OVK-protokollet."),
+  ],
+  strengths=[
+    "Föreningen äger marken – fastigheten Väduren 7, köpt 1917.",
+    "<b>Översta våningen i hörnläge med fem fönster i fil</b> – ljus från flera väderstreck och "
+    "ingen granne ovanför.",
+    "Balkong mot lugn innergård med morgon- och förmiddagssol, medan ljuset kommer från "
+    "gatusidan – tyst sovrum och ljus sällskapsyta i samma bostad. (Utblicken är stadens och "
+    "inte grön, trots annonsens ordval; se avsnittet om utsikten.)",
+    "<b>Den billigaste bostaden i urvalet att bo i.</b> Avgiften är 419 kr/kvm och år, näst "
+    "lägst efter Atlasgatan 20 – men den är den enda i urvalet där <b>hushållselen ingår</b>, "
+    "vid sidan av värme, vatten, bredband och kabel-tv. Utöver avgiften är driftkostnaden "
+    "1 560 kr om året, alltså försäkringen. Räknat på vad boendet faktiskt kostar per månad "
+    "är ingen annan billigare. (Föreningens egen nyckeltalssiffra, 453 kr/kvm, avser hela "
+    "bostadsytan och inte den här lägenheten.)",
+    "Skulden föll från 9 032 till 6 593 kr/kvm under 2025: föreningen amorterade 4,0 Mkr med "
+    "pengar från vindsförsäljningen, och resultatet vände från -524 tkr till +462 tkr.",
+    "<b>Tak, hiss och trapphus görs nu och betalas av vindsförsäljningen</b>, inte av en "
+    "avgiftshöjning eller ett uttag. De två dyraste posterna i ett hus från 1884 är därmed på "
+    "väg att vara avklarade.",
+    "Stammar bytta 1995 i både kök och badrum, spolade 2010 och 2016; elstigare 1995; fasad och "
+    "3-glasfönster 1986; balkonger 2021.",
+    "Smakfullt renoverad genomgående – microcementbadrum med golvvärme, kalkstenskök med köksö, "
+    "bevarade stuckaturer och plankgolv i original. Inget måste göras.",
+    "Tvättmaskin i lägenheten, rymligt förråd, och planlösningen går att disponera som 3 rok.",
+  ],
+  price_reason="Utgångspriset motsvarar 137 500 kr/kvm, vilket är i överkant för Sibirien men "
+             "inte orimligt för en genomrenoverad hörnbostad högst upp. Det som talar upp är "
+             "bostaden själv: översta våningen, hörnläget med fem fönster i fil, balkongen mot "
+             "den tysta gården, det höga skicket och en avgift som med hushållselen inräknad "
+             "gör bostaden till urvalets billigaste att bo i. Det som talar ned är tre saker "
+             "som alla rör osäkerhet snarare "
+             "än brist: hissen är inte byggd ännu, upplåtelseformen är andelsrätt i en "
+             "bostadsförening och inte bostadsrätt – vilket smalnar av köparkretsen och därmed "
+             "också kan pressa priset vid en framtida försäljning – och föreningens intäkter "
+             "vilar till drygt hälften på fem lokalhyresgäster. Boolis egen värdering ligger "
+             "under utgångspriset, vilket är ovanligt och talar för att utgångspriset är satt "
+             "mot bostadens skick snarare än mot delmarknadens nivå. Sibirien är en väl "
+             "underbyggd delmarknad med Döbelnsgatan 87 och Roslagsgatan 37 i samma pool.",
+  renovation="Ingenting måste göras – bostaden är inflyttningsklar med kök, badrum och ytskikt i "
+             "gott skick. Den uppenbara uppsidan är eldstaden i tornrummet: mäklaren anger att "
+             "den går att installera, och en kakelugn eller braskamin kostar 80–150 tkr inklusive "
+             "besiktning av skorstensstocken, förutsatt att stocken är brukbar och att föreningen "
+             "godkänner. Det som ska undersökas före bud är inte skick utan två avtalsfrågor: "
+             "bankens inställning till andelsrätt, och entreprenadens tidplan för hissen.",
+ ),
+
+ dict(
   slug="nybodaringen89", added_on="2026-09-19",
   name="Nybodaringen 89",
   district="Nybodahöjden (Liljeholmen), Stockholm",
@@ -5326,6 +5522,17 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
 
+ # -- tillkommet med listlasningen 19 september 2026
+ "roslagsgatan32": ("2025, läst", "2021, läst",
+                    "Föreningens årsredovisning 2025, energideklaration, stadgar och mätbevis "
+                    "+ mäklarens annons",
+                    "<b>Fullständigt underlag, med textlager.</b> Årsredovisningen är läst i "
+                    "sin helhet inklusive noter, och den bär två uppgifter som mäklarens "
+                    "sammanfattning inte har: att lokalhyrorna (950 tkr) är större än "
+                    "årsavgifterna (740 tkr), och att vindsprojektet präglats av en avtalstvist "
+                    "med totalentreprenören som krävde en extrastämma. Energideklarationens "
+                    "sammanfattning anger primärenergital men inte klassbokstaven; klassen är "
+                    "beräknad av oss ur förhållandet till nybyggnadskravet"),
  # -- tillkomna med listlasningen 19 september 2026
  "nybodaringen89": ("2025, läst", "2019, läst",
                     "Föreningens årsredovisning 2025, energideklaration och stadgar + annons",

@@ -601,6 +601,34 @@
   "typ": "stadgar",
   "url": "https://crm.fasad.eu/api/document/render/apartmentcooperativedocumentid/368643"
  },
+ "roslagsgatan32_arsredovisning.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "roslagsgatan32",
+  "typ": "arsredovisning",
+  "url": "https://crm.fasad.eu/api/document/render/documentid/4298381"
+ },
+ "roslagsgatan32_energideklaration.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "roslagsgatan32",
+  "typ": "energideklaration",
+  "url": "https://crm.fasad.eu/api/document/render/apartmentcooperativedocumentid/361117"
+ },
+ "roslagsgatan32_matbevis.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "roslagsgatan32",
+  "typ": "matbevis",
+  "url": "https://crm.fasad.eu/api/document/render/documentid/4295499"
+ },
+ "roslagsgatan32_stadgar.pdf": {
+  "hamtad": "2026-09-19",
+  "kalla": "hand",
+  "objekt": "roslagsgatan32",
+  "typ": "stadgar",
+  "url": "https://crm.fasad.eu/api/document/render/apartmentcooperativedocumentid/361115"
+ },
  "roslagsgatan37_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",

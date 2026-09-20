@@ -177,6 +177,24 @@ def checks():
         if present and slugs:
             add("%s.present()" % doc_name, lambda f=present, g=slugs: f(list(g())))
 
+    watch_name, watch = first(("document_watch", "dokumentvakt"),)
+    if watch and sources:
+        slugs = attr(sources, "_slugs", "_slugar")
+        missing = attr(watch, "missing", "saknade")
+        dates = attr(watch, "source_dates", "kalldatum")
+        ledger = attr(watch, "read", "las")
+        # missing() reaches the coverage table, the directory and the denial
+        # strings in one call, so it is the probe that would catch a column
+        # index drifting out of the table -- the failure that would otherwise
+        # surface as a silent KeyError-shaped gap or, worse, as an object that
+        # quietly stops being watched.
+        if missing and slugs:
+            add("%s.missing()" % watch_name, lambda f=missing, g=slugs: f(list(g())))
+        if dates and slugs:
+            add("%s.source_dates()" % watch_name, lambda f=dates, g=slugs: f(list(g())))
+        if ledger:
+            add("%s.read()" % watch_name, lambda f=ledger: f())
+
     list_name, saved = first(("booli_list", "lista"),)
     if saved:
         read = attr(saved, "read", "las")

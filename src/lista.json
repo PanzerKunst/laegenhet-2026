@@ -2,8 +2,20 @@
  "url": "https://www.booli.se/sparade/bostader/836796",
  "namn": "Malinda och Christophe lägenhet",
  "last": "2026-09-19",
- "antal": 33,
+ "antal": 34,
  "bostader": [
+  {
+   "id": 6274789,
+   "href": "/annons/6274789",
+   "adress": "Roslagsgatan 32",
+   "omrade": "Vasastan",
+   "pris": "9 490 000 kr",
+   "yta": "69 m²",
+   "rum": "2,5 rum",
+   "vaning": "vån 4",
+   "avgift": "2 409 kr/mån",
+   "skede": "Inkommet igår"
+  },
   {
    "id": 6259941,
    "href": "/annons/6259941",
@@ -297,12 +309,12 @@
    "href": "/annons/6251128",
    "adress": "Götgatan 69",
    "omrade": "Södermalm",
-   "pris": "Pris ej angivet",
+   "pris": "8 995 000 kr",
    "yta": "58 + 4 m²",
    "rum": "2,5 rum",
    "vaning": "vån 6",
    "avgift": "2 937 kr/mån",
-   "skede": "16 dagar på Booli"
+   "skede": "Inkommet idag"
   },
   {
    "id": 6251648,

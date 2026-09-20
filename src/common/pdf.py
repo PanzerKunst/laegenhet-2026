@@ -40,7 +40,12 @@ def save(fetch, url, target, ref, messages):
     only to something that looks like it followed a link there, and a download
     with no referer gets the same HTML answer as an expired link.
     """
-    body = fetch(url, minsta=1000, ref=ref)
+    # The size limit is passed positionally on purpose. This file is mirrored
+    # byte for byte between the two repositories, and their fetchers spell the
+    # argument differently -- min_bytes here, minsta there. A keyword would tie
+    # the shared module to one repository's vocabulary and break the other the
+    # day either one is renamed; the position is the same in both.
+    body = fetch(url, 1000, ref=ref)
     if body is None:
         return False
     if not body.startswith(b"%PDF"):

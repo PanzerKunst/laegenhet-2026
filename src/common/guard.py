@@ -11,10 +11,11 @@ Two levels, and the line between them is the whole design:
 
     STOP     the report would state something the evidence does not carry.
              A coverage table that denies a document sitting in docs/, a
-             document that arrived and has not been read into the fact base,
-             a selection that has drifted from the saved Booli list, source
-             pages too old to describe the market, or shared code in
-             src/common that differs between the two repositories.
+             coverage table that denies a document nobody has been back to the
+             broker to look for, a document that arrived and has not been read
+             into the fact base, a selection that has drifted from the saved
+             Booli list, source pages too old to describe the market, or shared
+             code in src/common that differs between the two repositories.
     WARNING  the build continues and the report prints the reason. A listing
              page that could not be read or turned out to describe someone
              else's property, pages that are getting old, an outcome that
@@ -44,6 +45,17 @@ The difference from "source changed" is that the latter is one field that may
 have moved either way, often an asking price or a viewing time. A document is
 a whole body of evidence changing character.
 
+An UNCHECKED VAULT stops for the same reason one step earlier in the chain.
+The rule above fires once a document has landed in docs/ -- but for the three
+quarters of broker pages that build their document list in JavaScript, nothing
+makes it land there, because a fetcher without a browser cannot see the vault
+at all. The strict rule is then never reached: the report prints "Saknas",
+the status line prints "oforandrad", and both are true of the directory while
+being false about the world. So a coverage table that denies a document the
+broker could publish, on an object whose listing has been re-fetched since
+anyone last looked at the vault, stops too. See common/vault.py for why the
+trigger is the source moving rather than a number of days.
+
 A stop can be overridden with --forbiga-vakt. Not because the rule is
 negotiable, but because a guard that can lock the build completely is a guard
 people delete instead of obeying; an override that prints itself on the cover
@@ -62,6 +74,7 @@ DEFAULT_STOP_DAYS = 14
 REQUIRED_MESSAGES = (
     "unknown_outcome",   # (name, reason)
     "new_document",      # (name, document list)
+    "vault_unchecked",   # (name, document list, when it was last looked at)
     "fetch_too_old",     # (age, date, limit)
     "fetch_aging",       # (age, date)
 )
@@ -70,6 +83,7 @@ REQUIRED_MESSAGES = (
 def check(messages, source_deviations, fetch_date, build_date,
           new_documents=None, document_contradictions=None,
           list_stops=None, list_warnings=None, unknown_outcome=None,
+          vault_overdue=None,
           warn_days=DEFAULT_WARN_DAYS, stop_days=DEFAULT_STOP_DAYS,
           mirror_check=True):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
@@ -121,6 +135,15 @@ def check(messages, source_deviations, fetch_date, build_date,
 
     for name in sorted(new_documents or {}):
         stops.append(messages["new_document"] % (name, new_documents[name]))
+
+    # Ordered after new_document on purpose: the two are the same rule at two
+    # distances from the source, and the nearer one should be read first. An
+    # object can carry both -- one document arrived and was read while another
+    # is still unaccounted for -- and then the pair reads as the progress it is.
+    # `vault_overdue` is {name: (documents, when it was last looked at)}, both
+    # halves already worded by the calling repository.
+    for name in sorted(vault_overdue or {}):
+        stops.append(messages["vault_unchecked"] % ((name,) + tuple(vault_overdue[name])))
 
     age = (build_date - fetch_date).days
     if age >= stop_days:

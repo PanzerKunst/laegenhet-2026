@@ -164,14 +164,14 @@
   "fp_underlag": "cb234f5d168f461ff70cf70f049b5176b3be80853013597c3b11a67f1d765a9b"
  },
  "gotgatan69": {
-  "analyserad": "2026-09-18",
+  "analyserad": "2026-09-19",
   "dokument": [
    "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "1da85ffde0741d94e1757c52cb37bc1aebbb8c74def21d142efc5d88db0d2fa7",
-  "fp_underlag": "363d2b3ee21d6beb2b206347e4e626c6bc58302b46d2a74ea249dd7cea1720af"
+  "fp_kalla": "4438962889d2791ff148924b4f30994ce3ad757eb2a8476cb1ae1d3b29059be5",
+  "fp_underlag": "f77f03ada7d3e1319796a5b0ec15adac707f7dfa6bad471112b0884050f56cd3"
  },
  "hantverkargatan81": {
   "analyserad": "2026-09-05",
@@ -328,6 +328,17 @@
   "dokument": [],
   "fp_kalla": "104493bb0ef1a2209a4980ad3676a6d67c9f4269e2585fd072cf0957973dfd40",
   "fp_underlag": "2d883c22d585bf4c74ce880adf6674ade7970879c0280b63eba40f85adcad434"
+ },
+ "roslagsgatan32": {
+  "analyserad": "2026-09-19",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "matbevis",
+   "stadgar"
+  ],
+  "fp_kalla": "1f44ee93fda3f17df1357a9df1145e94a52a0d4e0799f75256311f13b6d8a39c",
+  "fp_underlag": "27d0de433c8e115abb86e3f9bcb3c9d9309c4c6fd0072ddee69362411a1819d5"
  },
  "roslagsgatan37": {
   "analyserad": "2026-09-17",
