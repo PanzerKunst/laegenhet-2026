@@ -181,24 +181,25 @@ def _utrustning(o_am, r_am):
     return d
 
 
-# ---------------------------------------------------------------- preference
-# This is NOT part of J and must never be counted into it.
+# ------------------------------------------------------------------ height
+# There is no premium for a high floor, neither in J nor beside it.
 #
-# The market does not pay for height: the pools' medians show a deduction for
-# the ground floor and then a flat curve (see FLOOR_LEVELS). The buyers want a
-# high floor all the same and are prepared to pay for it. Both things are true
-# at once, and they must stand separately -- J says what the market pays, the
-# premium below what you are willing to bid beyond it for something you value
-# more highly than others do.
+# One stood here until 2026-09-20: +2 % on the bid ceiling for the top and the
+# next-to-top floor, a statement about the buyers rather than about the market.
+# It was removed on the client's instruction, and with it the last thing that
+# separated the bid ceiling from J_high -- the ceiling is now the upper bound of
+# the reasonable price and nothing else, which is what Task.md's bid-ceiling
+# rule said before step 6 was added.
 #
-# That the market does not price height is itself worth knowing: you are not
-# competing with a field of bidders chasing the same thing, so the premium is a
-# readiness you will seldom need to use -- not a cost you expect to incur.
+# What the material says about height stands unchanged and is worth keeping in
+# view: the pools' medians show a deduction for the ground floor and then a flat
+# curve (see FLOOR_LEVELS). The market does not pay for height, so a high floor
+# costs nothing extra -- it is a reason to rank a property higher, not to bid
+# more for it.
 #
-# Both levels carry the same figure. The top floor was once worth twice the
-# next-to-top one here, but the buyers do not separate them, and neither does
-# the material -- the curve is flat from floor two and up.
-PREFERENCE = {"overst": 0.02, "nast": 0.02}
+# location() stays: which floor a property sits on is a fact about it that the
+# report still uses -- the comparison section groups the top and next-to-top
+# ones -- and it was never the premium, only what the premium keyed off.
 
 
 def location(o):
@@ -215,16 +216,6 @@ def location(o):
     if p and v == p - 1:
         return "nast"
     return "mitt"
-
-
-def preference_premium(o):
-    """(andel, motivering). Laggs pa budtaket, aldrig pa J."""
-    lg = location(o)
-    if lg == "overst":
-        return PREFERENCE["overst"], "overst i huset"
-    if lg == "nast":
-        return PREFERENCE["nast"], "nast oversta vaningen"
-    return 0.0, ""
 
 
 # Permanent characteristics the model cannot see: one percentage and one reason

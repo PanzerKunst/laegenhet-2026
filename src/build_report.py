@@ -170,8 +170,8 @@ def num(v, dec=0):
 # The price range comes from valuation.py and not from handwritten numbers in
 # facts.py. That is the same device the house analysis uses: the model is the
 # only source of J, so the figures in the text and the figures in the model
-# cannot drift apart. The preference premium for a high floor is applied to the
-# bid ceiling and never to J -- see Task.md step 6.
+# cannot drift apart. The bid ceiling is J_high itself: the +2 % premium for a
+# high floor was removed on 2026-09-20, and nothing is added beside J.
 import valuation as VL  # noqa: E402
 import sold  # noqa: E402
 import prebuild_check  # noqa: E402
@@ -192,7 +192,11 @@ _BOOLI = sold.all_of([o["slug"] for o in PRINTED])
 
 
 def model(o):
-    """J_low, median, J_high, the bid ceiling and the selection metadata.
+    """J_low, median, J_high and the selection metadata.
+
+    There is no separate bid ceiling any more: it is J_high, so it is not
+    carried as a field of its own. A second name for the same number was what
+    made it possible for the two to say different things.
 
     For a sold property its own sale is cleared out of the pool
     (valuation.without_own). That used to be done only in the backtest, because
@@ -213,10 +217,7 @@ def model(o):
     if f.get("sald") and f.get("slutpris"):
         pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
-    pct, reason = VL.preference_premium(VL.SUBJECTS[o["slug"]])
-    return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi,
-                pris_tak=hi * (1 + pct), pref=pct, pref_motiv=reason,
-                meta=meta, lage=VL.location(VL.SUBJECTS[o["slug"]]))
+    return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta)
 
 
 # ------------------------------------------------------- derived figures
@@ -336,20 +337,6 @@ def plus(v):
 def spell(n):
     """Numbers spelled out where Swedish wants that, digits above twenty."""
     return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
-
-
-def pref_text():
-    """"2 % for oversta och nast oversta vaningen" -- or two figures if they part.
-
-    The premium is written out in two places in the report. Both read it from
-    valuation.PREFERENCE rather than spelling the percentages, so that a change
-    to the model cannot leave a stale figure standing in the prose.
-    """
-    top, next_ = VL.PREFERENCE["overst"], VL.PREFERENCE["nast"]
-    if top == next_:
-        return num(100 * top, 0) + " % för översta och näst översta våningen"
-    return (num(100 * top, 0) + " % för översta våningen och "
-            + num(100 * next_, 0) + " % för näst översta")
 
 
 def _era_sentence():
@@ -1856,20 +1843,19 @@ LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
 def _frame_sentence():
     """Which objects have a bid ceiling above the frame -- computed, not written.
 
-    The bid ceiling is J_high plus the preference premium even when it passes
-    the frame (Task.md): it says what the property demands, not what you can
-    afford. Which ones pass changes with every re-estimation and must therefore
-    not stand as a handwritten list.
+    The bid ceiling is J_high even when it passes the frame (Task.md): it says
+    what the property demands, not what you can afford. Which ones pass changes
+    with every re-estimation and must therefore not stand as a handwritten list.
     """
-    above = [o for o in RANK_OBJECTS if o["pris_tak"] > BUDGET]
+    above = [o for o in RANK_OBJECTS if o["pris_hog"] > BUDGET]
     if not above:
         return ("Ramen på %s Mkr binder inte i något fall – samtliga budtak ligger inom den."
                 % num(BUDGET / 1e6, 1))
-    name = ["<b>%s</b> (%s Mkr)" % (o["name"], num(o["pris_tak"] / 1e6, 1)) for o in above]
+    name = ["<b>%s</b> (%s Mkr)" % (o["name"], num(o["pris_hog"] / 1e6, 1)) for o in above]
     joined = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
     return ("Ramen på %s Mkr binder i %s fall: %s. För övriga %s kan hela ramen användas till "
-            "budet. Budtaken är satta till J_hög plus preferenspåslaget även där de passerar "
-            "ramen — de säger vad bostaden kräver, inte vad ni har råd med."
+            "budet. Budtaket är den övre gränsen för rimligt pris även där den passerar "
+            "ramen — det säger vad bostaden kräver, inte vad ni har råd med."
             % (num(BUDGET / 1e6, 1), spell(len(above)), joined, spell(len(RANK_OBJECTS) - len(above))))
 
 
@@ -2073,8 +2059,8 @@ def summary_and_ranking(A):
         "rangordnade</b> — en rapport som går igenom hela urvalet är en arkivhandling och inte ett "
         "beslutsunderlag. Var gränsen går och vad som händer med de övriga står i avsnitt 2. "
         "Av de redovisade står %s kvar <b>nedtonade</b>, med bilder, fakta och prisbedömning men "
-        "utan budtak: de går inte att köpa, och ett tak för ett bud som inte kan läggas är ingen "
-        "uppgift. Skälet till att de står kvar är att de är det enda måttet på vad de kvarvarande "
+        "utan budstrategi: de går inte att köpa, och ett råd om ett bud som inte kan läggas är "
+        "ingen uppgift. Skälet till att de står kvar är att de är det enda måttet på vad de kvarvarande "
         "hade behövt mäta sig mot — de är numera slutpriser i precis de kvarter vi jämför mot, och "
         "de sålda bland dem är det facit modellen prövas emot. "
         "%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
@@ -2121,9 +2107,9 @@ def summary_and_ranking(A):
         + num(_V["n_tot"]) + " undersökta försäljningar, och det enda som syns är ett avdrag på "
         + num(abs(100 * _V["niva"][0]), 1) + " % för "
         "gatuplan. Högt läge är alltså värt mycket för er utan att kosta något extra — ni "
-        "konkurrerar inte med en budgivarskara som jagar samma egenskap. Preferenspåslaget på "
-        + pref_text() + " ligger därför på budtaket och aldrig i "
-        "värderingen: det är en beredskap ni sällan behöver använda, inte en kostnad att räkna med."))
+        "konkurrerar inte med en budgivarskara som jagar samma egenskap. Rapporten lägger därför "
+        "inget påslag för höjd, varken i värderingen eller i budtaket: en översta våning väger i "
+        "rangordningen, inte i priset."))
     A(Spacer(1, 2 * mm))
 
     # The bid ceiling and the land tenure stood here until 2026-09-20 and are now
@@ -2166,8 +2152,8 @@ def summary_and_ranking(A):
     A(Spacer(1, 3 * mm))
     A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
                 "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
-                "utrustning. Budtaket – den övre gränsen plus preferenspåslaget för högt läge – "
-                "står i varje bostads eget avsnitt och i budstrategin i avsnitt %s. "
+                "utrustning. Den övre gränsen är samtidigt budtaket – rapporten lägger inget "
+                "påslag ovanpå den – och budstrategin i avsnitt %s säger vad som bjuds på vägen dit. "
                 "Soliditeten är föreningens egna kapital i andel av balansomslutningen, hämtad ur "
                 "föreningstabellen i avsnitt 5 med dess fotnoter: ** betyder att den helt eller "
                 "delvis vilar på en uppskrivningsfond och därför inte är jämförbar rakt av, och "
@@ -2364,7 +2350,8 @@ def method_and_sources(A):
         "ett avdrag på %s %% för gatuplan. "
         "<b>Marknaden betalar alltså inte för höjd.</b> Modellen gör därför inte det heller: den "
         "drar av för gatuplan och lämnar resten platt. Att högt läge ändå är värt mycket för er "
-        "hanteras i budtaket och inte i värderingen."
+        "vägs i rangordningen och inte i priset: det kostar inget extra, så det finns inget att "
+        "lägga på."
         % (FLOOR_SENTENCE, num(abs(100 * _V["niva"][0]), 1)), "pS"))
     A(P("<b>Samma hus.</b> En försäljning i samma trapphus har samma läge, hus, förening, epok och "
         "hiss som bostaden vi värderar — bara lägenheten skiljer. Finns minst två sådana väger de "
@@ -2385,9 +2372,10 @@ def method_and_sources(A):
         "avsnitt."
         % (num(100 * VL.TREND, 1), num(VL.FEE_CAPITALISATION), spell(len(VL.OBJECT_FACTOR))), "pS"))
     A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, och medianen "
-        "redovisas som förväntat slutpris. <b>Budtaket</b> är den övre gränsen plus "
-        "preferenspåslaget för högt läge, och är en utsaga om vad ni är beredda att bjuda — inte "
-        "om vad bostaden är värd."))
+        "redovisas som förväntat slutpris. <b>Budtaket är den övre gränsen</b> och ingenting mer. "
+        "Rapporten trycker det därför inte som en egen siffra vid sidan av intervallet: det vore "
+        "samma tal två gånger, och två namn på samma tal är just vad som gör att de kan börja säga "
+        "olika saker."))
     A(P("<b>Hur väl träffar den?</b> %s av objekten såldes under arbetets gång, vilket ger ett "
         "facit modellen inte kunnat anpassa sig till. Räknat utan bostadens egen försäljning i "
         "underlaget hamnar modellens median i snitt inom %s %% av det som faktiskt betalades. "
@@ -3081,12 +3069,17 @@ def property_sections(A):
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 3.5 * mm))
 
-        # The three figures the section exists to produce, directly under the
+        # The two figures the section exists to produce, directly under the
         # pictures and above the facts they are drawn from -- the same place
         # the house report puts its own. It used to close the section, which
         # meant the reader met the price reasoning before the price and had to
         # read the section twice: once to find out what we would bid, once to
         # find out why.
+        #
+        # A third cell stood here until 2026-09-20, "VÅRT TAKBUD". With the
+        # preference premium gone it printed the upper bound of the interval
+        # beside it, to the krona -- the same number under two headings, which
+        # reads as two answers.
         up = o["asking_price"]
         if up:
             diff = o["mid"] - up
@@ -3103,13 +3096,10 @@ def property_sections(A):
         _interval = "%s – %s" % (kr_model(o["pris_lag"]), kr_model(o["pris_hog"]))
         _style = 15 if len(_interval) <= 24 else 13
         verdict = Table([[
-            Paragraph("<font size=8 color='#FFFFFF'>RIMLIGT SLUTPRIS</font><br/>"
+            Paragraph("<font size=8 color='#FFFFFF'>RIMLIGT SLUTPRIS — OCH VÅRT TAKBUD</font><br/>"
                       "<font size=%d color='#FFFFFF'><b>%s</b></font>" % (_style, _interval), S["cell"]),
-            Paragraph("<font size=8 color='#FFFFFF'>VÅRT TAKBUD</font><br/>"
-                      "<font size=15 color='#FFFFFF'><b>%s</b></font>"
-                      % kr_model(o["pris_tak"]), S["cell"]),
             Paragraph(third, S["cell"]),
-        ]], colWidths=[W * 0.38, W * 0.28, W * 0.34], rowHeights=[15 * mm])
+        ]], colWidths=[W * 0.58, W * 0.42], rowHeights=[15 * mm])
         verdict.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), DARK),
             ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
@@ -3260,7 +3250,7 @@ def property_sections(A):
 
         The images come along. What is dropped is everything that is an
         instruction: the risk list, the renovation assessment, the comparison
-        table, the bid-ceiling box. Those are written for someone about to
+        table, the price box. Those are written for someone about to
         attend a viewing and place a bid, and that viewing will not happen. What
         stays is what makes the property comparable -- the images, the fact box,
         the price assessment and what happened -- because that is the whole
@@ -3515,7 +3505,7 @@ def recommendation(A):
         "alltså inte bostaden som är fel värderad utan pengarna som tar slut. Lägg därtill att de "
         "rum som bär utsikten vetter mot norr."
         % (kr_model(BY_SLUG["heleneborgsgatan38"]["pris_med"]),
-           kr_model(BY_SLUG["heleneborgsgatan38"]["pris_tak"]))))
+           kr_model(BY_SLUG["heleneborgsgatan38"]["pris_hog"]))))
     A(P("<b>Götgatan 69</b> är på bostadens meriter ett topp-tre-objekt — högst upp med hiss, stor "
         "privat terrass, öppen planlösning, loft, och 2 937 kr i månaden — men <b>frågan om "
         "belåning måste avgöras först</b>. Bf Höken n:o 20 u.p.a. är en bostadsförening och inte en "
@@ -3565,7 +3555,7 @@ def recommendation(A):
         "högst upp eller har en riktig balkong. Gå på visning för att kalibrera vad den nivån "
         "köper på Gärdet — men räkna inte med att vinna budgivningen."
         % (kr_model(BY_SLUG["sandelsgatan23a"]["pris_med"]),
-           kr_model(BY_SLUG["sandelsgatan23a"]["pris_tak"]))))
+           kr_model(BY_SLUG["sandelsgatan23a"]["pris_hog"]))))
 
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
@@ -3774,20 +3764,19 @@ def recommendation(A):
         start = o["pris_lag"] - 400000
         if o["asking_price"]:
             start = max(o["asking_price"], start)
-        _bs.append([o["name"], kr_model(start), kr_model(o["pris_med"]), kr_model(o["pris_tak"]),
+        _bs.append([o["name"], kr_model(start), kr_model(o["pris_med"]), kr_model(o["pris_hog"]),
                     fill_placeholders(_came[s_], o)])
     A(table(_bs, [W * 0.185, W * 0.115, W * 0.115, W * 0.115, W * 0.47],
              align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}))
     A(Paragraph("Startbud är det högre av utgångspriset och riktbudet minus 400 tkr; "
                 + NO_PRICE_SHARE + " objekt saknar utgångspris helt. "
                 "Riktbudet är modellens median, alltså det förväntade normalutfallet. Takbudet är "
-                "J_hög plus preferenspåslaget för högt läge – " + pref_text() + " – och är en "
-                "utsaga om vad ni är beredda att bjuda, inte om vad "
-                "marknaden betalar. Marknaden i underlaget betalar nämligen inget alls för höjd: "
+                "J_hög, alltså den övre gränsen för rimligt pris – inget läggs ovanpå den. "
+                "Marknaden i underlaget betalar nämligen inget alls för höjd: "
                 "medianpriset per kvadratmeter är platt från plan två och uppåt, och det enda som "
                 "syns är ett avdrag på " + num(abs(100 * _V["niva"][0]), 1) + " % för gatuplan. "
                 "Det är goda nyheter — ni konkurrerar inte med en budgivarskara som jagar samma "
-                "egenskap, så påslaget är en beredskap ni sällan behöver använda. Alla belopp avser "
+                "egenskap, så en översta våning kostar er ingenting extra. Alla belopp avser "
                 "köpeskilling.", S["fot"]))
 
     A(PageBreak())

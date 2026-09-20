@@ -1256,7 +1256,7 @@ ALL = [
              "250–350 tkr, på totalentreprenad 350–500 tkr. Ytskikt – tapeter, målning, slipning av "
              "furugolven, eventuellt eluttag och belysning – ligger på 150–250 tkr om ni gör det "
              "själva. Sammanlagt 400–600 tkr som är ren uppsida snarare än ett måste – men de ryms "
-             "bara om budet stannar en bra bit under er ram, och budtaket nedan gör det inte.",
+             "bara om budet stannar en bra bit under er ram, och prisbilden nedan gör det inte.",
  ),
 
  dict(
@@ -1718,8 +1718,8 @@ ALL = [
              "sedan juni; Kronobergsgatan 18 på 120 200 kr/kvm är undantaget som visar spridningen "
              "inom stadsdelen. Bostaden hör hemma i den övre delen av det spannet: låg avgift, stark "
              "förening, söderbalkong, fungerande kakelugn och två riktiga sovrum. Nedåt talar att den "
-             "inte ligger högst upp, att gården saknar grönska och att köket är enkelt. Budtaket "
-             "nedan går över er ram – inte för att bostaden inte är värd det, utan för att ramen "
+             "inte ligger högst upp, att gården saknar grönska och att köket är enkelt. Den övre "
+             "gränsen nedan går över er ram – inte för att bostaden inte är värd det, utan för att ramen "
              "tar slut först. Att bjuda till ramen och inte längre är i praktiken samma sak som "
              "att avstå.",
   renovation="Ingen kritisk renovering. Badrummet är helkaklat med fönster, badkar och tvättpelare och "
@@ -4144,8 +4144,8 @@ ALL = [
      "118 kWh/kvm och år mot ett krav på 75. Fasaden är nyrenoverad, vilket hjälper, men "
      "fönstren ska målas inom fem år och är inte utbytta."),
     ("Varken överst eller näst överst", "Låg", "Våning 4 av 6. Balkongen ligger högt och "
-     "insynsskyddat, men bostaden får inget preferenspåslag: marknaden betalar inte för höjd i "
-     "det här materialet, och ni får inte det lägesvärde ni söker."),
+     "insynsskyddat, men ni får inte det lägesvärde ni söker. Priset speglar det inte åt något "
+     "håll: marknaden betalar inte för höjd i det här materialet."),
   ],
   strengths=[
     "Föreningen äger marken (köpte fastigheten 1996).",
