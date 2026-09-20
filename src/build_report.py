@@ -2126,15 +2126,30 @@ def summary_and_ranking(A):
         "värderingen: det är en beredskap ni sällan behöver använda, inte en kostnad att räkna med."))
     A(Spacer(1, 2 * mm))
 
-    _r = [["#", "Objekt", "Rum / yta", "Utgångspris", "Rimligt pris, Mkr", "Budtak",
-           "Mark", "Grön utblick", "Ljusinsläpp"]]
+    # The bid ceiling and the land tenure stood here until 2026-09-20 and are now
+    # replaced by the association's solidity. Both of the columns that left are
+    # answered elsewhere and at greater length -- the ceiling in each property's own
+    # section and in the bid strategy, the tenure in the association table in section
+    # 5 -- and the tenure column besides says the same thing on every row that is
+    # printed: the ranking puts the leaseholders in its tail, and none of them
+    # reaches the featured fifteen. The solidity had no place in the overview at all,
+    # and it belongs there: the purchase price is paid once and the association is
+    # paid every month, which is the report's own argument for why section 5 is its
+    # most important table.
+    _r = [["#", "Objekt", "Rum / yta", "Utgångspris", "Rimligt pris, Mkr",
+           "Brf soliditet", "Grön utblick", "Ljusinsläpp"]]
     for i, s_ in enumerate(FEATURED, 1):
         o = BY_SLUG[s_]
         _style = cell_style(s_)
         area = "%s rok / %s kvm" % (o["rooms"], num(o["living_area"]))
         if o["secondary_area"]:
             area += " +%s" % num(o["secondary_area"])
-        mk = "Äger" if o["owns_land"] else "<font color='#9B2C2C'><b>Tomträtt</b></font>"
+        # Read straight out of the association table in section 5, footnote marks and
+        # all, so that the overview and the detail can never say two different things.
+        # A property without a row there -- the departed keep the evidence base they
+        # had when they left -- gets a dash and not a blank: the gap is a fact.
+        _sol = _FEE_ROWS.get(s_)
+        _sol = _sol[2] if _sol else "—"
         _name = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
             o["name"], o["district"].split(",")[0])
         if is_out_of_play(s_):
@@ -2142,22 +2157,23 @@ def summary_and_ranking(A):
         _r.append([str(i), Paragraph(_name, _style), area,
                    kr(o["asking_price"]),
                    "%s–%s" % (num(o["pris_lag"] / 1e6, 1), num(o["pris_hog"] / 1e6, 1)),
-                   # The bid ceiling is dropped for the departed. A ceiling for a bid that cannot
-                   # be placed is not a fact, and it would have read as though the question were
-                   # still open.
-                   "—" if is_out_of_play(s_) else num(o["pris_tak"] / 1e6, 1),
-                   Paragraph(mk, _style), _GREEN_RATING[s_], o["light_rating"]])
-    A(table(_r, [W * 0.045, W * 0.175, W * 0.100, W * 0.115, W * 0.120, W * 0.070,
-                  W * 0.090, W * 0.135, W * 0.130],
+                   _sol, _GREEN_RATING[s_], o["light_rating"]])
+    A(table(_r, [W * 0.045, W * 0.200, W * 0.110, W * 0.125, W * 0.130,
+                  W * 0.095, W * 0.140, W * 0.135],
              align={0: "CENTER", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT"}, fontsize=7.0,
              damp=damped_rows(FEATURED),
              links={i: anchor(s_) for i, s_ in enumerate(FEATURED)}))
     A(Spacer(1, 3 * mm))
     A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
                 "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
-                "utrustning. Budtaket är den övre gränsen plus preferenspåslaget för högt läge. "
+                "utrustning. Budtaket – den övre gränsen plus preferenspåslaget för högt läge – "
+                "står i varje bostads eget avsnitt och i budstrategin i avsnitt %s. "
+                "Soliditeten är föreningens egna kapital i andel av balansomslutningen, hämtad ur "
+                "föreningstabellen i avsnitt 5 med dess fotnoter: ** betyder att den helt eller "
+                "delvis vilar på en uppskrivningsfond och därför inte är jämförbar rakt av, och "
+                "ett tankstreck att uppgiften saknas. "
                 "Mot de %s sålda objekten träffar modellen i snitt inom %s %%."
-                % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
+                % (NR_RECOMMENDATION, spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Rangordningen väger er egen kravlista: grön eller naturlig utblick, mycket ljus – gärna "
