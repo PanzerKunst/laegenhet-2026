@@ -17,6 +17,11 @@ Sold properties are the local rule. Unlike live bidding in the house report,
 this one is worth saying whatever the fetch age: a property that its own
 listing page calls sold is not a thing anyone can bid on, and advice about it
 is not cautious, it is false.
+
+The vault sentence names both commands on purpose. Every other stop here can
+be cleared by editing a file, and this one cannot: it is cleared by going and
+looking, in a browser for twenty pages of thirty-seven, and a stop whose
+remedy is an errand has to say which errand. See document_watch.py.
 """
 from common import guard
 
@@ -32,7 +37,7 @@ MESSAGES = {
     'unknown_outcome':
         '%s har fallit ur listan och utfallet går inte att styrka: %s. Rapporten redovisar bostaden som utgången med okänt utfall och påstår ingen försäljning',
     'new_document':
-        '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python dokument.py --kvittera" om den inte föranleder någon ändring',
+        '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python document_set.py --kvittera" om den inte föranleder någon ändring',
     'vault_unchecked':
         '%s: rapporten säger att %s saknas, men %s sedan annonssidan hämtades om — kontrollera mäklarens valv ("python document_watch.py" visar vilka och hur)',
     'fetch_too_old':
