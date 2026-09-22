@@ -25,6 +25,8 @@ remedy is an errand has to say which errand. See document_watch.py.
 """
 from common import guard
 
+import forening
+
 # Listing-page age. The sold-price material has its own measurement in
 # varde_lgh.DATA_ALDER_MAN and is not touched from here; this is about the
 # listings, which are the pages that know whether a property can still be
@@ -46,6 +48,8 @@ MESSAGES = {
         'äldsta hämtade annonssidan är %d dagar gammal (%s)',
     'sold':
         '%d av objekten är sålda enligt sina annonssidor: %s',
+    'forening_drift':
+        'föreningsskulden säger olika saker i faktabasen: %s',
     'override_used':
         '         --forbiga-vakt angiven: bygget fortsätter, och rapporten skriver ut att det skedde trots vaktens invändning.',
     'build_aborted':
@@ -67,6 +71,15 @@ def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_docume
     # Said regardless of fetch age -- see the module docstring.
     if sold_slugs:
         varning.append(MESSAGES["sold"] % (len(sold_slugs), ", ".join(sorted(sold_slugs))))
+
+    # Foreningsskulden star pa tva stallen i faktabasen: i det typade faltet
+    # modellen raknar med och i nyckeltalstabellen rapporten trycker. Glider de
+    # isar sager rapportens tabell en sak och dess prisbild en annan, och ingen
+    # av dem ser fel ut for sig. En varning och inte ett stopp: det ar en
+    # motsagelse i var egen avskrift och inte ett pastaende underlaget saknar
+    # tackning for, och den ska synas pa omslaget utan att las bygget.
+    for rad in forening.kontroll():
+        varning.append(MESSAGES["forening_drift"] % rad)
     return stopp, varning
 
 

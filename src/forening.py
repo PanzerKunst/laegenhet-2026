@@ -1,0 +1,462 @@
+# -*- coding: utf-8 -*-
+"""Foreningens ekonomi som en term i priset.
+
+I en bostadsratt sitter de tunga posterna i foreningen, och fram till nu bars
+den insikten bara av prosan: modellen sag avgiften men inte skulden bakom den.
+Tva bostader med samma yta, samma epok och samma avgift kunde darmed fa samma
+prisbild fast den ena foreningen var skuldfri och den andra lag pa 16 946
+kr/kvm. Den har modulen ar den termen.
+
+Tre saker skiljer den fran modellens ovriga termer, och alla tre ar
+begransningar som ska sta utskrivna och inte gommas.
+
+**Den ar ensidig.** Ovriga termer ar tvasidiga -- de jamfor bostaden med det
+enskilda jamforelseobjektet. Det gar inte har: Boolis slutprissidor bar en lank
+till foreningen men inga siffror om den (fliken "Foreningen" byggs med
+JavaScript), sa vi vet ingenting om jamforelseobjektens foreningar. Justeringen
+gar darfor fran *typisk forening i kvarteret* till *den har foreningen*, och
+"typisk" ar dartill ett antagande: vi laser var egen medians forening, inte
+poolens.
+
+**Referensen ar materialets egen median** och inget avskrivet tal. Samma skal
+som i method_figures: ett tal som skattas en gang och sedan skrivs av aldras
+utan att nagot gar sonder. Medianen raknas over de foreningar vars underlag
+faktiskt ar last -- arsredovisning, ekonomisk plan eller styrelsens eget svar.
+En uppgift ur en saljtext ar inte ett last underlag och far varken paverka
+medianen eller sin egen bostad; den bostaden far noll och en flagga, alltsa
+behandlas som typisk, vilket ar det enda arliga svaret nar vi inte vet.
+
+**Kapitaliseringsgraden ar antagen, inte skattad.** Marknaden betalar inte
+krona for krona for foreningens skuld, och hur mycket den betalar gar inte att
+skatta ur det har materialet -- det skulle krava foreningsdata pa
+jamforelseobjekten, vilket ar precis det vi inte har. Graden ar darfor satt och
+provad mot backtestet i method_figures, som har vetoratt men inte bevisborda --
+vad det stoppar och inte stoppar star langst ned i den har inledningen. Samma
+slag av medvetet antagande som FEE_CAPITALISATION i
+valuation, och den ska fortsatta vara markt som ett antagande aven nar den rakar
+peka at ratt hall.
+
+Provningen visade ocksa vad den var till for. Termen raknade forst pa
+bruttoskuld, och medelfelet mot de tio salda steg fran 8,47 till 9,01 %. Hela
+forsamringen lag hos Torstenssonsgatan 8: 26,37 Mkr i lan men 25,92 Mkr i
+kassan, alltsa 0,45 Mkr i nettoskuld, och marknaden betalade som om lanen inte
+fanns. Skulden raknas darfor **netto dar arsredovisningen anger den** och brutto
+i ovrigt (`matt` i faktabasen), vilket ocksa ar det matt som redan gallde for de
+foreningar som redovisar bostadens indirekta nettoskuld. Med det mattet ligger
+medelfelet pa 8,45 % mot 8,47 % utan termen alls.
+
+Det ar ingen bekraftelse. Tio salda objekt, de flesta nara medianen, gor testet
+namnast okansligt for graden -- 8,44 till 8,46 % mellan 0,3 och 0,8 -- och det
+kan alltsa varken bekrafta eller motbevisa den. Vad det kunde, och gjorde, var
+att stoppa ett matt som var fel. Att termen inte forbattrar traffen ar inget
+argument mot den: den ratta jamforelsen finns inte i materialet, eftersom
+jamforelseobjektens foreningar ar okanda och skillnaden mellan dem darfor ligger
+kvar som brus i varje rad vi jamfor mot.
+
+Brutto overskattar i ovrigt skulden med foreningens kassa. For de flesta ar det
+en brakdel av ett ars avgifter; det ar nar det inte ar det som mattet spelar
+roll, och da star nettot i arsredovisningen.
+
+Tva saker ligger medvetet **inte** har:
+
+Soliditeten. Den ar for en brf i hog grad en bokforingsfraga -- ett hus fran
+1891 till anskaffningsvarde och ett uppskrivet 2023 ger tva soliditeter som inte
+sager samma sak om styrkan, och fem foreningar i urvalet bar en soliditet som
+helt eller delvis vilar pa en uppskrivningsfond. Den stannar i risktexten och i
+rangordningen.
+
+Rantekansligheten. Den ar i huvudsak skulden uttryckt mot avgiftsintakterna, och
+att prissatta bada vore att rakna samma sak tva ganger. Den stannar som
+nyckeltal och som flagga.
+
+Termen har tva halvor. **Skuldsidan** ar vad foreningen redan lanat. **Underhallssidan**
+ar vad den annu inte betalat: ett stambyte som ligger framfor foreningen ar inte
+samma sak for priset som ett som ligger bakom den, och skillnaden hor hemma i
+formeln och inte bara i prosan. Bada mats mot materialets egen median och laggs
+ihop till ett belopp.
+
+Underhallssidan rakar pa fyra tunga poster -- stam, fasad, fonster, tak --
+eftersom det ar de som star i foreningarnas egna underhallshistoriker och de som
+kostar. Varje post har en cykel, och det ar avstandet till nasta gang som vags:
+inom fem ar full vikt, darefter avtagande till noll vid tjugo. Ar posten
+uttryckligen planerad ett visst ar galler det aret framfor cykeln -- foreningens
+egen plan vet mer an en schablon.
+
+Tva saker gor rakningen arlig i stallet for exakt. Kostnaden ar **en enda
+schablon** for en hel underhallsrunda, fordelad pa de fyra posterna, och inte
+fyra skattade prislappar: materialet innehaller nastan aldrig en kostnad per
+projekt, och fyra pahittade tal ser mer vetenskapliga ut an ett. Och en post vars
+ar vi inte kanner **utesluts**, varpa resten skalas upp till en hel runda -- ett
+okant fonsterar far alltsa inte se ut som ett nyrenoverat fonster. Kanner vi
+ingen post alls far bostaden ingen underhallsjustering.
+
+Fran det bruttobeloppet dras vad foreningen hinner spara till dess. Det ar den
+enda platsen dar foreningens styrka och inte bara dess alder rakas in, och det ar
+avsiktligt: en forening som sparar 626 kr/kvm om aret moter sitt stambyte pa ett
+annat satt an en som sparar noll.
+
+**Vad backtestet sager om underhallssidan, och vad det inte sager.** Den
+forsamrar traffen mot de tio salda fran 8,45 till 8,52 %, alltsa sju hundradelar
+av en procentenhet. Forsamringen ar entydig i riktning -- varje hogre schablon
+ger ett hogre fel -- och den ligger nastan helt pa tva objekt som modellen redan
+underskattar grovt utan termen: Johannes Plan 1 med -27 % och Bellmansgatan 15
+med -20 %. Bellmansgatan ar dessutom den mest talande: originalstammar i ett hus
+fran 1929, och marknaden betalade tjugo procent over modellen. Det ar samma slags
+besked som redan star i valuation.OBJECT_FACTOR om Nybrogatan 73A -- att lagga ett
+avdrag dar den enda affar vi har pekar at andra hallet vore att overprova
+utfallet -- och det ar skalet till FORFALLEN_UTAN_PLAN ovan.
+
+Termen star kvar anda, och gransen for vad vetot stoppar ar darmed vard att vara
+tydlig med: **det stoppar en vasentlig forsamring med en pavisbar orsak i mattet**,
+som bruttoskulden ovan (en halv procentenhet, hela felet hos en forening med lika
+mycket i kassan som i lan). Sju hundradelar pa tio objekt ar inte det. Skulle
+antalet salda objekt vaxa och forsamringen sta kvar, ar det underhallssidan som
+ska omprovas forst.
+
+Kor direkt:  python forening.py
+"""
+import os
+import sys
+import statistics
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from facts import ALL as ALLA_OBJEKT, UNDERHALL
+import method_figures
+
+# Kallor vi raknar som lasta. Styrelsens eget skriftliga svar ar en primarkalla
+# -- svagare an ett reviderat bokslut, men det ar foreningen sjalv som svarar,
+# och det ar nagot helt annat an en saljtext.
+LASTA = ("arsredovisning", "ekonomisk_plan", "styrelsesvar")
+
+# Hur stor del av skuldskillnaden som slar igenom i priset. Antagen, se
+# modulens inledning, och provad mot backtestet. Under 1,0 for att marknaden
+# bevisligen inte prissatter foreningsskuld fullt ut: gjorde den det skulle
+# avgiften och skulden tillsammans forklara mer av spridningen an de gor.
+KAPITALISERING = 0.6
+
+# Tak pa termen, som andel av det belopp den dras ifran. Tillampas i
+# valuation.adjust() mot varje rads justerade belopp, precis som FEE_CAP, och
+# finns for att en ytterlighet som Norra Stationsgatan 62B (16 946 kr/kvm mot
+# medianens dryga tretusen) annars ensam skulle bestamma bostadens prisbild.
+TAK = 0.08
+
+# ------------------------------------------------------------- underhallet
+# De fyra tunga posterna, deras andel av en hel underhallsrunda och hur ofta de
+# aterkommer. Cyklerna ar branschens planeringstal och inte skattade ur vart
+# material -- det innehaller inga underhallsplaner att skatta ur. Andelarna
+# summerar till ett och fordelar EN kostnad; se modulens inledning for varfor
+# det ar en schablon och inte fyra.
+TYPER = ("stam", "fasad", "fonster", "tak")
+ANDEL = {"stam": 0.45, "fasad": 0.20, "fonster": 0.20, "tak": 0.15}
+CYKEL = {"stam": 50, "fasad": 35, "fonster": 40, "tak": 40}
+
+# En hel runda, kr per kvm. Antagen och dokumenterad, som kapitaliseringsgraden:
+# ett stambyte med badrum ligger i Stockholm pa fem siffror per kvadratmeter och
+# utgor knappt halften av rundan. Talet bestammer termens skala och provas mot
+# backtestet.
+RUNDA_KVM = 12000
+
+# Tidsvikten. Full vikt pa det som ligger inom NARA ar, linjart avtagande till
+# noll vid HORISONT. En taper och inte en diskonteringsranta: rantan hade kravt
+# annu ett antaget tal utan att saga nagot mer an "langre bort vager mindre".
+NARA = 5
+HORISONT = 20
+
+# Hur manga ars sparande som far raknas som finansiering. Langre fram an sa ar
+# bade sparandet och projektet gissningar.
+SPARAR_AR = 15
+
+# En planerad post ar ett bevis; en post som cykeln kallar forfallen utan att
+# nagon plan namner den ar ett antagande, och de tva ska inte vaga lika.
+#
+# Skalet ar inte forsiktighet utan att cykeln bevisligen har fel i just de
+# fallen: en forening som inte bytt stammar pa nittio ar har inte gjort det
+# darfor att den inte behovt det i den takt schablonen forutsatter. Backtestet
+# pekar at samma hall -- Bellmansgatan 15 har originalstammar i ett hus fran
+# 1929, och marknaden betalade nastan 20 % mer an modellen sager, inte mindre.
+FORFALLEN_UTAN_PLAN = 0.5
+
+# Hur stor del av rundan som maste vara kand for att termen ska raknas alls.
+# Ett objekt dar bara en lattare post ar daterad ger annars ytterligheter at
+# bada hallen: kanner vi bara att fasaden ar nyrenoverad ser hela foreningen
+# nyrenoverad ut, och kanner vi bara att fonstren ar gamla ser den forfallen ut.
+# Gransen ar satt sa att stammen ensam racker -- den ar posten som avgor -- eller
+# tva av de tre ovriga.
+MIN_KAND = 0.45
+
+_cache = {}
+
+
+def _effektiv_skuld(o):
+    """Foreningens skuld per kvm, sedd fran bostaden.
+
+    Arsredovisningen anger ibland bostadens egen andel i kronor -- raknad pa
+    andelstalet och inte pa ytan -- och da ar det den siffran som galler.
+    Andelstalet ar det som faktiskt binder bostaden vid skulden; ytan ar en
+    approximation av det. Ovriga fall far skulden per kvm rakt av.
+    """
+    f = o.get("forening") or {}
+    boa = float(o["living_area"])
+    if f.get("andel_skuld_kr") is not None:
+        return f["andel_skuld_kr"] / boa
+    if f.get("skuld_kvm") is not None:
+        return float(f["skuld_kvm"])
+    return None
+
+
+def _ankarar():
+    """Aret allt matas mot: underlagets datahorisont, aldrig klockan.
+
+    Samma ankare som urvalsfonstret och tidsfaktorn anvander, av samma skal
+    (valuation.datahorisont). Foljde det klockan skulle varje projekt krypa
+    narmare for varje dag som gick utan att en enda uppgift andrats, och
+    inaktualitet skulle se ut som ett underhallsbehov.
+    """
+    return method_figures.evidence()["horisont"].year
+
+
+def _underhallsbehov(o):
+    """Ofinansierat underhallsbehov i kronor for ett objekt.
+
+    None nar ingen enda post ar kand. Se modulens inledning for hur posterna
+    vags och varfor okanda poster utesluts i stallet for att antas vara i nyskick.
+    """
+    u = UNDERHALL.get(o["slug"]) or {}
+    boa = float(o["living_area"])
+    nu = _ankarar()
+    planerat = u.get("planerat") or {}
+    vagt = 0.0
+    kand = 0.0
+    ar_kvar = []
+    for typ in TYPER:
+        if typ in planerat:
+            forfaller, bevisad = planerat[typ], True
+        elif u.get(typ):
+            forfaller, bevisad = u[typ] + CYKEL[typ], False
+        else:
+            continue
+        kvar = forfaller - nu
+        if kvar <= NARA:
+            vikt = 1.0
+        elif kvar >= HORISONT:
+            vikt = 0.0
+        else:
+            vikt = (HORISONT - kvar) / float(HORISONT - NARA)
+        if not bevisad and kvar <= 0:
+            vikt *= FORFALLEN_UTAN_PLAN
+        vagt += vikt * ANDEL[typ]
+        kand += ANDEL[typ]
+        if vikt > 0:
+            ar_kvar.append(max(0, kvar))
+    if kand < MIN_KAND - 1e-9:
+        return None
+    # Skalas upp till en hel runda over de poster vi kanner: annars vore ett
+    # okant fonsterar samma sak som ett nyrenoverat fonster.
+    andel_kvar = vagt / kand
+    if u.get("fonderat"):
+        return dict(kr=0.0, andel=andel_kvar, kand=kand, fonderat=True, anm=u.get("anm"))
+    if u.get("kostnad_kr"):
+        # En kand projektkostnad avser hela foreningen; var del ar var yta. Den
+        # gar fore schablonen: foreningens egen offert vet vad arbetet kostar.
+        brutto = u["kostnad_kr"] * boa / _foreningens_yta(o)
+    else:
+        brutto = andel_kvar * RUNDA_KVM * boa
+    spar = (o.get("forening") or {}).get("sparande_kvm")
+    hinner = 0.0
+    if spar:
+        ar = min(SPARAR_AR, max(ar_kvar) if ar_kvar else 0)
+        hinner = max(0.0, spar) * boa * ar
+    return dict(kr=max(0.0, brutto - hinner), andel=andel_kvar, kand=kand,
+                brutto=brutto, sparat=hinner, fonderat=False, anm=u.get("anm"))
+
+
+def _foreningens_yta(o):
+    """Foreningens upplatna yta, avlast ur association_size dar den star.
+
+    Bara den kanda projektkostnaden behover den, och saknas den faller vi
+    tillbaka pa bostadens andel av en forening i urvalets storlek.
+    """
+    import re
+    m = re.search(r"(\d[\d  ]*)\s*kvm", str(o.get("association_size") or ""))
+    if m:
+        return float(m.group(1).replace(" ", "").replace(" ", ""))
+    return 2000.0
+
+
+def underlag():
+    """Referensnivan och vad den vilar pa."""
+    def gor():
+        rader = []
+        utan = []
+        for o in ALLA_OBJEKT:
+            f = o.get("forening") or {}
+            v = _effektiv_skuld(o)
+            if f.get("kalla") in LASTA and v is not None:
+                rader.append((o["slug"], v, f.get("kalla"), f.get("namnare")))
+            else:
+                utan.append((o["slug"], f.get("kalla") or "saknas"))
+        varden = sorted(r[1] for r in rader)
+        # Namnaren ar inte densamma overallt: tre foreningar redovisar skulden
+        # per bostadsyta eller totalyta och inte per upplaten bostadsrattsyta.
+        # Basen skiljer for att fastigheterna skiljer -- lokaler och hyresratter
+        # bar bade yta och intakter -- och nagon omrakning mellan dem finns inte
+        # att gora utan att hitta pa en. De raknas med, och vilka de ar star har.
+        avvikande = [r[0] for r in rader if r[3] and r[3] != "bostadsrattsyta"]
+        netto = [o["slug"] for o in ALLA_OBJEKT
+                 if (o.get("forening") or {}).get("matt") == "netto"]
+        # Underhallssidans referens raknas pa samma satt och over de objekt dar
+        # den gar att rakna: medianens behov blir noll, och avvikelsen at bada
+        # hallen blir avdrag respektive papslag.
+        beh = {}
+        for o in ALLA_OBJEKT:
+            b = _underhallsbehov(o)
+            if b is not None:
+                beh[o["slug"]] = b["kr"] / float(o["living_area"])
+        u_varden = sorted(beh.values())
+        return dict(referens=statistics.median(varden), n=len(rader),
+                    min=varden[0], max=varden[-1], rader=rader, utan=utan,
+                    avvikande_namnare=avvikande, netto=netto,
+                    skuldfria=sum(1 for v in varden if v == 0),
+                    u_referens=statistics.median(u_varden), u_n=len(u_varden),
+                    u_min=u_varden[0], u_max=u_varden[-1], u_per_kvm=beh,
+                    u_utan=[o["slug"] for o in ALLA_OBJEKT if o["slug"] not in beh])
+    if "underlag" not in _cache:
+        _cache["underlag"] = gor()
+    return _cache["underlag"]
+
+
+def avdrag(slug):
+    """Foreningsavdraget i kronor for ett objekt: skuld plus kommande underhall.
+
+    Positivt tal = avdrag, negativt = papslag. De tva halvorna raknas var for
+    sig mot sin egen median och redovisas var for sig, sa att en bostad som far
+    ett avdrag for skulden och ett papslag for ett nyss gjort stambyte inte
+    visar upp mellanskillnaden som om ingenting hant.
+
+    Halvorna kan saknas var for sig. En forening utan last bokslut far ingen
+    skuldjustering, en utan kand underhallshistorik ingen underhallsjustering,
+    och bada behandlas da som typiska -- det enda arliga svaret nar vi inte vet.
+    """
+    o = _objekt()[slug]
+    f = o.get("forening") or {}
+    boa = float(o["living_area"])
+    u = underlag()
+
+    v = _effektiv_skuld(o)
+    skuld_last = f.get("kalla") in LASTA and v is not None
+    d_skuld = (v - u["referens"]) * boa * KAPITALISERING if skuld_last else 0.0
+
+    b = _underhallsbehov(o)
+    d_underhall = (b["kr"] - u["u_referens"] * boa) * KAPITALISERING if b else 0.0
+
+    return dict(kr=d_skuld + d_underhall,
+                d_skuld=d_skuld, d_underhall=d_underhall,
+                skuld_kvm=v, referens=u["referens"],
+                u_kr=(b["kr"] if b else None), u_referens=u["u_referens"],
+                u_andel=(b["andel"] if b else None),
+                u_fonderat=bool(b and b.get("fonderat")),
+                u_last=bool(b), u_anm=(b["anm"] if b else (UNDERHALL.get(slug) or {}).get("anm")),
+                flagga=None if skuld_last else (f.get("kalla") or "saknas"),
+                last=skuld_last, anm=f.get("anm"),
+                namnare=f.get("namnare"), kalla=f.get("kalla"))
+
+
+def _objekt():
+    if "byslug" not in _cache:
+        _cache["byslug"] = {o["slug"]: o for o in ALLA_OBJEKT}
+    return _cache["byslug"]
+
+
+def kontroll():
+    """Typade faltet mot nyckeltalstabellen i samma post.
+
+    Skulden star nu pa tva stallen i faktabasen: i `forening` som modellen
+    raknar med, och i `key_figures` som rapporten trycker. Det ar ett medvetet
+    dubbelarbete -- tabellen ar prosa med enheter och forbehall, faltet ar ett
+    tal -- men tva kopior av samma uppgift glider isar, och da sager rapportens
+    tabell en sak och dess prisbild en annan utan att nagot gar sonder. Den har
+    kontrollen ar det som gar sonder.
+
+    Ett harlett tal (`harledd`) hoppas over: det star per definition inte i
+    tabellen, och hur det raknats fram star i `anm`.
+    """
+    import re
+    fel = []
+    for o in ALLA_OBJEKT:
+        f = o.get("forening") or {}
+        if f.get("harledd") or f.get("skuld_kvm") is None:
+            continue
+        tal = []
+        for lab, val in (o.get("key_figures") or []):
+            if not re.search(r"(skuld|lån|belåning)", lab, re.I) or "kvm" not in lab.lower():
+                continue
+            m = re.search(r"(\d[\d  ]*)", str(val))
+            if m:
+                tal.append(float(m.group(1).replace(" ", "").replace(" ", "")))
+        if not tal:
+            continue
+        if not any(abs(t - f["skuld_kvm"]) <= max(1.0, 0.01 * max(t, 1)) for t in tal):
+            fel.append("%s: forening.skuld_kvm = %s, men nyckeltalen sager %s"
+                       % (o["slug"], f["skuld_kvm"],
+                          " / ".join("%.0f" % t for t in tal)))
+    return fel
+
+
+def mening(slug):
+    """En rad till rapporten om vad termen gor med bostaden."""
+    a = avdrag(slug)
+    if not a["last"]:
+        return ("Foreningens skuld ar inte last ur ett bokslut, sa bostaden racknas som "
+                "genomsnittlig i sin pool och far ingen foreningsjustering.")
+    riktning = "under" if a["skuld_kvm"] < a["referens"] else "over"
+    return ("%s kr/kvm i foreningsskuld, %s materialets median %s kr/kvm."
+            % (round(a["skuld_kvm"]), riktning, round(a["referens"])))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    u = underlag()
+    print("REFERENS   %.0f kr/kvm  (median over %d lasta foreningar, %.0f - %.0f, "
+          "%d skuldfria)" % (u["referens"], u["n"], u["min"], u["max"], u["skuldfria"]))
+    print("           kapitalisering %.2f, tak %.0f %%" % (KAPITALISERING, 100 * TAK))
+    if u["avvikande_namnare"]:
+        print("           annan namnare an bostadsrattsyta: %s"
+              % ", ".join(u["avvikande_namnare"]))
+    if u["netto"]:
+        print("           raknad netto (arsredovisningen anger den): %s"
+              % ", ".join(u["netto"]))
+    if u["utan"]:
+        print("           utan last underlag (far noll): %s"
+              % ", ".join("%s (%s)" % t for t in u["utan"]))
+    fel = kontroll()
+    if fel:
+        print("\nMOTSAGELSER mot nyckeltalstabellen:")
+        for f in fel:
+            print("  %s" % f)
+    print()
+    print("UNDERHALL  referens %.0f kr/kvm ofinansierat behov (median over %d objekt, "
+          "%.0f - %.0f)" % (u["u_referens"], u["u_n"], u["u_min"], u["u_max"]))
+    print("           runda %s kr/kvm, full vikt inom %d ar, noll vid %d"
+          % ("{:,}".format(RUNDA_KVM).replace(",", " "), NARA, HORISONT))
+    if u["u_utan"]:
+        print("           utan kand underhallshistorik (far noll): %s"
+              % ", ".join(u["u_utan"]))
+
+    def kr(x):
+        return "{:,}".format(int(round(x))).replace(",", " ")
+
+    print()
+    print("  %-24s %9s %10s %10s %10s"
+          % ("objekt", "skuld/kvm", "skuld", "underhall", "summa"))
+    rader = sorted(((avdrag(o["slug"]), o) for o in ALLA_OBJEKT),
+                   key=lambda t: -(t[0]["kr"]))
+    for a, o in rader:
+        print("  %-24s %9s %10s %10s %10s  %s"
+              % (o["slug"],
+                 ("%.0f" % a["skuld_kvm"]) if a["skuld_kvm"] is not None else "-",
+                 kr(a["d_skuld"]) if a["last"] else "-",
+                 kr(a["d_underhall"]) if a["u_last"] else "-",
+                 kr(a["kr"]),
+                 " ".join(x for x in (a["flagga"], "" if a["u_last"] else "underhall okant",
+                                      "fonderat" if a["u_fonderat"] else "") if x)))

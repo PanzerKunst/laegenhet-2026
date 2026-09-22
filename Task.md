@@ -28,7 +28,7 @@ För varje lägenhet ska du analysera:
 
   4. **Justering.** Varje jämförelseobjekt räknas om till bostadens egenskaper:
 
-     **justerat pris = [ slutpris + Δboarea × k_boa + Δbyggnadsepok + Δutrustning ] × tidsfaktor × våningsfaktor × avgiftsfaktor × objektsfaktor**
+     **justerat pris = [ slutpris + Δboarea × k_boa + Δbyggnadsepok + Δutrustning ] × tidsfaktor × våningsfaktor × avgiftsfaktor × objektsfaktor − föreningsavdrag**
 
      k_boa skattas med minstakvadratmetod på en poolad regression över jämförbara fina pooler – gemensamma lutningar, en konstant per pool – och inte per pool var för sig. Redovisa k-värdet, förklaringsgraden och hur stabil lutningen är när en pool i taget utelämnas.
 
@@ -37,6 +37,34 @@ För varje lägenhet ska du analysera:
      **Utrustning** – hiss, balkong, öppen spis – skattas ur de jämförelseobjekt där annonssidan redovisar den. Justeringen görs bara när både bostaden och jämförelseobjektet har en redovisad lista: källan anger vad som finns, inte vad som saknas, så en tom lista betyder *vet ej* och inte *inget*. Redovisa hur väl varje term är underbyggd – en egenskap som nästan alla objekt har identifieras ur ett fåtal motexempel och är därmed instabil.
 
      Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i det här materialet är ett avdrag för gatuplan och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en dokumenterad procentsats för bestående egenskaper, skick och karaktär som inte ligger i någon annan term.
+
+     **Föreningsavdraget** bär föreningens ekonomi. I en bostadsrätt sitter de tunga posterna där, och en modell som bara ser månadsavgiften ser vad skulden kostar i dag men inte hur stor den är: två bostäder med samma yta, samma epok och samma avgift får samma prisbild fast den ena föreningen är skuldfri och den andra lånetyngd. Avdraget är **vår andel av föreningens skuld, mätt som avvikelsen från materialets egen median och kapitaliserad till en dokumenterad andel**. Skulden räknas netto där årsredovisningen anger nettoskulden och brutto i övrigt, och per kvadratmeter upplåten bostadsrättsyta där föreningen redovisar den basen. Termen är i kronor och inte i procent: vår andel av en skuld är ett belopp i dagens pengar, den ska inte räknas upp med tidsfaktorn, och den växer redan med bostadens yta genom sin egen räkning.
+
+     Tre egenskaper hör till termen och ska stå utskrivna i rapporten, eftersom de är begränsningar och inte detaljer:
+
+     **Den är ensidig.** Övriga termer jämför bostaden med det enskilda jämförelseobjektet. Det går inte här: slutprissidorna säger ingenting om jämförelseobjektens föreningar. Justeringen går därför från *typisk förening i kvarteret* till *den här föreningen*, och "typisk" är materialets egen medianförening.
+
+     **Referensen räknas vid körning** ur de föreningar vars underlag faktiskt är läst – årsredovisning, ekonomisk plan eller styrelsens eget svar. En uppgift ur en säljtext är inte ett läst underlag och får varken påverka medianen eller sin egen bostad. **Den bostad vars förening inte är läst får ingen justering alls och räknas som genomsnittlig** – det enda ärliga svaret när vi inte vet, och det ska skrivas ut i objektets avsnitt så att det inte läses som ett besked om att föreningen är genomsnittlig.
+
+     **Kapitaliseringsgraden är antagen, inte skattad**, av samma skäl som avgiftsfaktorns: att skatta den skulle kräva just de föreningsdata som saknas på jämförelseobjekten. Den prövas i stället mot backtestet, som har vetorätt men inte bevisbörda – provet kan inte bekräfta en grad, men det kan underkänna ett mått. Vetot gäller en **väsentlig** försämring med en **påvisbar orsak i måttet**; en rörelse i felets sista decimal på ett tiotal objekt är brus och ska redovisas, inte åtgärdas. Det gjorde det också: termen räknade först på bruttoskuld, medelfelet steg, och hela försämringen låg hos en förening med lika mycket i kassan som i lån. Därav nettoregeln ovan.
+
+     Både föreningsavdraget och avgiftsfaktorn är kapade, och de är kapade just för att de överlappar med flit: avgiften bär vad skulden kostar nu, föreningsavdraget vad den kostar sedan – omsättning till högre ränta och amortering som dagens avgift inte täcker.
+
+     Soliditeten ligger **inte** i termen. För en bostadsrättsförening är den i hög grad en bokföringsfråga – ett hus från 1891 till anskaffningsvärde och ett uppskrivet i dag ger två soliditeter som inte säger samma sak om styrkan. Den vägs i risktexten och i rangordningen. Räntekänsligheten ligger inte heller där: den är i huvudsak skulden uttryckt mot avgiftsintäkterna, och att prissätta båda vore att räkna samma sak två gånger.
+
+     **Kommande underhåll är termens andra halva.** Ett stambyte som ligger framför föreningen och ett som ligger bakom den är inte samma sak för priset, och skillnaden hör hemma i formeln och inte bara i prosan. Fyra tunga poster vägs – stam, fasad, fönster, tak – var och en mot sin cykel, eller mot det år föreningens egen underhållsplan namnger när den gör det. Det som ligger nära i tiden väger fullt, det som ligger långt bort inte alls. Från beloppet dras vad föreningen hinner spara till dess, och det är där föreningens **styrka** och inte bara dess ålder räknas in. Resultatet mäts mot materialets median precis som skuldsidan, så att en förening som nyss gjort sitt stambyte får ett **påslag** och inte bara slipper ett avdrag.
+
+     Fyra regler håller den halvan ärlig, och alla fyra ska stå i rapporten:
+
+     **Kostnaden är en enda schablon** för en hel underhållsrunda, fördelad på de fyra posterna, och inte fyra skattade prislappar. Årsredovisningarna anger nästan aldrig vad ett kommande projekt ska kosta, och fyra påhittade tal ser mer vetenskapliga ut än ett. Där föreningen själv anger en kostnad går den siffran före schablonen.
+
+     **En post vars år vi inte känner utesluts**, varpå resten skalas upp till en hel runda – ett okänt fönsterår får inte se ut som ett nyrenoverat fönster. Räcker inte det kända till en väsentlig del av rundan görs ingen underhållsjustering alls, av samma skäl som en oläst förening inte får någon skuldjustering.
+
+     **En planerad post är ett bevis, en förfallen cykel är ett antagande**, och de väger inte lika. En förening som inte bytt stammar på nittio år har inte låtit bli därför att den struntat i det, utan därför att behovet inte uppstått i den takt en schablon förutsätter.
+
+     **Löpande underhåll återställer ingen cykel.** Stamspolning är inte stambyte, takmålning är inte takomläggning, och omputsning är inte fasadrenovering. Den skillnaden är skälet till att underhållstabellen är avläst för hand ur årsredovisningarnas egna historiker och inte nyckelordssökt ur dem.
+
+     Underhållshalvan **försämrar provet mot de sålda** något, och det ska redovisas rakt ut i rapporten i stället för att jämnas ut. Försämringen ligger på ett par bostäder som modellen redan underskattar kraftigt, och underlaget är för litet för att avgöra saken – men det pekar åt ett håll, och växer antalet sålda objekt utan att bilden ändras är det den här halvan som ska omprövas först.
 
      **Alla konstanter i formeln skattas ur underlaget vid körning och skrivs inte som tal i koden eller i rapporttexten.** Ett tal som skattats en gång och sedan skrivits av åldras utan att något går sönder: nästa gång underlaget hämtas om säger koden en sak och materialet en annan, och ingenting säger ifrån.
 
@@ -51,13 +79,15 @@ För varje lägenhet ska du analysera:
      Därför trycks budtaket inte som en egen siffra bredvid prisintervallet. Det vore samma tal två gånger under två rubriker, och två namn på samma tal är just vad som gör att de kan börja säga olika saker. Där intervallet står räcker det; där budstrategin behöver ett tak är det J_hög.
 
   Slutpris sources: OK to use public slutpris pages + Svensk Mäklarstatistik if Booli/Hemnet sold-price detail is gated.
-- Budtak: ta den övre gränsen för rimligt pris. Fortsätt så även om det överstiger vår budget. I en bostadsrätt äger man ytskiktet och inåt — tak, stammar, fasad och grund är föreningens. Kritisk renovering redovisas därför inte som ett avdrag på bostaden, utan fångas i bedömningen av föreningen: vår andel av kommande underhåll som inte täcks av yttre fond och sparande.
+- Budtak: ta den övre gränsen för rimligt pris. Fortsätt så även om det överstiger vår budget. I en bostadsrätt äger man ytskiktet och inåt — tak, stammar, fasad och grund är föreningens. Kritisk renovering redovisas därför inte som ett avdrag på bostaden, utan fångas i bedömningen av föreningen: vår andel av kommande underhåll som inte täcks av yttre fond och sparande. **Den bedömningen går in i priset**, som föreningsavdraget i steg 4 — den meningen beskrev länge en beräkning som bara fanns i prosan, och skillnaden mellan en förening med stambytet bakom sig och en med det framför sig hörde till slut hemma i formeln.
 
 Mer kontext:
 - Omgivning: Vi föredrar lägenheter som ger en grön/naturlig känsla när man tittar genom fönstrar. Gillar mycket ljus, t.ex. via sista/näst sista våning, eller vindvåning.
 - Renoveringslust: Renoveringar är inte ett hinder: vi är ett händigt par som är bekväma med att renovera.
 - Endast föreningar som äger marken. Tomträtt är ett grundkrav som inte är uppfyllt och placerar bostaden sist i rangordningen, med motiveringen utskriven där den redovisas.
 - Vår max budget för budet = 12m SEK. Vår kontantinsats är 5.7m SEK.
+
+**Rapporten inleds med en begreppssida.** Före sammanfattningen ska det stå vad rapportens begrepp betyder och var de kommer ifrån — rimligt pris, budtak, fin och grov pool, tidsfönster och storleksband, datahorisont, de enskilda termerna i formeln, tunt underlag, nedtonade objekt, grundkrav och ram. Formeln i steg 4 ska stå där i sin helhet men utan stegar, tak och konstanter: det läsaren ska kunna se är vilka storheter som ingår och i vilken ordning de verkar. Sidan definierar, avsnittet om metod redovisar underlaget och svagheterna — samma mening på två ställen blir förr eller senare två olika meningar. Talen på sidan räknas fram ur underlaget som alla andra; en begreppsförklaring som beskriver en äldre version av modellen är värre än ingen alls, eftersom den läses som ett besked om vad koden gör.
 
 Skriv analysen på svenska i PDF dokument `Analys Lägenheter.pdf`. ReportLab libbet finns. Fastigheterna bör listas enligt deras slutliga rangordning.. Inkludera 3 bilder för varje redovisad fastighet, hämtat från byråns annonssida. Claude-in-chrome tillägget finns.
 

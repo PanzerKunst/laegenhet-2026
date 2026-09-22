@@ -39,6 +39,7 @@ ALL = [
   land="Äganderätt", owns_land=True,
   association_size="32 bostadsrätter (1 777 kvm) + 4 lokaler (353 kvm), totalyta 2 130 kvm",
   accounts_year="2025",
+  forening=dict(sparande_kvm=-252, skuld_kvm=1294, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 294 kr"),
     ("Soliditet", "79 %"),
@@ -123,6 +124,8 @@ ALL = [
                    "som äger och förvaltar garaget; utdelningen därifrån var 87 tkr 2025. Ett "
                    "servitut reglerar ytan mellan fastigheten och grannfastigheten Silo III.",
   accounts_year="2025",
+  forening=dict(skuld_kvm=7856, namnare="bostadsrattsyta", kalla="arsredovisning",
+                anm="beraknad av oss pa 667 kvm lagenhetsyta"),
   key_figures=[
     ("Fastighetslån totalt", "5 239 960 kr – oförändrat, ingen amortering 2024 eller 2025"),
     ("Skuld / kvm lägenhetsyta", "7 856 kr (beräknat av oss på 667 kvm)"),
@@ -232,6 +235,7 @@ ALL = [
   land="Äganderätt", owns_land=True,
   association_size="19 bostadsrätter (1 046 kvm) + 1 lokal (28 kvm, kontor), totalyta 1 074 kvm",
   accounts_year="2025",
+  forening=dict(sparande_kvm=92, skuld_kvm=1601, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 601 kr"),
     ("Soliditet", "62 %"),
@@ -321,6 +325,10 @@ ALL = [
   association_size="37 bostadsrätter + 1 lokal med hyresrätt. Äkta förening, registrerad 2003, "
                    "förvärvade fastigheten 2003.",
   accounts_year="2025",
+  forening=dict(skuld_kvm=None, namnare=None, andel_skuld_kr=107097, matt="netto",
+                kalla="arsredovisning",
+                anm="arsredovisningen anger bostadens indirekta nettoskuld och ingen "
+                    "bruttoskuld per kvm"),
   key_figures=[
     ("Bostadsrättens indirekta nettoskuld", "107 097 kr"),
     ("Andelstal (avgifter)", "2,26341 %"),
@@ -414,6 +422,7 @@ ALL = [
   association_size="26 bostadsrätter + 1 lokal. Äkta förening. Gemensam tvättstuga, två innergårdar, "
                    "övernattningslägenhet (300 kr/dygn).",
   accounts_year="2025",
+  forening=dict(sparande_kvm=54, skuld_kvm=0, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Fastighetslån", "0 kr – föreningen är helt skuldfri (bekräftat i årsredovisningen)"),
     ("Räntekänslighet", "0 %"),
@@ -528,6 +537,7 @@ ALL = [
   association_size="27 bostadsrätter (2 658 kvm) + 4 lokaler (712 kvm), totalyta 3 370 kvm. "
                    "Äkta förening, bildad 1998, förvärvade fastigheten 2000.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=382, skuld_kvm=5421, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "5 421 kr (2024: 9 109 kr)"),
     ("Soliditet", "89 % – uppblåst av uppskrivningsfond om 71,0 Mkr"),
@@ -624,6 +634,7 @@ ALL = [
   association_size="39 bostadsrätter (2 917 kvm) + 5 lokaler (306 kvm) + 28 garageplatser. "
                    "Totalyta 3 573 kvm. Fastighetsbeståndet omfattar husen B55, T46, T48 och K10.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=163, skuld_kvm=4279, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "4 279 kr"),
     ("Soliditet", "0 % – eget kapital -4 875 857 kr"),
@@ -726,6 +737,7 @@ ALL = [
                    "hyresrätt. Äkta förening, registrerad 1975, stadgar registrerade 2018. "
                    "11 medlemmar vid årsskiftet.",
   accounts_year="2024",
+  forening=dict(sparande_kvm=162, skuld_kvm=1775, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 775 kr (2023: 1 840 kr)"),
     ("Soliditet", "55,7 % (2023: 53,3 %)"),
@@ -854,6 +866,10 @@ ALL = [
                    "4 376 kvm, lokalyta 599 kvm, total byggnadsyta 5 395 kvm inklusive garage om 420 kvm "
                    "med 27 bilplatser. Äkta förening; byrån anger att den bildades 2001.",
   accounts_year="Mäklarens objektsdata; styrelsens svar 2026-06-25 (årsredovisning 2025 ej publikt åtkomlig)",
+  forening=dict(skuld_kvm=0, namnare="bostadsrattsyta", matt="netto",
+                kalla="styrelsesvar",
+                anm="skuldfri enligt styrelsens svar 2026-06-25, indirekt nettoskuld 0 kr; "
+                    "arsredovisningen ar inte publikt atkomlig"),
   key_figures=[
     ("Fastighetslån", "0 kr – föreningen är skuldfri"),
     ("Kassa", "ca 11 000 000 kr"),
@@ -982,6 +998,7 @@ ALL = [
   association_size="26 lägenheter upplåtna med bostadsrätt + 1 hyresrätt + 6 lokaler (196 kvm). "
                    "Bostadsrättsyta ca 2 190 kvm. Föreningen registrerad 1920-01-31.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=26, skuld_kvm=0, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "0 kr"),
     ("Fastighetslån totalt", "0 kr"),
@@ -1129,6 +1146,7 @@ ALL = [
   association_size="41 bostadsrätter + 1 hyreslägenhet om totalt 2 422 kvm, samt 2 lokaler om "
                    "240 kvm. Totalyta 2 662 kvm, 62 medlemmar. Föreningen registrerad 1985.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=101, skuld_kvm=0, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "0 kr"),
     ("Fastighetslån totalt", "0 kr"),
@@ -1277,6 +1295,7 @@ ALL = [
                    "(nr 25A), båda från 1891. Inga lokaler alls. 29 medlemmar. Bildad 1919 som "
                    "bostadsförening, ombildad till bostadsrättsförening i juli 2023.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=214, skuld_kvm=8421, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "8 421 kr"),
     ("Soliditet", "33,1 % (uppskriven)"),
@@ -1440,6 +1459,7 @@ ALL = [
                    "(tillsammans 1 342 kvm). Byggnadernas totalyta 4 259 kvm. 57 medlemmar vid "
                    "årsskiftet, två överlåtelser under 2025. Äkta förening.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=57, skuld_kvm=1560, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Slutpris", "13 000 000 kr (2026-09-19)"),
     ("Utgångspris", "10 000 000 kr"),
@@ -1617,6 +1637,7 @@ ALL = [
   association_size="64 bostadsrätter (ca 5 390 kvm) + 9 lokaler med hyresrätt; totalyta ca 6 330 kvm. "
                    "100 medlemmar vid årsskiftet.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=201, skuld_kvm=1356, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Skuld / kvm bostadsrättsyta", "1 356 kr"),
     ("Skuld / kvm totalyta", "1 149 kr"),
@@ -1748,11 +1769,18 @@ ALL = [
                    "respektive 4 våningar. Totalyta 2 414 kvm, varav ca 1 756 kvm bostadsrättsyta. "
                    "Föreningen förvärvade fastigheten Lägret 2 den 2 september 2024.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=-291, skuld_kvm=256, namnare="bostadsrattsyta", matt="netto",
+                kalla="arsredovisning",
+                anm="nettoskuld 0,45 Mkr pa 1 756 kvm; bruttoskulden ar 26,37 Mkr och "
+                    "urvalets hogsta, men 25,92 Mkr av den ligger i kassan. Kassan ar "
+                    "oronmarkt for det pagaende arbetet och bruttoskulden star kvar nar "
+                    "den ar forbrukad - det ar en risk, och den star kvar som risk"),
   key_figures=[
     ("Skuld / kvm bostadsrättsyta", "15 015 kr"),
     ("Skuld / kvm totalyta", "10 922 kr"),
     ("Kassa och bank", "25,92 Mkr"),
     ("Nettoskuld (lån minus kassa)", "0,45 Mkr"),
+    ("Nettoskuld / kvm bostadsrättsyta", "256 kr (0,45 Mkr på 1 756 kvm)"),
     ("Soliditet", "83,4 %"),
     ("Sparande / kvm totalyta", "-291 kr"),
     ("Räntekänslighet", "16,2 %"),
@@ -1889,6 +1917,8 @@ ALL = [
   association_size="21 lägenheter, inga hyresrätter. Totalyta 1 896 kvm. Föreningen bildades 2016 och "
                    "lägenheterna färdigställdes för inflyttning 2017–2018.",
   accounts_year="Ingen årsredovisning publicerad",
+  forening=dict(skuld_kvm=7640, namnare="totalyta", kalla="annons",
+                anm="skulden kommer ur Boolis och allabrf:s uppgifter, inte ur en arsredovisning"),
   key_figures=[
     ("Fastighetslån totalt", "14,48 Mkr"),
     ("Beräknad skuld / kvm totalyta", "ca 7 640 kr"),
@@ -2028,6 +2058,9 @@ ALL = [
                    "taxerad total yta 2 389 kvm. Lägenhetsfördelning: 20 tvåor, 6 treor, 1 fyra. "
                    "Föreningen bildad 2000, förvärvade fastigheten 2006.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=626, skuld_kvm=3794, namnare="bostadsrattsyta", matt="netto",
+                kalla="arsredovisning",
+                anm="nettoskuld; bruttoskulden ar 4 710 kr/kvm"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "4 710 kr"),
     ("Nettoskuld / kvm bostadsrättsyta", "3 794 kr"),
@@ -2195,6 +2228,7 @@ ALL = [
   association_size="22 bostadsrätter och 6 lokaler som hyrs ut som förråd till medlemmar. "
                    "Ekonomisk förvaltning SBC. Tre garageplatser, samtliga uthyrda.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=332, skuld_kvm=8350, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "8 350 kr"),
     ("Soliditet", "46 %"),
@@ -2307,6 +2341,7 @@ ALL = [
                    "Gemensam tvättstuga, två cykelrum, två garage och fem extraförråd. Ett garage "
                    "hyrs ut som lager och ger löpande hyresintäkter.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=286, skuld_kvm=5429, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "5 429 kr"),
     ("Soliditet", "31 %"),
@@ -2405,6 +2440,7 @@ ALL = [
                    "Ekonomisk och teknisk förvaltning: Nytorget Fastigheter AB. På gården finns "
                    "ett växthus för medlemmarna med grill och sittplatser.",
   accounts_year="2024 – ingen årsredovisning för 2025 finns publicerad",
+  forening=dict(sparande_kvm=63, skuld_kvm=4688, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "4 688 kr"),
     ("Soliditet", "80,8 %"),
@@ -2512,6 +2548,7 @@ ALL = [
                    "och likvida medel om cirka 538 tkr. Bastu, barnvagnsrum och grönskande "
                    "innergård. Råvindar finns i både gat- och gårdshus.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=0, skuld_kvm=1697, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 697 kr"),
     ("Soliditet", "87 %"),
@@ -2626,6 +2663,7 @@ ALL = [
                    "samfällighetsförening med en andel på 10,02 %. Takterrass, innergård med "
                    "sittgrupp, planteringar och grill, barnvagnsrum och cykelförråd.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=181, skuld_kvm=2291, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "2 291 kr"),
     ("Soliditet", "88 %"),
@@ -2732,6 +2770,7 @@ ALL = [
                    "har sju medlemmar. Tvättstuga och bastu i grannfastigheten, gård med "
                    "utemöbler och grill, vinkällare i huset.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=-27, skuld_kvm=5924, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "5 924 kr"),
     ("Soliditet", "76 %"),
@@ -2854,6 +2893,7 @@ ALL = [
                    "Föreningen förvärvade fastigheten 1978. Fastigheten är grönklassad i "
                    "Stockholms stads bebyggelsehistoriska klassificering.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=418, skuld_kvm=8059, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "8 059 kr"),
     ("Sparande / kvm totalyta", "418 kr"),
@@ -2973,6 +3013,7 @@ ALL = [
                    "tvättstugor, cykelrum, barnvagnsrum, hobbyrum, bastu och motionscykel i "
                    "källaren, grönskande förgård med sittgrupp samt bakgård.",
   accounts_year="2025",
+  forening=dict(skuld_kvm=2530, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "2 530 kr"),
     ("Belåningsgrad", "5,6 %"),
@@ -3088,6 +3129,7 @@ ALL = [
                    "äger även marken runt huset med 15 parkeringsplatser, sopstation och "
                    "cykelställ. Förvaltning av Nabo. Tvättstuga i källaren med digital bokning.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=37, skuld_kvm=14390, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "14 390 kr"),
     ("Soliditet", "11 %"),
@@ -3212,6 +3254,7 @@ ALL = [
                    "stor gård som angränsar till Van der Nootska palatset; bastu och festlokal "
                    "finns för medlemmarna.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=23, skuld_kvm=3578, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm", "3 578 kr"),
     ("Soliditet", "36 %"),
@@ -3326,6 +3369,7 @@ ALL = [
                    "förvärvade fastigheten 1993. Innergård, cykelförråd, tvättstuga och "
                    "barnvagnsrum.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=201, skuld_kvm=2724, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Slutpris", "9 500 000 kr (2026-09-18)"),
     ("Slutpris / kvm bostadsyta", "130 100 kr (114 500 kr räknat på 73 + 10 kvm)"),
@@ -3441,6 +3485,7 @@ ALL = [
                    "Föreningen har flera lokaler, varav den större fick ny hyresgäst i "
                    "september 2025. Förvaltning av Nabo.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=52, skuld_kvm=8852, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "8 852 kr"),
     ("Soliditet", "84 %"),
@@ -3546,6 +3591,7 @@ ALL = [
   association_size="Ej redovisad. Annonsen togs bort ur Booli när affären avslutades "
                    "2026-09-17, och mäklarens objektsida finns inte kvar.",
   accounts_year="—",
+  forening=dict(skuld_kvm=None, namnare=None, kalla="saknas"),
   key_figures=[
     ("Slutpris", "9 050 000 kr"),
     ("Utgångspris", "8 250 000 kr"),
@@ -3603,6 +3649,7 @@ ALL = [
                    "gemensam gård med grill och utemöbler samt tvättstuga med fyra tvättmaskiner, "
                    "torktumlare, torkskåp, torkrum och mangel.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=281, skuld_kvm=1685, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 685 kr"),
     ("Soliditet", "91 %"),
@@ -3724,6 +3771,7 @@ ALL = [
                    "och 456 kvm lokalyta. 26 medlemmar och 14 delägare. Ekonomisk förvaltning "
                    "Simpleko. Gemensam tvättstuga, samlingsutrymme och gård.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=378, skuld_kvm=2347, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm andelsyta", "2 347 kr"),
     ("Soliditet", "55 %"),
@@ -3844,6 +3892,7 @@ ALL = [
                    "lugn innergård. Underhållsplanen upprättades och uppdaterades 2024 och "
                    "sträcker sig till 2073.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=133, skuld_kvm=2750, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "2 750 kr"),
     ("Soliditet", "89 %"),
@@ -3959,6 +4008,7 @@ ALL = [
                    "gemensamma gårds- och källarutrymmen. I avgiften ingår värme, vatten, tv och "
                    "bredband.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=0, skuld_kvm=7321, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "7 321 kr"),
     ("Soliditet (se risk nedan)", "61 %"),
@@ -4074,6 +4124,7 @@ ALL = [
                    "torkrum, soprum med källsortering och gemensamt cykelförråd. Föreningen "
                    "anordnar städdagar höst och vinter och har egen hemsida.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=29, skuld_kvm=1481, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "1 481 kr"),
     ("Soliditet", "96 %"),
@@ -4204,6 +4255,7 @@ ALL = [
                    "Magdalena 4 har fasad mot båda gatorna, och föreningens årsredovisning "
                    "namnger arbeten på båda sidor.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=57, skuld_kvm=1560, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm upplåten bostadsrätt", "1 560 kr (2024: 1 560 kr)"),
     ("Räntebärande skuld / kvm bostadsyta", "2 266 kr (beräknat av oss)"),
@@ -4361,6 +4413,8 @@ ALL = [
                    "55 platser, varav 18 laddplatser.",
   accounts_year="2024 (ekonomisk plan registrerad hos Bolagsverket 2024-05-27; någon årsredovisning är "
         "inte publicerad)",
+  forening=dict(sparande_kvm=30, skuld_kvm=15641, namnare="bostadsrattsyta", kalla="ekonomisk_plan",
+                anm="grundbelaning enligt den ekonomiska planen"),
   key_figures=[
     ("Fastighetslån totalt", "105,2 Mkr"),
     ("Lån / kvm upplåten area", "15 641 kr"),
@@ -4516,6 +4570,8 @@ ALL = [
                    "hyresrätt och tillträdde fastigheten i januari 2026.",
   accounts_year="—  (ekonomisk plan registrerad hos Bolagsverket 2025-11-24; någon årsredovisning finns "
         "inte ännu)",
+  forening=dict(sparande_kvm=30, skuld_kvm=7960, namnare="bostadsrattsyta", kalla="ekonomisk_plan",
+                anm="grundbelaning enligt den ekonomiska planen"),
   key_figures=[
     ("Grundbelåning totalt", "71,87 Mkr"),
     ("Grundbelåning / kvm BOA", "7 960 kr"),
@@ -4684,6 +4740,7 @@ ALL = [
                    "förening. 50 medlemmar, fyra överlåtelser under 2025. Medlem i Ryttmästarens "
                    "samfällighetsförening med 15 % andel (lekplats med utrustning och belysning).",
   accounts_year="2025",
+  forening=dict(sparande_kvm=315, skuld_kvm=3291, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm upplåten bostadsrätt", "3 291 kr (2023: 3 467, 2022: 3 652)"),
     ("Skuldsättning / kvm totalyta", "2 591 kr"),
@@ -4853,6 +4910,7 @@ ALL = [
                    "barnvagns- och cykelförvaring, cykelrum på gården och möteslokal i källaren. "
                    "I avgiften ingår värme, vatten, bredband, kabel-tv och <b>hushållsel</b>.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=12, skuld_kvm=6593, namnare="bostadsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsyta", "6 593 kr (2024: 9 032 kr)"),
     ("Räntebärande skuld totalt", "10,8 Mkr (2024: 14,8 Mkr)"),
@@ -5046,6 +5104,7 @@ ALL = [
                    "Föreningen har 14,6 % i samfälligheten Nybodahemmet GA1, GA2 och GA2:2, som "
                    "förvaltar vägar, parkering, sophantering, lekplatser och grönytor.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=275, skuld_kvm=5988, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "5 988 kr"),
     ("Soliditet", "59,3 %"),
@@ -5172,6 +5231,7 @@ ALL = [
                    "gathuset; inga garage- eller parkeringsplatser. 29 medlemmar vid utgången av "
                    "2023 och en överlåtelse under året.",
   accounts_year="2023 – den senaste publicerade",
+  forening=dict(sparande_kvm=40, skuld_kvm=0, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld", "0 kr – skuldfri sedan 2022, bekräftat i årsredovisningen 2023"),
     ("Räntekänslighet", "0 %"),
@@ -5288,6 +5348,7 @@ ALL = [
                    "byggnadernas totalyta 2 600 kvm. Fastigheten Stengodset 3, Bråvallagatan "
                    "9A–9B. 77 medlemmar vid årsskiftet, 13 överlåtelser under 2025.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=148, skuld_kvm=2232, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "2 232 kr"),
     ("Soliditet", "88 %"),
@@ -5399,6 +5460,8 @@ ALL = [
                    "Belåningen uppges vara omkring 2 462 kr/kvm totalyta och kassan cirka "
                    "8,8 Mkr.",
   accounts_year="—  (ingen årsredovisning publicerad; annonsen ligger som 'Soon to be')",
+  forening=dict(skuld_kvm=2462, namnare="totalyta", kalla="annons",
+                anm="skulden star i saljtexten och ar obekraftad"),
   key_figures=[
     ("Räntebärande skuld / kvm totalyta", "cirka 2 462 kr enligt annonsen – ej verifierat"),
     ("Likvida medel", "cirka 8,8 Mkr enligt annonsen – ej verifierat"),
@@ -5487,6 +5550,7 @@ ALL = [
                    "muren och Rådhuset, färdigställd 1927. 45 medlemmar; fem överlåtelser "
                    "under 2025 mot tre året innan.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=198, skuld_kvm=5504, namnare="bostadsrattsyta", kalla="arsredovisning"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "5 504 kr"),
     ("Räntebärande skuld / kvm totalyta", "4 821 kr"),
@@ -5624,6 +5688,8 @@ ALL = [
                    "2025</b> i ett hus med 115 lägenheter. Husen är projekterade och uppförda "
                    "enligt miljökonceptet Svanen.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=118, skuld_kvm=16946, namnare="bostadsrattsyta", andel_skuld_kr=1420000, kalla="arsredovisning",
+                anm="andelen ur arsredovisningens egen uppgift om bostadens del av skulden"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "16 946 kr (2024: 17 063 kr)"),
     ("Räntebärande skuld totalt", "130,9 Mkr (2024: 131,8 Mkr)"),
@@ -5756,6 +5822,8 @@ ALL = [
                    "3 överlåtelser under 2025. Bostaden bär andelen 4,93975 % och två förråd. "
                    "Ekonomisk förvaltare är SBC; föreningen har en egen hemsida, bfeken2.se.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=135, skuld_kvm=3440, namnare="bostadsyta", andel_skuld_kr=217653, kalla="arsredovisning",
+                anm="andelen ur andelstalet och inte ur ytan - foreningen ar en bostadsforening"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsyta", "3 440 kr (2024: 3 459 kr)"),
     ("Räntebärande skuld totalt", "5,64 Mkr"),
@@ -5899,6 +5967,8 @@ ALL = [
                    "genom SBC. I årsavgiften ingår värme, vatten, bredband och kabel-tv, men "
                    "inte hushållsel.",
   accounts_year="2025",
+  forening=dict(sparande_kvm=-108, skuld_kvm=4071, namnare="bostadsrattsyta", andel_skuld_kr=318000, kalla="arsredovisning",
+                anm="andelen ur arsredovisningens egen uppgift om bostadens del av skulden"),
   key_figures=[
     ("Räntebärande skuld / kvm bostadsrättsyta", "4 071 kr – oförändrat sedan 2022"),
     ("Räntebärande skuld totalt", "3,73 Mkr"),
@@ -6280,4 +6350,154 @@ DOCUMENT_COVERAGE = {
                       "redovisar fyra raka förlustår, negativt sparande och styrelsens egen "
                       "utsaga att <b>årsavgifterna måste höjas med minst 10 % under 2026</b>. "
                       "Den uppgiften finns ingen annanstans"),
+}
+
+
+# ---------------------------------------------------------------- underhall
+# Nar foreningen senast gjorde sina tunga arbeten, och vad som ligger framfor
+# den. Tabellen ar avlast ur maintenance_done och maintenance_plan i posterna
+# ovan, alltsa ur arsredovisningarnas egna underhallshistoriker, och den ligger
+# har och inte i varje post av samma skal som DOCUMENT_COVERAGE: det ar en
+# tabell over objekt, den ska ga att lasa i ett svep, och forening.py maste
+# kunna kontrollera den utan att bygga en rapport.
+#
+# Ett artal ar det ar arbetet var fardigt. None betyder *vet ej* och inte
+# *aldrig gjort* -- posten utesluts da ur rakningen i stallet for att antas
+# vara forfallen, och ett objekt utan en enda kand post far ingen
+# underhallsjustering alls. Dar kallan uttryckligen sager att arbetet aldrig
+# gjorts star byggaret med en anmarkning om saken; det ar ett pastaende ur
+# underlaget och inte var gissning.
+#
+# Spolning ar inte stambyte. En stamspolning ar underhall av befintliga stammar
+# och skjuter inte cykeln framat; relining och stambyte gor det. Den skillnaden
+# ar hela skalet till att tabellen ar handskriven och inte nyckelordssokt ur
+# prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
+# sokning och betyder motsatta saker.
+UNDERHALL = {
+ "folkungagatan118": dict(stam=2012, fonster=2025, planerat={"fasad": 2029},
+                          anm="stambyte 2002-2012; underhallsplanen anger fasad 2029, maklaren 2026"),
+ "mjolnarvagen26": dict(stam=2012, fasad=2012, fonster=2012, tak=2012,
+                        anm="huset totalrenoverat 2012; styrelsen skriver att inget storre "
+                            "underhall planeras de narmaste tre aren"),
+ "atlasgatan11": dict(stam=1994, fonster=2017,
+                      anm="stambyte och nya eldragningar 1994; fonster mot gard 2017. "
+                          "Malning av takplat 2030 ar lopande underhall och satts inte som takar"),
+ "robertalmstromsgatan10": dict(stam=2005, fasad=2007, tak=2007, fonster=2014),
+ "katarinabangata33": dict(planerat={"stam": 2026},
+                           anm="styrelsen beslutade i september 2025 om stamrenovering genom "
+                               "relining, start tredje kvartalet 2026; kostnaden framgar inte"),
+ "johannesplan1": dict(stam=2020, tak=2022, fasad=2023, fonster=2025,
+                       planerat={"stam": 2027},
+                       anm="trasiga rorstammar bytta 2019-2020; eventuell relining 2026-2027"),
+ "bastugatan55": dict(stam=1975, fasad=2020, fonster=2024, tak=2014,
+                      planerat={"stam": 2028},
+                      anm="el- och rorstambyte vid totalrenoveringen 1975; forstudie for "
+                          "stambyte 2026"),
+ "kvarngatan22": dict(fonster=2010, planerat={"stam": 2035},
+                      anm="stammarna bedomdes vid filmningen 2020 behova relining eller byte om "
+                          "10-20 ar, alltsa 2030-2040"),
+ "frejgatan37": dict(stam=1980, fonster=2021,
+                     anm="huset ar fran 1980 och inget stambyte redovisas; byggaret star som "
+                         "stamar. Byran redovisar ingen forteckning over kommande atgarder"),
+ "nybrogatan73a": dict(stam=1997, fasad=2019, fonster=2012, tak=2011),
+ "heleneborgsgatan38": dict(stam=1991, fasad=1990, fonster=2004, tak=2015,
+                            planerat={"fasad": 2027, "fonster": 2026},
+                            anm="badrumsstammar 1991, koksstammar 2019; maklarens fragedokument "
+                                "anger fasadrenovering inom tva ar, arsredovisningen gor det inte"),
+ "tulegatan25": dict(stam=2009, fasad=2019, fonster=2011, planerat={"fasad": 2027},
+                     anm="rorstambyte 2008-2009; upphandling av fasadrenovering mot gatan 2026"),
+ "bellmansgatan15": dict(stam=1930, fasad=2025, planerat={"fasad": 2027},
+                         anm="arsredovisningen: stambyte finns varken i utfort underhall eller i "
+                             "planen, och huset ar fran 1929-30. Byggaret star darfor som stamar"),
+ "hantverkargatan81": dict(stam=2004, fasad=2018, tak=2018,
+                           anm="rorstambyte 2003-2004; arsredovisningen anger inget storre "
+                               "underhall de kommande fem aren"),
+ "torstenssonsgatan8": dict(stam=2026, tak=2026, planerat={"fonster": 2028},
+                            anm="stambytet pagar 2025-2026, cirka tva tredjedelar klart"),
+ "pipersvag165": dict(stam=2018, fasad=2018, fonster=1940,
+                      anm="fastigheten byggdes om i sin helhet 2016-2018, men fonstren ar tvaglas "
+                          "och ingen plan for fonsterbyte finns - byggaret star som fonsterar"),
+ "disponentgatan6": dict(stam=1986,
+                         anm="samtliga V/A-stammar och elledningar byttes vid totalombyggnaden 1986"),
+ "ekhagsvagen12": dict(stam=2004, fasad=2017, tak=2017, fonster=2017,
+                       planerat={"fonster": 2026}),
+ "eknasvagen8b": dict(anm="maklaren anger att huset ar stambytt och fasadrenoverat men inget ar, "
+                          "och arsredovisningen redovisar inga beslutade projekt"),
+ "lindvallsgatan2": dict(anm="ingen underhallsplan redovisas och arsredovisningen for 2024 anger "
+                             "inget planerat underhall"),
+ "dobelnsgatan87": dict(stam=1979, fasad=2014, fonster=2017, tak=1998),
+ "artillerigatan85": dict(stam=2004, fasad=2002, tak=2002, fonster=2012),
+ "riddargatan54": dict(stam=1980, planerat={"fasad": 2042, "fonster": 2042, "tak": 2062},
+                       anm="stambyte 1980 med partiella byten lopande. Foreningens egen bedomning "
+                           "av kvarvarande nyttjandetid fran 2026: fasad och fonster 16 ar, "
+                           "yttertak 36 ar"),
+ "ostgotagatan19": dict(stam=2020, tak=2021, fonster=2019, planerat={"fonster": 2027},
+                        anm="stambyte 1985-86 med lopande partiella byten - den har lagenhetens "
+                            "stam byttes 2020"),
+ "karlbergsvagen78": dict(stam=2026, fasad=1988, fonster=1988, tak=1988,
+                          planerat={"fasad": 2032, "fonster": 2028, "tak": 2029},
+                          anm="stambyte sker successivt nar medlemmar renoverar; koksstammar "
+                              "relinade 2025 och 2026. Tak och fasader renoverades 1987-88"),
+ "alstromergatan35": dict(stam=2018, fasad=2025, planerat={"fasad": 2027},
+                          anm="stambyte inklusive nya badrum 2018; fortsatt fasadrenovering "
+                              "2027/2028 ska finansieras ur befintlig kassa"),
+ "bellmansgatan19": dict(stam=2021, fasad=2026, tak=2011,
+                         anm="totalspolning och renovering av samtliga avloppsledningar 2021"),
+ "fleminggatan70": dict(stam=1986, fonster=2025, tak=2024),
+ "danderydsgatan28b": dict(anm="arsredovisningen redovisar finansiellt arbete och inget storre "
+                               "underhallsprojekt; maklarens objektsbeskrivning saknar utfort och "
+                               "planerat underhall helt"),
+ "narkesgatan2": dict(anm="annonsen ar borttagen efter avslutad affar"),
+ "atlasgatan20": dict(stam=1984, fasad=2023, fonster=2025, tak=2023,
+                      planerat={"stam": 2027},
+                      anm="stambyte i kok och badrum 1982-1984; stam- och reliningprojektet "
+                          "paborjas forsta kvartalet 2027 i hela fastigheten"),
+ "gotgatan69": dict(stam=2009, fasad=2020, fonster=2023, tak=2016),
+ "teknologgatan7c": dict(stam=2005, fasad=2017, fonster=2013,
+                         anm="takmalning 2026 ar lopande underhall och ingen takomlaggning; "
+                             "takaret star som okant"),
+ "roslagsgatan37": dict(stam=2004, fasad=2017, tak=2007,
+                        anm="VA-stammar i kok 1990-93, i badrum 2004. Inga beslutade storre "
+                            "projekt - och darmed ingenting budgeterat"),
+ "valhallavagen172": dict(fasad=2025,
+                          anm="fasad och balkonger nyrenoverade. Femarsplanen upptar malning, "
+                              "omputsning, spolning och sotning - lopande underhall som inte "
+                              "aterstaller nagon cykel. Inget stambyte namns i underlaget, sa "
+                              "stamaret star som okant"),
+ "sanktpaulsgatan18": dict(stam=1930, fasad=2025, planerat={"fasad": 2027},
+                           anm="samma forening som Bellmansgatan 15: inget stambyte i vare sig "
+                               "utfort underhall eller plan, och huset ar fran 1930"),
+ "kvarnholmsvagen126": dict(stam=2025, fasad=2025, fonster=2025, tak=2025,
+                            anm="nyproduktion inom garantitiden"),
+ "hornsbergsstrand21": dict(stam=2012, fasad=2012, fonster=2012, tak=2012, fonderat=True,
+                            anm="besiktningsmannens tioarslista om 10,6 Mkr ar fullt fonderad "
+                                "redan vid forvarvet"),
+ "sandelsgatan23a": dict(stam=2014, fasad=2010, fonster=2009, tak=2010,
+                         anm="stambyte vatten och avlopp 2013-2014. Underhallsplanen stracker sig "
+                             "bara till 2030"),
+ "roslagsgatan32": dict(stam=1995, fasad=1986, fonster=1986, tak=2026,
+                        anm="vindsomvandlingen pagar och omfattar takomlaggning, klar under 2026; "
+                            "finansierad av vindsforsaljningen"),
+ "nybodaringen89": dict(stam=1998, fasad=1998, fonster=1998, tak=1998,
+                        anm="omradet uppfort 1998; underhallet av plattaket 2026 ar en malning "
+                            "som finansieras med sparade medel och aterstaller ingen cykel"),
+ "kungsgatan86": dict(stam=1995,
+                      anm="genomgripande renovering 1994-95 med stambyte, kok, bad, el och "
+                          "ventilation. Underhallsplanen ar inte publicerad"),
+ "bravallagatan9b": dict(stam=1996, fonster=2017, tak=2020),
+ "skanegatan95": dict(anm="varken underhallsplan, kommande atgarder eller historik redovisas"),
+ "amarantergrand1": dict(fasad=2021, fonster=2021, planerat={"stam": 2027},
+                         kostnad_kr=6_500_000,
+                         anm="stammarna byttes successivt 1991-1998, resten 2015 och 2025. "
+                             "10-12 stammar aterstar till en beraknad investering om 6-7 Mkr i "
+                             "en takt om cirka tre per ar"),
+ "norrastationsgatan62b": dict(stam=2022, fasad=2022, fonster=2022, tak=2022,
+                               anm="huset fardigstallt 2022. Foreningen har ingen aktuell "
+                                   "underhallsplan - det star uttryckligen i arsredovisningen"),
+ "hagagatan14": dict(stam=1991, fasad=1991, fonster=1991, tak=1991,
+                     anm="el- och VA-stammar samt ventilation byttes 1990-91 i samband med att "
+                         "fasader, trapphus, fonster och tak renoverades"),
+ "vastmannagatan22": dict(stam=1998, fasad=2011, fonster=2024, tak=2010,
+                          anm="rorstambyte 1997-98. Vid spolningen med filmning 2014 bedomdes "
+                              "stammarna ha 10-15 ar kvar, alltsa 2024-2029"),
 }

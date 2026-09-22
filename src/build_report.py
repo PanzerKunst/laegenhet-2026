@@ -173,6 +173,7 @@ def num(v, dec=0):
 # cannot drift apart. The bid ceiling is J_high itself: the +2 % premium for a
 # high floor was removed on 2026-09-20, and nothing is added beside J.
 import valuation as VL  # noqa: E402
+import forening as FG  # noqa: E402
 import sold  # noqa: E402
 import prebuild_check  # noqa: E402
 import booli_list  # noqa: E402
@@ -387,6 +388,61 @@ def _widened_sentence():
     if len(rows) == 1:
         return "Endast %s behövde vidgas — delmarknaden är för tunn för sex månader." % rows[0]
     return "Vidgat urval: %s." % "; ".join(rows)
+
+
+def _association_sentence(o):
+    """Vad foreningstermen gjorde med just den har bostaden.
+
+    Beloppen star i klartext och inte bara som en justerad prisbild. En term som
+    flyttar prisbilden med sexsiffriga belopp ska ga att folja i rapporten, och
+    den bostad vars forening vi inte last ska kunna se att den behandlats som
+    genomsnittlig -- det ar en upplysning och inte en utelamnad rad.
+
+    De tva halvorna redovisas var for sig aven nar de tar ut varandra. En
+    forening som lanat tungt och nyss gjort sitt stambyte ar inte samma sak som
+    en genomsnittlig forening, aven om summan rakar bli noll.
+    """
+    a = o["meta"]["forening"]
+    delar = []
+    if not a["last"]:
+        delar.append("<b>Föreningens skuld</b> är inte inläst ur ett bokslut för det här "
+                     "objektet, så modellen räknar den som genomsnittlig och gör ingen "
+                     "justering. Det är inte ett besked om att den är genomsnittlig")
+    elif abs(a["d_skuld"]) < 15000:
+        delar.append("<b>föreningens skuld</b> ligger på materialets median, %s kr/kvm mot %s, "
+                     "så den halvan är försumbar"
+                     % (num(a["skuld_kvm"]), num(a["referens"])))
+    else:
+        delar.append("<b>föreningens skuld</b> drar prisbilden %s med %s — %s kr/kvm mot "
+                     "materialets median på %s"
+                     % ("ned" if a["d_skuld"] > 0 else "upp", kr(abs(a["d_skuld"])),
+                        num(a["skuld_kvm"]), num(a["referens"])))
+    if not a["u_last"]:
+        delar.append("underhållshistoriken räcker inte för att räkna på kommande underhåll, "
+                     "så <b>den halvan lämnas orörd</b>")
+    elif a["u_fonderat"]:
+        delar.append("det kommande underhållet är <b>fullt fonderat</b> och kostar därför "
+                     "ingenting utöver det som redan är betalt")
+    elif abs(a["d_underhall"]) < 15000:
+        delar.append("<b>kommande underhåll</b> ligger på materialets median")
+    else:
+        delar.append("<b>kommande underhåll</b> drar %s med %s — %s, mot medianens %s kr/kvm "
+                     "i ofinansierat behov"
+                     % ("ned" if a["d_underhall"] > 0 else "upp", kr(abs(a["d_underhall"])),
+                        ("föreningen har sitt tunga underhåll bakom sig"
+                         if a["u_andel"] < 0.10 else
+                         "%d %% av en underhållsrunda återstår ofinansierad"
+                         % round(100 * a["u_andel"])),
+                        num(a["u_referens"])))
+    txt = delar[0] + ", och " + delar[1] + "."
+    # Versalen ska pa forsta bokstaven och inte pa "<" i taggen som inleder raden.
+    _i = 3 if txt.startswith("<b>") else 0
+    txt = txt[:_i] + txt[_i].upper() + txt[_i + 1:]
+    if o["meta"]["forening_kapat"]:
+        txt += (" Sammanlagt är skillnaden så stor att justeringen slår i taket på %d %% av "
+                "varje jämförelseobjekt; det som räknats in är alltså mindre än beloppen ovan."
+                % round(100 * FG.TAK))
+    return txt
 
 
 DAYS_WORTH_NOTING = 30       # liggtid vard att namna i lopande text
@@ -1686,6 +1742,9 @@ RANK_REASONS = {
                       "motsatsen till ert ljuskrav.",
 }
 BY_SLUG = {o["slug"]: o for o in OBJECTS}
+# Over hela faktabasen och inte bara de redovisade: metodavsnittet namnger
+# foreningar ur materialet, och materialet ar storre an de femton som trycks.
+_ALL_BY_SLUG = {o["slug"]: o for o in ALLA_OBJ}
 RANK_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
 _OUT_OF_PLAY = set(OUT_OF_PLAY)
 
@@ -2048,6 +2107,183 @@ def cover(A):
     A(PageBreak())
 
 
+S["formel"] = ParagraphStyle("formel", fontName=HEAD_BOLD, fontSize=9.6, leading=15.5,
+                             textColor=DARK, alignment=TA_CENTER)
+S["formel_s"] = ParagraphStyle("formel_s", fontName=F, fontSize=8.2, leading=12,
+                               textColor=GREY, alignment=TA_CENTER)
+
+
+def concepts(A):
+    """Begreppssidan, onumrerad, mellan omslaget och avsnitt 1.
+
+    Husanalysen har haft en sadan sida sedan lange och den ar hamtad darifran,
+    men inte avskriven. Den rapporten har tre olika tal -- bedomt slutpris,
+    motiverat varde och maxbud -- darfor att dess modell producerar tre. Den har
+    producerar ett: budtaket ar J_hog. Att kopiera husets tre rader hade
+    aterinfort precis det som Task.md steg 6 skrevs for att hindra, tva namn pa
+    samma tal, och sidan har darfor en enda rad dar husets har tre.
+
+    Sidan ar en uppslagstavla och inte ett andra metodavsnitt. Den definierar;
+    avsnitt 2 redovisar underlaget, skattningarna och deras svagheter. Darfor
+    slapper ocksa fotnoten under rangordningen i avsnitt 1 sin egen definition
+    av rimligt pris och hanvisar hit: samma mening pa tre stallen blir forr
+    eller senare tre olika meningar.
+
+    Talen hamtas ur modellen vid korning, precis som i avsnitt 2. En
+    begreppsforklaring som beskriver en aldre version av modellen ar varre an
+    ingen alls, eftersom den lases som ett besked om vad koden gor.
+    """
+    A(band_heading("Begrepp och hur de används"))
+    A(Spacer(1, 5 * mm))
+    A(P("Rapporten använder ett tiotal begrepp som betyder något bestämt och inte något ungefärligt. "
+        "Här står vad de betyder och var de kommer ifrån. Siffrorna i den här tabellen är inte "
+        "inskrivna utan räknas fram ur underlaget varje gång rapporten byggs — de beskriver alltså "
+        "den modell som faktiskt producerat talen i resten av dokumentet. <b>Hur väl underbyggd "
+        "varje term är</b>, och var materialet är tunt, står i avsnitt 2.", "lead"))
+    A(Spacer(1, 3 * mm))
+
+    _fg = FG.underlag()
+    # Formeln en gang, i sin helhet men utan stegarna, taken och konstanterna --
+    # de star som egna rader nedan och i avsnitt 2. Det lasaren ska kunna se har
+    # ar vilka storheter som ingar och i vilken ordning de verkar.
+    _box = Table([
+        [Paragraph("Så räknas rimligt pris fram", S["h3"])],
+        [Paragraph("justerat pris&nbsp;=&nbsp;[ slutpris + Δboarea + Δbyggnadsepok + "
+                   "Δutrustning ]<br/>× tidsfaktor × våningsfaktor × avgiftsfaktor "
+                   "× objektsfaktor − föreningsavdrag", S["formel"])],
+        [Paragraph("Varje jämförbart slutpris räknas om till den här bostadens egenskaper. "
+                   "J_låg&nbsp;=&nbsp;25:e percentilen &nbsp;·&nbsp; median&nbsp;=&nbsp;förväntat "
+                   "slutpris &nbsp;·&nbsp; J_hög&nbsp;=&nbsp;budtak", S["formel_s"])],
+    ], colWidths=[W])
+    _box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), LIGHT),
+        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 1), (-1, 1), 6),
+    ]))
+    A(_box)
+    A(Spacer(1, 5 * mm))
+
+    _rader = [
+     ("Rimligt pris",
+      "25:e till 75:e percentilen av de justerade beloppen, alltså vad marknaden rimligen "
+      "betalar. Medianen redovisas som förväntat slutpris. <b>Den övre gränsen är samtidigt "
+      "budtaket</b> — rapporten lägger inget påslag ovanpå den och trycker den inte som en egen "
+      "siffra vid sidan av intervallet. Två namn på samma tal är just vad som gör att de kan "
+      "börja säga olika saker."),
+     ("Fin och grov pool",
+      "Den fina poolen är kvarteret där bostaden faktiskt handlas och ger jämförelseobjekten; "
+      "den grova är stadsdelen och används bara för att gruppera pooler när marginalvärden "
+      "skattas. Underlaget är %s slutpriser i %s kvarter. Ett stadsdelssnitt döljer att "
+      "enskilda stråk ligger tiotals procent över eller under det."
+      % (num(_U["n"]), spell(_U["pooler"]))),
+     ("Tidsfönster och storleksband",
+      "Jämförelseobjekten tas ur bostadens eget kvarter inom %d månader och ±%d %% av boarean, "
+      "med rumsantal inom ±1. Räcker det inte till %s objekt vidgas först tiden (%s månader) och "
+      "därefter bandet (%s). Tid före storlek: ett äldre slutpris går att räkna upp, ett "
+      "bredare band tar in bostäder som är något annat. Som mest används de %d närmaste. "
+      "<b>Varje vidgning flaggas i objektets avsnitt.</b>"
+      % (VL.WINDOW_LADDER[0], round(100 * VL.BAND_LADDER[0]), spell(VL.TARGET_COMPARABLES),
+         " och ".join(str(f) for f in VL.WINDOW_LADDER[1:]),
+         " och ".join("±%d %%" % round(100 * x) for x in VL.BAND_LADDER[1:]), VL.CAP)),
+     ("Datahorisont",
+      "Tidsfönstret och tidsfaktorn räknas mot underlagets sista slutpris, %s, och aldrig mot "
+      "dagens datum. Samma underlag ger därmed samma siffror oavsett när rapporten byggs — "
+      "följde ankaret klockan skulle urvalet svälta när hämtningen blir gammal, och inaktualitet "
+      "skulle synas som en marknadsrörelse."
+      % _date_text(_U["horisont"].isoformat())[len("den "):]),
+     ("Marginalvärde per kvm",
+      "Vad en kvadratmeter till är värd: <b>%s kr</b>, skattat med minstakvadratmetod på en "
+      "poolad regression över innerstadens %s kvarter — gemensam lutning, en konstant per "
+      "kvarter (n = %s, R² = %s). Lutningen rör sig ±%s %% när ett kvarter i taget utelämnas. "
+      "Kvarter utanför innerstaden har egna skattningar."
+      % (num(round(_R["k_boa"], -2)), spell(_R["pooler"]), num(_R["n"]), num(_R["r2"], 2),
+         num(_R["loo_spann_pct"], 1))),
+     ("Byggnadsepok",
+      "Avläst ur materialets egna medianer per epok och tillämpad i steg, inte som en rät linje "
+      "genom åren: fallet är monotont men ojämnt. En linje hade lagt på värde för varje år bakåt "
+      "även inom en epok där marknaden inte gör någon skillnad alls."),
+     ("Utrustning",
+      "Hiss, balkong och öppen spis, skattade ur de jämförelseobjekt där Booli redovisar dem. "
+      "Justeringen görs bara när både bostaden och jämförelseobjektet har en redovisad lista: "
+      "källan anger vad som finns, inte vad som saknas, så en tom lista betyder <i>vet ej</i> och "
+      "inte <i>inget</i>."),
+     ("Våningsfaktor",
+      "Ett avdrag på %s %% för gatuplan och ingenting mer — medianpriset per kvadratmeter är "
+      "platt från plan två och uppåt. <b>Marknaden betalar alltså inte för höjd.</b> Att högt "
+      "läge är värt mycket för er vägs i rangordningen och inte i priset: det kostar inget extra, "
+      "så det finns inget att lägga på."
+      % num(abs(100 * _V["niva"][0]), 1)),
+     ("Avgiftsfaktor",
+      "En låg månadsavgift är betald i priset. Kapitaliseras med %s kr i pris per krona avgift, "
+      "kapat till ±%d %%. Siffran är <b>antagen och inte skattad</b>: regressionens egen "
+      "avgiftskoefficient bär samvariationen och inte avgiftens egen verkan, och den byter tecken "
+      "med underlaget."
+      % (num(VL.FEE_CAPITALISATION), round(100 * VL.FEE_CAP))),
+     ("Föreningsavdrag",
+      "Föreningens ekonomi, som i en bostadsrätt är köparens. Två halvor: <b>skulden</b> mätt mot "
+      "materialets median på %s kr/kvm över de %s föreningar vars underlag är läst, och "
+      "<b>kommande underhåll</b> — stam, fasad, fönster, tak — mätt mot medianens %s kr/kvm i "
+      "ofinansierat behov. Ett stambyte som ligger bakom föreningen ger alltså ett påslag och ett "
+      "som ligger framför den ett avdrag. Båda slår igenom med %d %%, tillsammans kapade till "
+      "±%d %%. <b>Justeringen är ensidig</b> — jämförelseobjektens föreningar är okända för oss, "
+      "så den går från <i>typisk förening i kvarteret</i> till <i>den här föreningen</i>. Det som "
+      "inte är läst justeras inte alls och räknas som genomsnittligt, utskrivet i objektets avsnitt."
+      % (num(_fg["referens"]), spell(_fg["n"]), num(_fg["u_referens"]),
+         round(100 * FG.KAPITALISERING), round(100 * FG.TAK))),
+     ("Objektsfaktor",
+      "En dokumenterad procentsats för namngivna, bestående egenskaper som modellen inte kan se — "
+      "%s av objekten har en, och var och en är motiverad i klartext i objektets avsnitt. Det som "
+      "ryms i någon annan term får inte räknas här igen."
+      % spell(len(VL.OBJECT_FACTOR))),
+     ("Sålda i samma hus",
+      "En affär i samma trapphus har samma läge, hus, förening, epok och hiss — bara lägenheten "
+      "skiljer. Finns minst %s sådana väger de %s gånger så tungt som en rad ur kvarteret i "
+      "övrigt. Finns bara en redovisas den vid sidan av prisbilden utan att styra den: en enskild "
+      "affär kan lika gärna spegla en ovanligt fin bostad som en ovanligt ivrig köpare."
+      % (spell(VL.SAME_BUILDING_MIN), spell(VL.SAME_BUILDING_WEIGHT))),
+     ("Tunt underlag",
+      "Räcker inte heller det vidaste steget till %s jämförelseobjekt används medianen ±%d %% i stället "
+      "för percentilerna, och <b>rapporten skriver ut att underlaget är tunt</b>."
+      % (spell(VL.MIN_COMPARABLES), round(100 * VL.THIN_SPREAD))),
+     ("Träffsäkerhet",
+      "%s av objekten såldes under arbetets gång och är modellens facit. Räknat <b>utan bostadens "
+      "egen försäljning</b> i underlaget hamnar modellens median i snitt inom %s %% av det som "
+      "faktiskt betalades."
+      % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1))),
+     ("Nedtonade objekt",
+      "Bostäder som inte längre går att köpa — sålda eller lyfta ur listan. De redovisas med "
+      "bilder, fakta och prisbedömning men <b>utan budstrategi</b>, och avsnitt som handlar om vad "
+      "ni ska göra räknar inte över dem. De står kvar därför att de är det enda facit som finns "
+      "på prisnivån i just de kvarter vi jämför mot."),
+     ("Redovisade av analyserade",
+      "Samtliga %s bostäder är analyserade och allt underlag bevaras, men rapporten ger de %s "
+      "främst rangordnade ett eget avsnitt. Gränsen går på rangordningen och ingenting annat. "
+      "Källförteckningen och provet mot de sålda omfattar däremot hela materialet."
+      % (spell(len(RANK_ALL)), spell(len(FEATURED)))),
+     ("Grundkrav och ram",
+      "Föreningen ska äga marken: tomträtt placerar bostaden sist i rangordningen, med "
+      "motiveringen utskriven där den redovisas. Ramen är %s Mkr för bud plus kritisk och "
+      "omedelbar renovering, med %s Mkr i kontantinsats."
+      % (num(BUDGET / 1e6, 1), num(CASH / 1e6, 1))),
+    ]
+    _t = Table([[Paragraph(a, S["cellB"]), Paragraph(b, S["cell"])] for a, b in _rader],
+               colWidths=[38 * mm, W - 38 * mm], hAlign="LEFT")
+    _t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (0, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.35, RULE),
+    ]))
+    A(_t)
+    A(PageBreak())
+
+
 def summary_and_ranking(A):
     """Section 1, printed as "Sammanfattning och rangordning"."""
     A(band_heading("Sammanfattning och rangordning", "1"))
@@ -2150,10 +2386,9 @@ def summary_and_ranking(A):
              damp=damped_rows(FEATURED),
              links={i: anchor(s_) for i, s_ in enumerate(FEATURED)}))
     A(Spacer(1, 3 * mm))
-    A(Paragraph("Rimligt pris är modellens 25:e till 75:e percentil av jämförbara slutpriser i "
-                "bostadens eget kvarter, omräknade till dess storlek, byggnadsepok, våningsplan och "
-                "utrustning. Den övre gränsen är samtidigt budtaket – rapporten lägger inget "
-                "påslag ovanpå den – och budstrategin i avsnitt %s säger vad som bjuds på vägen dit. "
+    A(Paragraph("Rimligt pris, och de övriga begreppen i tabellen, är definierade under "
+                "<i>Begrepp och hur de används</i> först i rapporten; "
+                "budstrategin i avsnitt %s säger vad som bjuds på vägen mot budtaket. "
                 "Soliditeten är föreningens egna kapital i andel av balansomslutningen, hämtad ur "
                 "föreningstabellen i avsnitt 5 med dess fotnoter: ** betyder att den helt eller "
                 "delvis vilar på en uppskrivningsfond och därför inte är jämförbar rakt av, och "
@@ -2371,6 +2606,61 @@ def method_and_sources(A):
         "egenskaper som modellen inte kan se; var och en är motiverad i klartext i objektets "
         "avsnitt."
         % (num(100 * VL.TREND, 1), num(VL.FEE_CAPITALISATION), spell(len(VL.OBJECT_FACTOR))), "pS"))
+    _FG = FG.underlag()
+    A(P("<b>Föreningens ekonomi.</b> I en bostadsrätt sitter de tunga posterna i föreningen, och "
+        "fram till den här versionen såg modellen bara avgiften — alltså vad skulden kostar i "
+        "månaden i dag, inte hur stor den är. Två bostäder med samma yta, samma epok och samma "
+        "avgift fick därmed samma prisbild, fast den ena föreningen var skuldfri och den andra låg "
+        "på %s kr/kvm. Modellen justerar nu för skillnaden mot materialets egen median, "
+        "<b>%s kr/kvm</b>, räknad över de %s föreningar vars underlag faktiskt är läst — "
+        "årsredovisning, ekonomisk plan eller styrelsens eget svar. %s av dem är skuldfria. "
+        "Genomslaget är satt till %d %% av skillnaden och kapat till %d %% av varje "
+        "jämförelseobjekt."
+        % (num(_FG["max"]), num(_FG["referens"]), spell(_FG["n"]), spell(_FG["skuldfria"]).capitalize(),
+           round(100 * FG.KAPITALISERING), round(100 * FG.TAK)), "pS"))
+    A(P("Tre saker om den, som alla tre är begränsningar och inte detaljer. <b>Den är ensidig:</b> "
+        "Boolis slutprissidor säger ingenting om jämförelseobjektens föreningar, så justeringen går "
+        "från <i>typisk förening i kvarteret</i> till <i>den här föreningen</i>, och \"typisk\" är "
+        "vår egen medianförening och inte poolens. <b>Genomslaget är antaget</b>, inte skattat: att "
+        "skatta det skulle kräva just de föreningsdata vi saknar på jämförelseobjekten. Provet mot "
+        "de sålda objekten kan varken bekräfta eller motbevisa siffran — medelfelet rör sig mindre "
+        "än en tiondels procentenhet mellan 30 och 80 %% genomslag — men det gjorde det det var till "
+        "för: termen räknade först på bruttoskuld, medelfelet steg då från 8,5 till 9,0 %%, och hela "
+        "försämringen låg hos en enda förening som har 26 Mkr i lån och 26 Mkr i kassan. "
+        "<b>Skulden räknas därför netto</b> där årsredovisningen anger den, brutto i övrigt. "
+        "%s Och för de %s bostäder vars föreningsunderlag inte är läst görs ingen justering alls: "
+        "de räknas som genomsnittliga, vilket är det enda ärliga svaret när vi inte vet, och det "
+        "står utskrivet i deras avsnitt."
+        % (("%s föreningar redovisar nettoskulden: %s."
+            % (spell(len(_FG["netto"])).capitalize(),
+               _name_list_of([dict(name=_ALL_BY_SLUG[s_]["name"]) for s_ in _FG["netto"]]))),
+           spell(len(_FG["utan"]))), "pS"))
+    A(P("<b>Kommande underhåll</b> är termens andra halva. Ett stambyte som ligger framför "
+        "föreningen är inte samma sak för priset som ett som ligger bakom den. Fyra tunga poster "
+        "vägs — stam, fasad, fönster, tak — var och en mot sin cykel och mot vad föreningens egen "
+        "underhållsplan säger, och det som ligger inom fem år väger fullt medan det som ligger "
+        "tjugo år bort inte väger alls. Från beloppet dras vad föreningen hinner spara till dess: "
+        "det är där föreningens styrka och inte bara dess ålder räknas in. Medianen är "
+        "<b>%s kr/kvm</b> i ofinansierat behov över de %s objekt där historiken räcker för att "
+        "räkna, och den som ligger under den får ett påslag."
+        % (num(_FG["u_referens"]), spell(_FG["u_n"])), "pS"))
+    A(P("Kostnaden är <b>en enda schablon</b> för en hel underhållsrunda, %s kr/kvm, fördelad på "
+        "de fyra posterna — inte fyra skattade prislappar. Årsredovisningarna anger nästan aldrig "
+        "vad ett kommande projekt ska kosta, och fyra påhittade tal ser mer vetenskapliga ut än "
+        "ett. En post vars år vi inte känner utesluts, varpå resten skalas upp till en hel runda, "
+        "och räcker inte det kända får bostaden ingen underhållsjustering alls — det gäller %s av "
+        "objekten. En post som cykeln kallar förfallen utan att någon plan nämner den väger bara "
+        "halvt: en förening som inte bytt stammar på nittio år har inte gjort det därför att den "
+        "inte behövt det i den takt en schablon förutsätter."
+        % (num(FG.RUNDA_KVM), spell(len(_FG["u_utan"]))), "pS"))
+    A(P("Underhållshalvan <b>försämrar provet mot de sålda</b>, från 8,5 till %s %%, och det ska "
+        "sägas rakt ut. Försämringen ligger nästan helt på två bostäder som modellen redan "
+        "underskattar kraftigt utan termen, och den mest talande av dem är Bellmansgatan 15: "
+        "originalstammar i ett hus från 1929, och marknaden betalade tjugo procent <i>över</i> "
+        "modellen. Sju hundradelar av en procentenhet på tio objekt är för litet för att avgöra "
+        "saken åt något håll — men det pekar åt ett håll, och det är underhållshalvan som ska "
+        "omprövas först om fler objekt säljs och bilden står sig."
+        % num(_B["medelfel"], 1), "pS"))
     A(P("Prisintervallet är 25:e till 75:e percentilen av de justerade beloppen, och medianen "
         "redovisas som förväntat slutpris. <b>Budtaket är den övre gränsen</b> och ingenting mer. "
         "Rapporten trycker det därför inte som en egen siffra vid sidan av intervallet: det vore "
@@ -3194,8 +3484,8 @@ def property_sections(A):
         out.append(P("Jämförelseobjekten är hämtade ur %s, inom %s och ±%d %% av "
                      "bostadens boarea samt ±1 rum. %s Varje objekt är därefter räknat om "
                      "till den här bostadens egenskaper: boarea, byggnadsepok, hiss, balkong, "
-                     "öppen spis, våningsplan och tid. Tabellen visar de tio närmaste; "
-                     "percentilerna nedan räknas på alla %d."
+                     "öppen spis, våningsplan, tid, avgift och föreningens skuld. Tabellen "
+                     "visar de tio närmaste; percentilerna nedan räknas på alla %d."
                      % (VL.read_pools()[VL.SUBJECTS[o["slug"]]["pool"]]["namn"],
                         ("de senaste %d månaderna" % m["window"]),
                         round(m["band"] * 100),
@@ -3237,6 +3527,7 @@ def property_sections(A):
                     "bostad, en ovanligt ivrig köpare eller marknadsnivån. Den får därför inte "
                     "styra prisbilden ovan – den redovisas så att avvikelsen syns."]))
             out.append(Spacer(1, 2.5 * mm))
+        out.append(P(_association_sentence(o), "pS"))
         out.append(P(fill_placeholders(o["price_reason"], o) + " " + conclusion(o)))
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
         out.append(Spacer(1, 2 * mm))
@@ -4362,6 +4653,7 @@ def story():
     ut = []
     A = ut.append
     cover(A)
+    concepts(A)
     summary_and_ranking(A)
     method_and_sources(A)
     financial_frame(A)

@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.stats import percentiles
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pools, sold, method_figures
+import pools, sold, method_figures, forening
 import normalise as N
 from facts import ALL as ALL_OBJECTS
 
@@ -259,6 +259,31 @@ OBJECT_FACTOR = {
 }
 
 
+# ------------------------------------------------------------------ forening
+# I en bostadsratt sitter de tunga posterna i foreningen, och fram till 2026-09-22
+# sag modellen bara avgiften -- alltsa vad skulden kostar i manaden i dag, inte
+# hur stor den ar. Tva bostader med samma yta, samma epok och samma avgift fick
+# darmed samma prisbild fast den ena foreningen var skuldfri och den andra lag
+# pa 16 946 kr/kvm.
+#
+# Termen ar ensidig och kan inte vara nagot annat: jamforelseobjektens
+# foreningar ar okanda for oss. Den gar darfor fran typisk forening till den har
+# foreningen, och "typisk" ar materialets egen median. Hela motiveringen,
+# inklusive vad som medvetet inte ligger i den, star i forening.py.
+#
+# Den overlappar med avgiftsfaktorn med flit: avgiften bar vad skulden kostar
+# nu, foreningstermen vad den kostar sedan -- omsattning till hogre ranta och
+# amortering som dagens avgift inte tacker. Overlappet ar skalet till att bada
+# ar kapade.
+def _foreningsavdrag(slug):
+    if slug not in _FORENING:
+        _FORENING[slug] = forening.avdrag(slug)
+    return _FORENING[slug]
+
+
+_FORENING = {}
+
+
 def _rum(v):
     try:
         return float(str(v).replace(",", "."))
@@ -474,8 +499,21 @@ def adjust(r, o, k_boa):
 
     f_obj = 1 + OBJECT_FACTOR.get(o["slug"], (0.0, ""))[0]
     just = bas * f_tid * f_van * f_avg * f_obj
+
+    # Foreningstermen dras sist och i kronor. Var andel av foreningens skuld ar
+    # ett belopp i dagens pengar och inte en 2025 ars affar att rakna upp med
+    # tidsfaktorn, och den vaxer redan med bostadens yta genom sin egen
+    # rakning -- en procentsats hade skalat den tva ganger.
+    #
+    # Kapningen sker mot radens eget belopp, precis som for avgiftsfaktorn, och
+    # finns for ytterligheterna: Norra Stationsgatan 62B ligger pa 16 946 kr/kvm
+    # mot medianens dryga tretusen, och utan tak skulle den ena termen ensam
+    # avgora bostadens prisbild.
+    rat = _foreningsavdrag(o["slug"])["kr"]
+    d_forening = min(forening.TAK * just, max(-forening.TAK * just, rat))
+    just -= d_forening
     return dict(r, d_boa=d_boa, d_byggar=d_build_year, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
-                f_avg=f_avg, just=just)
+                f_avg=f_avg, d_forening=d_forening, just=just)
 
 
 def value_of(slug, pooldata=None, k_boa=None):
@@ -516,7 +554,14 @@ def value_of(slug, pooldata=None, k_boa=None):
                 widened_band=band > BAND_LADDER[0],
                 tunt=fallback or window > WINDOW_LADDER[0]
                 or band > BAND_LADDER[0] or len(rows) < TARGET_COMPARABLES,
-                k_boa=k_boa)
+                k_boa=k_boa,
+                # Foreningstermen redovisas rat och inte kapad: det kapade
+                # beloppet skiljer sig mellan raderna, medan det rata ar
+                # bostadens eget tal. Att taket band pa nagon rad ar en egen
+                # upplysning och ska synas i rapporten.
+                forening=_foreningsavdrag(slug),
+                forening_kapat=any(
+                    abs(r["d_forening"] - _foreningsavdrag(slug)["kr"]) > 1 for r in rows))
     return rows, lo, med, hi, meta
 
 
