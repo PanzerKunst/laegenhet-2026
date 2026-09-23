@@ -363,6 +363,27 @@
   "typ": "energideklaration",
   "url": null
  },
+ "formansvagen21_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur formansvagen21_tradition.html",
+  "objekt": "formansvagen21",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M10120/_F_ORG_T1067_12714.pdf"
+ },
+ "formansvagen21_energideklaration.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur formansvagen21_tradition.html",
+  "objekt": "formansvagen21",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M10120/_F_ORG_T1067_10116.pdf"
+ },
+ "formansvagen21_stadgar.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur formansvagen21_tradition.html",
+  "objekt": "formansvagen21",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M10120/_F_ORG_T1067_10118.pdf"
+ },
  "gotgatan69_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -726,6 +747,34 @@
   "objekt": "ostgotagatan19",
   "typ": "stadgar",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_7607_20250528214657.pdf"
+ },
+ "pipersgatan16_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "objekt": "pipersgatan16",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOK5PDVNHZ2TL2FPKG50A.pdf"
+ },
+ "pipersgatan16_energideklaration.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "objekt": "pipersgatan16",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOKA380825DE8BE45D7BB14F6C68F1F4235.pdf"
+ },
+ "pipersgatan16_matbevis.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "objekt": "pipersgatan16",
+  "typ": "matbevis",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOK8D4A154477744B33A0446C792D575475.pdf"
+ },
+ "pipersgatan16_stadgar.pdf": {
+  "hamtad": "2026-09-23",
+  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "objekt": "pipersgatan16",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOKE8B5F03B87D94EAEBBC230EB0170F6CF.pdf"
  },
  "pipersvag165_energideklaration.pdf": {
   "hamtad": "2026-09-20",

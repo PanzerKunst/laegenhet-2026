@@ -119,6 +119,14 @@ FINE = {
  # runt objektet. nedre_gardet, som artillerigatan85 och sandelsgatan23a
  # delar, ligger soder om Tessinparken och bar ett annat bestand.
  "ovre_gardet":      ("Övre Gärdet", 874685),
+ # Tillkommen 2026-09-23 med Formansvagen 21. Liljeholmskajen och inte
+ # Sjovikshojden (392840), som Booli ocksa hanger pa adressen: Sjovikshojden
+ # spiller over pa Arstaskogs vag, Hildebergsvagen och Nybodaringen, alltsa
+ # arstaberg-poolens kvarter och ett annat bestand. Liljeholmskajen bar 35
+ # affarer pa 70 dagar och bara kajens nyproduktion -- Oskarslundsbacken,
+ # Marieviksgatan, Vingardsgatan, Ekfatsgatan och Blekegatan, som ar foreningens
+ # egen adress.
+ "liljeholmskajen":  ("Liljeholmskajen", 828558),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -196,6 +204,13 @@ OBJECT_POOL = {
  "upplandsgatan62":        ("hagamalm", "vasastan"),
  "tulegatan32a":           ("sibirien", "vasastan"),
  "sandhamnsgatan75c":      ("ovre_gardet", "gardet"),
+ # -- tillkommen med listlasningen 23 september 2026
+ "formansvagen21":         ("liljeholmskajen", "hagersten_liljeholmen"),
+ # Tillkommen senare samma dag. Booli hanger samma tre namn pa den som pa
+ # Kungsgatan 86 och Amarantergrand 1, och Pipersgatan ar en av de gator
+ # ostra_kungsholmen-kommentaren ovan redan namner. Befintlig pool, inget nytt
+ # beslut i pool_regression.
+ "pipersgatan16":          ("ostra_kungsholmen", "kungsholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

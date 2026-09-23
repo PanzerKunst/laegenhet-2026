@@ -74,7 +74,12 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # the whole stock the other pools carry: the price level is roughly half the
         # inner city's and the buildings are mainly post-war. The inner city's slope
         # does not belong here.
-        "arstaberg"]
+        "arstaberg",
+        # Tillkommen 2026-09-23 med Formansvagen 21. Liljeholmskajen ar
+        # sodra forortens nyproduktion fran 2000-talet vid Arstaviken: utanfor
+        # tullarna, med en egen prisniva, och av samma skal som arstaberg ska
+        # den inte lana innerstadens lutning.
+        "liljeholmskajen"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

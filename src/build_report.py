@@ -846,6 +846,12 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ "pipersgatan16": ["Västerterrassen högst upp, med Kungsholmens takåsar och city i blickfånget",
+                   "Vardagsrummet, i delvis öppen planlösning mot köket",
+                   "Utsikten ned mot Rådhuset och den anlagda trädgården framför"],
+ "formansvagen21": ["Söderbalkongen högst upp, mot den skogsklädda bergsknallen",
+                    "Sällskapsytan med köksö och fönster åt flera håll",
+                    "Hörnrummets fönster mot grönskan och kvarteret"],
  # --- tillkomna med listlasningen 22 september 2026
  "upplandsgatan62": ["Sällskapsrummet: kakelugn, stuckaturfris, fiskbensparkett och "
                      "fönsterparti mot gatan",
@@ -1095,7 +1101,13 @@ CAPTIONS = {
 # hogt flyttas till strax under den den inte hade stod att sta fore -- aldrig
 # genom att en bostad lyfts forbi andra kriterier an de fyra. Tre bostader
 # lamnar de redovisade femton och tre kommer in; se kommentarerna vid var och en.
-RANK_ALL = ["roslagsgatan37", "disponentgatan6",
+RANK_ALL = ["roslagsgatan37",
+             # Tillkommen 2026-09-23. Formansvagen 21 ar lika ljus och gron som
+             # Disponentgatan 6 och har betyget Stark mot Medel, sa den ska sta fore;
+             # Roslagsgatan 37 har Vanadislundens tradkronor i vyn -- Utmarkt mot
+             # Mycket god -- och star kvar forst.
+             "formansvagen21",
+             "disponentgatan6",
              "heleneborgsgatan38",
              # Skanegatan 95 flyttade upp fyra platser 2026-09-22. Dess egen
              # motivering satte villkoret -- "far ni arsredovisningen och beskedet
@@ -1138,6 +1150,13 @@ RANK_ALL = ["roslagsgatan37", "disponentgatan6",
              # Priset over modellen ar ett skal att inte buda over J_hog, inte
              # ett skal att sta under bostader som ar samre pa varje kriterium.
              "mjolnarvagen26",
+             # Tillkommen 2026-09-23, senare samma dag. Pipersgatan 16 har ljus i
+             # toppklass men gronska bara i Radhusets tradgard, och Mjolnarvagen 26
+             # ar minst lika bra pa alla fyra kriterier -- samma ljus, samma betyg
+             # (Medel), inom ramen, och Saltsjon i vyn. Den ska alltsa sta efter, och
+             # darmed forst utanfor de redovisade femton. Den star fore Johannesplan 1
+             # och Valhallavagen 67, som har mer gronska men samre ljus och betyget Svag.
+             "pipersgatan16",
              "johannesplan1",
              # Valhallavagen 67 lamnar de femton: urvalets grönaste utblick bland
              # de nytillkomna, men en rantechock om 6,7 % pa ett tva ar gammalt
@@ -1313,6 +1332,34 @@ OUTLIER_SENTENCE = _outlier_sentence()
 # strategy and the checklist: the dicts cover the ranking, the loops cover
 # what is printed.
 RANK_REASONS = {
+ # --- tillkommen med listlasningen 23 september 2026, senare samma dag
+ "pipersgatan16": "<b>Ljus i urvalets toppklass, men inte dess grönska.</b> Översta våningen i "
+                  "etage i Kungsklippans höga funkishus, en västerterrass om 25 kvm och en "
+                  "östbalkong, och utsikt åt alla håll över Kungsholmens tak och Rådhuset. "
+                  "Huset stambyttes 2019–2020 och föreningen äger marken. Men det man ser är "
+                  "stad – Rådhusets trädgård och enstaka trädkronor – och Mjölnarvägen 26, som "
+                  "står före, har samma ljus och samma föreningsbetyg med Saltsjön och "
+                  "Djurgården i vyn. Föreningen väger Medel: skulden är 5 573 kr/kvm och steg "
+                  "med 28 Mkr under 2025 för att finansiera stambytet i föreningens elva andra "
+                  "hus, avgiften är urvalets högsta per kvm, 1 529 kr om året, efter höjningar "
+                  "om 13 och 7 %, och energiklassen är G.",
+ # --- tillkommen med listlasningen 23 september 2026
+ "formansvagen21": "<b>Ljus, grönska och förening på en gång – bara Roslagsgatan 37 "
+                   "står före.</b> Översta våningen i hörnläge, en lång söderbalkong som ingen "
+                   "bostad ligger ovanför, fönster åt flera håll och en skogsklädd "
+                   "bergsknalle rakt ut från både balkong och hörnrum. Bakom det står en "
+                   "förening som hör till urvalets starkaste: Brf Byggledaren 1 har 5 559 "
+                   "kr/kvm i skuld och amorterade 4,0 Mkr under 2025, räntekänsligheten är "
+                   "10 %, sparandet 359 kr/kvm och ingen avgiftshöjning är beslutad för "
+                   "2026. Föreningen äger marken och får mer än hälften av sina intäkter "
+                   "från lokaler, garage och hyresrätter. Huset är från 2004 och har ingen av "
+                   "de tunga underhållsposterna framför sig. Det som skiljer den från "
+                   "innerstadsobjekten är miljön – Liljeholmskajens 2000-tal i stället för "
+                   "stenstadens sekelskifte – och att föreningen har bostaden registrerad "
+                   "som två rum och kök. Roslagsgatan 37 står före för att dess grönska är "
+                   "Vanadislundens trädkronor och inte en bergsknalle mellan nya kvarter; "
+                   "Disponentgatan 6 står efter, med samma ljus och grönska men en förening "
+                   "som väger Medel mot Byggledarens Stark.",
  # --- tillkomna med listlasningen 22 september 2026
  "upplandsgatan62": "<b>Den av de fem nytillkomna som svarar bäst på era två miljökriterier "
                     "samtidigt.</b> Två balkonger i skilda väderstreck, och den stora vetter "
@@ -2133,6 +2180,15 @@ SOLD_IN_LIST_SENTENCE = _sold_in_list_sentence()
 # them instead.
 
 _GREEN_RATING = {
+ # Tillkommen 2026-09-23, senare samma dag. Satt mot annonsbilderna: utsikten
+ # ar takasar och city at alla hall, och det grona ar Radhusets anlagda
+ # tradgard rakt nedanfor och enstaka tradkronor. Mer an Gotgatan 69:s rena
+ # takvy, langt fran en park eller vatten i blickfanget.
+ "pipersgatan16": "Måttlig",
+ # Tillkommen 2026-09-23. Satt mot annonsbilderna: balkongen och hornrummets
+ # fonster ser rakt ut over en skogsklad bergsknalle, och innergarden under ar
+ # planterad. Den nya bebyggelsen runt omkring syns i samma bilder.
+ "formansvagen21": "Mycket god",
  # Added 2026-09-19. The ratings are set against the listing photographs and not
  # against the sales text: Kungsgatan 86 has not a single interior picture, so
  # its rating rests on the courtyard shot.
@@ -2198,6 +2254,13 @@ for _a, _b, _k in rank_check.motsagelser(RANK_ALL, _RANK_CRITERIA):
 # The association table's rows. They sit here and not beside the table in
 # section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
+ # --- tillkommen med listlasningen 23 september 2026, senare samma dag. Sparandet
+ # ar arsredovisningens 986 kr minus engangsaterbetalningen av moms; se facts.py.
+ "pipersgatan16": ("2025", "5 573 kr", "34 %", "740 kr", "3,66 %", "1 529 kr", "1,91 %",
+                   "225,2 Mkr"),
+ # --- tillkommen med listlasningen 23 september 2026
+ "formansvagen21": ("2025", "5 559 kr", "84 %", "359 kr", "10 %", "552 kr", "2,94 %",
+                    "55,5 Mkr"),
  # --- tillkomna med listlasningen 22 september 2026
  "upplandsgatan62": ("2025", "9 661 kr", "53 %", "131 kr", "11,17 %", "865 kr", "3,07 %",
                      "9,93 Mkr"),
@@ -2553,9 +2616,8 @@ def summary_and_ranking(A):
                               for o in LEASEHOLD]))) if LEASEHOLD else "")))
     A(P(FRAME_SENTENCE))
     A(P("<b>Tre slutsatser dominerar.</b> <b>För det första</b> varierar föreningarnas finansiella "
-        "styrka mer än något annat i materialet. I ena änden står Brf Borren 350 på "
-        "<b>Heleneborgsgatan 38</b> med noll kronor i lån och 97 % soliditet uppbackad av substans, "
-        "Brf Magdalena 4 på Bellmansgatan 15 och Sankt Paulsgatan 18 med 1 560 kr/kvm, "
+        "styrka mer än något annat i materialet. I ena änden står Brf Magdalena 4 på "
+        "<b>Sankt Paulsgatan 18</b> med 1 560 kr/kvm, "
         "Brf Nederland mindre 13 på Kvarngatan 22 med 1 775 kr/kvm, och Brf Montebello 1 på "
         "<b>Disponentgatan 6</b>, som amorterar 1,0 Mkr om året och har de redovisade objektens "
         "högsta sparande, 626 kr/kvm. I andra änden står Brf Hvilan på <b>Roslagsgatan 37</b> med "
@@ -3173,15 +3235,15 @@ def compare_properties(A):
         "står därför i tabellen. "
         "<b>Avgiftsnivån</b> spänner ännu mer: från %s kr/kvm och år (%s) till %s kr (%s), alltså "
         "%s gånger. Ytterligheterna säger mer om föreningarna än om bostäderna, och de två "
-        "ändarna har olika förklaringar. I botten ligger Brf Borren 350 på Heleneborgsgatan 38, "
-        "som är <b>helt skuldfri</b> och därför inte behöver ta ut mer än vad driften kostar. "
-        "Näst lägst ligger två föreningar som i stället hämtar en stor del av intäkterna från "
-        "lokaler: Brf Magdalena 4 (Sankt Paulsgatan 18) och Bf Höken n:o 20 (Götgatan 69), där "
-        "lokalerna bär en tredjedel respektive två tredjedelar av intäktsbasen. I toppen ligger "
+        "ändarna har olika förklaringar. I botten ligger föreningar som hämtar en stor del av "
+        "intäkterna från annat än avgifterna: Brf Byggledaren 1 (Förmansvägen 21), där lokaler, "
+        "garage och hyresrätter bär mer än hälften, och Brf Magdalena 4 (Sankt Paulsgatan 18) "
+        "och Bf Höken n:o 20 (Götgatan 69), där lokalerna bär en tredjedel respektive två "
+        "tredjedelar av intäktsbasen. I toppen ligger "
         "Brf Vridmaskinen 3 på Eknäsvägen 8B, som hämtar 89 %% av intäkterna ur avgifterna och "
         "fördelar dem på sexton medlemmar. Ett lokalberoende är alltså inte gratis: det är en "
-        "position i den kommersiella fastighetsmarknaden som följer med köpet — och en låg "
-        "avgift kan lika gärna betyda en skuldfri förening som en förening med hyresgäster. "
+        "position i den kommersiella fastighetsmarknaden som följer med köpet, och en låg "
+        "avgift betyder här nästan alltid en förening med hyresgäster. "
         "<b>Energiprestandan</b> går från %s (%s) till %s (%s). "
         "Talen är primärenergital utom för Roslagsgatan 37, vars deklaration är "
         "upprättad före 2017 års regler och anger specifik energianvändning; "
@@ -3208,6 +3270,19 @@ def compare_properties(A):
     A(P("Utsikt, grönska och ljusinsläpp", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Grön/naturkänsla"]]
     _green = {
+     # --- tillkommen med listlasningen 23 september 2026, senare samma dag
+     "pipersgatan16": ("Från terrassen och balkongen på nionde våningen ser man åt alla håll "
+                       "över Kungsholmens och Norrmalms takåsar mot city, och rakt ned på "
+                       "Rådhuset med den anlagda trädgården framför. Utöver den och enstaka "
+                       "trädkronor är det stad",
+                       "Måttlig – stadsvy med Rådhusets trädgård nedanför"),
+     # --- tillkommen med listlasningen 23 september 2026
+     "formansvagen21": ("Från den långa söderbalkongen och hörnrummets fönster ser man "
+                        "rakt ut över en skogsklädd bergsknalle, och ned mot en planterad "
+                        "innergård med uppvuxna träd. Åt andra hållet syns Liljeholmskajens "
+                        "nya bostadskvarter. Mälaren och Årstavikens strandpromenad ligger "
+                        "ett kvarter bort",
+                        "Mycket god – skogsklädd höjd i vyn från översta våningen"),
      # --- tillkomna med listlasningen 22 september 2026
      "upplandsgatan62": ("Den stora balkongen vetter ut över kvarterets innergård, och "
                          "flygbilden visar en riktig trädgård: uppvuxna buskar, träd och "
@@ -3405,8 +3480,8 @@ def compare_properties(A):
     A(P("Ert kriterium om en grön eller naturlig känsla genom fönstren skiljer objekten skarpt åt, "
         "och bland de redovisade går skalan hela vägen. <b>Fyra ser natur eller vatten och inte "
         "stad</b>: Eknäsvägen 8B, med Mälaren i tre väderstreck och klippbad på gångavstånd; "
-        "Heleneborgsgatan 38, där Långholmens skogsklädda klippor börjar på andra sidan "
-        "Pålsundet; Disponentgatan 6, med Mälaren, trädkronor och takåsar från balkongen och "
+        "Förmansvägen 21, där balkongen och hörnrummet ser rakt ut över en skogsklädd "
+        "bergsknalle; Disponentgatan 6, med Mälaren, trädkronor och takåsar från balkongen och "
         "strandpromenaden hundra meter från porten; och Mjölnarvägen 26, med fri utsikt över "
         "Saltsjön och Djurgården – vatten och skog i samma blickfång. "
         "<b>Tre av innerstadsadresserna har en hel park i vyn</b>, vilket är ovanligt: "
@@ -3569,11 +3644,11 @@ def compare_associations(A):
     A(P("<b>Skuld per kvm bostadsrättsyta</b> är det mest använda måttet på hur belånad en "
         "förening är. Under ungefär 2 000 kr/kvm räknas som lågt, 2 000–5 000 kr/kvm som normalt och "
         "över 8 000–10 000 kr/kvm som högt. De redovisade föreningarna spänner över nästan hela "
-        "skalan. <b>Tre ligger i det lägsta skiktet</b>: Brf Borren 350 (Heleneborgsgatan 38) är "
-        "helt skuldfri, Brf Magdalena 4 (Sankt Paulsgatan 18) ligger på 1 560 kr/kvm och "
-        "Brf Nederland mindre 13 (Kvarngatan 22) på 1 775 kr. Därefter Bf Höken n:o 20 "
-        "(Götgatan 69) på 2 347 kr, Brf Montebello 1 (Disponentgatan 6) på 3 794 kr och "
-        "Brf Keders (Skånegatan 95) på 3 904 kr. "
+        "skalan. <b>Två ligger i det lägsta skiktet</b>: Brf Magdalena 4 (Sankt Paulsgatan 18) "
+        "på 1 560 kr/kvm och Brf Nederland mindre 13 (Kvarngatan 22) på 1 775 kr. Därefter "
+        "Bf Höken n:o 20 (Götgatan 69) på 2 347 kr, Brf Montebello 1 (Disponentgatan 6) på "
+        "3 794 kr och Brf Keders (Skånegatan 95) på 3 904 kr, och i mitten Brf Byggledaren 1 "
+        "(Förmansvägen 21) på 5 559 kr – som amorterade 4,0 Mkr under 2025. "
         "<b>I andra änden ligger Brf Hansa No. 1 på Upplandsgatan 62 med 9 661 kr/kvm</b> — "
         "urvalets högsta bland de redovisade, och i en förening med bara sexton bostadsrätter "
         "att fördela den på — följd av Brf Saltsjöns Hamnkontor (Mjölnarvägen 26) på 7 856 kr, "
@@ -3592,10 +3667,9 @@ def compare_associations(A):
         "kassaflödet ska bibehållas om snitträntan stiger en procentenhet. Bland de redovisade "
         "föreningarna är spridningen större än i förra versionen: <b>Brf Hansa No. 1 "
         "(Upplandsgatan 62) ligger högst på 11,17 %</b>, tätt följd av Brf Saltsjöns Hamnkontor "
-        "(Mjölnarvägen 26) på 11,1 %, och därefter Brf Montebello 1 på 6,1 % och Brf Hvilan på "
-        "6 %. I motsatt "
-        "ände ligger skuldfria Brf Borren 350 på noll, Brf Magdalena 4 på 2,59 % och "
-        "Brf Nederland mindre 13 på 3,10 %. De två i toppen är de första bland de redovisade "
+        "(Mjölnarvägen 26) på 11,1 %, Brf Byggledaren 1 (Förmansvägen 21) på 10 %, och därefter "
+        "Brf Montebello 1 på 6,1 % och Brf Hvilan på 6 %. I motsatt "
+        "ände ligger Brf Magdalena 4 på 2,59 % och Brf Nederland mindre 13 på 3,10 %. De två i toppen är de första bland de redovisade "
         "där en enskild räntepunkt flyttar avgiften märkbart: en procentenhet upp kräver drygt "
         "en tiondel högre årsavgift för att kassaflödet ska hålla. "
         "Läs ändå alltid räntekänsligheten tillsammans med <b>snitträntan och dess "
@@ -3609,24 +3683,25 @@ def compare_associations(A):
         "underhåll, och det är det nyckeltal som skiljer en välskött förening från en som bara ser "
         "välskött ut. <b>Brf Montebello 1:s 626 kr/kvm är de redovisades starkaste</b> och den enda "
         "som stigit fyra år i rad utan avbrott. Därefter kommer Bf Höken n:o 20 på 378 kr, "
-        "Brf Keders (Skånegatan 95) på 287 kr och Brf Vridmaskinen 3 på 286 kr. "
+        "Brf Byggledaren 1 (Förmansvägen 21) på 359 kr, stigande två år i rad, Brf Keders (Skånegatan 95) på 287 kr och Brf Vridmaskinen 3 på 286 kr. "
         "<b>I botten ligger Brf Hvilan med noll kronor två år i rad</b>, och strax ovanför "
-        "Brf Magdalena 4 på 57 kr och Brf Borren 350 på 101 kr. För Hvilan är det rapportens "
+        "Brf Magdalena 4 på 57 kr. För Hvilan är det rapportens "
         "tyngsta invändning mot ett annars starkt objekt: föreningen anger inga beslutade projekt, "
         "men fasaden gjordes 2017, hissarna 2006–2007 och taket 2007, och ingenting är budgeterat. "
-        "Ett lågt sparande är inte i sig ett larm — Borren 350 är skuldfri och har hela sitt "
-        "låneutrymme kvar — men det betyder att kommande underhåll måste finansieras med "
-        "nyupplåning eller avgiftshöjning i stället för ur egen kassa, och det är just därför "
-        "underhållsplanen är den handling ni ska begära i samtliga tre fall."))
+        "Ett lågt sparande betyder att kommande underhåll måste finansieras med nyupplåning "
+        "eller avgiftshöjning i stället för ur egen kassa, och det är just därför "
+        "underhållsplanen är den handling ni ska begära i båda fallen."))
     A(P("<b>Soliditeten ska läsas med försiktighet</b>, och särskilt uppåt. Brf Hvilan "
         "(Roslagsgatan 37) redovisar 61 %, men den siffran vilar i sin helhet på en "
         "uppskrivningsfond om 50,4 Mkr mot ett balanserat resultat på −18,8 Mkr. En uppskrivning "
         "är inte fusk — marken och byggnaden är värda mer än anskaffningsvärdet — men den ger "
         "föreningen varken likviditet eller pantutrymme, och det är de två sakerna som avgör om ett "
-        "underhållsprojekt kan finansieras utan avgiftshöjning. Brf Borren 350 och Brf Montebello 1 "
-        "är motexemplen som visar vad skillnaden är värd: 97 respektive 83,7 % soliditet, redovisad "
-        "enligt K2 till anskaffningsvärde utan en krona i uppskrivning, med taxeringsvärden långt "
-        "över det bokförda. Det är de redovisades två oreserverat starka balansräkningar. "
+        "underhållsprojekt kan finansieras utan avgiftshöjning. Brf Montebello 1 är motexemplet "
+        "som visar vad skillnaden är värd: 83,7 % soliditet, redovisad enligt K2 till "
+        "anskaffningsvärde utan en krona i uppskrivning, med taxeringsvärden långt över det "
+        "bokförda. Brf Byggledaren 1 (Förmansvägen 21) redovisar 84 %, men den siffran vilar på "
+        "insatserna från köpet av fastigheten 2010 och säger mer om hur föreningen bildades än "
+        "om hur stark den är; dess styrka syns i stället i amorteringen och sparandet. "
         "I andra änden står Brf Vridmaskinen 3 (Eknäsvägen 8B) på 31 % och Brf Magdalena 4 "
         "(Sankt Paulsgatan 18) på 38 % med en ansamlad förlust på 10,4 Mkr — i Vridmaskinens fall "
         "med bara sexton medlemmar att fördela en framtida post på, vilket är den verkliga "
@@ -3648,13 +3723,15 @@ def compare_associations(A):
      ["Brf Hvilan<br/><font size=7>Roslagsgatan 37</font>", "76 %",
       "Tre lokaler om 311 kvm står för knappt en fjärdedel av intäkterna. Hanterbar exponering – "
       "föreningens problem ligger i sparandet, inte i intäktsmixen."],
-     ["Brf Borren 350<br/><font size=7>Heleneborgsgatan 38</font>", "69,5 %",
-      "Två lokaler om 240 kvm och en hyreslägenhet bär knappt en tredjedel. Exponeringen är "
-      "måttlig, och föreningen är skuldfri: ett hyresbortfall möter ingen räntekostnad."],
      ["Brf Montebello 1<br/><font size=7>Disponentgatan 6</font>", "52,9 %",
       "ICA-lokalen om 332 kvm drar in 888 tkr – en marknadsmässig hyra och inte ett gammalt "
       "underprissatt kontrakt. Måttlig exponering, och lokalhyran finansierar amortering snarare än "
       "en låg avgift."],
+     ["Brf Byggledaren 1<br/><font size=7>Förmansvägen 21</font>", "48 %",
+      "Tre lokaler, 82 garageplatser och 16 hyresrätter bär mer än hälften av intäkterna – "
+      "lokalerna ensamma 3,1 Mkr. Förskolan har sagt upp sin lokal efter årsskiftet. "
+      "Näst lägst andel efter Götgatan 69, men spridd på tre slags hyresgäster, och "
+      "föreningen amorterar med överskottet."],
      ["Bf Höken n:o 20 u.p.a.<br/><font size=7>Götgatan 69</font>", "33,9 %",
       "<b>Lägsta andelen bland de redovisade.</b> Sex lokaler och en bostadslokal bär två "
       "tredjedelar av intäkterna på Götgatans butiksmarknad. Förklarar avgiften på 446 kr/kvm – "
@@ -4116,8 +4193,19 @@ def recommendation(A):
     A(Spacer(1, 2 * mm))
 
     A(P("Om ni vill lägga bud på flera", "h2"))
-    A(P("<b>Disponentgatan 6</b> är urvalets bäst underbyggda värdering och dess starkaste "
-        "förening. Sex lägenheter i samma hus har sålts sedan januari 2025, vilket gör prisbilden "
+    A(P("<b>Förmansvägen 21</b> kom in i listan den 23 september. Översta våningen i hörnläge, en lång söderbalkong som ingen bostad ligger "
+        "ovanför, fönster åt flera håll och en skogsklädd bergsknalle rakt ut från balkongen – "
+        "och bakom det en förening med betyget Stark: Brf Byggledaren 1 har 5 559 kr/kvm i "
+        "skuld, amorterade 4,0 Mkr under 2025, har 10 %% räntekänslighet och ingen beslutad "
+        "avgiftshöjning, och huset från 2004 har inga tunga underhållsposter framför sig. "
+        "Modellen säger %s, med god marginal till er ram. Två saker att klara ut före bud: att "
+        "det andra sovrummet är godkänt av styrelsen – föreningen har bostaden registrerad som "
+        "2 rok – och vad miljön betyder för er. Det här är Liljeholmskajens 2000-tal och inte "
+        "stenstadens sekelskifte, och det är den skillnaden och inte bostaden som håller den "
+        "under Roslagsgatan 37."
+        % kr_model(BY_SLUG["formansvagen21"]["pris_med"])))
+    A(P("<b>Disponentgatan 6</b> är urvalets bäst underbyggda värdering och en av dess "
+        "starkaste föreningar. Sex lägenheter i samma hus har sålts sedan januari 2025, vilket gör prisbilden "
         "ovanligt säker: de pekar på %s och modellen landar på %s. Bostaden uppfyller kravlistan "
         "rakt av — vindsvåning högst upp med hiss, fönster åt två väderstreck, balkong rakt ut mot "
         "Mälaren, tre riktiga rum, ingen renovering. Brf Montebello 1 äger marken, har urvalets "
@@ -4160,13 +4248,9 @@ def recommendation(A):
         "skulden står kvar om fem år. Begär föreningens plan för amorteringen, och besked om "
         "varför varken radonmätning eller OVK är utförd."
         % kr_model(BY_SLUG["upplandsgatan62"]["pris_med"])))
-    A(P("<b>Heleneborgsgatan 38</b> ger urvalets bästa utblick — Riddarfjärden och Stadshuset åt "
-        "ett håll, Långholmens klippor åt det andra — i en helt skuldfri förening som äger marken. "
-        "Problemet är priset. Modellen säger %s och budtaket %s, vilket ligger över er ram. Det är "
-        "alltså inte bostaden som är fel värderad utan pengarna som tar slut. Lägg därtill att de "
-        "rum som bär utsikten vetter mot norr."
-        % (kr_model(BY_SLUG["heleneborgsgatan38"]["pris_med"]),
-           kr_model(BY_SLUG["heleneborgsgatan38"]["pris_hog"]))))
+    # Heleneborgsgatan 38 stood here until 2026-09-23, when it sold 35 % over
+    # its asking price; a flat that has gone to someone else does not belong in
+    # a section about what you should do.
     A(P("<b>Götgatan 69</b> är på bostadens meriter ett topp-tre-objekt — högst upp med hiss, stor "
         "privat terrass, öppen planlösning, loft, och 2 937 kr i månaden — men <b>frågan om "
         "belåning måste avgöras först</b>. Bf Höken n:o 20 u.p.a. är en bostadsförening och inte en "
@@ -4227,6 +4311,20 @@ def recommendation(A):
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Takbud", "Kommentar"]]
     _came = {
+     # --- tillkommen med listlasningen 23 september 2026, senare samma dag
+     "pipersgatan16": "Visning söndag 27 september. Budet är på bostaden, men det "
+                      "avgörande beskedet gäller föreningen: fråga mäklaren hur mycket "
+                      "föreningen räknar med att låna till stambytet i de övriga husen "
+                      "2026–2028, och om styrelsen redan har en bild av avgiftsbeslutet i "
+                      "november. Fråga också om inglasningen av terrassen är godkänd av "
+                      "föreningen.",
+     # --- tillkommen med listlasningen 23 september 2026
+     "formansvagen21": "Inget utgångspris är satt än – bostaden är i skedet Snart till "
+                       "salu. <b>Fråga mäklaren om rumsantalet</b>: föreningens register "
+                       "säger 2 rok, och det bör vara klart att det andra sovrummet är "
+                       "godkänt av styrelsen innan ni budar. Begär också besked om vad "
+                       "lånet på 16 Mkr lades om till vid konverteringen 2026-09-30, och "
+                       "om förskolans uppsagda lokal är uthyrd på nytt.",
      # --- tillkomna med listlasningen 22 september 2026
      "upplandsgatan62": "Utgångspriset ligger över takbudet, så utrymmet är litet och "
                         "beskedet enkelt: bjud inte över modellen därför att Boolis "
@@ -4483,7 +4581,8 @@ def pre_bid_checklist(A):
      "lokaler. Det är avgörande för Bf Höken n:o 20 (Götgatan 69), där lokalerna bär 66 % av "
      "intäktsbasen, och påtagligt för Brf Keders (Skånegatan 95), vars andra intäktshalva till "
      "större delen kommer från ett garage med 51 platser, samt för Brf Montebello 1 "
-     "(Disponentgatan 6), Brf Borren 350 (Heleneborgsgatan 38), Brf Hvilan (Roslagsgatan 37) "
+     "(Disponentgatan 6), Brf Byggledaren 1 (Förmansvägen 21), där förskolan sagt upp sin "
+     "lokal, Brf Hvilan (Roslagsgatan 37) "
      "och Brf Saltsjöns Hamnkontor (Mjölnarvägen 26), där ett glasscafé bär en fjärdedel av "
      "intäkterna i en förening om sju medlemmar.",
      "Fråga när föreningens lån villkorsändras och till vilken ränta de är bundna. En snittränta på 2,5 % som "
@@ -4503,6 +4602,19 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     # --- tillkommen med listlasningen 23 september 2026, senare samma dag
+     "pipersgatan16": "Föreningens låneplan för stambytet i de övriga husen och vad den "
+                      "betyder för avgiften från 2027. Att inglasningen av terrassen – 7 kvm "
+                      "biarea enligt mätbeviset – är godkänd; föreningen kräver godkännande "
+                      "för ingrepp i fasad och på balkonger. Elkostnaden, som debiteras i "
+                      "efterskott utöver avgiften. Hur lägenheten håller värmen på nionde "
+                      "våningen med tvåglasfönster och energiklass G.",
+     # --- tillkommen med listlasningen 23 september 2026
+     "formansvagen21": "Att det andra sovrummet är godkänt av styrelsen – föreningens "
+                       "register anger 2 rok. Vilken ränta lånet på 16 Mkr fick vid "
+                       "omläggningen 2026-09-30. Om förskolans uppsagda lokal är uthyrd på "
+                       "nytt. Balkongens väderstreck och solen på visningen, och "
+                       "trafikljudet från Förmansvägen.",
      # --- tillkomna med listlasningen 22 september 2026
      "upplandsgatan62": "Föreningens plan för amorteringen: 9,93 Mkr på sexton bostadsrätter, "
                         "och enligt föreningens egen prognos 9,64 Mkr om fem år. Varför "
