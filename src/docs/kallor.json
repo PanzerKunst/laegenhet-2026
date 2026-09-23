@@ -307,6 +307,27 @@
   "typ": "stadgar",
   "url": "https://wallinco.se/uploads_img/Objects/MDE1NXwwMDAwMDAwMDgxNXw1OA/files/4f2c31b0-809a-11ef-961c-51de7a724ebe.pdf"
  },
+ "fleminggatan105_arsredovisning2024.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": null,
+  "objekt": "fleminggatan105",
+  "typ": "arsredovisning",
+  "url": null
+ },
+ "fleminggatan105_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur fleminggatan105_skandiamaklarna.html",
+  "objekt": "fleminggatan105",
+  "typ": "energideklaration",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/356d0fb0-0bc8-11f0-956d-7ba01cd47e9a.pdf"
+ },
+ "fleminggatan105_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur fleminggatan105_skandiamaklarna.html",
+  "objekt": "fleminggatan105",
+  "typ": "stadgar",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/4b49f450-9f85-11f0-b1dc-5d41cdfe39cb.pdf"
+ },
  "fleminggatan70_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -811,6 +832,55 @@
   "typ": "stadgar",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_9278_20260416140425.pdf"
  },
+ "sandhamnsgatan75c_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "sandhamnsgatan75c",
+  "typ": "arsredovisning",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495764__F_ORG_T1087_5405.pdf"
+ },
+ "sandhamnsgatan75c_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur sandhamnsgatan75c_bergetsro.html",
+  "objekt": "sandhamnsgatan75c",
+  "typ": "energideklaration",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495764__F_ORG_T1087_2289.pdf"
+ },
+ "sandhamnsgatan75c_materialbeskrivning.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "sandhamnsgatan75c",
+  "typ": null,
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495764__F_ORG_T1087_2287.pdf"
+ },
+ "sandhamnsgatan75c_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur sandhamnsgatan75c_bergetsro.html",
+  "objekt": "sandhamnsgatan75c",
+  "typ": "stadgar",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495764__F_ORG_T1087_2291.pdf"
+ },
+ "skanegatan95_arsredovisning.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur skanegatan95_tfagency.html",
+  "objekt": "skanegatan95",
+  "typ": "arsredovisning",
+  "url": "https://tfagency.com/wp-content/uploads/F_ORG_T936_1411.pdf"
+ },
+ "skanegatan95_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur skanegatan95_tfagency.html",
+  "objekt": "skanegatan95",
+  "typ": "energideklaration",
+  "url": "https://tfagency.com/wp-content/uploads/F_ORG_T936_1410.pdf"
+ },
+ "skanegatan95_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur skanegatan95_tfagency.html",
+  "objekt": "skanegatan95",
+  "typ": "stadgar",
+  "url": "https://tfagency.com/wp-content/uploads/F_ORG_T936_1412.pdf"
+ },
  "teknologgatan7c_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -867,6 +937,48 @@
   "typ": "stadgar",
   "url": null
  },
+ "tulegatan32a_arsredovisning2023.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur tulegatan32a_innerstadsspecialisten.html",
+  "objekt": "tulegatan32a",
+  "typ": "arsredovisning",
+  "url": "https://innerspec.maklarobjekt.se/vitec/document/M14499/_F_ORG_T434_8148.pdf"
+ },
+ "tulegatan32a_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur tulegatan32a_innerstadsspecialisten.html",
+  "objekt": "tulegatan32a",
+  "typ": "energideklaration",
+  "url": "https://innerspec.maklarobjekt.se/vitec/document/M14499/_F_ORG_T434_8149.pdf"
+ },
+ "tulegatan32a_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "skördad ur tulegatan32a_innerstadsspecialisten.html",
+  "objekt": "tulegatan32a",
+  "typ": "stadgar",
+  "url": "https://innerspec.maklarobjekt.se/vitec/document/M14499/_F_ORG_T434_8147.pdf"
+ },
+ "upplandsgatan62_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "upplandsgatan62",
+  "typ": "arsredovisning",
+  "url": "https://rc.se/wp-json/kgvitec/getDocument/pdf/M28647-DOK5PWSNVX2P5WKXZ6W7S"
+ },
+ "upplandsgatan62_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "upplandsgatan62",
+  "typ": "energideklaration",
+  "url": "https://documents.bcdn.se/12/19/16cf709c3b4f/F_ORG_T816_4251.pdf"
+ },
+ "upplandsgatan62_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "upplandsgatan62",
+  "typ": "stadgar",
+  "url": "https://rc.se/wp-json/kgvitec/getDocument/pdf/M28647-DOK5PWSNVZ2P5WKXZ6X9W"
+ },
  "valhallavagen172_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -887,6 +999,27 @@
   "objekt": "valhallavagen172",
   "typ": "stadgar",
   "url": "https://www.valhallav172.se/onewebmedia/Stadgar.pdf"
+ },
+ "valhallavagen67_arsredovisning2023.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "valhallavagen67",
+  "typ": "arsredovisning",
+  "url": "https://documents.bcdn.se/b4/ea/fb2bc3c6a20a/A_rsredovisning_2023_BRF_Roslagsbanan_11.pdf"
+ },
+ "valhallavagen67_energideklaration.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "valhallavagen67",
+  "typ": "energideklaration",
+  "url": "https://documents.bcdn.se/53/13/6c6166c489e9/F_ORG_T833_8792_homeId_9864.pdf"
+ },
+ "valhallavagen67_stadgar.pdf": {
+  "hamtad": "2026-09-22",
+  "kalla": "hand",
+  "objekt": "valhallavagen67",
+  "typ": "stadgar",
+  "url": "https://documents.bcdn.se/4f/40/d4935fa8598d/335455.pdf"
  },
  "vastmannagatan22_arsredovisning2025.pdf": {
   "hamtad": "2026-09-20",

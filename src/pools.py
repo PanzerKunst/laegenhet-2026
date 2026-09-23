@@ -112,6 +112,13 @@ FINE = {
  # Surbrunnsgatan -- kvarteren kring Odenplan norrut. Sibirien ligger oster om
  # dem och tule soder om; hagamalm ar objektets egna kvarter.
  "hagamalm":         ("Hagamalm", 874686),
+ # Tillkommen 2026-09-22 med Sandhamnsgatan 75C. Ovre Gardet ar Boolis mest
+ # granulara namn pa adressen utover gatan, och poolen ar bade tat och
+ # narbelagen: 35 affarer pa 75 dagar, med Sandhamnsgatan, Rindogatan,
+ # Furusundsgatan, Kampementsgatan och Osthammarsgatan -- alltsa kvarteren
+ # runt objektet. nedre_gardet, som artillerigatan85 och sandelsgatan23a
+ # delar, ligger soder om Tessinparken och bar ett annat bestand.
+ "ovre_gardet":      ("Övre Gärdet", 874685),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -166,6 +173,29 @@ OBJECT_POOL = {
  # for hornsberg och arstaberg, med samma slutsats -- och Vastmannagatan ligger
  # i sabbatsberg-poolen med egna affarer.
  "vastmannagatan22":       ("sabbatsberg", "vasastan"),
+ # -- tillkomna med listlasningen 22 september 2026
+ #
+ # Fleminggatan 105 far ovre_kungsholmen och inte St Goran (874682), som ar
+ # nagot mer granulart: Booli hanger exakt samma fem namn pa den som pa
+ # fleminggatan70 och alstromergatan35, och bada dessa ligger i
+ # ovre_kungsholmen. Poolen bar tolv affarer pa objektets egen gata. Att ge
+ # tre grannar i samma kvarter tre olika pooler vore att lata jamforelsen
+ # bero pa i vilken ordning de kom in i listan.
+ "fleminggatan105":        ("ovre_kungsholmen", "kungsholmen"),
+ # Valhallavagen 67 ar urvalets enda avsteg fran regeln att finpoolen ska
+ # vara ett av Boolis egna namn pa objektet. Booli hanger bara Engelbrekt
+ # (893879) pa adressen, men Engelbrekts trettiofem senaste affarer ligger
+ # pa Stureplanssidan -- Grev Turegatan, Nybrogatan, Brahegatan,
+ # Sibyllegatan -- en dyrare delmarknad en kilometer bort. Objektet ligger
+ # 250 m fran Danderydsgatan 28B, som har larkstaden, och larkstadenpoolen
+ # bar just kvarteren runt det: Danderydsgatan, Eriksbergsgatan,
+ # Bragevagen, Runebergsgatan, Lill-Jans Plan. Grov pool blir ostermalm av
+ # samma skal, och inte norra_djurgarden som Booli anger: den grova poolen
+ # bar Ekhagen och Hjorthagen, alltsa ett helt annat bestand.
+ "valhallavagen67":        ("larkstaden", "ostermalm"),
+ "upplandsgatan62":        ("hagamalm", "vasastan"),
+ "tulegatan32a":           ("sibirien", "vasastan"),
+ "sandhamnsgatan75c":      ("ovre_gardet", "gardet"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),
