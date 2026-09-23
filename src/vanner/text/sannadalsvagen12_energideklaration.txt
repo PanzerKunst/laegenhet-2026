@@ -1,0 +1,327 @@
+      sammanfattning av
+
+ ENERGIDEKLARATION
+
+Sannadalsvägen 4, 117 65 Stockholm
+Stockholms stad
+
+Nybyggnadsår: 1938
+Energideklarations-ID: 1025868
+
+Energideklarationen i sin helhet              Energiprestanda, primärenergital:
+finns hos byggnadens ägare.                   163 kWh/m² och år
+
+För mer information:                          Krav vid uppförande av
+www.boverket.se                               ny byggnad, primärenergital:
+                                              Energiklass C, 85 kWh/m² och år
+Sammanfattningen är upprättad enligt
+Boverkets föreskrifter och allmänna råd       Specifik energianvändning
+(2007:4) om energideklaration för byggnader.  (tidigare energiprestanda):
+                                              158 kWh/m² och år
+
+                                              Uppvärmningssystem:
+                                              Fjärrvärme
+
+                                              Radonmätning:
+                                              Utförd
+
+                                              Ventilationskontroll (OVK):
+                                              Utförd
+
+                                              Åtgärdsförslag:
+                                              Har lämnats
+
+                                              Energideklarationen är utförd av:
+                                              Fredrik Jönsson, AB Franska
+                                              Bukten, 
+
+                                              Energideklarationen är giltig till:
+                                              2029-12-13
+                                                          Energideklaration              Version:         2.6
+                                                                                         Dekl.id:  1025868
+
+Byggnaden - Identifikation
+
+Län               Kommun                                  OBS! Småhus i bostadsrätt ska deklareras av bostadsrättsföreningen.
+
+Stockholm         Stockholm                               Egna hem (privatägda småhus)
+
+Fastighetsbeteckning (anges utan kommunnamn)              Egen beteckning
+
+Grenljuset 2                                              4-8
+
+Husnummer         Prefix byggnadsid           Byggnadsid  Orsak till avvikelse
+                                                          Adressuppgifter är fel/saknas
+2                 1                           566462
+
+Adress                                                    Postnummer  Postort                      Huvudadress
+
+Sannadalsvägen 4                                          11765       Stockholm
+
+Adress                                                    Postnummer  Postort                      Huvudadress
+
+Sannadalsvägen 6                                          11765       Stockholm
+
+Adress                                                    Postnummer  Postort                      Huvudadress
+
+Sannadalsvägen 8                                          11765       Stockholm
+Byggnaden - Egenskaper                                                              Byggnadskategori
+
+Typkod                                                                              Flerbostadshus
+
+ 320 - Hyreshusenhet, bostäder
+
+Byggnadens komplexitet                                 Byggnadstyp                  Nybyggnadsår
+
+      Enkel     Komplex                                Friliggande                  1938
+
+Atemp (exkl. Avarmgarage)                              Verksamhet                                                                           Procent av
+                                                       Fördela enligt nedan:                                                                Atemp (exkl.
+1718                                       m²                                                                                               Avarmgarage)
+
+Avarmgarage                                                                   Bostäder (inkl. biarea, t.ex. trapphus och uppvärmd källare)  100
+
+0                                          m²
+
+Antal källarplan uppvärmda till >10°C                                               Hotell, pensionat och elevhem
+(exkl.garageplan)
+                                                                                                      Restaurang
+1
+
+Antal våningsplan ovan mark                                                         Kontor och förvaltning
+
+3
+
+Antal trapphus                                                                      Butiks- och lagerlokaler för livsmedelshandel
+
+3                                                                                   Butiks- och lagerlokaler för övrig handel
+
+Antal bostadslägenheter                                                                               Köpcentrum
+
+27
+
+Finns till övervägande del lägenheter med                                                         Vård, dygnet runt
+boarea om högst 35 m² vardera?
+
+      Ja        Nej                                                           Vård, dagtid (samt serviceboende, frisersalong o. dyl)
+
+Projekterat genomsnittligt hygieniskt uteluftsflöde i                               Skolor (förskola-universitet)
+lokalbyggnader eller flerbostadshus
+
+0,35                                       l/s,m²
+
+                                                                              Bad-, sport-, idrottsanläggningar (ej utomhusarenor)
+
+Finns installerad eleffekt >10 W/m² för                                       Teater-, konsert-, biograflokaler och övriga samlingslokaler
+uppvärmning och varmvattenproduktion
+
+      Ja        Nej
+
+                                                       Övrig verksamhet - ange vad
+
+Är byggnaden skyddad som byggnadsminne eller                                                          Summa                                 100
+en sådan särskilt värdefull byggnad som avses i
+8 kap 13 § PBL?
+
+      Nej
+
+      Ja, enligt 3 kap KML
+
+      Ja, enligt SBM-förordningen
+
+      Ja, är utpekad i detaljplan eller
+      områdesbestämmelser
+
+      Ja, är utpekad i annan typ av
+      dokument
+
+      Ja, egen bedömning
+Energianvändning                                                           Beräknad energianvändning
+                                                                           Beräknad energianvändning vid normalt brukande och ett normalår
+Mätperiod                                                                  anges för byggnader där det inte går att få fram uppgifter om den
+Vilken 12-månadersperiod avser energiuppgifterna?                          uppmätta energianvändningen.
+(ange första månaden i formatet ÅÅMM)
+
+1801                - 1812
+
+Hur mycket energi har använts för värme och varmvatten angiven mätperiod?  Omvandlingsfaktorer för bränslen i tabellen nedan gäller om inte
+Värdena ska vara korrigerade för normalt bruk. (BFS 2016:12)               annat uppmätts:
+Angivna värden ska inte vara normalårskorrigerade.
+
+                                                                           Eldningsolja          10 000 kWh/m³
+
+                                            Energi för                     Naturgas              11 000 kWh/1 000 m³ (effektivt värmevärde)
+                                                                           Stadsgas              5 880 kWh/1 000 m³
+                                    uppvärmning    tappvarmvatten
+
+                    Fjärrvärme (1)  182579              42950 kWh Pellets                        4 500-5 000 kWh/ton, beroende av
+                                                                                                 träslag och fukthalt
+
+               Eldningsolja (2)                                       kWh
+      Naturgas, stadsgas (3)                                                  Källa: Energimyndigheten
+                                                                              För övriga biobränsle varierar värmevärdet beroende av
+
+                                                                      kWh sammansättning och fukthalt. Det är expertens ansvar att omräkna
+                                                                              bränslets vikt eller volym till energi på ett korrekt sätt.
+
+                    Ved (4)                                           kWh
+
+      Flis/pellets/briketter (5)                                              Övrig el som ingår i energiprestanda
+                                                                      kWh
+
+        Övrigt biobränsle (6)                                         kWh                 Fjärrkyla (15)                                kWh
+         El (vattenburen) (7)
+      El (direktverkande) (8)                                         kWh             El för komfortkyla (16)                           kWh
+
+                                                                      kWh                 Fastighetsel¹ (17)        15935 kWh
+
+                El (luftburen) (9)                                    kWh
+    Markvärmepump (el) (10)                                                   Övrig energi (ingår inte i energiprestanda)
+Värmepump-frånluft (el) (11)
+Värmepump-luft/luft (el) (12)                                         kWh
+
+                                                                      kWh                 Hushållsel² (18)                              kWh
+                                                                                                                                        kWh
+                                                                      kWh                 Verksamhetsel³ (19)
+
+Värmepump-luft/vatten (el) (13)                                       kWh
+
+      Tappvarmvatten (el) (14)                                        kWh
+
+Energi för uppvärmning, tappvarmvatten, komfortkyla och fastighetsel       Finns solvärme?                                              Beräknad
+                                                                                                                                        energiproduktion
+                   Summa 1 - 174    241464 kWh                                        Ja  Nej                  Ange solfångararea
+                                                                                                                                    m²                        kWh/år
+
+Ort (Energi-Index)                                                         Finns solcellsystem?                                         Beräknad
+                                                                                                                                        elproduktion
+Stockholm                                                                                                      Ange solcellsarea
+                                                                                      Ja  Nej                                       m²                kWh/år
+
+Byggnadens energianvändning5                                               Byggnadens primärenergianvändning6
+(Normalårskorrigerat värde (Energi-index))
+                                                                                          280762 kWh/år
+               271201 kWh/år
+
+Energiprestanda                     Referensvärde 1                        Referensvärde 2                          Referensvärde 3
+(primärenergital)                   (enligt nybyggnadskrav)                (liknande byggnader)                     (nybyggnadskrav för denna byggnad)
+
+                    163 kWh/m² ,år                      85 kWh/m² ,år                          162 kWh/m² ,år                                         kWh/m² ,år
+
+1 Den el som ingår i fastighetsenergin.
+2 Den el som ingår i hushållsenergin.
+3 Den el som ingår i verksamhetsenergin.
+4 Den energimängd som levereras till byggnaden vid normalt brukande.
+5 Enligt definition i Boverkets byggregler (2011:6) - föreskrifter och allmänna råd.
+6 Underlag för energiprestanda.
+Uppgifter om ventilationskontroll
+
+Finns det krav på återkommande ventilationskontroll i byggnaden?             Ja       Nej
+
+Typ av ventilationssystem             FTX                         FT                  F med återvinning
+
+                                      F                           Självdrag
+
+Är ventilationskontrollen utförd vid tidpunkten för Ja Nej Delvis 7 %
+energideklarationen?
+
+Är ventilationskontrollen utan anmärkning vid tidpunkten för            Ja       Nej
+energideklarationen?
+
+7
+
+  Avser när byggnaden har fler ventilationsaggregat.
+
+Uppgifter om luftkonditioneringssystem                                                Ja   Nej
+
+Finns luftkonditioneringssystem med nominell kyleffekt större än 12kW?
+
+Uppgifter om radon                Ja                  Nej
+
+Är radonhalten mätt?       Bq/m3      Typ av mätning                                       Datum för radonmätning
+Radonhalt
+                                      Långtidsmätning enligt SSM                           2010-03-22
+110
+Utförda energieffektiviseringsåtgärder sedan föregående energideklaration
+
+Rekommendationer om kostnadseffektiva åtgärder
+
+Åtgärdsförslag (Dekl.id: 1025868)                       Installationsteknik                       Byggnadsteknik
+Styr- och reglerteknisk
+                                                        Varmvattenbesparande åtgärder             Tilläggsisolering vindsbjälklag/tak
+Värme                                                   Energieffektiv belysning
+           Nya radiatorventiler                         Isolering av rör och ventilationskanaler  Tilläggsisolering väggar
+           Injustering av värmesystem                   Byte/installation av värmepump
+           Tids-/behovsstyrning av värmesystem          Byte/installation av energieffektivare    Tilläggsisolering källare/mark
+           Rengöring och/eller luftning av              värmekälla
+           värmesystem                                  Byte/komplettering av ventilationssystem  Byte till energieffektiva
+           Maxbegränsning av innetemperatur             Återvinning av ventilationsvärme          fönster/fönsterdörrar
+           Ny inomhusgivare                             Installation av solvärme
+           Byte/installation av tryckstyrda pumpar      Installation av solceller                 Komplettering fönster/fönsterdörrar
+           Annan åtgärd                                 Annan åtgärd                              med innerruta
+
+Ventilation                                                                                       Tätning
+           Injustering av ventilationssystem                                                      fönster/fönsterdörrar/ytterdörrar
+           Tidsstyrning av ventilationssystem
+           Behovsstyrning av ventilationssystem                                                   Annan åtgärd
+           Byte/installation av varvtalsstyrda fläktar
+           Annan åtgärd
+
+Belysning, kylning m.m.
+           Tids-/behovsstyrning av belysning
+           Tids-/behovsstyrning av kyla
+           Annan åtgärd
+
+Minskad energianvändning  kWh/år                        Kostnad per sparad kWh  kr/kWh
+
+17600                                                   0,29
+
+Beskrivning av åtgärden
+
+Lägenheterna är försedda med handdukstorkar i badrum som är kopplade till
+VVC-kretsen. Dock är det oklart i exakt hur många lägenheter det fortfarande
+förekommer handdukstorkar på VVC-kretsen. Därav baseras detta åtgärdsförslag
+på att det kvarstår i ca 80 % av lägenheterna och att resterande lägenheter
+har renoverat och tagit bort handdukstorkar i badrum med koppling på VVC-
+kretsen.
+
+Handdukstorkar på VVC-kretsen medför onödiga energiförluster samt en större
+sänkning av temperaturen i VVC-ledningen innan tappställe. Mycket liten del
+av rumsuppvärmningen från handdukstorkar kommer lägenhet till nytta då det
+mesta omedelbart ventileras bort genom frånluftsdonet i badrummet.
+Handdukstorkarna är även varma sommartid när uppvärmningsbehov ej föreligger.
+
+Vi rekommenderar att dessa VVC-anslutna handdukstorkar monteras bort och
+ersätts med direktverkande eluppvärmda handdukstorkar med timerstyrning.
+Detta flyttar även kostnaden från fastigheten till bostadsinnehavaren vilket
+gör att dessa endast kommer användas när behov föreligger. Vid borttagning av
+handdukstorkarna måste dock hänsyn tas till badrummens värmebehov.
+
+Total investeringskostnad beräknas till 3 000 kr exkl. moms per handdukstork.
+Kostnaden för åtgärden kan variera något beroende på byggåtgärder som kan
+vara nödvändiga i samband med installationen.
+Övrigt                 Vid nej, vilket undantag åberopas
+
+Har byggnaden
+besiktigats på plats?
+
+Ja  Nej                Kommentar
+
+Expert                            Efternamn                         Behörighetsnivå
+
+Förnamn                           Jönsson                           Kvalificerad
+
+Fredrik                           E-postadress
+
+Datum för godkännande             fredrik.jonsson@franskabukten.se
+
+2019-12-13                        Certifieringsorgan
+
+Certifikatnummer                  Kiwa Swedcert
+
+3617
+
+ Företag
+
+AB Franska Bukten
+
