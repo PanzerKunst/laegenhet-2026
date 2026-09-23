@@ -108,6 +108,10 @@ if __name__ == "__main__":
         print("  %-26s n=%4d  R2=%.3f  k_boa=%7.0f%s"
               % (name, q["n"], q["r2"], q["koef"][1], extra))
 
-    print("\nBACKTEST (medelfel mot de sju salda)")
+    # Antalet raknas fram och skrivs inte. Rubriken sade "de sju salda" langt
+    # efter att de blivit tolv: ett tal som skrivs av aldras utan att nagot gar
+    # sonder, och det galler inspektionsskripten lika mycket som rapporten.
+    _salda = sum(1 for f in sold.all_of([o["slug"] for o in OBJEKT]).values() if f["sald"])
+    print("\nBACKTEST (medelfel mot de %d salda)" % _salda)
     print("  utan berikning:  %.1f %%" % backtest(pd))
     print("  with a fee term: %.1f %%" % backtest(pdb))

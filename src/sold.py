@@ -8,6 +8,10 @@ that knows whether an object can still be bought.
 
 The pages are fetched by areas.py and live in raw/obj/. No network traffic here.
 
+Which JSON block on the page carries the advert is booli.poster()'s problem,
+not this module's: raw/obj/ holds both of Booli's Next.js shapes at once,
+because the cache never expires and the site changed router in 2026-09.
+
 The dict this returns keeps Swedish key names: it is the parsed-source format,
 and its spelling is what build_report.source_fingerprint hashes.
 
@@ -49,20 +53,22 @@ def from_html(html, slug=None):
     running cost, the build year and the asking price. A search hit gives only
     living area, rooms, floor and final price.
     """
-    m = _NEXT.search(html)
-    if not m:
-        return None
-    st = json.loads(m.group(1))["props"]["pageProps"].get("__APOLLO_STATE__", {})
-    post = next((v for v in st.values()
-                 if isinstance(v, dict)
-                 and v.get("__typename") in ("SoldProperty", "Listing", "Property")
+    post = next((v for v in booli.poster(html)
+                 if v.get("__typename") in ("SoldProperty", "Listing", "Property")
                  and v.get("streetAddress")), None)
     if not post:
         return None
+    # Utrustningen kommer i tva skepnader, en per Next.js-router: den
+    # normaliserade Apollo-kartan lamnade en __ref att slå upp, den nya
+    # nyttolasten bar posten sjalv. Se booli.poster().
     amen = []
     for a in post.get("amenities") or []:
-        ref = a.get("__ref", "") if isinstance(a, dict) else ""
-        t = re.search(r'"key":"([^"]+)"', ref)
+        if not isinstance(a, dict):
+            continue
+        if a.get("key"):
+            amen.append(a["key"])
+            continue
+        t = re.search(r'"key":"([^"]+)"', a.get("__ref", ""))
         if t:
             amen.append(t.group(1))
     final_price = _raw(post.get("soldPrice"))
