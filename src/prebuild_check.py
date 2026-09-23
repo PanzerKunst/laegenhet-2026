@@ -50,6 +50,8 @@ MESSAGES = {
         '%d av objekten är sålda enligt sina annonssidor: %s',
     'forening_drift':
         'föreningsskulden säger olika saker i faktabasen: %s',
+    'rank_contradiction':
+        'rangordningen sätter %s (plats %d) före %s (plats %d), fast den senare är minst lika bra på grönska, ljus och ram och har föreningsbetyget %s mot %s',
     'override_used':
         '         --forbiga-vakt angiven: bygget fortsätter, och rapporten skriver ut att det skedde trots vaktens invändning.',
     'build_aborted':

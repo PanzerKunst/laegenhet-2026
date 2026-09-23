@@ -62,12 +62,12 @@ Tva saker ligger medvetet **inte** har:
 Soliditeten. Den ar for en brf i hog grad en bokforingsfraga -- ett hus fran
 1891 till anskaffningsvarde och ett uppskrivet 2023 ger tva soliditeter som inte
 sager samma sak om styrkan, och fem foreningar i urvalet bar en soliditet som
-helt eller delvis vilar pa en uppskrivningsfond. Den stannar i risktexten och i
-rangordningen.
+helt eller delvis vilar pa en uppskrivningsfond. Den stannar i risktexten, och
+den ar inte heller med i betyget langst ned -- se dar varfor.
 
 Rantekansligheten. Den ar i huvudsak skulden uttryckt mot avgiftsintakterna, och
-att prissatta bada vore att rakna samma sak tva ganger. Den stannar som
-nyckeltal och som flagga.
+att prissatta bada vore att rakna samma sak tva ganger. I priset stannar den som
+nyckeltal; i rangordningen ar den en del av betyget langst ned i modulen.
 
 Termen har tva halvor. **Skuldsidan** ar vad foreningen redan lanat. **Underhallssidan**
 ar vad den annu inte betalat: ett stambyte som ligger framfor foreningen ar inte
@@ -121,7 +121,7 @@ import statistics
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from facts import ALL as ALLA_OBJEKT, UNDERHALL
+from facts import ALL as ALLA_OBJEKT, UNDERHALL, FORENINGSRISK
 import method_figures
 
 # Kallor vi raknar som lasta. Styrelsens eget skriftliga svar ar en primarkalla
@@ -414,6 +414,149 @@ def mening(slug):
             % (round(a["skuld_kvm"]), riktning, round(a["referens"])))
 
 
+# ------------------------------------------------------------------ betyget
+# Foreningen i rangordningen. Avdraget ovan ar ett vantevarde i kronor, och det
+# ligger redan i priset: till sitt rimliga pris ar en bostad i en lanetyngd
+# forening ingen samre affar i genomsnitt. Att straffa samma kronor en gang
+# till i rangordningen vore att rakna skulden tva ganger. Det rangordningen
+# ska vaga ar det priset inte kan bara -- spridningen runt vantevardet, som ni
+# bar och inte marknaden -- och det ar vad betyget mater.
+#
+# Fyra matt, alla lasta ur underlaget och inga av dem i kronor:
+#
+#   skuld       skulden per kvm, samma effektiva matt som avdraget. Har for
+#               att en hog skuld ar en exponering aven nar den ar prissatt.
+#   underhall   det ofinansierade underhallsbehovet per kvm, samma som
+#               avdragets andra halva.
+#   rantechock  rantekansligheten ganger andelen av lanen som far ny ranta
+#               inom ett ar: den avgiftshojning en procentenhet hogre ranta
+#               kraver redan nasta ar. Ger bara svagheter -- att vara skuldfri
+#               raknas redan under skulden.
+#   hojning     en aviserad hojning som inte ligger i annonsens avgift.
+#
+# Soliditeten ar inte med. Den provades och gav Mjolnarvagen 26 -- sju
+# medlemmar, 227 tkr i kassan, urvalets hogsta skuld bland markagarna --
+# betyget Stark, pa 89 % som bara sager att foreningen bildades 2012 med
+# marknadsmassiga insatser. Soliditeten mater nar foreningen kopte huset, och
+# det ar samma skal som hallit den utanfor avdraget.
+#
+# Tre av dem jamfors mot materialets egna kvartiler och inte mot tal skrivna i
+# koden: den fjardedel som ar starkast pa ett matt far en styrka, den som ar
+# svagast en svaghet. Tal som "under 2 000 kr/kvm ar lagt" ar branschens
+# tumregler och sager ingenting om det har urvalet. Hojningens grans och
+# betygets trosklar ar daremot regler och inte skattningar, pa samma satt som
+# urvalsstegarna i valuation.
+#
+# Betyget har fem steg. De forsta versionen hade tre -- Stark, Medel, Svag -- och
+# da hamnade alla femton redovisade i Medel: en forening med en svaghet och
+# ingen styrka betygsattes likadant som en med det omvanda, och skillnaderna
+# mellan de ledande bostaderna fanns i underlaget men inte i betyget. Stegen
+# ar nu:
+#
+#   Mycket stark / Mycket svag   minst TROSKEL matt pa samma sida, och fler an
+#                                pa den andra
+#   Stark / Svag                 fler pa den ena sidan an pa den andra
+#   Medel                        lika manga, ofta inga alls
+#
+# En forening vars skuld inte ar last far betyget Okänd och inget annat.
+# Avdraget ger den noll och behandlar den som typisk, vilket ar det enda
+# arliga svaret i ett pris; i en rangordning ar ovisshet daremot en nackdel
+# i sig, och den ska synas som en.
+GRANS_HOJNING = 5.0
+TROSKEL = 2          # antal styrkor eller svagheter ett "Mycket"-betyg kraver
+BETYG = ("Mycket stark", "Stark", "Medel", "Svag", "Okänd", "Mycket svag")
+
+
+def _betygsmatt(o):
+    """De fem matten for ett objekt; None dar underlaget inte bar ett."""
+    f = o.get("forening") or {}
+    r = FORENINGSRISK.get(o["slug"]) or {}
+    v = _effektiv_skuld(o)
+    skuld = v if (f.get("kalla") in LASTA and v is not None) else None
+    rk = r.get("rk")
+    if rk == 0:
+        chock = 0.0
+    elif rk is not None and r.get("andel_12m") is not None:
+        chock = rk * r["andel_12m"] * r.get("netto_kvot", 1.0)
+    else:
+        chock = None
+    return dict(skuld=skuld, underhall=underlag()["u_per_kvm"].get(o["slug"]),
+                rantechock=chock, hojning=r.get("hojning"))
+
+
+def betyg_underlag():
+    """Kvartilerna for varje matt, raknade over hela materialet vid korning."""
+    if "betyg" not in _cache:
+        matt = {o["slug"]: _betygsmatt(o) for o in ALLA_OBJEKT}
+        kv = {}
+        for namn in ("skuld", "underhall", "rantechock"):
+            varden = sorted(m[namn] for m in matt.values() if m[namn] is not None)
+            q = statistics.quantiles(varden, n=4, method="inclusive")
+            kv[namn] = dict(q1=q[0], q3=q[2], n=len(varden))
+        _cache["betyg"] = dict(matt=matt, kvartil=kv)
+    return _cache["betyg"]
+
+
+def betyg(slug):
+    """Foreningens betyg i rangordningen, med de styrkor och svagheter det vilar pa."""
+    u = betyg_underlag()
+    m, kv = u["matt"][slug], u["kvartil"]
+    styrkor, svagheter = [], []
+
+    def kr(x):
+        return "{:,}".format(int(round(x))).replace(",", " ")
+
+    if m["skuld"] is not None:
+        if m["skuld"] <= kv["skuld"]["q1"]:
+            styrkor.append("låg skuld (%s kr/kvm)" % kr(m["skuld"]) if m["skuld"] else "skuldfri")
+        elif m["skuld"] >= kv["skuld"]["q3"]:
+            svagheter.append("hög skuld (%s kr/kvm)" % kr(m["skuld"]))
+    if m["underhall"] is not None:
+        if m["underhall"] <= kv["underhall"]["q1"]:
+            styrkor.append("det tunga underhållet bakom sig")
+        elif m["underhall"] >= kv["underhall"]["q3"]:
+            svagheter.append("tungt underhåll framför sig som sparandet inte täcker")
+    if m["rantechock"] is not None and m["rantechock"] > 0 \
+            and m["rantechock"] >= kv["rantechock"]["q3"]:
+        svagheter.append("räntechock: en procentenhet kräver %s %% högre avgift inom ett år"
+                         % ("%.1f" % m["rantechock"]).replace(".", ","))
+    if m["hojning"] is not None and m["hojning"] >= GRANS_HOJNING:
+        svagheter.append("aviserad avgiftshöjning om %s %% som inte syns i annonsen"
+                         % ("%g" % m["hojning"]).replace(".", ","))
+
+    # Ytterstegen kraver minst TROSKEL pa den vinnande sidan. En ren nettoregel
+    # (styrkor minus svagheter) provades forst och gav Sandhamnsgatan 75C --
+    # urvalets hogsta skuld och storsta rantechock -- samma betyg som en
+    # forening med en enda svaghet, eftersom ett nybyggt hus har underhallet
+    # langt framfor sig: en styrka som inte har med skulden att gora tog ut en
+    # av tva svagheter som har det. Tva svagheter ar Mycket svag oavsett.
+    st, sv = len(styrkor), len(svagheter)
+    if m["skuld"] is None:
+        b = "Okänd"
+    elif st >= TROSKEL and st > sv:
+        b = "Mycket stark"
+    elif sv >= TROSKEL and sv > st:
+        b = "Mycket svag"
+    elif st > sv:
+        b = "Stark"
+    elif sv > st:
+        b = "Svag"
+    else:
+        b = "Medel"
+    return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m)
+
+
+def betygsvarde(b):
+    """Betyget som ordningstal for jamforelse: hogre ar battre.
+
+    Okänd och Svag ar lika: en oklar forening ar inte battre an en med en
+    kand svaghet, men inte heller bevisat samre, och rangordningen ska inte
+    tvingas valja mellan dem. Mycket svag ar daremot bevisat samre an bada.
+    """
+    return {"Mycket stark": 5, "Stark": 4, "Medel": 3, "Svag": 2, "Okänd": 2,
+            "Mycket svag": 1}[b]
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     u = underlag()
@@ -460,3 +603,15 @@ if __name__ == "__main__":
                  kr(a["kr"]),
                  " ".join(x for x in (a["flagga"], "" if a["u_last"] else "underhall okant",
                                       "fonderat" if a["u_fonderat"] else "") if x)))
+
+    kv = betyg_underlag()["kvartil"]
+    print()
+    print("BETYG      skuld %.0f / %.0f kr/kvm, underhall %.0f / %.0f kr/kvm, rantechock "
+          "svaghet fran %.1f %%, hojning fran %.0f %%, troskel %d"
+          % (kv["skuld"]["q1"], kv["skuld"]["q3"], kv["underhall"]["q1"],
+             kv["underhall"]["q3"], kv["rantechock"]["q3"], GRANS_HOJNING, TROSKEL))
+    for o in sorted(ALLA_OBJEKT, key=lambda o: BETYG.index(betyg(o["slug"])["betyg"])):
+        b = betyg(o["slug"])
+        print("  %-24s %-6s %s" % (o["slug"], b["betyg"],
+                                   " | ".join(["+ " + s for s in b["styrkor"]]
+                                              + ["- " + s for s in b["svagheter"]])))
