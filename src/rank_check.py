@@ -16,9 +16,9 @@ steg, sa att en kort skala inte vager mindre bara for att den har farre steg:
 eldstaden har tre grader och naturen fem, och vikten bestammer vad de ar
 vard, inte langden. Vikterna valdes 2026-09-24 genom att provas mot hela
 materialet, sa att ett steg ljus ar vart 1,5 och ett steg pa vart och ett av
-de ovriga 1,0 -- utom eldstaden, 0,75, eftersom en fungerande eldstad mot
-ingen annars vagde mer an ett steg ljus och drog ned bostader med ljuset
-Utmarkt enbart for att spisen saknades.
+de ovriga 1,0 -- utom eldstaden, 1,5 for hela skalan, eftersom en fungerande
+eldstad mot ingen annars vagde mer an ett steg ljus och drog ned bostader med
+ljuset Utmarkt enbart for att spisen saknades.
 
 Lika poang skiljs at kriterium for kriterium i viktordning, och ramen kommer
 sist: den ar bara ett utslagsgivande kriterium, inte en vikt. Tva kriterier
@@ -29,6 +29,14 @@ ar ett antagande. Ar det fel for ett kriterium ska skalan goras om, inte
 vikten -- det ar darfor Svag-mattlig slogs ihop med Svag och Liten togs bort
 ur uterummet 2026-09-24: ett steg som nastan ingen bostad har gjorde hoppet
 over det dubbelt sa stort.
+
+Eldstaden ar det enda undantaget fran de jamna stegen, och det ar ett beslut
+och inte ett forbiseende: uppdragsgivarna satte 2026-09-24 en mojlig eldstad
+till 1,0 och en fungerande till 1,5, sa att det mesta av vardet ligger i att
+det finns en eldstad alls och resten i att den gar att elda i. Skalan skrivs
+darfor 0, 2, 3 och inte 0, 1, 2 -- ett hopp over steget 1 -- sa att
+per_steg() och utslagsregeln fungerar som for de ovriga. jamn() sager vilka
+skalor som har jamna steg, sa att rapporten inte beskriver eldstaden i steg.
 
 Svansen -- de som inte uppfyller grundkravet att foreningen ager marken -- star
 dar den star av en regel och inte av sina meriter. Ett ljus som inte gar att
@@ -42,7 +50,7 @@ LJUS = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0
 NATUR = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Svag": 0, "Ej bedömd": 0}
 FORENING = {"Mycket stark": 4, "Stark": 3, "Medel": 2, "Svag": 1, "Okänd": 1, "Mycket svag": 0}
 UTERUM = {"Stor terrass": 3, "Stor balkong": 2, "Balkong": 1, "Ingen": 0}
-ELDSTAD = {"Fungerande": 2, "Möjlig": 1, "Ingen": 0}
+ELDSTAD = {"Fungerande": 3, "Möjlig": 2, "Ingen": 0}  # ojamn med flit, se ovan
 SKALA = dict(ljus=LJUS, natur=NATUR, forening=FORENING, uterum=UTERUM, eldstad=ELDSTAD)
 
 # Poang for hela skalan, samst till bast. Ordningen ar viktordningen, och det
@@ -54,6 +62,16 @@ KRITERIER = tuple(VIKT)
 def per_steg(k):
     """Poang for ett steg pa kriteriet k."""
     return VIKT[k] / max(SKALA[k].values())
+
+
+def jamn(k):
+    """Har kriteriet k jamna steg, alltsa varje steg fran 0 till det basta?"""
+    return set(SKALA[k].values()) == set(range(max(SKALA[k].values()) + 1))
+
+
+def grad_poang(k, grad):
+    """Poang for graden `grad` pa kriteriet k."""
+    return per_steg(k) * SKALA[k][grad]
 
 
 def poang(grader):

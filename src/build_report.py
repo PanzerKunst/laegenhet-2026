@@ -1113,9 +1113,19 @@ WEIGHTS_TEXT = _or_list(["%s %s" % (_CRITERION_NAME[k], _pts(rank_check.VIKT[k])
                          for k in rank_check.KRITERIER], "och")
 _steps = {}
 for _k in rank_check.KRITERIER:
-    _steps.setdefault(rank_check.per_steg(_k), []).append(_CRITERION_NAME[_k])
+    if rank_check.jamn(_k):
+        _steps.setdefault(rank_check.per_steg(_k), []).append(_CRITERION_NAME[_k])
 STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, v in _steps.items()],
                      "och") + " poäng"
+# A scale whose steps are not even is printed grade by grade: "ett steg eldstad
+# vager 0,5" would describe a step no property can take. See rank_check.
+UNEVEN_TEXT = " ".join(
+    "Undantaget är kriteriet %s, vars steg inte är lika stora: %s." % (
+        _CRITERION_NAME[_k],
+        _or_list(["%s ger %s" % (g, _pts(rank_check.grad_poang(_k, g)))
+                  for g in sorted(rank_check.SKALA[_k], key=rank_check.SKALA[_k].get, reverse=True)],
+                 "och"))
+    for _k in rank_check.KRITERIER if not rank_check.jamn(_k))
 
 
 RANK_GRADES = {
@@ -2423,11 +2433,11 @@ def concepts(A):
       "<b>Eldstad</b> (Fungerande, Möjlig eller Ingen; en eldstad annonsen inte nämner finns "
       "inte). Stegen på varje skala räknas som lika stora, och vikten är poängen för hela skalan, "
       "sämst till bäst: %s. Det ger att %s — en kort skala väger alltså inte mindre bara "
-      "för att den har färre steg. Lika poäng skiljs åt kriterium för kriterium i den ordningen, "
+      "för att den har färre steg. %s Lika poäng skiljs åt kriterium för kriterium i den ordningen, "
       "och <b>ramen</b> avgör först när allt annat är lika. Natur som inte gått att bedöma räknas "
       "som Svag. Hiss väger inte. Graderna är satta för hand mot annonsens bilder och "
       "planritning, inte tagna ur Boolis utrustningslista."
-      % (WEIGHTS_TEXT, STEP_TEXT)),
+      % (WEIGHTS_TEXT, STEP_TEXT, UNEVEN_TEXT)),
      ("Objektsfaktor",
       "En dokumenterad procentsats för namngivna, bestående egenskaper som modellen inte kan se — "
       "%s av objekten har en, och var och en är motiverad i klartext i objektets avsnitt. Det som "
