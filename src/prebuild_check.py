@@ -50,6 +50,8 @@ MESSAGES = {
         '%d av objekten är sålda enligt sina annonssidor: %s',
     'forening_drift':
         'föreningsskulden säger olika saker i faktabasen: %s',
+    'renovering_drift':
+        'renoveringsbeloppen säger olika saker i faktabasen: %s',
     'fittings_contradiction':
         '%s: faktabasen säger %s "%s", men Booli säger motsatsen — kontrollera annonsen och skriv in skälet i facts.%s om avvikelsen är riktig',
     'override_used':
@@ -82,6 +84,14 @@ def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_docume
     # tackning for, och den ska synas pa omslaget utan att las bygget.
     for rad in forening.kontroll():
         varning.append(MESSAGES["forening_drift"] % rad)
+
+    # Samma sak for bostadens egen renovering, som sedan 2026-09-24 ar en term i
+    # motiverat varde. Importen ligger har och inte overst: valuation skattar
+    # sina konstanter vid import, och modulen anropas bara fran bygget, dar den
+    # redan ar laddad.
+    import valuation
+    for rad in valuation.renovering_kontroll():
+        varning.append(MESSAGES["renovering_drift"] % rad)
     return stopp, varning
 
 

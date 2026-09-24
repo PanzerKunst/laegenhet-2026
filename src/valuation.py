@@ -269,7 +269,8 @@ OBJECT_FACTOR = {
 # Termen ar ensidig och kan inte vara nagot annat: jamforelseobjektens
 # foreningar ar okanda for oss. Den gar darfor fran typisk forening till den har
 # foreningen, och "typisk" ar materialets egen median. Hela motiveringen,
-# inklusive vad som medvetet inte ligger i den, star i forening.py.
+# inklusive vad som medvetet inte ligger i den, star i forening.py. Sedan
+# 2026-09-24 dras den i motiverat_varde() och inte i J.
 #
 # Den overlappar med avgiftsfaktorn med flit: avgiften bar vad skulden kostar
 # nu, foreningstermen vad den kostar sedan -- omsattning till hogre ranta och
@@ -500,20 +501,10 @@ def adjust(r, o, k_boa):
     f_obj = 1 + OBJECT_FACTOR.get(o["slug"], (0.0, ""))[0]
     just = bas * f_tid * f_van * f_avg * f_obj
 
-    # Foreningstermen dras sist och i kronor. Var andel av foreningens skuld ar
-    # ett belopp i dagens pengar och inte en 2025 ars affar att rakna upp med
-    # tidsfaktorn, och den vaxer redan med bostadens yta genom sin egen
-    # rakning -- en procentsats hade skalat den tva ganger.
-    #
-    # Kapningen sker mot radens eget belopp, precis som for avgiftsfaktorn, och
-    # finns for ytterligheterna: Norra Stationsgatan 62B ligger pa 16 946 kr/kvm
-    # mot medianens dryga tretusen, och utan tak skulle den ena termen ensam
-    # avgora bostadens prisbild.
-    rat = _foreningsavdrag(o["slug"])["kr"]
-    d_forening = min(forening.TAK * just, max(-forening.TAK * just, rat))
-    just -= d_forening
+    # Foreningstermen drogs har fram till 2026-09-24, pa varje rad. Den ligger nu
+    # i motiverat_varde() och inte i bedomt slutpris -- se dar varfor.
     return dict(r, d_boa=d_boa, d_byggar=d_build_year, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
-                f_avg=f_avg, d_forening=d_forening, just=just)
+                f_avg=f_avg, just=just)
 
 
 def value_of(slug, pooldata=None, k_boa=None):
@@ -554,15 +545,96 @@ def value_of(slug, pooldata=None, k_boa=None):
                 widened_band=band > BAND_LADDER[0],
                 tunt=fallback or window > WINDOW_LADDER[0]
                 or band > BAND_LADDER[0] or len(rows) < TARGET_COMPARABLES,
-                k_boa=k_boa,
-                # Foreningstermen redovisas rat och inte kapad: det kapade
-                # beloppet skiljer sig mellan raderna, medan det rata ar
-                # bostadens eget tal. Att taket band pa nagon rad ar en egen
-                # upplysning och ska synas i rapporten.
-                forening=_foreningsavdrag(slug),
-                forening_kapat=any(
-                    abs(r["d_forening"] - _foreningsavdrag(slug)["kr"]) > 1 for r in rows))
+                k_boa=k_boa)
     return rows, lo, med, hi, meta
+
+
+# ------------------------------------------------------------ motiverat varde
+# Tre lager, som i husanalysen: bedomt slutpris ar vad marknaden sannolikt
+# betalar, motiverat varde vad bostaden ar vard for oss, och maxbudet ar det
+# motiverade vardets ovre grans. Ingen budgetarm: Task.md sager att budtaket
+# galler aven over ramen.
+#
+#     Bedomt slutpris = J_lag ... J_hog                    (value_of ovan)
+#     Motiverat varde = J_x - foreningsavdrag - R
+#     R               = 0,7 x akut + 0,2 x vardehojande
+#
+# Foreningsavdraget lag fram till 2026-09-24 i J, dragit pa varje
+# jamforelserad. Det flyttades hit darfor att provet mot de salda inte markte
+# det: medelfelet var detsamma med och utan termen, med en hundradels
+# procentenhets skillnad. Marknaden i materialet betalar alltsa inte
+# synbart for foreningens skuld, och en term som inte forutsager slutpriset
+# hor inte hemma i ett tal som kallas bedomt slutpris. Den ar en utsaga om vad
+# skulden ar vard for den som tar over den -- och darmed precis vad motiverat
+# varde ar till for. Det ar ocksa skalet till att backtestet inte langre har
+# nagot veto over den: provet mater det forsta lagret och inte det andra.
+#
+# Kapningen sker mot det belopp termen dras ifran, som nar den lag pa raderna,
+# men nu mot J_lag och J_hog var for sig i stallet for mot varje rad.
+#
+# R ar bostadens egen renovering: ytskiktet och inat, det enda en
+# bostadsrattshavare ager. Tak, stammar, fasad och fonster ar foreningens och
+# ligger redan i foreningsavdragets underhallshalva -- att lagga dem i R vore
+# att rakna dem tva ganger. Vikterna ar husanalysens: akut arbete ar en
+# overtagen skuld som inte koper nagot, vardehojande arbete kommer till storsta
+# delen tillbaka i varde. Hinken for planerat underhall finns inte har; i en
+# bostadsratt ar det foreningens. Posterna star i facts.RENOVERING.
+VIKT_AKUT = 0.7
+VIKT_VARDEHOJANDE = 0.2
+
+
+def renoveringsavdrag(slug):
+    """R och dess poster. okand=True nar skicket inte gar att bedoma: da ar R noll
+    och flaggad, aldrig en gissning -- samma regel som for en oliast forening."""
+    from facts import RENOVERING, RENOVERING_OKAND
+    poster = RENOVERING.get(slug, [])
+    akut = sum(b for h, _p, b in poster if h == "akut")
+    vard = sum(b for h, _p, b in poster if h == "vardehojande")
+    return dict(r=VIKT_AKUT * akut + VIKT_VARDEHOJANDE * vard, akut=akut,
+                vardehojande=vard, poster=poster, okand=RENOVERING_OKAND.get(slug))
+
+
+def renovering_kontroll():
+    """facts.RENOVERING mot varje posts `renovation`-prosa.
+
+    Beloppen star pa tva stallen, som foreningsskulden: som tal i tabellen
+    modellen raknar med och som spann i texten rapporten trycker. Den har
+    kontrollen ar det som gar sonder nar de glider isar -- ett belopp som inte
+    ligger i nagot spann texten anger, eller ett objekt som ingen gatt igenom.
+    """
+    from facts import RENOVERING
+    spann = re.compile(r"(\d+(?:,\d+)?)\s*[–-]\s*(\d+(?:,\d+)?)\s*(tkr|Mkr)")
+    fel = []
+    for o in ALL_OBJECTS:
+        if o["slug"] not in RENOVERING:
+            fel.append("%s saknas i facts.RENOVERING" % o["slug"])
+            continue
+        text = o.get("renovation") or ""
+        intervall = [(float(a.replace(",", ".")) * (1e3 if e == "tkr" else 1e6),
+                      float(b.replace(",", ".")) * (1e3 if e == "tkr" else 1e6))
+                     for a, b, e in spann.findall(text)]
+        for hink, post, belopp in RENOVERING[o["slug"]]:
+            if not any(a <= belopp <= b for a, b in intervall):
+                fel.append("%s: %s %s kr ligger inte i nagot spann i renovation-texten"
+                           % (o["slug"], post, sek(belopp)))
+    return fel
+
+
+def motiverat_varde(slug, lo, hi):
+    """Motiverat varde ur J_lag och J_hog. Den ovre gransen ar maxbudet."""
+    f = _foreningsavdrag(slug)
+    rn = renoveringsavdrag(slug)
+
+    def _f(j):
+        return min(forening.TAK * j, max(-forening.TAK * j, f["kr"]))
+
+    f_lag, f_hog = _f(lo), _f(hi)
+    return dict(v_lag=lo - f_lag - rn["r"], v_hog=hi - f_hog - rn["r"],
+                d_forening_lag=f_lag, d_forening_hog=f_hog,
+                # Termen redovisas rat och inte kapad: det rata ar bostadens eget
+                # tal. Att taket band ar en egen upplysning och ska synas.
+                forening=f, forening_kapat=abs(f_lag - f["kr"]) > 1 or abs(f_hog - f["kr"]) > 1,
+                renovering=rn)
 
 
 def sek(x):
@@ -582,7 +654,11 @@ if __name__ == "__main__":
             flags.append("band +/-%d %%" % round(meta["band"] * 100))
         if meta["fallback"]:
             flags.append("median ±5 %")
-        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   %s"
+        mv = motiverat_varde(slug, lo, hi)
+        if mv["renovering"]["okand"]:
+            flags.append("skick okant")
+        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s - %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
+                 sek(mv["v_lag"]), sek(mv["v_hog"]),
                  ("← " + ", ".join(flags)) if flags else ""))

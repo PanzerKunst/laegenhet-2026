@@ -1592,7 +1592,7 @@ ALL = [
     "tydlig uppsida i att bygga tillbaka trean.",
     "Mariatorget är ett av Södermalms starkaste lägen: tunnelbana, Mariaberget, Monteliusvägen och "
     "Söder Mälarstrand inom promenadavstånd.",
-    "Prisbilden lämnar {ram_kvar}.",
+    "Maxbudet lämnar {ram_kvar}.",
   ],
   comparables=[
     ("Maria Prästgårdsgata 26", "3 rok", "67 kvm", "9 950 000 kr", "148 500 kr/kvm", "2026-08-26"),
@@ -2187,7 +2187,7 @@ ALL = [
     "Inflyttningsklar: kök och ytskikt 2015, badrumsinredning 2016, ekparkett, golvvärme och "
     "dagsljus i badrummet. Ingen renovering krävs.",
     "Riktiga tre rum med två stora sovrum, och en av bara sex treor i föreningen.",
-    "Prisbilden lämnar {ram_kvar}.",
+    "Maxbudet lämnar {ram_kvar}.",
   ],
   comparables=[
     ("Luxgatan 11", "3 rok", "81 kvm", "9 625 000 kr", "118 800 kr/kvm", "2026-06-12"),
@@ -8175,4 +8175,119 @@ ELDSTAD = {
  "katarinabangata33": ("Ingen", "", None),
  "hornsbergsstrand21": ("Ingen", "", None),
  "nybodaringen89": ("Ingen", "", None),
+}
+
+
+# ------------------------------------------------------------------ renovering
+# Bostadens egen renovering, R i motiverat varde (valuation.motiverat_varde).
+# Avlast for hand ur `renovation` i varje post, av samma skal som UNDERHALL:
+# prosan blandar det som ar slitet med det som ar mojligt i samma mening, och
+# for en nyckelordssokning ser "ett nytt kok" och "ett kok som gar att bygga
+# om" likadana ut.
+#
+# Tre regler avgor vad som star har:
+#
+# Det som raknas ar ett **prissatt utbyte av nagot befintligt** -- kok, badrum,
+# ytskikt. Tillagg och omdisponeringar raknas inte: ett tredje rum, en eldstad
+# som tas i bruk, en terrass, en extra wc. De ar mojligheter, och att rakna dem
+# vore att sanka vardet pa en bostad for att den har dem.
+#
+# Beloppet ar mitten av det spann prosan anger, i den regi prosan anger det;
+# valuation.renovering_kontroll() varnar nar ett belopp inte ligger i nagot
+# spann i prosan, sa att de tva inte glider isar. Kok ar oftast prissatta i
+# egen regi och vatrum med anlitad entreprenor -- det ar prosans grund och
+# inte en omrakning.
+#
+# Nar skicket inte gar att bedoma star bostaden i RENOVERING_OKAND med skalet,
+# och det okanda raknas som noll: samma regel som for en oliast forening.
+# Ett okant skick ar inte ett besked om att inget behovs, och det ska sta i
+# objektets avsnitt.
+#
+# Hinken ar "akut" (inom 24 manader, ger ingen synlig vardehojning: tatskikt,
+# fukt, el i bostaden) eller "vardehojande" (kok, badrum, ytskikt, oavsett
+# nar). Ingen bostad i materialet har i dag en akut post.
+#
+# Varje objekt i ALL ska sta har, aven med en tom lista: tom betyder
+# *genomgangen, inget att rakna*, och ett objekt som saknas ar ett som ingen
+# last. Det sager renovering_kontroll() till om.
+RENOVERING = {
+ "folkungagatan118": [("vardehojande", "Kök", 325_000)],
+ "mjolnarvagen26": [],
+ "atlasgatan11": [],
+ "robertalmstromsgatan10": [],
+ "katarinabangata33": [],
+ "johannesplan1": [],
+ "bastugatan55": [],
+ "kvarngatan22": [],
+ "frejgatan37": [("vardehojande", "Kök och ytskikt i två plan", 1_300_000)],
+ "nybrogatan73a": [],
+ "heleneborgsgatan38": [("vardehojande", "Badrum", 300_000),
+                        ("vardehojande", "Ytskikt", 200_000)],
+ "tulegatan25": [],
+ "bellmansgatan15": [],
+ "hantverkargatan81": [("vardehojande", "Kök", 325_000)],
+ "torstenssonsgatan8": [],
+ "pipersvag165": [],
+ "disponentgatan6": [],
+ "ekhagsvagen12": [],
+ "eknasvagen8b": [("vardehojande", "Kök", 350_000)],
+ "lindvallsgatan2": [],
+ "dobelnsgatan87": [("vardehojande", "Kök", 350_000),
+                    ("vardehojande", "Duschrum", 275_000),
+                    ("vardehojande", "Ytskikt och snickerier", 225_000)],
+ "artillerigatan85": [("vardehojande", "Badrum", 275_000),
+                      ("vardehojande", "Kök", 350_000)],
+ "riddargatan54": [],
+ "ostgotagatan19": [],
+ "karlbergsvagen78": [],
+ "alstromergatan35": [],
+ "bellmansgatan19": [("vardehojande", "Kök", 350_000)],
+ "fleminggatan70": [],
+ "danderydsgatan28b": [],
+ "narkesgatan2": [],
+ "atlasgatan20": [],
+ "gotgatan69": [],
+ "teknologgatan7c": [("vardehojande", "Badrum", 275_000)],
+ "roslagsgatan37": [],
+ "valhallavagen172": [],
+ "sanktpaulsgatan18": [("vardehojande", "Badrum", 275_000)],
+ "kvarnholmsvagen126": [],
+ "hornsbergsstrand21": [],
+ "sandelsgatan23a": [],
+ "roslagsgatan32": [],
+ "nybodaringen89": [],
+ "kungsgatan86": [],
+ "bravallagatan9b": [],
+ "skanegatan95": [],
+ "amarantergrand1": [],
+ "norrastationsgatan62b": [],
+ "hagagatan14": [],
+ "vastmannagatan22": [],
+ "fleminggatan105": [],
+ "valhallavagen67": [],
+ "upplandsgatan62": [],
+ "tulegatan32a": [],
+ "sandhamnsgatan75c": [],
+ "formansvagen21": [],
+ "pipersgatan16": [],
+ "fabrikorvagen20": [],
+ "ekedalsgatan10": [],
+ "argangsgatan1": [],
+}
+
+# Skicket, eller en del av det, gar inte att bedoma. Texten trycks i objektets
+# avsnitt och borjar darfor med liten bokstav mitt i en mening.
+RENOVERING_OKAND = {
+ "danderydsgatan28b": "mäklaren redovisar varken kök, badrum eller ytskikt",
+ "narkesgatan2": "skicket är inte redovisat",
+ "kungsgatan86": "annonsen anger varken kökets eller badrummets ålder",
+ "amarantergrand1": "bostadens eget skick är inte redovisat",
+ "vastmannagatan22": "skicket är beskrivet men varken visat eller daterat",
+ "fleminggatan105": "annonsen anger ett renoveringsbehov utan att säga vilket",
+ "valhallavagen67": "skicket är beskrivet i säljtext men inte visat",
+ "tulegatan32a": "köket och badrummet är av okänd ålder",
+ "teknologgatan7c": "köket är inte beskrivet, bara badrummet",
+ "hagagatan14": "köket är inte beskrivet",
+ "fabrikorvagen20": "köket och badrummet är husets ursprungliga från 2000 men inte prissatta",
+ "bellmansgatan15": "köket står inför en uppgradering inom fem till tio år som inte är prissatt",
 }

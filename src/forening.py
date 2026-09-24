@@ -1,5 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Foreningens ekonomi som en term i priset.
+"""Foreningens ekonomi som en term i det motiverade vardet.
+
+**Sedan 2026-09-24 dras termen i motiverat varde och inte i J** (se
+valuation.motiverat_varde). Den lag fram till dess pa varje jamforelserad, och
+provningen nedan gjordes medan den lag dar. Den flyttades darfor att provet inte
+markte den: medelfelet mot de salda var detsamma med och utan termen.
+Marknaden i materialet betalar alltsa inte synbart for foreningens skuld, och
+en term som inte forutsager slutpriset hor inte hemma i ett tal som kallas
+bedomt slutpris. Vad skulden ar vard for den som tar over den ar daremot
+precis vad motiverat varde ar till for. method_figures.backtest() raknar felet
+bade med och utan termen, sa att det syns om det andras.
 
 I en bostadsratt sitter de tunga posterna i foreningen, och fram till nu bars
 den insikten bara av prosan: modellen sag avgiften men inte skulden bakom den.
@@ -136,7 +146,8 @@ LASTA = ("arsredovisning", "ekonomisk_plan", "styrelsesvar")
 KAPITALISERING = 0.6
 
 # Tak pa termen, som andel av det belopp den dras ifran. Tillampas i
-# valuation.adjust() mot varje rads justerade belopp, precis som FEE_CAP, och
+# valuation.motiverat_varde() mot J_lag och J_hog var for sig (fram till
+# 2026-09-24 mot varje jamforelserad i valuation.adjust()), och
 # finns for att en ytterlighet som Norra Stationsgatan 62B (16 946 kr/kvm mot
 # medianens dryga tretusen) annars ensam skulle bestamma bostadens prisbild.
 TAK = 0.08

@@ -275,10 +275,18 @@ def backtest():
             # figures for the same property without anything breaking.
             ren = VL.without_own(slug, f["slutpris"], pd)
             lo, med, hi = VL.value_of(slug, ren)[1:4]
+            # Medianen med foreningsavdraget draget, som det dras i motiverat
+            # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
+            # de tva felen ar lika; det ska rapporten kunna visa med tal som
+            # raknas fram, inte med ett som skrivits av den dagen.
+            med_f = VL.motiverat_varde(slug, med, med)["v_lag"] + VL.renoveringsavdrag(slug)["r"]
             per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
-                             fel=(med - f["slutpris"]) / f["slutpris"] * 100)
+                             fel=(med - f["slutpris"]) / f["slutpris"] * 100,
+                             fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100)
         fel = [abs(v["fel"]) for v in per.values()]
+        fel_f = [abs(v["fel_forening"]) for v in per.values()]
         return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None,
+                    medelfel_forening=(sum(fel_f) / len(fel_f)) if fel_f else None,
                     per=per)
     return _memo("backtest", gor)
 
@@ -319,4 +327,6 @@ if __name__ == "__main__":
     print("  weakest identified: %s" % t["svagast"])
 
     b = backtest()
-    print('\nBACKTEST   %.1f %% mean error against %d sold' % (b["medelfel"], b["n"]))
+    print('\nBACKTEST   %.2f %% mean error against %d sold' % (b["medelfel"], b["n"]))
+    print('           %.2f %% with the association term drawn, as it was in J until 2026-09-24'
+          % b["medelfel_forening"])
