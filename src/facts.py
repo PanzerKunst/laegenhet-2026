@@ -7191,6 +7191,123 @@ ALL = [
              "betalar.",
   renovation="Ingen. Bostaden är nyproduktion.",
  ),
+
+ # -- tillkommen med listlasningen 24 september 2026, senare samma dag
+ dict(
+  slug="argangsgatan1", added_on="2026-09-24",
+  name="Årgångsgatan 1",
+  district="Liljeholmskajen (Hägersten-Liljeholmen), Stockholm",
+  heading="4 rok, 108 kvm, våning 17 av 23 – frontläge mot Årstaviken med inglasad balkong",
+  agent="Svenska Mäklarhuset (Kristoffer Pettersson)",
+  url_booli="https://www.booli.se/bostad/4042456",
+  url_agency="https://svenskamaklarhuset.se/objekt/obj5pdw8dh2kw4d9p9jb5-argangsgatan-1-17-tr-"
+             "liljeholmskajen/",
+  asking_price=11495000, living_area=108, secondary_area=0, rooms="4", fee=6673,
+  running_costs=879,
+  fee_note=" – värme och kallvatten ingår; el och varmvatten debiteras efter mätning på "
+           "avin, och Telias tv och bredband tillkommer med 150 kr/mån",
+  floor="17 av 23", lift="Ja",
+  balcony="Ja – inglasad balkong längs hela framsidan, mot Årstaviken",
+  build_year="2016 (värdeår; JM, energideklarationen anger nybyggnadsår 2014)",
+  energy="D – primärenergital 101 kWh/kvm/år mot nybyggnadskravet 85 (specifik "
+         "energianvändning 90). Fjärrvärme, FTX-ventilation och solceller på låghusets tak. "
+         "OVK utförd, radonmätning inte utförd; inga åtgärdsförslag. Giltig till 2029-06-16.",
+  association="Brf Kajen 5, Liljeholmskajen", org_number="769621-9224",
+  land="Äganderätt – föreningen äger fastigheten Lagringen 1.",
+  owns_land=True,
+  association_size="193 bostadsrätter om 15 679 kvm och två lokaler om 317 kvm, i ett höghus om "
+                   "24 våningar och en lågdel kring en gemensam gård. Äkta förening, "
+                   "registrerad 2013. Garaget i bergrummet ägs av Parkando och hyrs utan kö.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=285, skuld_kvm=8751, namnare="bostadsrattsyta",
+                kalla="arsredovisning",
+                anm="bruttoskuld 137,2 Mkr pa 15 679 kvm bostadsrattsyta; likvida medel "
+                    "7,6 Mkr ger en nettoskuld pa cirka 8 266 kr/kvm, men arsredovisningen "
+                    "anger inte nettot -- maklarens 837 548 kr per lagenhet ar forvaltarens "
+                    "uppgift -- och bruttot star darfor kvar. Sparandet ar raknat pa totalytan"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "8 751 kr (2024: 8 980 kr; 2022: 9 376 kr)"),
+    ("Räntebärande skuld totalt", "137,2 Mkr hos Stadshypotek i fyra lån; 3,6 Mkr amorterat "
+     "under 2025, och föreningen räknar med 121,7 Mkr om fem år"),
+    ("Soliditet", "87 %"),
+    ("Räntekänslighet", "9,63 % (2024: 9,92 %)"),
+    ("Sparande / kvm totalyta", "285 kr (2024: 218 kr)"),
+    ("Årsavgift / kvm bostadsrättsyta", "908 kr (oförändrad sedan 2024; sänkt 3 % "
+     "2025-01-01 och oförändrad för 2026)"),
+    ("Årsavgifternas andel av intäkterna", "74,7 % – resten är lokalhyror, "
+     "vidaredebiterad el och vatten, och bredband"),
+    ("Genomsnittsränta", "3,39 % vid årsskiftet; lånen löper på 2,59–4,08 %"),
+    ("Fond för yttre underhåll", "18,5 Mkr, med en avsättning om 3,6 Mkr om året"),
+    ("Avgiftshöjning", "ingen – avgifterna lämnas oförändrade för 2026"),
+    ("Energiprestanda", "101 kWh/kvm/år, klass D"),
+  ],
+  maintenance_done="Huset är från 2016 och ingen av de fyra tunga posterna har nått sin "
+                  "första cykel. Det som gjorts är löpande: OVK, sprinkler- och "
+                  "brandskyddsbesiktningar, spolning av stammar och värmeväxlare 2024, nytt "
+                  "trädäck på gården och ommålning av trä på de oinglasade balkongerna 2025, "
+                  "solceller på låghusets tak 2022.",
+  maintenance_plan="Underhållsplanen upprättades 2019, uppdaterades 2021 och sträcker sig till "
+                 "2069. Det som ligger för 2026 är småposter – entrédörren på Årgångsgatan 1, "
+                 "klinker i trapphus, målning av ståldörrar, OVK och trädgårdsarbete. Fonden "
+                 "för yttre underhåll är 18,5 Mkr och föreningen avsätter 3,6 Mkr om året.",
+  view="Frontläge på sjuttonde våningen i höghuset vid kajkanten. Från balkongen och vardagsrummet "
+       "ser man rakt ut över Årstaviken mot Tantolunden och Södermalms siluett, och från "
+       "köket och vardagsrummets sidofönster Årstabroarna, den skogklädda Årsta holme och "
+       "Årstaskogens strand. Nedanför ligger kajpromenaden, badbryggorna och båtlivet. "
+       "Sovrummen på långsidan ser delvis in mot grannkvarterets höghus.",
+  light="<b>Fönster åt två håll</b> på sjuttonde våningen: framsidan rakt ut över Årstaviken "
+        "genom en inglasad balkong i hela lägenhetens bredd, och långsidan med stora fönster i "
+        "vinkel från vardagsrum och kök mot Årstabroarna och vattnet. Framför de sociala "
+        "rummen ligger öppet vatten och ingenting annat. Det som håller betyget under toppen "
+        "är att balkongen har morgonsol – framsidan vetter alltså åt öster och inte åt söder – "
+        "att den djupa, inglasade balkongen skuggar vardagsrummets framsida, och att sovrummen "
+        "på långsidan ser mot grannhöghuset. Planritningen saknar nordpil.",
+  light_rating="Mycket god",
+  light_short="Våning 17 av 23, fönster åt två håll, öppet vatten framför – framsidan åt öster",
+  condition="Välhållen och i husets ursprungliga, genomgående standard från 2016: "
+            "ekparkett, vita släta köksluckor med vitvaror från Siemens – två kyl/frys, "
+            "induktionshäll, inbyggd ugn och mikro – och en matplats för sex till åtta vid "
+            "fönstret mot vattnet. Tre sovrum längs en korridor med gott om garderober och en "
+            "klädkammare. Två helkaklade badrum: det större med tvättmaskin och torktumlare, det "
+            "mindre med dusch och wc. Säkerhetsdörr, källarförråd.",
+  risks=[
+    ("Skulden är över materialets median", "Medel", "8 751 kr/kvm i bruttoskuld, men den "
+     "sjunker – 9 376 kr 2022 – och föreningen amorterar 3,6 Mkr om året mot 121,7 Mkr om fem "
+     "år. Räntekänsligheten är 9,63 %: en procentenhet högre snittränta kräver nästan en "
+     "tiondel högre avgift."),
+    ("Ett lån om 34,0 Mkr fick nya villkor i mars 2026", "Låg", "Det dyraste lånet, 4,08 %, "
+     "villkorsändrades 2026-03-30 i en lägre räntemiljö än när det lades; nästa förfaller "
+     "2027. Fråga vilken ränta det fick."),
+    ("Fastighetsavgiften kommer 2031", "Låg", "Föreningen är befriad från kommunal "
+     "fastighetsavgift de första femton åren från värdeåret 2016. Därefter tillkommer den – "
+     "en känd post, men en som inte syns i dagens avgift."),
+    ("El och varmvatten ingår inte i avgiften", "Låg", "De mäts per lägenhet och debiteras på "
+     "avin; mäklaren anger 6 000 kr om året i el för två personer. Tillsammans med Telias "
+     "obligatoriska 150 kr/mån är den verkliga månadskostnaden högre än annonsens avgift."),
+    ("Stor förening i ett höghus", "Låg", "193 lägenheter och ett höghus om 24 våningar med "
+     "sprinkler, räddningshiss och FTX. Kostnaden för tekniken delas på många, men den är "
+     "också mer än i ett lågt hus – och en stor förening är långsam att ändra."),
+  ],
+  strengths=[
+    "<b>Frontläge över Årstaviken på sjuttonde våningen</b> – Tantolunden, Södermalm och "
+    "Årstabroarna, med ingenting framför.",
+    "<b>Inglasad balkong i hela lägenhetens bredd</b>, med infravärme, el och belysning: ett "
+    "extra rum större delen av året.",
+    "Fyra rum på 108 kvm med två badrum och tre riktiga sovrum.",
+    "Föreningen äger sin mark, amorterar 3,6 Mkr om året, har en underhållsfond om 18,5 Mkr och "
+    "sänkte avgiften 2025.",
+    "Huset är från 2016: inga tunga underhållsposter på decennier.",
+    "Tunnelbana, tvärbana och pendeltåg vid Liljeholmen; badbrygga och kajpromenad nedanför "
+    "huset.",
+  ],
+  price_reason="Utgångspriset 11 495 000 kr motsvarar 106 400 kr/kvm och ligger strax under "
+             "ramen. Det som talar upp är höjden och utsikten över Årstaviken, ytan med tre "
+             "sovrum och två badrum, och ett hus från 2016 utan underhåll framför sig. Det som "
+             "talar ned är en förening med skuld över materialets median och en avgift som inte "
+             "täcker el och varmvatten, att framsidan vetter åt öster, och att Liljeholmskajen "
+             "prissätts som en egen delmarknad utanför tullarna och inte som innerstaden.",
+  renovation="Ingen. Kök och badrum är husets ursprungliga från 2016 och i gott skick.",
+ ),
 ]
 
 # Active objects: those that still stand in the saved list on Booli. The
@@ -7219,6 +7336,16 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
+ # -- tillkommen med listlasningen 24 september 2026, senare samma dag
+ "argangsgatan1": ("2025, läst", "2019, läst",
+                   "Föreningens årsredovisning 2025, energideklaration och stadgar ur "
+                   "mäklarens valv + annons",
+                   "<b>Fullständigt underlag, och det nyanserar mäklarens bild.</b> Mäklaren "
+                   "kallar skulden om 8 751 kr/kvm mycket låg; bokslutet visar att den ligger "
+                   "över materialets median men sjunker år för år, med en amortering om 3,6 Mkr "
+                   "och en underhållsfond om 18,5 Mkr. Det ger också räntekänsligheten 9,63 % "
+                   "och beskedet att avgifterna är oförändrade för 2026. Stadgarna är "
+                   "inskannade och har inte textutdrag"),
  # -- tillkomna med listlasningen 24 september 2026
  "fabrikorvagen20": ("2025, läst", "2020, läst",
                      "Föreningens årsredovisning 2025, energideklaration och stadgar ur "
@@ -7578,6 +7705,10 @@ DOCUMENT_COVERAGE = {
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
 UNDERHALL = {
+ # -- tillkommen 2026-09-24, senare samma dag
+ "argangsgatan1": dict(stam=2016, fasad=2016, fonster=2016, tak=2016,
+                       anm="huset fardigstallt 2016. Arsredovisningens historik och plan for "
+                           "2026 ar smaposter; stamspolningen 2024 ar inte ett stambyte"),
  # -- tillkomna 2026-09-24
  "fabrikorvagen20": dict(stam=2000, fasad=2000, fonster=2000, tak=2000,
                          anm="husen fardigstallda 2000. Arsredovisningen namner ingen av de "
@@ -7786,6 +7917,11 @@ UNDERHALL = {
 #               i annonsens avgift. En hojning som redan tratt i kraft ligger i
 #               avgiften och darmed i avgiftsfaktorn, och raknas inte har.
 FORENINGSRISK = {
+ # -- tillkommen 2026-09-24, senare samma dag
+ "argangsgatan1": dict(rk=9.63, andel_12m=33.988 / 137.2,
+                       anm="33,988 Mkr (4,08 %) villkorsandrades 2026-03-30, inom tolv "
+                           "manader fran bokslutet; ovriga tre lan 2027-2029. Avgifterna "
+                           "oforandrade for 2026"),
  # -- tillkomna 2026-09-24
  "fabrikorvagen20": dict(rk=7.8, andel_12m=14.6 / 37.2,
                          anm="2,0 Mkr (2026-03-02), 6,3 Mkr (2026-03-28) och 6,3 Mkr "
@@ -7906,6 +8042,7 @@ FORENINGSRISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 UTERUM = {
+ "argangsgatan1": ("Stor balkong", None, "inglasad balkong i hela lägenhetens bredd, med infravärme", None),
  "fabrikorvagen20": ("Stor balkong", None, "stor balkong från matplatsen, mot vattnet", None),
  "ekedalsgatan10": ("Balkong", 6, "indragen hörnbalkong om 6 kvm; takterrassen är gemensam och räknas inte",
                     "Booli listar ingen balkong, men bofaktabladet och planritningen redovisar en"),
@@ -7977,6 +8114,7 @@ UTERUM = {
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 ELDSTAD = {
+ "argangsgatan1": ("Ingen", "", None),
  "fabrikorvagen20": ("Ingen", "", None),
  "ekedalsgatan10": ("Ingen", "", None),
  "roslagsgatan37": ("Fungerande", "eldstad i vindsvåningen", None),

@@ -226,6 +226,10 @@ OBJECT_POOL = {
  # -- tillkomna med listlasningen 24 september 2026
  "fabrikorvagen20":        ("nacka_strand", "sicklaon"),
  "ekedalsgatan10":         ("stadshagen", "kungsholmen"),
+ # Senare samma dag. Liljeholmskajen (828558) star forst i Boolis brodsmulor for
+ # adressen, och det ar samma pool som Formansvagen 21 -- befintlig pool, inget
+ # nytt beslut i pool_regression.
+ "argangsgatan1":          ("liljeholmskajen", "hagersten_liljeholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

@@ -1025,6 +1025,12 @@ _GREEN_RATING = {
  # visualiseringar; betyget vilar pa dem och pa kartan -- kontorskvarter och
  # sparomrade, med en skogsklad bergsknalle vid sidan av huset.
  "fabrikorvagen20": "Utmärkt", "ekedalsgatan10": "Måttlig",
+ # Senare samma dag. Arganggatan 1 ar satt mot annonsens bilder ur bostaden:
+ # Arstaviken rakt fram, Arsta holme och Arstaskogens strand at ena sidan och
+ # Tantolunden och Sodermalms takasar over vattnet. Samma grad som
+ # Disponentgatan 6 -- vatten, tradkronor och stad -- och inte Utmarkt, eftersom
+ # broarna, byggkranarna och grannhoghusen ar en lika stor del av vyn som det grona.
+ "argangsgatan1": "Mycket god",
  # Tillkommen 2026-09-23, senare samma dag. Satt mot annonsbilderna: utsikten
  # ar takasar och city at alla hall, och det grona ar Radhusets anlagda
  # tradgard rakt nedanfor och enstaka tradkronor. Mer an Gotgatan 69:s rena
@@ -1259,6 +1265,16 @@ OUTLIER_SENTENCE = _outlier_sentence()
 # strategy and the checklist: the dicts cover the ranking, the loops cover
 # what is printed.
 RANK_REASONS = {
+ # --- tillkommen med listlasningen 24 september 2026, senare samma dag
+ "argangsgatan1": "<b>Vatten framför och en balkong som är ett extra rum, men ljuset når inte "
+                  "toppen.</b> Sjuttonde våningen i frontläge över Årstaviken, med Tantolunden, "
+                  "Södermalm och Årstabroarna i vyn och en inglasad balkong i hela lägenhetens "
+                  "bredd. Framsidan vetter åt öster, balkongen skuggar vardagsrummets framsida, "
+                  "och sovrummen på långsidan ser mot grannhöghuset – ljuset stannar därför på "
+                  "Mycket god. Naturen är vatten och gröna stränder, men lika mycket broar och "
+                  "stad. Föreningen väger Medel: 8 751 kr/kvm i skuld, över materialets median men "
+                  "sjunkande, en underhållsfond om 18,5 Mkr och ett hus från 2016 utan tunga poster "
+                  "framför sig. Eldstad saknas. Utgångspriset 11 495 000 kr ligger inom ramen.",
  # --- tillkomna med listlasningen 24 september 2026
  "fabrikorvagen20": "<b>Sjöutsikt och tallar i en förening som äger sin mark.</b> Femte våningen av sju i Nacka Strand, fönster åt tre "
                     "håll och en stor balkong mot Stockholms inlopp, med tallar i förgrunden och "

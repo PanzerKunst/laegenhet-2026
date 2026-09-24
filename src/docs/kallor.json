@@ -41,6 +41,27 @@
   "typ": "stadgar",
   "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5px7kdk2jfqtkl54be&documentId=_F_ORG_T572_243336&intake=false"
  },
+ "argangsgatan1_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "argangsgatan1",
+  "typ": "arsredovisning",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M12462/OBJ5PDW8DH2KW4D9P9JB5/_F_ORG_T218_47093.pdf"
+ },
+ "argangsgatan1_energideklaration.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "argangsgatan1",
+  "typ": "energideklaration",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M12462/OBJ5PDW8DH2KW4D9P9JB5/_F_ORG_T218_3011.pdf"
+ },
+ "argangsgatan1_stadgar.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "argangsgatan1",
+  "typ": "stadgar",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M12462/OBJ5PDW8DH2KW4D9P9JB5/_F_ORG_T218_44700.PDF"
+ },
  "artillerigatan85_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",

@@ -2,8 +2,20 @@
  "url": "https://www.booli.se/sparade/bostader/836796",
  "namn": "Malinda och Christophe lägenhet",
  "last": "2026-09-24",
- "antal": 37,
+ "antal": 38,
  "bostader": [
+  {
+   "id": 4042456,
+   "href": "/bostad/4042456",
+   "adress": "Årgångsgatan 1",
+   "omrade": "Liljeholmskajen",
+   "pris": "11 495 000 kr",
+   "yta": "108 m²",
+   "rum": "4 rum",
+   "vaning": "vån 17",
+   "avgift": "6 673 kr/mån",
+   "skede": "Inkommet idag"
+  },
   {
    "id": 6281149,
    "href": "/annons/6281149",

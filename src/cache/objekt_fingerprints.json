@@ -19,6 +19,16 @@
   "fp_kalla": "4d2dc3480224b99ffd3ff1aa2ad3964729684ca8d2df672631b799c6de9a3107",
   "fp_underlag": "3402e563bb144ec70c71a71b120640517dda0ce78b59549bb1f5bfb8a8917fbd"
  },
+ "argangsgatan1": {
+  "analyserad": "2026-09-24",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "4744251fa8a94dd8bcfaac2d3c3ae10ec270a63eed22b69bf7366ebb1cde7ce8",
+  "fp_underlag": "d91961622e694265828a32bef53a8599ef717427539765916f1530216f4b4f79"
+ },
  "artillerigatan85": {
   "analyserad": "2026-09-17",
   "dokument": [
