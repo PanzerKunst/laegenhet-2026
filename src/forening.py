@@ -546,17 +546,6 @@ def betyg(slug):
     return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m)
 
 
-def betygsvarde(b):
-    """Betyget som ordningstal for jamforelse: hogre ar battre.
-
-    Okänd och Svag ar lika: en oklar forening ar inte battre an en med en
-    kand svaghet, men inte heller bevisat samre, och rangordningen ska inte
-    tvingas valja mellan dem. Mycket svag ar daremot bevisat samre an bada.
-    """
-    return {"Mycket stark": 5, "Stark": 4, "Medel": 3, "Svag": 2, "Okänd": 2,
-            "Mycket svag": 1}[b]
-
-
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     u = underlag()

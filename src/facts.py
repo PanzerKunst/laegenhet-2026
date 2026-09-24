@@ -457,7 +457,7 @@ ALL = [
   view="Takterrass med utsikt över Södermalms takåsar och Katarina kyrka. Takutsikt snarare än grönska.",
   light="Vindsvåning 5 av 5 med ljusinsläpp via utgången till takterrassen, takfönster över badkaret och fönster i sovrummet på övre plan. Motbilden är hård: ett av rummen på nedre plan saknar fönster helt, och delar av övre planet ligger under snedtak. En bostad där ett av rummen är utan dagsljus är svår "
         "att förena med ert krav på mycket ljus.",
-  light_rating="God – med förbehåll",
+  light_rating="God",
   light_short="Takfönster och terrassdörr – men ett rum helt utan fönster",
   condition="Exklusivt renoverad vindsvåning: kök med marmorbänkskiva och köksö, två badrum varav ett med "
         "badkar under takfönster, helkaklat badrum på entréplan, master suite på övre plan.",
@@ -1341,7 +1341,7 @@ ALL = [
        "väderstrecket (sydväst, mot terrassen) – det andra måste ni kontrollera på plats. Och "
        "snedtaken innebär att fönstren sitter lågt i fasadlivet: sovrummet under kraftig taklutning "
        "har märkbart mindre fönster än sällskapsdelen.",
-  light_rating="Mycket god",
+  light_rating="Utmärkt",
   light_short="Vindsvåning 4 av 4, fönster åt två väderstreck, terrass i sydväst",
   condition="Genomgående renoverad vindsvåning i gott skick. Öppen planlösning mellan kök, matplats och "
         "vardagsrum under synliga takstolar, ekgolv, vitt kök med köksö, bardisk och integrerade "
@@ -1708,8 +1708,8 @@ ALL = [
      "2026-05-19 – ett datum som passerade i våras. Räntan i årsredovisningen är därmed inte längre "
      "aktuell. Fråga vad lånen sattes om till; det påverkar både avgiften och räntekänsligheten."),
     ("Svagast gröna utblick av de tre nytillkomna", "Hög", "Balkongen vetter mot en sluten innergård utan "
-     "synlig grönska på byråns egna bilder, och gatusidan är stenstad. Ert första miljökriterium "
-     "uppfylls inte från bostaden, bara från kvarteret."),
+     "synlig grönska på byråns egna bilder, och gatusidan är stenstad. Ert andra miljökriterium, "
+     "natur i utsikten, uppfylls inte från bostaden, bara från kvarteret."),
     ("Självdrag i ett hus från 1912", "Medel", "Ventilationen är självdrag. OVK gjordes 2023, men självdrag i "
      "kombination med tätade fönster ger ofta undertryck och dålig luftomsättning i sovrummen. Fråga "
      "efter OVK-protokollet och om några åtgärdskrav kvarstår."),
@@ -1951,13 +1951,14 @@ ALL = [
          "byråns bild från balkongen visar trädkronor i hela blickfånget. Runt knuten ligger "
          "Brunnsviken, Bergianska trädgården, Hagaparken och Nationalstadsparken. Detta är den enda "
          "adressen i urvalet där grönskan är park och natur snarare än gata och gård.",
-  light="Entréplanet har 2,90 m takhöjd och en öppen planlösning där kök och vardagsrum går i fil med "
-       "fönster åt flera håll och balkongdörr mot trädgården; byråns bilder visar direkt sol djupt in "
-       "i rummen. Övervåningen ligger under snedtak med takfönster och ger den vindsvåningskaraktär "
-       "ni efterfrågar. Byggnaden är låg och omgiven av stora träd, vilket ger ett mjukt, grönt ljus "
-       "men också innebär att lövverket skuggar sommartid – kontrollera på plats vad det betyder i "
-       "juli respektive november. Balkongen har eftermiddags- och kvällssol.",
-  light_rating="Mycket god",
+  light="Entréplanet har 2,90 m takhöjd och en öppen planlösning där kök och vardagsrum går i fil"
+        " med fönster åt flera håll och balkongdörr mot trädgården; byråns bilder visar direkt "
+        "sol djupt in i rummen. Övervåningen ligger under snedtak med takfönster och ger den "
+        "vindsvåningskaraktär ni efterfrågar. Byggnaden är låg och omgiven av stora träd, vilket "
+        "ger ett mjukt, grönt ljus men ingen öppen utsikt, och innebär att lövverket skuggar "
+        "sommartid – kontrollera på plats vad det betyder i juli respektive november. Balkongen "
+        "har eftermiddags- och kvällssol.",
+  light_rating="God",
   light_short="Två plan, 2,90 m takhöjd, snedtak med takfönster, fönster åt flera håll",
   condition="Genomgående hög standard från ombyggnaden 2017–2018 och därefter ytterligare renoverad: "
         "Ballingslöv-kök med fristående köksö, bänkskiva i kompositsten och Mora Rexx-blandare, två "
@@ -2099,8 +2100,7 @@ ALL = [
          "trädkronor, färgglada takåsar och Essingeledens broar i fonden. Lilla Essingen är i "
          "praktiken en park med hus på – strandpromenaden, badbryggorna och Essingeparken ligger "
          "hundra meter bort, och byråns egna bilder visar pilträd som hänger ut över vattnet vid "
-         "bryggan nedanför. Utblicken kombinerar vatten och grönska på ett sätt som i övrigt bara "
-         "Heleneborgsgatan 38, Eknäsvägen 8B, Ekhagsvägen 12 och Mjölnarvägen 26 gör i detta urval.",
+         "bryggan nedanför. Utblicken kombinerar vatten och grönska på ett sätt som i övrigt bara Heleneborgsgatan 38, Eknäsvägen 8B, Kvarnholmsvägen 126 och Mjölnarvägen 26 gör bland de redovisade.",
   light="Högst upp i huset, med hiss ända upp. Annonsen beskriver "
        "'stora fönsterpartier i två väderstreck', djupa fönsternischer och en balkong i soligt läge; "
        "köket har två stora fönsterpartier, båda sovrummen stora fönsterpartier, och badrummet "
@@ -2131,7 +2131,7 @@ ALL = [
      "räntekostnaden med cirka 138 tkr per år. Det är den enskilt viktigaste siffran att fråga om, "
      "men proportionerna är beskedliga: räntekänsligheten är 6,1 % per procentenhet, och 2025 års "
      "överskott på 1,03 Mkr täcker höjningen mer än sju gånger om utan att avgiften behöver röras."),
-    ("Hög avgift – men nu förklarad", "Medel", "767 kr/kvm och år hör till urvalets högsta avgifter – nio föreningar ligger över eller strax under, och Brf Sturen Mindre 2 på Östgötagatan 19 högst med 1 004 kr. "
+    ("Hög avgift – men nu förklarad", "Medel", "767 kr/kvm och år hör till urvalets högsta avgifter – nio föreningar ligger över eller strax under. "
      "Årsredovisningen visar varför, och förklaringen är gynnsam snarare än oroande: föreningen "
      "tar medvetet in mer än den behöver och använder överskottet till att amortera 1,0 Mkr per år "
      "(både 2024 och 2025) och till ett sparande på 626 kr/kvm – urvalets högsta. Skulden har fallit "
@@ -2271,7 +2271,7 @@ ALL = [
        "Det är fri sikt över vatten som ger ljuset, inte höjden. Kontrollera vid visning hur "
        "mycket direkt sol balkongen och burspråket får över dagen – läget är österut mot Lilla "
        "Värtan, vilket ger morgonsol snarare än kvällssol.",
-  light_rating="God",
+  light_rating="Mycket god",
   light_short="Fönsterburspråk och balkong rakt mot vattnet, men våning 1+2 av 3",
   condition="Välplanerad och snyggt renoverad etagevåning. Övre plan har kök och vardagsrum i öppen "
         "planlösning med platsbyggd bokhylla och skorstensfri etanolkamin, stilrent kök med "
@@ -2343,9 +2343,7 @@ ALL = [
   energy="E – 120 kWh/kvm/år primärenergital (deklaration giltig till 2029-02-26)",
   association="Brf Vridmaskinen 3", org_number="716418-1674",
   land="Äganderätt – föreningen äger marken", owns_land=True,
-  association_size="16 medlemmar vid årets slut – en av urvalets minsta föreningar; bara "
-                   "Brf Nederland mindre 13 (Kvarngatan 22), Brf Saltsjöns Hamnkontor "
-                   "(Mjölnarvägen 26) och Brf Riddaren (Riddargatan 54) är mindre. "
+  association_size="16 medlemmar vid årets slut – en av urvalets minsta föreningar; bland de redovisade är bara Brf Saltsjöns Hamnkontor (Mjölnarvägen 26) mindre. "
                    "Gemensam tvättstuga, två cykelrum, två garage och fem extraförråd. Ett garage "
                    "hyrs ut som lager och ger löpande hyresintäkter.",
   accounts_year="2025",
@@ -2377,7 +2375,7 @@ ALL = [
        "kvällssol. Tre väderstreck är mer än något annat objekt i urvalet erbjuder, och det är "
        "en egenskap som inte går att bygga in i efterhand. Motvikten är att huset saknar hiss "
        "och att våning 3 av 3 nås till fots.",
-  light_rating="Mycket god",
+  light_rating="Utmärkt",
   light_short="Gavel högst upp, fönster i tre väderstreck, sjöutsikt, stor balkong",
   condition="Vardagsrum och matrum i öppen anslutning med fungerande öppen spis, fiskbensparkett och "
         "bevarade tidstypiska detaljer – fönster med spanjoletter och fönsterbänkar i marmor. "
@@ -2396,8 +2394,7 @@ ALL = [
      "5,68 % är rimlig – men underlaget i årsredovisningen är kortfattat och innehåller ingen "
      "underhållsplan. Begär den."),
     ("Avgiften är hög i förhållande till föreningens storlek", "Medel", "956 kr/kvm och år är "
-     "urvalets näst högsta årsavgift per kvadratmeter efter Brf Sturen Mindre 2 på "
-     "Östgötagatan 19, och 6 760 kr/mån för 89 kvm. Resultatet "
+     "en av urvalets högre årsavgifter per kvadratmeter, och 6 760 kr/mån för 89 kvm. Resultatet "
      "för 2025 var ändå svagt negativt (−30 tkr). Sparandet på 286 kr/kvm är däremot hyggligt, "
      "så pengarna går någonstans."),
     ("Köket och delar av ytskikten behöver göras om", "Låg", "Äldre köksinredning och ett "
@@ -2947,8 +2944,9 @@ ALL = [
        "3,2 meter i takhöjd, med fönster i fil i vardagsrummet. Balkongen ger morgonsol. Men "
        "bostaden ligger på <b>våning 1 av 3 utan hiss</b>, i ett slutet kvarter från 1885. Det "
        "betyder att ljuset är gott inne i bostaden men att det saknas höjd, fri sikt och "
-       "kvällssol. Det ena sovrummet har uttalat gårdsläge. För ert kriterium – ljus via "
-       "översta eller näst översta våningen – är detta ett av urvalets svagare objekt.",
+       "kvällssol. Det ena sovrummet har uttalat gårdsläge. Mot ert främsta kriterium – mycket "
+       "ljus, helst genom fönster mot ett öppet landskap – ger två väderstreck och takhöjden ett "
+       "gott ljus, men utsikten är det slutna kvarterets fasader.",
   light_rating="God",
   light_short="Genomgående öst–väst, 3,2 m takhöjd och fönster i fil – men våning 1 av 3",
   condition="Helrenoverad 2020 och genomgående i utmärkt skick, med en konsekvent färgsättning "
@@ -3546,8 +3544,9 @@ ALL = [
        "beundransvärt ljusinsläpp, plus en egen uteplats mot gården. Men våningsplanet är "
        "<b>0,5 av 4</b> – en halvtrappa upp – vilket är det lägsta läget i urvalet tillsammans "
        "med Döbelnsgatan 87. Marknaden i det här materialet drar av för gatuplan, och modellen "
-       "gör detsamma. För er, som uttryckligen söker högt läge och mycket ljus, är detta "
-       "objektets avgörande invändning.",
+       "gör detsamma. För er, vars främsta kriterium är mycket ljus genom fönster mot något "
+       "öppet, är detta objektets avgörande invändning: en halvtrappa upp ser man gården, "
+       "inte himlen.",
   light_rating="Mindre god",
   light_short="Fönster åt två väderstreck och uteplats, men en halvtrappa upp i ett fyravåningshus",
   condition="Stilfull sekelskiftesbostad med inbjudande planlösning. Vacker parkett, rogivande "
@@ -3715,13 +3714,14 @@ ALL = [
          "S:t Eriksplan 150 meter bort, Rörstrandsgatan några minuter bort och Vasaparken runt "
          "hörnet. Utblicken är takåsar, inte grönska.",
   light="Vardagsrummet präglas enligt mäklaren av ett härligt ljusinsläpp via ett stort fönster "
-       "och den franska balkongen, som ger rymd och en luftig känsla, med sol från morgon fram "
-       "till eftermiddag. Sovrum 2 har ett stort fönster mot innergården. Men bostaden ligger "
-       "på <b>våning 2 av 5</b>, och det finns ingen riktig balkong – bara en fransk. "
-       "Ljusbilden är alltså god i sällskapsdelen och medelmåttig i övrigt, och det saknas både "
-       "höjd och uteplats.",
-  light_rating="Mindre god",
-  light_short="Fransk balkong mot takåsarna med förmiddagssol, men våning 2 av 5 och ingen riktig balkong",
+        "och den franska balkongen, som ger rymd och en luftig känsla, med sol från morgon fram "
+        "till eftermiddag. Sovrum 2 har ett stort fönster mot innergården. Men bostaden ligger på"
+        " <b>våning 2 av 5</b>, och det finns ingen riktig balkong – bara en fransk. Ljusbilden "
+        "är alltså god: den franska balkongen ser ut över Atlasområdets takåsar, som är öppet, "
+        "och sovrummet åt andra hållet ger ett andra väderstreck. Det som saknas är uteplatsen.",
+  light_rating="God",
+  light_short="Fönster åt två håll, fransk balkong mot takåsarna med förmiddagssol – men ingen riktig "
+              "balkong",
   condition="Harmoniskt och smakfullt renoverad 20-talsbostad. Hallen har platsbyggd garderob, rymlig "
         "klädgarderob och ljus fiskbensparkett. Modernt kök med vita luckor, träbänkskiva, vitt "
         "kakel och en stor köksö på hjul, med full maskinell utrustning. Luftigt vardagsrum med "
@@ -3848,8 +3848,9 @@ ALL = [
   light="Bostaden ligger <b>högst upp i huset, våning 6 av 6, med hiss</b>, och har en stor "
        "privat terrass. Mäklaren beskriver ett läge utan insyn med utsikt över takåsarna, en "
        "härlig vindskänsla och en luftig atmosfär, med sociala ytor i öppen planlösning och ett "
-       "loft nåbart via trappa. Det är precis den kombination ni sagt att ni söker – översta "
-       "våningen, hiss, egen uteplats i solläge och fri sikt. Det enda som drar ned är att "
+       "loft nåbart via trappa. Planritningen visar fönster åt två håll och takfönster över "
+       "sällskapsytan, kök och badrum, och sikten över takåsarna är just det öppna landskap ert "
+       "ljuskriterium frågar efter. Det enda som drar ned är att "
        "underlaget inte anger väderstreck; kontrollera terrassens läge vid visning.",
   light_rating="Mycket god",
   light_short="Högst upp med hiss, stor privat terrass, fri sikt över takåsarna utan insyn",
@@ -3889,8 +3890,8 @@ ALL = [
   ],
   strengths=[
     "Föreningen äger marken.",
-    "<b>Högst upp i huset med hiss och en stor privat terrass</b> – det mest direkta svaret på "
-    "ert ljuskriterium i hela urvalet.",
+    "<b>Högst upp i huset med en stor privat terrass</b>, takfönster och fri sikt över "
+    "takåsarna – ljus från himlen och från två håll.",
     "Låg avgift: 446 kr/kvm och år, 2 937 kr/mån för 62 kvm golvyta.",
     "Låg skuld (2 347 kr/kvm), sparande 378 kr/kvm och ett resultat på +1,08 Mkr.",
     "De dyra posterna är gjorda: stambyte 2009 och 2014, nya hissar 2019, tak 2016, fasad mot "
@@ -4195,14 +4196,15 @@ ALL = [
          "inom kort promenad, och Valhallabageriet i grannhuset. Det är en grön utblick i en "
          "stadsdel där det inte är självklart – men det är gatans och gårdens grönska, inte en "
          "park eller ett vatten.",
-  light="Våning 4 av 6 med hiss. Vardagsrummet har enligt mäklaren ett underbart ljusinsläpp från "
-       "ett stort fönsterparti med glasdörr ut till balkongen, med vy mot grönska, och den "
-       "halvöppna planlösningen mot köket – bruten av köksön – ger en luftig känsla. Generös "
-       "takhöjd, ljusa väggar och fiskbensparkett förstärker intrycket. Sovrummet har stort "
-       "fönsterparti. Balkongen beskrivs som insynsskyddad i högt läge. Det som håller tillbaka "
-       "betyget är att bostaden varken ligger överst eller näst överst i huset, och att "
-       "underlaget inte anger väderstreck.",
-  light_rating="God",
+  light="Våning 4 av 6 med hiss. Vardagsrummet har enligt mäklaren ett underbart ljusinsläpp från"
+        " ett stort fönsterparti med glasdörr ut till balkongen, med vy mot grönska, och den "
+        "halvöppna planlösningen mot köket – bruten av köksön – ger en luftig känsla. Generös "
+        "takhöjd, ljusa väggar och fiskbensparkett förstärker intrycket. Sovrummet har stort "
+        "fönsterparti. Balkongen beskrivs som insynsskyddad i högt läge. Planritningen visar att "
+        "bostaden är genomgående, med fönster i båda gavlarna, och utblicken från balkongen går "
+        "mot grönska och inte mot en fasad. Det som håller betyget under det högsta är att "
+        "underlaget inte anger väderstreck.",
+  light_rating="Mycket god",
   light_short="Våning 4 av 6 med hiss, stort fönsterparti och insynsskyddad balkong mot grönska",
   condition="Nyrenoverad genomgående med moderna färgval och fiskbensparkett. Hallen har mycket goda "
         "förvaringsmöjligheter i garderober och platsbyggda skåp, med golv i Ölands kalksten i "
@@ -4341,14 +4343,15 @@ ALL = [
          "kyrkomark. Mariatorget ligger runt hörnet, och Mariaberget, Monteliusvägen och Söder "
          "Mälarstrand nås på några minuters promenad.",
   light="Våning 5 av 6 med hiss i samma tjugotalshus som Bellmansgatan 15. Annonsen framhåller "
-       "'stora fönster med marmorbänkar, tidstypiska spanjoletter, välbevarade originaldörrar "
-       "och generös takhöjd'. Bilderna visar två fönster i vardagsrummet och ytterligare fönster "
-       "i matplatsen och sovrummen, och det höga läget över kyrkogården betyder att ingenting "
-       "skymmer åt det hållet. Två förbehåll, och båda beror på att annonsen är en "
-       "'Kommande'-publicering: byrån anger inte väderstreck, och det finns en våning ovanför. "
-       "Kontrollera båda vid visning.",
-  light_rating="Mycket god",
-  light_short="Näst översta våningen, hiss, stora fönster rakt ut över kyrkogårdens trädkronor",
+        "'stora fönster med marmorbänkar, tidstypiska spanjoletter, välbevarade originaldörrar "
+        "och generös takhöjd'. Planritningen visar fönster åt tre håll – vardagsrummet i hörnet "
+        "med ett burspråksparti, sovrummen åt två andra – och det höga läget över kyrkogårdens "
+        "trädkronor betyder att ingenting skymmer åt det hållet. Tre väderstreck innebär sol "
+        "någon gång under dagen oavsett vilka de är. Två förbehåll, och båda beror på att "
+        "annonsen är en 'Kommande'-publicering: byrån anger inte väderstreck, och det finns en "
+        "våning ovanför. Kontrollera båda vid visning.",
+  light_rating="Utmärkt",
+  light_short="Fönster åt tre håll, rakt ut över kyrkogårdens trädkronor på våning 5 av 6",
   condition="Stilfullt och genomtänkt renoverad enligt annonsen, med fiskbensparkett, profilerade "
         "snickerier, originaldörrar och marmorfönsterbänkar. Bilderna visar ett vitt kök med "
         "marmorstänkskydd i öppen anslutning till sällskapsytan och <b>en murad öppen spis med "
@@ -4417,17 +4420,14 @@ ALL = [
     "Riktiga tre rum och kök på 71 kvm utan att något behöver byggas om.",
     "Låg avgift: 3 587 kr/mån (601 kr/kvm och år för upplåten bostadsrättsyta), plus 129 kr "
     "obligatoriskt bredbandstillägg.",
-    "Mycket låg föreningsskuld: 1 560 kr/kvm upplåten bostadsrätt – bara de två skuldfria "
-    "föreningarna och Valhallavägen 172 ligger lägre – och räntekänslighet 2,59 %.",
+    "Mycket låg föreningsskuld: 1 560 kr/kvm upplåten bostadsrätt – lägst bland de redovisade – och räntekänslighet 2,59 %.",
     "Öppen spis synlig på annonsens bilder, fiskbensparkett, originaldörrar, spanjoletter och "
     "generös takhöjd.",
     "Mariatorget runt hörnet; Mariaberget, Monteliusvägen och Söder Mälarstrand inom några "
     "minuters promenad.",
   ],
   price_reason="Inget utgångspris är publicerat – annonsen är en 'Kommande'-publicering från den "
-             "16 september. Mariatorget är rapportens mest väl underbyggda fina pool, och samma "
-             "pool bär Bellmansgatan 15 och Kvarngatan 22, så jämförelseunderlaget är gemensamt "
-             "och kan läsas mot varandra. Det som talar upp är utblicken över kyrkogårdens "
+             "16 september. Mariatorget är rapportens mest väl underbyggda fina pool, och samma pool bär Bellmansgatan 15, så jämförelseunderlaget är gemensamt och kan läsas mot varandra. Det som talar upp är utblicken över kyrkogårdens "
              "trädkronor, det höga läget med hiss, tre riktiga rum på 71 kvm, en mycket låg "
              "avgift och en förening bland urvalets lägst belånade – 1 560 kr/kvm, där bara de två "
              "skuldfria föreningarna och Valhallavägen 172 ligger under. Det som "
@@ -4514,16 +4514,17 @@ ALL = [
         "sovrum i dag, och planlösningen kan enkelt göras om till en femma med fyra sovrum utan "
         "att de sociala ytorna krymper – byrån visar en alternativ planritning.",
   risks=[
-    ("Urvalets högsta föreningsskuld per kvadratmeter", "Kritisk", "105,2 Mkr fördelat "
-     "på 6 726 kvm ger <b>15 641 kr/kvm</b> – högst i rapporten, med Alströmergatan 35 på "
-     "14 390 kr närmast efter och därefter ett hopp ned till 8 852 kr. Belåningsgraden mot "
+    ("Hög föreningsskuld per kvadratmeter", "Kritisk", "105,2 Mkr fördelat "
+     "på 6 726 kvm ger <b>15 641 kr/kvm</b> – bland de redovisade näst högst efter "
+     "Sandhamnsgatan 75C, och drygt dubbelt så mycket som i de äldre innerstadsföreningarna. "
+     "Belåningsgraden mot "
      "anskaffningskostnaden är visserligen låga 17 %, men det "
      "är insatserna – alltså det ni betalar i köpeskilling – som gjort den siffran låg, och "
      "belåningsgraden säger ingenting om vad skulden kostar per kvadratmeter att bära. "
      "Konsekvensen står i planens egen känslighetsanalys: en räntenivå 1 procentenhet över "
      "antagandet höjer årsavgiften från 900 till 1 056 kr/kvm, alltså <b>omkring 17 %</b> – "
-     "urvalets högsta räntekänslighet, strax före Alströmergatan 35 på 15,5 % och Danderydsgatan "
-     "28B på 13,3 %, medan de äldre innerstadsföreningarna ligger på 2,5–6 %. Det här är den "
+     "bland de redovisade näst högst efter Sandhamnsgatan 75C:s 22 %, medan de äldre "
+     "innerstadsföreningarna ligger på 2,5–6 %. Det här är den "
      "enskilt viktigaste siffran om objektet, och den följer med bostaden i trettio år."),
     ("Avgiftshöjningen är redan inlagd i planen", "Hög", "Den ekonomiska planen räknar med "
      "5,7 % höjning per år från år 2 till år 4 och 2 % därefter – <b>cirka 20 % sammanlagt "
@@ -4664,7 +4665,7 @@ ALL = [
        "står tätt, och byrån redovisar varken väderstreck eller balkong. Hiss finns. Lägenheter "
        "på Hornsbergs strand 21 har kylbafflar anslutna till ett gemensamt kylaggregat, vilket "
        "är ovanligt och en verklig fördel varma somrar.",
-  light_rating="God",
+  light_rating="Måttlig",
   light_short="Våning 2 av 7–8, hiss, stora fönsterpartier mot grönska – men lågt i huset",
   condition="Nyrenoverad enligt annonsen. Stort kök med generösa arbetsytor, <b>köksö och vinkyl</b>, "
         "och plats för matbord; från köket nås bostadens egna förråd. Ljust och rymligt "
@@ -5437,13 +5438,12 @@ ALL = [
   view="Högt upp i huset, femte våningen av sex, på en lugn gata i Rörstrand mellan "
          "Sankt Eriksplan och Karlbergsvägen. Annonsen redovisar inte utsikten i ord men "
          "framhåller ljusinsläpp från två håll.",
-  light="<b>Ljusinsläpp från två håll</b> på femte våningen av sex – bostaden ligger högt nog "
-       "att motstående fasad inte skymmer, och hörnläget ger fönster åt mer än ett väderstreck. "
-       "Annonsen anger inte vilka väderstreck, och det är den upplysning som saknas för att "
-       "sätta ett högre betyg: två håll högt upp är bra oavsett, men skillnaden mellan "
-       "söder/väster och norr/öster är stor. Balkongen finns men dess läge är inte redovisat. "
-       "Kontrollera på visning.",
-  light_rating="Mycket god",
+  light="<b>Ljusinsläpp från två håll</b> på femte våningen av sex – bostaden ligger högt nog att"
+        " motstående fasad inte skymmer, och hörnläget ger fönster åt mer än ett väderstreck. Men"
+        " det fönstren ser är gatan och grannhusens fasader, inte ett öppet landskap, och "
+        "annonsen anger inte vilka väderstreck – skillnaden mellan söder/väster och norr/öster är"
+        " stor. Balkongen finns men dess läge är inte redovisat. Kontrollera på visning.",
+  light_rating="God",
   light_short="Våning 5 av 6, fönster åt två håll, balkong",
   condition="Genomgående <b>fiskbensparkett</b> och en fungerande kakelugn i en tvåa från 1927. "
         "Annonsens bilder visar en genomförd renovering av hög standard som säljtexten inte "
@@ -5962,7 +5962,7 @@ ALL = [
        "vilket stämmer med att gårdssidan vetter österut. Modellen ser våningsplanet och "
        "drar inget avdrag ovanför gatuplan – att plan ett ändå är sämre än plan fyra är en "
        "sådan sak som ligger utanför intervallet.",
-  light_rating="God",
+  light_rating="Måttlig",
   light_short="Genomgående med balkong i morgonsol, men bara 1,5 trappa upp mot smal gata",
   condition="<b>Välbevarat sekelskifte.</b> Fiskbensparkett, takstuckatur, dekorativa väggfält, "
         "höga golvsocklar, speglade pardörrar mellan rummen och en <b>fungerande eldstad</b> "
@@ -6452,11 +6452,13 @@ ALL = [
          "Annonsen beskriver högt läge och stora fönsterpartier men gör inget anspråk på "
          "utsikt. Kvaliteten ligger i de två balkongerna åt skilda håll – de ger sol under "
          "olika delar av dagen, vilket är ovanligt i ett sekelskifteshus.",
-  light="Generösa sällskapsytor med stora fönsterpartier, djupa fönsternischer, takrosett och "
-       "hög takhöjd, fyra trappor upp. <b>Två balkonger i olika väderstreck</b> gör att "
-       "bostaden har sol både förmiddag och eftermiddag. Vilka väderstrecken är framgår "
-       "inte av annonsen och bör kontrolleras på visningen.",
-  light_rating="Mycket god",
+  light="Generösa sällskapsytor med stora fönsterpartier, djupa fönsternischer, takrosett och hög"
+        " takhöjd, fyra trappor upp. <b>Två balkonger i olika väderstreck</b> gör att bostaden "
+        "har sol både förmiddag och eftermiddag. Men båda ser in mot fasader: den stora över en "
+        "planterad men sluten innergård, den lilla mot Upplandsgatan och husen mitt emot. Ljuset "
+        "är gott, utsikten är inte öppen. Vilka väderstrecken är framgår inte av annonsen och bör"
+        " kontrolleras på visningen.",
+  light_rating="God",
   light_short="Våning 4 av 5, två balkonger åt skilda håll, stora fönsterpartier",
   condition="<b>Smakfullt renoverad och genomgående i mycket gott skick</b>, enligt mäklaren. "
         "Kakelugn som blickfång, fiskbensparkett, takrosett, djupa fönsternischer och höga "
@@ -6662,7 +6664,7 @@ ALL = [
        "stora fönster, terrass mot Gärdet och dessutom en balkong. Ingenting skymmer åt "
        "fältsidan. Nyproduktionens fönsterareor är genomgående större än sekelskiftets, och "
        "här finns inget motstående hus som tar ljuset.",
-  light_rating="Mycket god",
+  light_rating="Utmärkt",
   light_short="Våning 8 av 9, terrass mot Gärdets öppna fält, inget som skymmer",
   condition="Nyproduktion från 2018 med mätbevis på ytan. Någon utförlig objektsbeskrivning "
         "finns ännu inte – det är en kommande försäljning – men materialbeskrivningen "
@@ -6670,8 +6672,8 @@ ALL = [
         "till varje bostad. Huset har fjärrvärme och ett gemensamt upphandlat elavtal med "
         "mätning per hushåll, debiterat i efterskott på avin.",
   risks=[
-    ("Föreningens skuld är 22 486 kr per kvadratmeter", "Kritisk", "Det är urvalets näst "
-     "högsta efter Norra Stationsgatan 62B och nära sju gånger materialets median. "
+    ("Föreningens skuld är 22 486 kr per kvadratmeter", "Kritisk", "Det är urvalets "
+     "högsta och nära sju gånger materialets median. "
      "Räntebärande skuld är 307 Mkr på 13 139 kvm bostadsarea. <b>Räntekänsligheten är "
      "22 %</b>: stiger snitträntan med en procentenhet behöver årsavgifterna höjas med "
      "22 % för att bevara kassaflödet. Avgiften höjdes redan med cirka 10 % från "
@@ -6692,8 +6694,9 @@ ALL = [
      "färdigställande och driftsättning av husets avancerade automatiska uppvärmningssystem "
      "pågår – sju år efter att huset stod färdigt. Energiklass E i en byggnad från 2018 är "
      "svagt, och de två uppgifterna hör sannolikt ihop."),
-    ("Avgiften är urvalets högsta", "Medel", "7 359 kr i månaden för 86 kvm är 1 027 kr per "
-     "kvadratmeter och år, mot exempelvis 566 kr för Hagagatan 14. Den speglar skulden och "
+    ("Avgiften är hög", "Medel", "7 359 kr i månaden för 86 kvm är 1 027 kr per "
+     "kvadratmeter och år – bland de redovisade näst högst efter Pipersgatan 16, där el och "
+     "värme ingår. Den speglar skulden och "
      "har redan höjts en gång under 2026."),
   ],
   strengths=[
@@ -6937,7 +6940,7 @@ ALL = [
      "därför att avgiften är hög; det är skuldens riktning och inte dess nivå som är "
      "frågan."),
     ("Energiklass G", "Medel", "217 kWh/kvm och år mot 84 för nybyggnadskravet – skalans "
-     "lägsta klass, som bostaden delar med Östgötagatan 19 och Valhallavägen 67. Tvåglasfönster från 1994 i ett hus som når över alla grannar och tar "
+     "lägsta klass. Tvåglasfönster från 1994 i ett hus som når över alla grannar och tar "
      "vind från alla håll. Värmen ingår i avgiften, så det märks där och inte på en egen "
      "räkning."),
     ("Ett år med engångsintäkt", "Låg", "Årets resultat om 30,9 Mkr och sparandet om 986 kr "
@@ -7622,4 +7625,157 @@ FORENINGSRISK = {
                             anm="kassan motsvarar nastan hela lanestocken"),
  "frejgatan37": dict(rk=0, anm="skuldfri enligt styrelsens svar; bokslutet ar inte publikt"),
  "robertalmstromsgatan10": dict(anm="arsredovisningen anger bara bostadens indirekta nettoskuld"),
+}
+
+
+
+# ------------------------------------------------------------ uterum och eldstad
+# Tva av rangordningens kriterier sedan 2026-09-23 (Task.md, *Sa lases
+# kriterierna*), avlasta for hand ur annonsens text, bilder och planritning.
+#
+# De ligger har och inte som falt i varje post av samma skal som UNDERHALL: det
+# ar tabeller over objekt som ska ga att lasa i ett svep, och rank_check maste
+# kunna kontrollera dem mot Boolis utrustningslista utan att bygga.
+#
+# Boolis lista ar inte kallan, och det ar hela poangen med att tabellen ar
+# handskriven. Booli sager `balcony` om en fransk balkong och `fireplace` om en
+# etanolkamin, och ingenting om en oppen spis som bara syns pa bilderna. Dar
+# handavlasningen gar emot Booli star skalet i sista faltet; saknas det varnar
+# rank_check.utrustning_motsagelser(), sa att ett avsteg alltid ar ett beslut
+# och aldrig ett forbiseende.
+#
+# UTERUM: slug -> (grad, kvm eller None, anmarkning, skal mot Booli eller None).
+# Grad ar Stor terrass / Stor balkong / Balkong / Ingen. Liten fanns fram till
+# 2026-09-24 men bars av ingen bostad, och ett tomt steg gjorde hoppet fran ingen
+# balkong till en balkong dubbelt sa stort i poangen (rank_check). En egen uteplats
+# pa marken ar en terrass. En terrass raknas som stor om inte annonsen visar att
+# den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
+# uterum, och inte heller en gemensam, bokningsbar takterrass.
+UTERUM = {
+ "roslagsgatan37": ("Stor terrass", None, "stor terrass i sydväst", None),
+ "formansvagen21": ("Stor balkong", None, "lång söderbalkong; den franska i köket räknas inte", None),
+ "disponentgatan6": ("Balkong", None, "balkong mot Mälaren", None),
+ "heleneborgsgatan38": ("Balkong", None, "balkong mot Långholmen i nordväst", None),
+ "skanegatan95": ("Balkong", None, "söderbalkong med infravärme och markis", None),
+ "folkungagatan118": ("Balkong", None, "egen balkong; föreningens takterrass är gemensam och räknas inte", None),
+ "gotgatan69": ("Stor terrass", None, "stor privat terrass utan insyn", None),
+ "bellmansgatan15": ("Stor balkong", None, "två balkonger åt skilda håll", None),
+ "sanktpaulsgatan18": ("Ingen", None, "ingen balkong i annonsen eller på planritningen", None),
+ "upplandsgatan62": ("Stor balkong", None, "två balkonger, den ena stor mot gården", None),
+ "robertalmstromsgatan10": ("Stor terrass", None, "sydvästterrass med elmarkis", None),
+ "eknasvagen8b": ("Stor balkong", None, "stor balkong med sjöutsikt", None),
+ "sandelsgatan23a": ("Ingen", None, "bara fransk balkong i burspråket", None),
+ "kvarngatan22": ("Stor terrass", None, "takterrass och två balkonger", None),
+ "mjolnarvagen26": ("Stor terrass", None, "söderterrass", None),
+ "pipersgatan16": ("Stor terrass", 25, "västerterrass om cirka 25 kvm och östbalkong", None),
+ "johannesplan1": ("Balkong", None, "söderbalkong", None),
+ "valhallavagen67": ("Balkong", None, "sydvästbalkong längs vardagsrummet", None),
+ "bastugatan55": ("Stor terrass", None, "egen takterrass", None),
+ "pipersvag165": ("Balkong", None, "balkong mot trädgården", None),
+ "teknologgatan7c": ("Stor balkong", None, "balkong och en terrass om cirka 7 kvm", None),
+ "kvarnholmsvagen126": ("Stor balkong", None, "stor balkong i söderläge", None),
+ "ekhagsvagen12": ("Balkong", None, "balkong mot Lilla Värtan", None),
+ "artillerigatan85": ("Stor balkong", None, "stor hörnbalkong", None),
+ "valhallavagen172": ("Balkong", None, "insynsskyddad balkong", None),
+ "bravallagatan9b": ("Balkong", None, "balkong, läge ej angivet", None),
+ "fleminggatan70": ("Ingen", None, "annonsen nämner bara ett tidigare bygglov för terrass",
+                    "Booli anger balkong, men annonsen redovisar ingen – bara ett bygglov som funnits"),
+ "roslagsgatan32": ("Balkong", None, "balkong mot gården", None),
+ "hantverkargatan81": ("Balkong", None, "söderbalkong mot gården", None),
+ "lindvallsgatan2": ("Stor balkong", None, "stor balkong i norrläge", None),
+ "atlasgatan11": ("Balkong", None, "söderbalkong mot gården", None),
+ "alstromergatan35": ("Balkong", None, "balkong från köket", None),
+ "bellmansgatan19": ("Stor balkong", None, "rymlig balkong mot gården", None),
+ "tulegatan25": ("Stor terrass", None, "privat terrass i sydväst", None),
+ "torstenssonsgatan8": ("Ingen", None, "bygglov för uteplats, men ingen uteplats",
+                        "Booli anger uteplats; det som finns är ett bygglov för en"),
+ "sandhamnsgatan75c": ("Stor terrass", None, "terrass mot Gärdet och en balkong", None),
+ "amarantergrand1": ("Ingen", None, "ingen balkong, och stämmans beslut undantar översta våningen", None),
+ "ostgotagatan19": ("Balkong", None, "balkong från köket", None),
+ "tulegatan32a": ("Stor balkong", None, "rymlig balkong från köket", None),
+ "karlbergsvagen78": ("Stor balkong", None, "stor söderbalkong mot gården", None),
+ "norrastationsgatan62b": ("Balkong", None, "balkong mot innergården", None),
+ "hagagatan14": ("Stor balkong", None, "stor möblerbar balkong mot gården", None),
+ "danderydsgatan28b": ("Stor terrass", None, "egen uteplats mot gården", None),
+ "vastmannagatan22": ("Stor terrass", None, "egen uteplats mot gården", None),
+ "nybrogatan73a": ("Balkong", None, "balkong mot gården", None),
+ "dobelnsgatan87": ("Stor terrass", None, "egen stenlagd uteplats i sydväst", None),
+ "atlasgatan20": ("Ingen", None, "bara fransk balkong",
+                  "Booli anger balkong om den franska balkongen"),
+ "riddargatan54": ("Stor balkong", None, "stor sydvästbalkong", None),
+ "kungsgatan86": ("Balkong", None, "balkong i väster", None),
+ "fleminggatan105": ("Ingen", None, "bostaden saknar balkong", None),
+ "narkesgatan2": ("Balkong", None, "bara Boolis uppgift", None),
+ "frejgatan37": ("Balkong", 7, "balkong om cirka 7 kvm i sydväst", None),
+ "katarinabangata33": ("Stor terrass", None, "privat takterrass", None),
+ "hornsbergsstrand21": ("Ingen", None, "ingen balkong i annonsen", None),
+ "nybodaringen89": ("Stor terrass", None, "stor terrass på övre planet", None),
+}
+
+# ELDSTAD: slug -> (grad, anmarkning, skal mot Booli eller None). Grad ar
+# Fungerande / Mojlig / Ingen. Mojlig ar en eldstad som inte ar i bruk, en som
+# enligt foreningen eller maklaren kan aterinstalleras eller byggas, och en
+# befintlig skorsten att ansluta till. En eldstad som annonsen redovisar utan
+# forbehall raknas som fungerande -- en maklare skriver ut det nar den inte ar
+# det -- men att den far eldas avgors forst av sotarens intyg, och det star i
+# checklistan. Sager annonsen ingenting ar svaret Ingen.
+ELDSTAD = {
+ "roslagsgatan37": ("Fungerande", "eldstad i vindsvåningen", None),
+ "formansvagen21": ("Ingen", "", None),
+ "disponentgatan6": ("Ingen", "", None),
+ "heleneborgsgatan38": ("Ingen", "", None),
+ "skanegatan95": ("Ingen", "", None),
+ "folkungagatan118": ("Fungerande", "fungerande öppen spis", None),
+ "gotgatan69": ("Ingen", "", None),
+ "bellmansgatan15": ("Fungerande", "fungerande öppen spis", None),
+ "sanktpaulsgatan18": ("Fungerande", "murad öppen spis, med eld i på bilderna",
+                       "Booli listar ingen eldstad, men annonsens bilder visar en i bruk"),
+ "upplandsgatan62": ("Fungerande", "kakelugn", None),
+ "robertalmstromsgatan10": ("Fungerande", "braskamin", None),
+ "eknasvagen8b": ("Fungerande", "fungerande öppen spis", None),
+ "sandelsgatan23a": ("Fungerande", "eldningsbar öppen spis", None),
+ "kvarngatan22": ("Fungerande", "öppen spis", None),
+ "mjolnarvagen26": ("Ingen", "", None),
+ "pipersgatan16": ("Ingen", "", None),
+ "johannesplan1": ("Fungerande", "kakelugn", None),
+ "valhallavagen67": ("Fungerande", "öppen spis", None),
+ "bastugatan55": ("Fungerande", "braskamin", None),
+ "pipersvag165": ("Ingen", "", None),
+ "teknologgatan7c": ("Fungerande", "fungerande öppen spis", None),
+ "kvarnholmsvagen126": ("Ingen", "", None),
+ "ekhagsvagen12": ("Ingen", "etanolkamin utan skorsten",
+                   "Booli listar eldstad om en skorstensfri etanolkamin"),
+ "artillerigatan85": ("Fungerande", "fungerande öppen spis", None),
+ "valhallavagen172": ("Möjlig", "mäklaren och planritningen anger möjlig öppen spis", None),
+ "bravallagatan9b": ("Fungerande", "fungerande kakelugn", None),
+ "fleminggatan70": ("Ingen", "", None),
+ "roslagsgatan32": ("Möjlig", "eldstad kan installeras i tornrummet", None),
+ "hantverkargatan81": ("Fungerande", "fungerande kakelugn", None),
+ "lindvallsgatan2": ("Ingen", "", None),
+ "atlasgatan11": ("Fungerande", "fungerande öppen spis", None),
+ "alstromergatan35": ("Fungerande", "braskamin med skorsten", None),
+ "bellmansgatan19": ("Fungerande", "fungerande kakelugn från 1896", None),
+ "tulegatan25": ("Fungerande", "fungerande öppen spis", None),
+ "torstenssonsgatan8": ("Möjlig", "kakelugn, ej i bruk och ej trycktestad", None),
+ "sandhamnsgatan75c": ("Ingen", "", None),
+ "amarantergrand1": ("Ingen", "", None),
+ "ostgotagatan19": ("Fungerande", "fungerande kakelugn, och en andra som kan återställas", None),
+ "tulegatan32a": ("Fungerande", "kakelugn", None),
+ "karlbergsvagen78": ("Möjlig", "kakelugn kan eventuellt återinstalleras", None),
+ "norrastationsgatan62b": ("Ingen", "", None),
+ "hagagatan14": ("Fungerande", "fungerande eldstad", None),
+ "danderydsgatan28b": ("Fungerande", "öppen spis", None),
+ "vastmannagatan22": ("Fungerande", "kakelugn", None),
+ "nybrogatan73a": ("Fungerande", "fungerande kakelugn", None),
+ "dobelnsgatan87": ("Möjlig", "kakelugn, ej i bruk och ej provad", None),
+ "atlasgatan20": ("Fungerande", "öppen spis", None),
+ "riddargatan54": ("Möjlig", "kakelugn, i dag inte fungerande", None),
+ "kungsgatan86": ("Fungerande", "fungerande kakelugn", None),
+ "fleminggatan105": ("Möjlig", "tre kakelugnar, angivna som dekorativa", None),
+ "narkesgatan2": ("Fungerande", "bara Boolis uppgift", None),
+ "frejgatan37": ("Fungerande", "eldstad i vardagsrummet",
+                 "Booli listar ingen eldstad; mäklarens text beskriver en i vardagsrummet"),
+ "katarinabangata33": ("Ingen", "", None),
+ "hornsbergsstrand21": ("Ingen", "", None),
+ "nybodaringen89": ("Ingen", "", None),
 }

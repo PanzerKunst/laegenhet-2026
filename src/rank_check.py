@@ -1,61 +1,101 @@
 # -*- coding: utf-8 -*-
-"""Rangordningen mot sina egna kriterier.
+"""Rangordningen ur sina kriterier.
 
-Rangordningen ar handskriven, och det ska den forbli: gronska och ljus ar
-bedomningar gjorda mot annonsbilderna, och vikter mellan dem vore pahittade tal
-som ser vetenskapliga ut -- samma invandning som Task.md riktar mot fyra
-skattade prislappar pa underhallet. Men en handskriven ordning kan sjalv inte
-marka nar den sager emot sina egna kriterier, och fram till 2026-09-23 vagdes
-foreningen in i prosan pa vissa rader och inte alls pa andra. Den har modulen
-ar det som marker det.
+Fram till 2026-09-24 var rangordningen handskriven, och den har modulen varnade
+nar den handskrivna ordningen sade emot sina egna kriterier. Det rackte inte:
+en handskriven ordning vager kriterierna mot varandra utan att saga hur, och
+nar vagningen till slut skrevs ut visade den sig vara en regel ingen bestallt
+-- "en forening tva steg svagare far halla tillbaka en bostad ett steg battre
+pa naturen", tillampad pa ett enda par och dessutom fel raknad, tre steg och
+inte tva. En vagning som bara finns i handen gar inte att granska. Nu raknas
+ordningen fram, och vikterna star i Task.md (*Sa lases kriterierna*).
 
-Den jamfor varje par dar A star fore B och varnar nar B har en starkare forening
-an A och dessutom ar minst lika bra pa de tre ovriga uttalade kriterierna --
-gron utblick, ljus och ramen. Ett sadant par ar en ordning dar foreningen inte
-fatt vaga alls. Det kan finnas skal utanfor kriterierna -- hiss, planlosning,
-upplatelseform -- och da far varningen sta kvar och tryckas: en rangordning
-som medvetet gar emot ett av sina egna kriterier ska saga det till lasaren,
-inte bara till den som bygger. Nagon undantagslista finns inte, av samma skal:
-ett tyst undantag ar precis det kontrollen ar till for att hindra.
+Varje kriterium har en skala med jamnt fordelade steg, och vikten ar poangen
+for hela skalan, samst till bast. Poang per steg ar vikten delad med antalet
+steg, sa att en kort skala inte vager mindre bara for att den har farre steg:
+eldstaden har tre grader och naturen fem, och vikten bestammer vad de ar
+vard, inte langden. Vikterna valdes 2026-09-24 genom att provas mot hela
+materialet, sa att ett steg ljus ar vart 1,5 och ett steg pa vart och ett av
+de ovriga 1,0 -- utom eldstaden, 0,75, eftersom en fungerande eldstad mot
+ingen annars vagde mer an ett steg ljus och drog ned bostader med ljuset
+Utmarkt enbart for att spisen saknades.
 
-Kontrollen fragar bara om foreningen, inte om de ovriga kriterierna sinsemellan.
-Den provades forst som en allman dominanskontroll over alla fyra och gav sjuttio
-par, nastan alla dar en bostad star lagre an en annan med samma gronska och ljus
-av skal som motiveringarna redan skriver ut -- hiss, lage, energiklass,
-underlagets tunnhet. Att gora de fyra kriterierna till hela sanningen vore att
-gora om rangordningen till en poangsumma med storre anspråk an den har.
+Lika poang skiljs at kriterium for kriterium i viktordning, och ramen kommer
+sist: den ar bara ett utslagsgivande kriterium, inte en vikt. Tva kriterier
+med samma vikt tas i Task.md:s ordning, natur fore forening.
 
-En varning och inte ett stopp: rangordningen ar en bedomning, och ett stopp
-skulle gora koden till domare over den. Varningen trycks pa omslaget som vaktens
-ovriga, sa att en ordning som motsager sig sjalv inte gar ut tyst.
+Skalorna ar ordningstal och inte matningar, och att stegen raknas lika stora
+ar ett antagande. Ar det fel for ett kriterium ska skalan goras om, inte
+vikten -- det ar darfor Svag-mattlig slogs ihop med Svag och Liten togs bort
+ur uterummet 2026-09-24: ett steg som nastan ingen bostad har gjorde hoppet
+over det dubbelt sa stort.
 
 Svansen -- de som inte uppfyller grundkravet att foreningen ager marken -- star
-dar den star av en regel och inte av sina meriter, och jamfors inte. Ett
-kriterium som saknar bedomning ("Ej bedömd") gor paret ojamforbart i stallet
-for att raknas som samst: att vi inte sett gardsbilden ar inget besked om
-utsikten.
+dar den star av en regel och inte av sina meriter. Ett ljus som inte gar att
+bedoma (Ej bedömd) gor bostaden omojlig att rakna pa, eftersom ljuset ar det
+framsta kriteriet; den hamnar sist bland markagarna. En natur som inte ar
+bedomd raknas daremot som Svag, pa samma satt som en forening vars skuld inte
+ar last far Okänd och vager som Svag: for valet av bostad ar ovisshet en
+nackdel i sig.
 """
-GRON = {"Utmärkt": 6, "Mycket god": 5, "God": 4, "Måttlig": 3, "Svag–måttlig": 2,
-        "Svag": 1, "Ej bedömd": None}
-LJUS = {"Utmärkt": 6, "Mycket god": 5, "God": 4, "God – med förbehåll": 3.5,
-        "Måttlig": 3, "Mindre god": 2, "Ej bedömd": None}
-KRITERIER = ("gron", "ljus", "ram", "forening")
+LJUS = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0}
+NATUR = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Svag": 0, "Ej bedömd": 0}
+FORENING = {"Mycket stark": 4, "Stark": 3, "Medel": 2, "Svag": 1, "Okänd": 1, "Mycket svag": 0}
+UTERUM = {"Stor terrass": 3, "Stor balkong": 2, "Balkong": 1, "Ingen": 0}
+ELDSTAD = {"Fungerande": 2, "Möjlig": 1, "Ingen": 0}
+SKALA = dict(ljus=LJUS, natur=NATUR, forening=FORENING, uterum=UTERUM, eldstad=ELDSTAD)
+
+# Poang for hela skalan, samst till bast. Ordningen ar viktordningen, och det
+# ar ocksa den ordning lika poang skiljs at i.
+VIKT = {"ljus": 6, "natur": 4, "forening": 4, "uterum": 3, "eldstad": 1.5}
+KRITERIER = tuple(VIKT)
 
 
-def motsagelser(ordning, kriterier):
-    """Par (a, b, [kriterier dar b ar battre]) dar a star fore b utan stod.
+def per_steg(k):
+    """Poang for ett steg pa kriteriet k."""
+    return VIKT[k] / max(SKALA[k].values())
 
-    `kriterier` mappar slug -> dict med ordningstal for varje kriterium i
-    KRITERIER (hogre ar battre, None ar obedomt). Slugs utan post jamfors inte.
+
+def poang(grader):
+    """Summan for en bostad; `grader` mappar kriterium -> grad i klartext."""
+    return sum(per_steg(k) * SKALA[k][grader[k]] for k in KRITERIER)
+
+
+def ordna(grader, inom_ram):
+    """Slugs i rangordning: poang, sedan kriterierna i viktordning, sist ramen.
+
+    `grader` mappar slug -> {kriterium: grad}, `inom_ram` slug -> bool. Sluggen
+    sist gor ordningen bestamd aven for tva bostader som ar lika i allt.
+    """
+    return sorted(grader, key=lambda s: (-round(poang(grader[s]), 9),
+                                         *(-SKALA[k][grader[s][k]] for k in KRITERIER),
+                                         -inom_ram[s], s))
+
+
+def utrustning_motsagelser(uterum, eldstad, amenities):
+    """(slug, vad, handens grad) dar handavlasningen gar emot Booli utan skal.
+
+    Boolis utrustningslista ar inte kallan till facts.UTERUM och facts.ELDSTAD
+    -- den sager `balcony` om en fransk balkong -- men den ar det enda andra
+    stallet dar samma sak ar sagd, och ett tyst avsteg fran den ar oftare ett
+    forbiseende an ett beslut. Ett avsteg ar tillatet nar posten sager varfor.
+
+    Motsagelse ar Booli med och handen Ingen, eller Booli utan och handen
+    Fungerande. Mojlig sager emot ingenting: en kakelugn som inte ar i bruk ar
+    bade Boolis `fireplace` och ingen eldstad, och bada har ratt. Objekt vars
+    annonssida inte redovisar nagon utrustning alls hoppas over; en tom lista
+    ar *vet ej* (Task.md steg 4).
     """
     ut = []
-    rang = [s for s in ordning if s in kriterier]
-    for i, a in enumerate(rang):
-        ka = kriterier[a]
-        for b in rang[i + 1:]:
-            kb = kriterier[b]
-            if any(ka[k] is None or kb[k] is None for k in KRITERIER):
-                continue
-            if kb["forening"] > ka["forening"] and all(kb[k] >= ka[k] for k in KRITERIER):
-                ut.append((a, b, [k for k in KRITERIER if kb[k] > ka[k]]))
+    for s, am in amenities.items():
+        if not am:
+            continue
+        grad, _kvm, _anm, skal = uterum[s]
+        booli = bool({"balcony", "patio"} & set(am))
+        if not skal and booli != (grad != "Ingen"):
+            ut.append((s, "uterum", grad))
+        grad, _anm, skal = eldstad[s]
+        booli = "fireplace" in am
+        if not skal and ((booli and grad == "Ingen") or (not booli and grad == "Fungerande")):
+            ut.append((s, "eldstad", grad))
     return ut
