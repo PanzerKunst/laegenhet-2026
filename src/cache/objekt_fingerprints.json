@@ -86,7 +86,7 @@
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "e22af9f6f21298524a9b3007b921f1670de732f5405efa6eb1cf14609fea9864",
+  "fp_kalla": "dd55a5dbbc32e50c529510804dd0fe7d34ead0886d6e8ea17cd2487b361bfb8b",
   "fp_underlag": "5cc2df3db186b8195857e13e6d90e12046696b99b43a31f07c06d975357afa5f"
  },
  "danderydsgatan28b": {
@@ -119,6 +119,14 @@
   "fp_kalla": "02c34e029813e39cf54660fd28102af99726b37f5d1f0059a181808cff42dece",
   "fp_underlag": "d7a400c390670304784a8488d02cf3ab31cbec7a8c62a074af9658af60812728"
  },
+ "ekedalsgatan10": {
+  "analyserad": "2026-09-24",
+  "dokument": [
+   "stadgar"
+  ],
+  "fp_kalla": "8faccc397411958026f34e7497cdd2417213090f80fc65fb2c180a26a6570769",
+  "fp_underlag": "e3187357a2eeb1883336c62c1c8d69fef448aec22199c16cd26bd162a6921353"
+ },
  "ekhagsvagen12": {
   "analyserad": "2026-09-17",
   "dokument": [
@@ -138,6 +146,16 @@
   ],
   "fp_kalla": "b8812a1292c72bceaf8214812d10555409af41106c64ec174070622397a2e2c5",
   "fp_underlag": "17da6ddda44ab58d5408851a99439d5e4a8570d20256cd30c50ea95dd7eaab41"
+ },
+ "fabrikorvagen20": {
+  "analyserad": "2026-09-24",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "f10c537bafc8feff3953646b36173d7b34c89cdfe899d7d56af34cc35c6c8a62",
+  "fp_underlag": "261e1a11103daea36be93bb1452ca8e540f2a850b4e76c415dc870d42499a42a"
  },
  "fleminggatan105": {
   "analyserad": "2026-09-22",

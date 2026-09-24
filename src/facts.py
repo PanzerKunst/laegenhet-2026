@@ -2367,8 +2367,7 @@ ALL = [
   view="Gavellägenhet högst upp med strålande sjöutsikt över Mälaren och omgivande grönska. "
          "Fastigheten ligger på en mindre gata utan genomfartstrafik. Badplats, båthamn och "
          "Tvärbanan nås till fots; Stora Essingen ger skärgårdskänsla innanför tullarna med "
-         "klippor och småbåtshamn. Utblicken kombinerar vatten och grönska – samma kvalitet som "
-         "Disponentgatan 6 på grannön, men utan hiss.",
+         "klippor och småbåtshamn. Utblicken kombinerar vatten och grönska, men huset saknar hiss.",
   light="Det här är urvalets tydligaste ljuslägenhet vid sidan av vindsvåningarna: gavelläge högst "
        "upp i huset med <b>fönster i tre väderstreck</b>, högt och fritt läge utan insyn, takhöjd "
        "om cirka 270 cm och stora fönsterpartier. Den stora balkongen har eftermiddags- och "
@@ -2649,7 +2648,7 @@ ALL = [
              "badrumsbygge bör stämmas av med föreningen först.",
  ),
  dict(
-  slug="artillerigatan85", added_on="2026-09-17",
+  slug="artillerigatan85", added_on="2026-09-17", active=False, left_list_on="2026-09-24",
   name="Artillerigatan 85",
   district="Nedre Gärdet, Stockholm",
   heading="4 rok, 90 kvm, våning 2 av 5",
@@ -2714,8 +2713,8 @@ ALL = [
     ("Bostaden är såld", "Kritisk", "Affären avslutades den 23 september 2026 till "
      "12 475 000 kr – 138 600 kr/kvm för en fyra om 90 kvm med hiss, balkong och öppen spis. "
      "Något utgångspris publicerades aldrig, så det finns inget budutfall att mäta mot, bara "
-     "priset. Annonsen står ännu kvar i den sparade listan, men bostaden går inte att buda "
-     "på och står nedtonad på sin plats i rangordningen. Slutpriset är nu en datapunkt i "
+     "priset. Annonsen försvann ur den sparade listan dagen därpå. Bostaden går inte att "
+     "buda på och står nedtonad på sin plats i rangordningen. Slutpriset är nu en datapunkt i "
      "Nedre Gärdet, samma pool som Sandelsgatan 23A värderades mot, och en av de "
      "observationer modellen prövas emot. Riskerna nedan står kvar som de skrevs – de gällde "
      "bostaden och gäller den fortfarande, men de är nu köparens och inte era."),
@@ -5453,6 +5452,12 @@ ALL = [
         "bekräftad genom mätbevis, vilket inte är självklart – flera objekt i urvalet vilar "
         "på förvaltarens uppgift.",
   risks=[
+    ("Bostaden är såld", "Kritisk", "Affären avslutades den 23 september 2026 till "
+     "9 700 000 kr, 7,8 % över utgångspriset på 8 995 000 kr – 154 000 kr/kvm. Annonsen står "
+     "ännu kvar i den sparade listan, men bostaden går inte att buda på och står nedtonad på "
+     "sin plats i rangordningen. Slutpriset är nu en datapunkt i Birkastan och en av de "
+     "observationer modellen prövas emot. Riskerna nedan står kvar som de skrevs – de gällde "
+     "bostaden och gäller den fortfarande, men de är nu köparens och inte era."),
     ("Priset per kvadratmeter är urvalets tredje högsta", "Hög", "8 995 000 kr för 63 kvm är "
      "142 778 kr/kvm. Det är mer än Östgötagatan 19 (128 125) och Heleneborgsgatan 38 "
      "(120 000) och nära Riddargatan 54 på Nedre Östermalm, som är urvalets dyraste "
@@ -5487,7 +5492,12 @@ ALL = [
     "Fönsterrenovering med energiglas 2017 och nya hisslinor 2024 – underhållet är löpande "
     "och dokumenterat år för år.",
   ],
-  price_reason="Utgångspriset 8 995 000 kr motsvarar 142 778 kr/kvm boarea, urvalets tredje "
+  price_reason="<b>Bostaden såldes den 23 september 2026 för 9 700 000 kr, 7,8 % över "
+             "utgångspriset</b> – 154 000 kr/kvm. Den ingår inte längre bland dem ni kan buda på. "
+             "Modellens bedömning redovisas i avsnittet om sålda objekt och är räknad utan "
+             "bostadens egen affär i poolen; resonemanget nedan är det som stod innan utfallet var "
+             "känt, och det är avsiktligt lämnat orört. "
+             "Utgångspriset 8 995 000 kr motsvarar 142 778 kr/kvm boarea, urvalets tredje "
              "högsta kvadratmeterpris, och det ska läsas mot Birkastan och inte mot Östermalm. "
              "Det som talar upp är föreningen – soliditet 88 %, skuld 2 232 kr/kvm, "
              "räntekänslighet 2,99 % och ett stambyte som redan är gjort – tillsammans med "
@@ -6971,6 +6981,216 @@ ALL = [
   renovation="Ingen. Badrummet är nytt från stambytet 2019–2020 och bostaden är "
              "inflyttningsklar. Köket fungerar som det är.",
  ),
+
+ # -- tillkomna med listlasningen 24 september 2026
+ dict(
+  slug="fabrikorvagen20", added_on="2026-09-24",
+  name="Fabrikörvägen 20",
+  district="Nacka Strand (Sicklaön), Nacka",
+  heading="4 rok (disponeras som 3), 106 kvm, våning 5 av 7 – sjöutsikt över Stockholms inlopp",
+  agent="Svensk Fastighetsförmedling (Christopher Storm)",
+  url_booli="https://www.booli.se/annons/6281149",
+  url_agency="https://www.svenskfast.se/bostadsratt/stockholm/nacka/nacka-strand/sicklaon/"
+             "nacka-strand/fabrikorvagen/470258/",
+  asking_price=None, living_area=106, secondary_area=0, rooms="4", fee=6381, running_costs=170,
+  fee_note=" – värme, vatten, tv, telefoni och fiber ingår; driftkostnaden är hushållsel",
+  floor="5 av 7", lift="Ja – hissarna moderniserade 2025",
+  balcony="Ja – stor balkong från matplatsen, mot vattnet",
+  build_year="2000 (första inflyttning april 2000)",
+  energy="E – primärenergital 129 kWh/kvm/år mot nybyggnadskravet 85 (specifik "
+         "energianvändning 125). Fjärrvärme. OVK utförd, radonmätning inte utförd vid "
+         "deklarationen; åtgärdsförslag lämnade. Deklarationen omfattar föreningens fyra hus "
+         "och är giltig till 2030-02-13.",
+  association="Brf Gustafshög 1, Nacka Strand", org_number="769604-6999",
+  land="Äganderätt – föreningen äger fastigheten Nacka Sicklaön 369:38.",
+  owns_land=True,
+  association_size="67 bostadsrätter om 6 656 kvm i fyra hus på Fabrikörvägen 12–20, med "
+                   "första inflyttning i april 2000. Inga lokaler och inga hyresrätter utöver "
+                   "förråd. Föreningen har 6,9 % av gemensamhetsanläggningen Torggaraget, som "
+                   "ger den 68 garageplatser.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=177, skuld_kvm=5589, namnare="bostadsrattsyta",
+                kalla="arsredovisning",
+                anm="bruttoskuld 37,2 Mkr pa 6 656 kvm bostadsrattsyta; likvida medel "
+                    "2,36 Mkr ger en nettoskuld pa cirka 5 234 kr/kvm, men "
+                    "arsredovisningen anger inte nettot och bruttot star darfor kvar"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "5 589 kr (oförändrad sedan 2024; 5 586 kr "
+     "2022–2023)"),
+    ("Räntebärande skuld totalt", "37,2 Mkr (Stadshypotek 12,0 Mkr, Swedbank 25,2 Mkr); "
+     "5,6 Mkr amorterat sedan 2014, inget under 2024–2025"),
+    ("Soliditet", "76 %"),
+    ("Räntekänslighet", "7,8 % (2024: 7,9 %)"),
+    ("Sparande / kvm", "177 kr (2024: 165 kr)"),
+    ("Årsavgift / kvm bostadsrättsyta", "720 kr (oförändrad sedan 2024; 655 kr 2023)"),
+    ("Årsavgifternas andel av intäkterna", "89 % – resten är garage och förråd"),
+    ("Genomsnittsränta", "cirka 2,6 % vid årsskiftet (beräknad av oss ur not 7); lånen "
+     "löper på 1,20–4,34 %"),
+    ("Avgiftshöjning", "ingen planerad för 2026"),
+    ("Energiprestanda", "129 kWh/kvm/år, klass E"),
+  ],
+  maintenance_done="Husen är från 2000 och ingen av de fyra tunga posterna har nått sin "
+                  "första cykel. Hissarna i samtliga fyra hus moderniserades 2025 av Kone – "
+                  "frekvensstyrning, styrdatorer, dörrstyrning och nödtelefoner – och samtliga "
+                  "stammar spolades samma år. Spolning är underhåll och inte ett stambyte.",
+  maintenance_plan="Föreningen har en underhållsplan som uppdateras årligen, men "
+                 "årsredovisningen redovisar inte dess innehåll. Fonden för yttre underhåll "
+                 "stod på 3,48 Mkr vid årsskiftet, med en årlig avsättning om 75 000 kr. "
+                 "Mäklarens enda uppgift om kommande underhåll gäller hissarna, som nu är "
+                 "gjorda.",
+  view="Femte våningen av sju i sluttningen ovanför Nacka Strands kaj. Från köket, matplatsen "
+       "och balkongen ser man ut över Stockholms inlopp – farleden, Waxholmsbåtarna och den "
+       "skogklädda stranden på andra sidan – med tallar i förgrunden. Vardagsrummets långa "
+       "fönstervägg vetter mot grönska och har ingen insyn. Nyckelvikens naturreservat ligger "
+       "tio minuters promenad bort.",
+  light="<b>Fönster åt tre håll</b> på femte våningen av sju: kök och matplats mot vattnet, "
+        "vardagsrummets fönstervägg mot tallar och grönska, och sovrummen åt ett tredje håll med "
+        "ett vinklat hörnfönster. Framför fönstren ligger vatten och trädkronor, inte en fasad, "
+        "och bilderna visar solfläckar långt in i vardagsrummet. Det som håller betyget under "
+        "toppen är läget i huset – två våningar ligger ovanför – och att vattnet vid Nacka "
+        "Strand ligger åt norr; byrån anger inga väderstreck och planritningen saknar nordpil.",
+  light_rating="Mycket god",
+  light_short="Våning 5 av 7, fönster åt tre håll mot vatten och tallar – sjösidan åt norr",
+  condition="Välhållen, med ljusa ytskikt och ekparkett. Bostaden har varit en fyra och "
+            "disponeras i dag som en stor trea, med vardagsrum och matplats i ett; en alternativ "
+            "planlösning med tre sovrum finns ritad. Kök med gott om skåp, diskmaskin och ugn och "
+            "mikro i högskåp, och matplats vid fönstret mot balkongen. Två badrum: det ena från "
+            "hallen med badkar, wc och kommod, det andra från det stora sovrummet med dusch och "
+            "wc. Kök och badrum ser på bilderna ut att vara av husets ursprungliga standard. "
+            "Förråd i källaren.",
+  risks=[
+    ("Kommunens planer för Berget och Fabrikörvägen", "Medel", "Nacka kommun arbetar med en "
+     "detaljplan för Berget och med en ombyggnad av själva Fabrikörvägen; granskningen av "
+     "detaljplanen är flyttad till fjärde kvartalet 2026. Mäklaren uppmanar köpare att kontakta "
+     "kommunen. Förtätning i sluttningen kan påverka både utsikt och byggtrafik under flera år – "
+     "fråga vad planen tillåter framför just nummer 20."),
+    ("Lågt sparande och en liten underhållsfond", "Medel", "Sparandet är 177 kr/kvm och fonden "
+     "för yttre underhåll 3,48 Mkr, med en avsättning om 75 000 kr om året. Husen är 26 år och "
+     "har inte gjort någon av de fyra tunga posterna; fasad, fönster och tak närmar sig sina "
+     "första cykler under de kommande femton åren, och underhållsplanens innehåll redovisas "
+     "inte. Begär planen."),
+    ("Skulden amorteras inte", "Låg", "Lånen har legat still på 37,2 Mkr sedan 2024. "
+     "Räntekänsligheten är 7,8 %, och 14,6 Mkr av lånen får nya villkor under 2026 – det "
+     "dyraste, 6,3 Mkr till 4,34 %, i slutet av september och alltså i en lägre räntemiljö än "
+     "när det lades."),
+    ("Utanför tullarna, utan spårtrafik ännu", "Låg", "Buss till Slussen på omkring tio "
+     "minuter och Sjövägen över vattnet. Den blå linjens Nackagren är planerad till 2030. Priset "
+     "jämförs mot Nacka Strands egen delmarknad och inte mot innerstaden."),
+    ("Energiklass E", "Låg", "129 kWh/kvm och år mot 85 för nybyggnadskravet. Värmen ingår i "
+     "avgiften, så det märks där och inte på en egen räkning."),
+  ],
+  strengths=[
+    "<b>Sjöutsikt över Stockholms inlopp</b> från kök, matplats och en stor balkong, med tallar "
+    "i förgrunden och ingen insyn.",
+    "<b>Fyra rum på 106 kvm med två badrum</b> – i dag en rymlig trea som kan bli en fyra igen.",
+    "Föreningen äger sin mark, har räntekänslighet 7,8 % och planerar ingen avgiftshöjning för "
+    "2026.",
+    "Avgiften inkluderar värme, vatten, tv, telefoni och fiber.",
+    "Hissarna moderniserade 2025, garageplats i Torggaraget.",
+    "Nacka Strands kaj, Nyckelvikens naturreservat och båten till stan på promenadavstånd.",
+  ],
+  price_reason="Inget utgångspris är publicerat – bostaden är i skedet Snart till salu – så "
+             "bedömningen görs helt ur slutpriser i Nacka Strands delmarknad, som handlas på en "
+             "annan nivå än innerstaden. Det som talar upp är sjöutsikten, ytan och de två "
+             "badrummen, och en förening som äger sin mark. Det som talar ned är "
+             "kök och badrum av husets ursprungliga standard, en skuld över materialets median "
+             "som inte amorteras, ett läge utan spårtrafik förrän 2030, och kommunens "
+             "förtätningsplaner i sluttningen.",
+  renovation="Ingen nödvändig. Kök och badrum fungerar men ser ut att vara husets ursprungliga "
+             "från 2000; ett nytt kök är den åtgärd som lyfter bostaden mest. Att återskapa det "
+             "fjärde rummet är en vägg i vardagsrummet.",
+ ),
+
+ dict(
+  slug="ekedalsgatan10", added_on="2026-09-24",
+  name="Ekedalsgatan 10",
+  district="Kungsholmen (Stadshagen), Stockholm",
+  heading="3 rok, 74 kvm, våning 7 av 16 – nyproduktion med tillträde 2027",
+  agent="Diplomat Fastighetsmäkleri",
+  url_booli="https://www.booli.se/annons/6281045",
+  url_agency="https://www.diplomatmakleri.se/ekedalsterrassen",
+  asking_price=8150000, living_area=74, secondary_area=0, rooms="3", fee=4813, running_costs=None,
+  fee_note=" – preliminär, ur byggherrens prislista 2026-08-18",
+  floor="7 av 16", lift="Ja",
+  balcony="Ja – indragen hörnbalkong om 6 kvm med glasräcke",
+  build_year="2026 (nyproduktion; byggstart tredje kvartalet 2024, tillträde från andra "
+             "kvartalet 2027)",
+  energy="Ingen energideklaration – huset är inte färdigställt.",
+  association="Brf Ekedalsterrassen", org_number="Ej redovisat",
+  land="<b>Ej redovisat</b> – varken prospekt, bofaktablad, prislista, stadgar eller mäklarens "
+       "sida anger om föreningen äger marken eller innehar den med tomträtt. Grundkravet räknas "
+       "därför inte som uppfyllt förrän det är besvarat.",
+  owns_land=False,
+  association_size="77 bostadsrätter om 4 653 kvm i ett punkthus om 16–17 våningar, med "
+                   "garage och källarförråd. Byggherre är Gillöga.",
+  accounts_year="— (nyproduktion; varken ekonomisk plan eller kostnadskalkyl är publicerad)",
+  forening=dict(skuld_kvm=None, kalla="annons",
+                anm="prospektet sager bara att foreningen far en lag skuldsattning; nagon "
+                    "kostnadskalkyl eller ekonomisk plan ar inte publicerad"),
+  key_figures=[
+    ("Insats (fast pris)", "8 150 000 kr – 110 135 kr/kvm"),
+    ("Månadsavgift enligt prislistan", "4 813 kr – 780 kr per kvm och år"),
+    ("Föreningens skuld", "ej publicerad; prospektet anger ”låg skuldsättning”"),
+    ("Bostadsrätter", "77 om 4 653 kvm"),
+    ("Tillträde", "från andra kvartalet 2027"),
+  ],
+  maintenance_done="Huset är under uppförande.",
+  maintenance_plan="Ingen underhållsplan är publicerad; en nybildad förening upprättar sin "
+                 "plan efter färdigställandet. Inga tunga poster är aktuella på decennier – det "
+                 "som kommer först är garantibesiktningen.",
+  view="Sjunde våningen i ett nytt punkthus om sexton våningar ovanför Lindhagen. Hörnet vetter "
+       "åt sydväst och sydost enligt planritningens nordpil. Byggherrens visualiseringar visar "
+       "utsikt över Stadshagens och Lindhagens kontors- och bostadskvarter och spårområdet, med "
+       "stadens siluett längre bort och en skogklädd bergsknalle intill huset. Alla bilder är "
+       "visualiseringar – ingen är tagen ur bostaden.",
+  light="<b>Hörnläge åt söder</b>: kök och vardagsrum längs en fönstervägg i sydväst, båda "
+        "sovrummen mot sydost och en indragen hörnbalkong med glasräcke i det södra hörnet. "
+        "Sjunde våningen ligger i höjd med grannkvarterens kontorstak, så utblicken är öppen men "
+        "inte fri åt alla håll. Bedömningen vilar på planritningen och visualiseringar, "
+        "eftersom huset inte är byggt.",
+  light_rating="Mycket god",
+  light_short="Hörnläge åt sydväst och sydost på våning 7 av 16 – bedömt ur ritning och "
+              "visualiseringar",
+  condition="Nyproduktion. Standardutförandet för plan 1–11: ekgolv, kök från Marbodal med "
+            "vitvaror från Miele i öppen planlösning mot vardagsrummet, helkaklat badrum med "
+            "dusch, wc och kombimaskin, och två sovrum varav det ena är ritat som arbetsrum. "
+            "Förråd i källaren. Materialbeskrivningen är preliminär.",
+  risks=[
+    ("Föreningens ekonomi är okänd", "Hög", "Varken ekonomisk plan eller kostnadskalkyl är "
+     "publicerad; prospektet säger bara att föreningen får <i>'en låg skuldsättning'</i>. "
+     "Avgiften i prislistan är byggherrens kalkyl och inte ett beslut av en förening med "
+     "historik. Begär kostnadskalkylen och fråga om grundbelåningen per kvm, vilken ränta "
+     "kalkylen räknar med och hur länge den är bunden."),
+    ("Markens upplåtelse är inte redovisad", "Hög", "Inget av dokumenten säger om föreningen "
+     "äger marken eller innehar den med tomträtt, och det är ert grundkrav. Det ska vara "
+     "besvarat innan ett förhandsavtal skrivs."),
+    ("Fast pris och förhandsavtal – ingen budgivning", "Medel", "Bostaden säljs till fast "
+     "insats från säljstarten den 27 september 2026, efter förhandsavtal. Tillträdet ligger "
+     "mer än ett halvår bort, och under tiden bär ni marknadsrisken och kostnaden för ert "
+     "nuvarande boende."),
+    ("Nyproduktionspåslaget", "Medel", "Insatsen är 110 135 kr/kvm. Nyproduktion säljs ofta "
+     "med ett påslag som andrahandsmarknaden inte betalar tillbaka, och modellen värderar "
+     "bostaden just som ett andrahandsköp i kvarteret."),
+    ("Nybildad förening", "Medel", "De första årens beslut om avgift, amortering och underhåll "
+     "fattas av en styrelse utan historik, och garantibesiktningen två år efter färdigställandet "
+     "är tillfället att få byggfel åtgärdade på byggherrens bekostnad."),
+  ],
+  strengths=[
+    "Nyproduktion: inget underhåll framför föreningen på decennier.",
+    "Hörnläge åt söder på sjunde våningen, med hörnbalkong och fönster i två väderstreck.",
+    "Gemensam takterrass med utsikt över Riddarfjärden och Mälaren.",
+    "Avgift 4 813 kr för 74 kvm enligt prislistan.",
+    "Nära Hornsbergs strand, Lindhagensplan och tunnelbanan vid Stadshagen och Fridhemsplan.",
+  ],
+  price_reason="Insatsen 8 150 000 kr är satt av byggherren och motsvarar 110 135 kr/kvm. "
+             "Modellen värderar bostaden mot slutpriser i sitt kvarter, som ett andrahandsköp, "
+             "och det är den jämförelsen som behövs: vad bostaden sannolikt är värd när den står "
+             "färdig. Det som talar upp är nyskicket, hörnläget åt söder och höjden. Det som "
+             "talar ned är att föreningens ekonomi och markens upplåtelse inte är redovisade, "
+             "och att nyproduktion ofta säljs med ett påslag mot det andrahandsmarknaden sedan "
+             "betalar.",
+  renovation="Ingen. Bostaden är nyproduktion.",
+ ),
 ]
 
 # Active objects: those that still stand in the saved list on Booli. The
@@ -6999,6 +7219,26 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
+ # -- tillkomna med listlasningen 24 september 2026
+ "fabrikorvagen20": ("2025, läst", "2020, läst",
+                     "Föreningens årsredovisning 2025, energideklaration och stadgar ur "
+                     "mäklarens valv + annons",
+                     "<b>Fullständigt underlag, och det bekräftar mäklarens bild av en stabil "
+                     "förening.</b> Bokslutet ger skulden (37,2 Mkr, 5 589 kr/kvm "
+                     "bostadsrättsyta), räntekänsligheten 7,8 % och beskedet att ingen "
+                     "avgiftshöjning är planerad. Det bär också två uppgifter som annonsen inte "
+                     "har: att skulden inte amorterats sedan 2024, och att sparandet är 177 kr/kvm "
+                     "med en underhållsfond om 3,48 Mkr. Stadgarna är inskannade och har inte "
+                     "textutdrag"),
+ "ekedalsgatan10": ("Saknas – nyproduktion, föreningen har inget bokslut",
+                    "Saknas – huset är inte färdigställt",
+                    "Prospekt, bofaktablad, prislista, materialbeskrivning och stadgar ur "
+                    "mäklarens projektsida + annons",
+                    "<b>Föreningens ekonomi är inte redovisad.</b> Varken ekonomisk plan eller "
+                    "kostnadskalkyl är publicerad, och inget av dokumenten anger om föreningen "
+                    "äger marken. Insatsen och avgiften är byggherrens, ur prislistan "
+                    "2026-08-18. Stadgarna är inskannade och har inte textutdrag"),
+
 
  # -- tillkommen med listlasningen 23 september 2026, senare samma dag
  "pipersgatan16": ("2025, läst", "2020, läst",
@@ -7338,6 +7578,13 @@ DOCUMENT_COVERAGE = {
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
 UNDERHALL = {
+ # -- tillkomna 2026-09-24
+ "fabrikorvagen20": dict(stam=2000, fasad=2000, fonster=2000, tak=2000,
+                         anm="husen fardigstallda 2000. Arsredovisningen namner ingen av de "
+                             "fyra posterna som gjord: hissmoderniseringen 2025 ar ingen av "
+                             "dem, och stamspolningen samma ar ar inte ett stambyte"),
+ "ekedalsgatan10": dict(stam=2026, fasad=2026, fonster=2026, tak=2026,
+                        anm="nyproduktion under uppforande, tilltrade fran andra kvartalet 2027"),
  # -- tillkommen 2026-09-23, senare samma dag
  "pipersgatan16": dict(stam=2020, fasad=2013, fonster=1994, planerat={"stam": 2027},
                        anm="Pipersgatan 16-18 stambyttes 2019-2020, men det ar ett av tolv "
@@ -7539,6 +7786,13 @@ UNDERHALL = {
 #               i annonsens avgift. En hojning som redan tratt i kraft ligger i
 #               avgiften och darmed i avgiftsfaktorn, och raknas inte har.
 FORENINGSRISK = {
+ # -- tillkomna 2026-09-24
+ "fabrikorvagen20": dict(rk=7.8, andel_12m=14.6 / 37.2,
+                         anm="2,0 Mkr (2026-03-02), 6,3 Mkr (2026-03-28) och 6,3 Mkr "
+                             "(2026-09-25) har villkorsandring inom tolv manader fran "
+                             "bokslutet; ingen hojning planerad for 2026"),
+ "ekedalsgatan10": dict(rk=None, andel_12m=None,
+                        anm="nyproduktion; varken kostnadskalkyl eller ekonomisk plan publicerad"),
  # -- tillkommen 2026-09-23, senare samma dag
  "pipersgatan16": dict(rk=3.66, andel_12m=70000 / 225214300,
                        anm="kortfristig del 70 tkr, bara nasta ars amortering; forsta "
@@ -7652,6 +7906,9 @@ FORENINGSRISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 UTERUM = {
+ "fabrikorvagen20": ("Stor balkong", None, "stor balkong från matplatsen, mot vattnet", None),
+ "ekedalsgatan10": ("Balkong", 6, "indragen hörnbalkong om 6 kvm; takterrassen är gemensam och räknas inte",
+                    "Booli listar ingen balkong, men bofaktabladet och planritningen redovisar en"),
  "roslagsgatan37": ("Stor terrass", None, "stor terrass i sydväst", None),
  "formansvagen21": ("Stor balkong", None, "lång söderbalkong; den franska i köket räknas inte", None),
  "disponentgatan6": ("Balkong", None, "balkong mot Mälaren", None),
@@ -7720,6 +7977,8 @@ UTERUM = {
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 ELDSTAD = {
+ "fabrikorvagen20": ("Ingen", "", None),
+ "ekedalsgatan10": ("Ingen", "", None),
  "roslagsgatan37": ("Fungerande", "eldstad i vindsvåningen", None),
  "formansvagen21": ("Ingen", "", None),
  "disponentgatan6": ("Ingen", "", None),

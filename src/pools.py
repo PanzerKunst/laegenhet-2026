@@ -127,6 +127,18 @@ FINE = {
  # Marieviksgatan, Vingardsgatan, Ekfatsgatan och Blekegatan, som ar foreningens
  # egen adress.
  "liljeholmskajen":  ("Liljeholmskajen", 828558),
+ # Tillkomna 2026-09-24. Stadshagen for Ekedalsgatan 10 ar det senare av de tva
+ # id Booli hanger pa adressen under det namnet. 880476 ar en bred lokalitet som
+ # soker over hela vastra Kungsholmen -- Fridhemsgatan, Fleminggatan, Sankt
+ # Goransgatan -- och bar 33 affarer pa 19 dagar; 977444 bar Kristinebergsvagen,
+ # Kellgrensgatan och Warfvinges vag, alltsa kvarteren kring objektet, och 32
+ # affarer pa 55 dagar. Lindhagen (880477) ar samma breda lokalitet under ett
+ # annat namn.
+ "stadshagen":       ("Stadshagen", 977444),
+ # Nacka Strand och inte Sicklaon, som ar hela Nackas vastra halva. Poolen bar
+ # 34 affarer pa 72 dagar, varav tio pa objektets egen gata, och i ovrigt
+ # Fyrspannsvagen, Augustendalsvagen och Landavagen -- Nacka Strands kvarter.
+ "nacka_strand":     ("Nacka Strand", 930508),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -211,6 +223,9 @@ OBJECT_POOL = {
  # ostra_kungsholmen-kommentaren ovan redan namner. Befintlig pool, inget nytt
  # beslut i pool_regression.
  "pipersgatan16":          ("ostra_kungsholmen", "kungsholmen"),
+ # -- tillkomna med listlasningen 24 september 2026
+ "fabrikorvagen20":        ("nacka_strand", "sicklaon"),
+ "ekedalsgatan10":         ("stadshagen", "kungsholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

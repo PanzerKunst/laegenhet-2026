@@ -61,7 +61,12 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # anda, genom att nedre_gardet delar grov pool med den -- men da
              # utan att dess egna rader bidrog till skattningen. Samma skal som
              # for hornsberg och sofo ovan: placeringen ska vara ett beslut.
-             "ovre_gardet"]
+             "ovre_gardet",
+             # Tillkommen 2026-09-24 med Ekedalsgatan 10. Stadshagen ligger
+             # innanfor tullarna och granspoolen hornsberg star redan har; att
+             # lata den nya poolen lana lutningen via GRUPP utan att bidra med
+             # sina egna rader vore samma bifang som kommentaren ovan varnar for.
+             "stadshagen"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is
@@ -79,7 +84,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # sodra forortens nyproduktion fran 2000-talet vid Arstaviken: utanfor
         # tullarna, med en egen prisniva, och av samma skal som arstaberg ska
         # den inte lana innerstadens lutning.
-        "liljeholmskajen"]
+        "liljeholmskajen",
+        # Tillkommen 2026-09-24 med Fabrikorvagen 20. Nacka Strand ar Nacka,
+        # utanfor tullarna och med egen prisbildning, av samma skal som
+        # kvarnholmen alldeles intill.
+        "nacka_strand"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

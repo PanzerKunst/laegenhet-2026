@@ -265,6 +265,41 @@
   "typ": "stadgar",
   "url": "https://tradition.maklarobjekt.se/vitec/document/M10120/_F_ORG_T1067_12515.pdf"
  },
+ "ekedalsgatan10_bofaktablad.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "ekedalsgatan10",
+  "typ": null,
+  "url": "https://gilloga.se/wp-content/uploads/2026/09/bofaktablad-ekedalsterrassen-alla-lgh.pdf"
+ },
+ "ekedalsgatan10_materialbeskrivning.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "ekedalsgatan10",
+  "typ": null,
+  "url": "https://gilloga.se/wp-content/uploads/2026/09/materialbeskrivning-ekedalsterrassen-260908.pdf"
+ },
+ "ekedalsgatan10_prislista.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "ekedalsgatan10",
+  "typ": null,
+  "url": "https://gilloga.se/wp-content/uploads/2026/09/prislista-ekedalsterrassen-2026-08-18.pdf"
+ },
+ "ekedalsgatan10_prospekt.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "ekedalsgatan10",
+  "typ": null,
+  "url": "https://cdn.prod.website-files.com/62eacf3106b3b4939ab501fd/6aa724c524ac5a67c563bb20_Ekedalsterrassen%20Prospekt_24%20sid_A4.pdf"
+ },
+ "ekedalsgatan10_stadgar.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "skördad ur ekedalsgatan10_diplomat.html",
+  "objekt": "ekedalsgatan10",
+  "typ": "stadgar",
+  "url": "https://cdn.prod.website-files.com/62eacf3106b3b4939ab501fd/6a7195cc12e7f808e6126cb2_Stadgar%20-%20Ekedalsterrassen.pdf"
+ },
  "ekhagsvagen12_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -306,6 +341,27 @@
   "objekt": "eknasvagen8b",
   "typ": "stadgar",
   "url": "https://wallinco.se/uploads_img/Objects/MDE1NXwwMDAwMDAwMDgxNXw1OA/files/4f2c31b0-809a-11ef-961c-51de7a724ebe.pdf"
+ },
+ "fabrikorvagen20_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "hand",
+  "objekt": "fabrikorvagen20",
+  "typ": "arsredovisning",
+  "url": "https://www.svenskfast.se/resurs/dokument/470258/mdiynnwwmdaynde4mde4ohw5ng../%c3%85rsredovisning_2025.pdf"
+ },
+ "fabrikorvagen20_energideklaration.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "skördad ur fabrikorvagen20_svenskfast.html",
+  "objekt": "fabrikorvagen20",
+  "typ": "energideklaration",
+  "url": "https://www.svenskfast.se/resurs/dokument/470258/mdiynnwwmdaynda4otqzoxw5ng../energideklaration.pdf"
+ },
+ "fabrikorvagen20_stadgar.pdf": {
+  "hamtad": "2026-09-24",
+  "kalla": "skördad ur fabrikorvagen20_svenskfast.html",
+  "objekt": "fabrikorvagen20",
+  "typ": "stadgar",
+  "url": "https://www.svenskfast.se/resurs/dokument/470258/mdiynnwwmdaynda4otqzm3w5ng../stadgar.pdf"
  },
  "fleminggatan105_arsredovisning2024.pdf": {
   "hamtad": "2026-09-22",
