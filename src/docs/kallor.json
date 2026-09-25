@@ -125,6 +125,22 @@
   "typ": "stadgar",
   "url": "https://ae.maklarobjekt.se/vitec/document/M15808/_F_ORG_T816_6839.pdf"
  },
+ "badstrandsvagen26_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10317_20260923095531.pdf"
+ },
+ "badstrandsvagen26_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_2603_20220311094115.pdf"
+ },
+ "badstrandsvagen26_revisionsberattelse2025.pdf": {
+  "kalla": "hand",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10320_20260924123222.pdf"
+ },
+ "badstrandsvagen26_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10316_20260923095523.pdf"
+ },
  "bastugatan55_arsredovisning2025.pdf": {
   "hamtad": "2026-09-01",
   "kalla": null,
@@ -692,6 +708,18 @@
   "typ": "ekonomiskplan",
   "url": "https://api.brkr.se/file/DOKFA19A170661A40C3A73082ABD7085300?agencyId=1"
  },
+ "lillavasterbron10_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_8343.pdf"
+ },
+ "lillavasterbron10_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_6219.pdf"
+ },
+ "lillavasterbron10_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_6218.pdf"
+ },
  "lindvallsgatan2_arsredovisning2024.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -1006,6 +1034,18 @@
   "objekt": "skanegatan95",
   "typ": "stadgar",
   "url": "https://tfagency.com/wp-content/uploads/F_ORG_T936_1412.pdf"
+ },
+ "skoldgatan5_arsredovisning2024.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/8d/ff/6a9b70b64661/8774172.pdf"
+ },
+ "skoldgatan5_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/67/41/6d6338b39500/F_ORG_T493_115239.pdf"
+ },
+ "skoldgatan5_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/dd/c7/4efc629afbce/CFIL5LKBHQFHF94SK8KR.pdf"
  },
  "teknologgatan7c_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",

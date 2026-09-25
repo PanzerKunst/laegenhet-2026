@@ -139,6 +139,16 @@ FINE = {
  # 34 affarer pa 72 dagar, varav tio pa objektets egen gata, och i ovrigt
  # Fyrspannsvagen, Augustendalsvagen och Landavagen -- Nacka Strands kvarter.
  "nacka_strand":     ("Nacka Strand", 930508),
+ # Tillkomna 2026-09-25. Fredhall for Lilla Vasterbron 10 ar Boolis mest
+ # granulara namn pa adressen utover gatan; Framre Kungsholmen (826197), som
+ # Booli ocksa hanger dit, ar den breda lokaliteten over hela vastra halvan av
+ # on och delas redan av ostra_kungsholmen-objekten under ett annat namn.
+ "fredhall":         ("Fredhäll", 874667),
+ # Sodra Station for Skoldgatan 5 -- det enda namn Booli hanger pa adressen
+ # mellan gatan och Sodermalm. Zinkensdamm/Rosenlund (874684), som
+ # heleneborgsgatan38 har, ligger vaster om Ringvagens kurva och ar inte ett
+ # av objektets egna namn.
+ "sodra_station":    ("Södra Station", 905784),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -230,6 +240,12 @@ OBJECT_POOL = {
  # adressen, och det ar samma pool som Formansvagen 21 -- befintlig pool, inget
  # nytt beslut i pool_regression.
  "argangsgatan1":          ("liljeholmskajen", "hagersten_liljeholmen"),
+ # -- tillkomna med listlasningen 25 september 2026. Badstrandsvagen 26 far
+ # stora_essingen, som eknasvagen8b redan har -- befintlig pool, inget nytt
+ # beslut i pool_regression.
+ "lillavasterbron10":      ("fredhall", "kungsholmen"),
+ "skoldgatan5":            ("sodra_station", "sodermalm"),
+ "badstrandsvagen26":      ("stora_essingen", "essingeoarna"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

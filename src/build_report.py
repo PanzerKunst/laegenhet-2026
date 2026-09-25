@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """Builds Analys Lägenheter.pdf.
 
+The report carries no history (the client's decision 2026-09-25): it describes
+the situation as it stands and never what differs from a previous run -- no
+added or departed objects, no per-object status, no changes of method, no
+"sedan förra versionen". The statuses below are printed to the terminal and
+drive the guard, but never reach the PDF. History belongs in comments,
+CLAUDE.md and git. See Task.md.
+
 Incremental runs:
   Every object gets two fingerprints -- one over our own transcription and one
   over what the listing page itself says. They are stored in
@@ -1098,6 +1105,15 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # Tillkomna 2026-09-25, satta mot annonsernas bilder ur bostaderna och inte mot
+ # maklarens panoraman. Lilla Vasterbron 10 ser Ralambshovsparken, Riddarfjarden
+ # och Vasterbron i en glipa mellan grannhusen -- bilden med det oppna fonstret
+ # visar fasader pa bada sidor -- och koksidan ett hotell och Essingeleden.
+ # Badstrandsvagen 26 ser over takasar mot Appelviken och Brommas skogsklatta
+ # strander: vattnet och skogen ligger bortom taken och inte i forgrunden. Bada
+ # far darfor Mycket god och inte Utmarkt. Skoldgatan 5 har tradkronor utanfor
+ # koket och en planterad gard, men vardagsrummet ser mot gardens fasader.
+ "lillavasterbron10": "Mycket god", "badstrandsvagen26": "Mycket god", "skoldgatan5": "God",
  # Tillkomna 2026-09-24. Fabrikorvagen 20 ar satt mot annonsens egna bilder ur
  # bostaden: vattnet i Stockholms inlopp och tallar i forgrunden fran kok,
  # balkong och sovrum. Ekedalsgatan 10 ar nyproduktion och har bara
@@ -1344,6 +1360,31 @@ OUTLIER_SENTENCE = _outlier_sentence()
 # strategy and the checklist: the dicts cover the ranking, the loops cover
 # what is printed.
 RANK_REASONS = {
+ # --- tillkomna med listlasningen 25 september 2026
+ "badstrandsvagen26": "<b>En eldstad och en skuldfri förening, men inget uterum.</b> Översta "
+                      "våningen i ett grönmärkt hus från 1931 på Stora Essingen: vardagsrummet med "
+                      "öppen spis och två västerfönster över takåsar mot Äppelviken, och en "
+                      "nybyggd övervåning med takfönster. Föreningen väger Stark – skuldfri vid "
+                      "bokslutet, med nytt tak och nyrenoverade balkonger – men planerar ett lån "
+                      "2026 för fönstren. Det som håller den under strecket är uterummet: "
+                      "bostaden har ingen egen balkong, och det är ett helt kriterium som ger "
+                      "noll. Vattnet och skogen ligger bortom grannhusens tak och inte i "
+                      "förgrunden.",
+ "lillavasterbron10": "<b>Högst upp och genomgående, men grannhusen står framför.</b> Översta "
+                      "våningen i ett hus från 2009 vid Rålambshovsparken, med fyra rum och en "
+                      "stor balkong i västläge. Parken, Riddarfjärden och Västerbron syns från "
+                      "vardagsrummet i en glipa mellan grannkvarterets hus, och köksidan ser ut "
+                      "över grannhusens tak mot ett hotell och Essingeleden – ljus och natur "
+                      "stannar därför på Mycket god. Föreningen väger Medel: 8 518 kr/kvm i "
+                      "skuld, sjunkande, i ett hus utan tunga poster framför sig. Eldstad saknas. "
+                      "Utgångspriset 9 995 000 kr ligger inom ramen.",
+ "skoldgatan5": "<b>Låg skuld, men en förening som inte sparar.</b> Femte våningen av sju vid "
+                "Ringvägen, med en inglasad söderbalkong och renoverat kök och badrum. "
+                "Vardagsrummet och balkongen ser mot gårdens fasader och bara köket över "
+                "trädkronor, så ljuset stannar på God. Skulden är låg, 3 533 kr/kvm, men "
+                "föreningen väger Mycket svag: sparandet var noll 2024 och 22 kr/kvm 2025 enligt "
+                "mäklaren, stammarna från 1990 har ett byte eller en relining framför sig, och "
+                "hela skulden fick ny ränta inom ett år från bokslutet. Eldstad saknas.",
  # --- tillkommen med listlasningen 24 september 2026, senare samma dag
  "argangsgatan1": "<b>Vatten framför och en balkong som är ett extra rum, men ljuset når inte "
                   "toppen.</b> Sjuttonde våningen i frontläge över Årstaviken, med Tantolunden, "
@@ -1549,7 +1590,7 @@ RANK_REASONS = {
                  "kyrka mitt i Vita Bergens trädkronor, och därifrån vidare över Hammarby Sjöstad – med "
                  "båda sovrummen mot en tyst innergård, så att den har både vyn och en sovsida. "
                  "Totalrenoverad 2021 med kök och badrum från Ballingslöv och ekgolv, och med garage i "
-                 "huset. Föreningen är läst sedan mäklaren publicerade valvet den 22 september: "
+                 "huset. Föreningens årsredovisning är läst: "
                  "<b>komplett stambyte med badrumsrenovering 2007–2008</b>, marken i föreningens ägo, 3 "
                  "904 kr/kvm i skuld, sparande 287 kr/kvm och en underhållsplan som sträcker sig till "
                  "2070. Kvar står två invändningar av måttlig tyngd: energiklass E, och att innergårdens"
@@ -1586,7 +1627,7 @@ RANK_REASONS = {
                     "<b>ingen balkong – stämmans balkongbeslut undantar uttryckligen den "
                     "översta våningen</b>, så möjligheten är stängd och inte bara obefintlig.",
  "kungsgatan86": "<b>Utgår på formell grund: fastigheten innehas med tomträtt.</b> Det visste "
-                 "vi inte i förra versionen. Annonsen är fortfarande en 'Kommande'-publicering "
+                 "framgår av årsredovisningen och inte av annonsen, som är en 'Kommande'-publicering "
                  "utan utgångspris, utan faktaruta och utan en enda interiörbild, men "
                  "<b>föreningens årsredovisning låg i mäklarens dokumentvalv</b>, och den säger "
                  "två saker som ingen annan källa sade. Den ena bekräftar säljtexten: Brf "
@@ -1938,10 +1979,8 @@ RANK_REASONS = {
  "bastugatan55": "Urvalets bredaste utblick — fönster i tre väderstreck, egen takterrass, braskamin, "
                  "Riddarfjärden och Skinnarviksberget rakt utanför — och utmärkt ljus i en vindsvåning "
                  "högst upp. Den har samma poäng som Eknäsvägen 8B och står efter den för att föreningen "
-                 "väger Svag mot Medel. Den"
-                 " föll inte på bostaden utan på priset: utgångspriset låg långt över vad "
-                 "jämförelseobjekten bär, och det är rimligen därför den lyftes ur listan innan någon "
-                 "affär blev av.",
+                 "väger Svag mot Medel. Den står inte i den sparade listan, och skälet är priset "
+                 "och inte bostaden: utgångspriset ligger långt över vad jämförelseobjekten bär.",
  "folkungagatan118": "Översta våningen i hörnläge, egen balkong, fungerande öppen spis och gröna takåsar mot"
                      " Vita bergen, i en förening med betyget Stark. Ljuset är Mycket god och inte Utmärkt –"
                      " väderstrecken redovisades aldrig – och energiklass F i ett hus från 1937 höll "
@@ -1960,8 +1999,8 @@ RANK_REASONS = {
                       "översta. Såldes strax under modellens intervall.",
  "atlasgatan11": "Våning 2 av 5 mot sluten gård ger måttligt ljus, vilket är kravlistans "
                  "tyngsta post. Balkongen i söderläge mot en grönskande innergård och "
-                 "Vasaparken runt hörnet talar för. Låg kvar till salu när den lyftes ur "
-                 "listan — utgångspriset låg under modellens intervall.",
+                 "Vasaparken runt hörnet talar för. Till salu men inte i den sparade listan — "
+                 "utgångspriset ligger under modellens intervall.",
  "torstenssonsgatan8": "Gatuplan faller på ljuskravet, och det går inte att renovera bort. "
                        "Emot det står 1800-talstakhöjd, stora fönster åt två håll och ett "
                        "beviljat bygglov för egen uteplats mot en kullerstensgård med ett "
@@ -2035,72 +2074,32 @@ def outcome_short(s_):
     o = BY_SLUG[s_]
     f = _BOOLI.get(s_) or {}
     from_ = o.get("left_list_on")
-    del_ = ("Ur listan %s · " % _date_text(from_)[len("den "):]) if from_ else ""
+    del_ = "Ej i listan · " if from_ else ""
     if o["name"] in UNKNOWN_OUTCOME:
         return del_ + "utfall okänt"
     if f.get("sald"):
         return del_ + "<b>såld %s Mkr</b>" % num(f["slutpris"] / 1e6, 2)
     if from_:
-        return del_ + "låg kvar till salu"
+        return del_ + "till salu"
     return "Såld %s" % kr_model(f["slutpris"]) if f.get("slutpris") else "Utgången"
 
 
-# How the list has moved, computed and not written.
+# The report describes the list as it stands and never how it moved: no
+# "nya sedan förra versionen", no "fallit ur". That history belongs in git and
+# in the build's terminal output, not in a document the buyer reads
+# (uppdragsgivarens beslut 2026-09-25).
 #
-# COUNT_NEW reads the added_on field in the fact base and not the cache. The
-# cache answers whether the code has seen the object before, which is the right
-# question for the fingerprint status but the wrong one here: after the first
-# build everything stands as "oforandrat", and the report would claim that zero
-# objects arrived with the new list.
-#
-# DEPARTED_OBJECTS are those that have fallen out of the listing list and carry
-# their evidence onward without appearing in the report.
+# DEPARTED are those that are not in the saved list; they carry their evidence
+# onward and appear in the report only if they rank among the printed.
 from facts import DEPARTED as UTGANGNA_OBJ  # noqa: E402
 
-# The date the saved list on Booli was last read. It used to be written by hand
-# here, on the grounds that the code could see an object carrying
-# added_on=<date> but not which of several list readings was the current one.
-# That gap is closed: lista.json is a dated transcription of exactly the reading
-# the report rests on. A handwritten date could besides have stood there when
-# the list was re-read, and the report would then have described a different
-# reading from the one the guard checked.
-#
-# COUNT_NEW counts only the LATEST round. The added_on field used to be summed
-# outright, which was right as long as there had been only one list update --
-# but at the second the report would have claimed twenty-five of twenty-nine
-# objects were new, and the sentence "the list is heavily turned over since the
-# previous version" would have become false precisely when it stopped being
-# true.
-#
-# PREVIOUS_LIST_DATE is derived from the fact base for the same reason: the
-# previous reading is the latest day on which something arrived or left the list
-# before this one. If no such day stands in the material the earliest available
-# is used -- the phrase "sedan den förra versionen den ..." must not be able to
-# point at nothing.
+# The date the saved list on Booli was read. lista.json is a dated
+# transcription of exactly the reading the report rests on, so the date is read
+# from it and never written by hand: a handwritten date could stand there when
+# the list was re-read, and the report would describe a different reading from
+# the one the guard checked.
 LIST_DATE = SAVED_LIST["last"]
 LIST_DATE_TEXT = _date_text(LIST_DATE)[len("den "):]
-_LIST_DAYS = sorted({d for o in OBJECTS + UTGANGNA_OBJ
-                     for d in (o.get("added_on"), o.get("left_list_on")) if d})
-_BEFORE = [d for d in _LIST_DAYS if d < LIST_DATE]
-PREVIOUS_LIST_DATE_TEXT = _date_text(
-    _BEFORE[-1] if _BEFORE else (_LIST_DAYS[0] if _LIST_DAYS else LIST_DATE))[len("den "):]
-COUNT_NEW = sum(1 for o in OBJECTS if o["slug"] in _ACTIVE and o.get("added_on") == LIST_DATE)
-NEW_OBJECTS = [o for o in OBJECTS if o["slug"] in _ACTIVE and o.get("added_on") == LIST_DATE]
-DEPARTED_NOW = [o for o in UTGANGNA_OBJ if o.get("left_list_on") == LIST_DATE]
-
-# How many comparable pools the list reading added. Derived and not written:
-# the sentence in the recommendation stood at "vuxit med ett pooler" -- a
-# hard-coded 1 run through the number speller, ungrammatical and unable to
-# follow the material. A fine pool is new when this reading's objects are the
-# only ones using it.
-_NEW_POOLS = {POOLS.OBJECT_POOL[o["slug"]][0] for o in NEW_OBJECTS
-              if o["slug"] in POOLS.OBJECT_POOL} - {
-    POOLS.OBJECT_POOL[o["slug"]][0] for o in OBJECTS
-    if o not in NEW_OBJECTS and o["slug"] in POOLS.OBJECT_POOL}
-# spell() ger "ett", men pool ar utrum -- singularfallet skrivs darfor ut.
-NEW_POOL_CLAUSE = "ett underlag som vuxit med en ny jämförelsepool" if len(_NEW_POOLS) == 1 else (
-    ("ett underlag som vuxit med %s nya jämförelsepooler" % spell(len(_NEW_POOLS)))
-    if _NEW_POOLS else "samma jämförelsepooler som förut")
 
 
 def _name_list_of(objects, empty="–"):
@@ -2117,7 +2116,6 @@ def _name_list_of(objects, empty="–"):
     return ", ".join(n[:-1]) + " och " + n[-1]
 
 
-NEW_SENTENCE = _name_list_of(NEW_OBJECTS, "inget objekt")
 
 
 def _sold_in_list_sentence():
@@ -2132,26 +2130,10 @@ def _sold_in_list_sentence():
     """
     n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.SUBJECTS[s_]["sald"]])
     if not n:
-        return ("Samtliga bostäder som står kvar i listan går fortfarande att köpa; de sålda "
+        return ("Samtliga bostäder i listan går att köpa; de sålda "
                 "prövas mot modellen i avsnitt %d. " % NR_SOLD)
-    return ("%s av de %s som står kvar i listan har redan gått ur marknaden och redovisas i "
+    return ("%s av de %s i listan är redan sålda och redovisas i "
             "avsnitt %d; " % (spell(n).capitalize(), spell(len(ACTIVE)), NR_SOLD))
-# The departed carry their reason with them. A property falls out of the list
-# either because the sale has closed or because you removed it, and those are
-# two different pieces of information -- the first is market data, the second a
-# decision.
-# The sentence reads "och tva fallit ur: X och Y" -- so when nothing has
-# fallen out there is nothing to name, and the colon has to go with it. Saying
-# "noll fallit ur: inget objekt" twice over is the kind of small
-# generated
-# tarvlighet som far en lasare att misstro resten av sidan.
-DEPARTED_NOW_SENTENCE = ", ".join(
-    "%s, som %s" % (o["name"],
-                    "såldes och avpublicerades" if (sold.facts_of(o["slug"]) or {}).get("sald")
-                    else "togs bort ur listan")
-    for o in DEPARTED_NOW)
-DEPARTED_NOW_CLAUSE = (("%s fallit ur: %s" % (spell(len(DEPARTED_NOW)), DEPARTED_NOW_SENTENCE))
-                       if DEPARTED_NOW else "inget fallit ur")
 LEASEHOLD = [BY_SLUG[s_] for s_ in RANK if not BY_SLUG[s_]["owns_land"]]
 
 
@@ -2372,7 +2354,7 @@ def cover(A):
     A(Paragraph("Lägenhetsanalys", ParagraphStyle("t1", parent=S["titel"], textColor=colors.white)))
     A(Paragraph("Stockholm 2026", ParagraphStyle("t2", parent=S["titel"], textColor=ACCENT)))
     A(Spacer(1, 7 * mm))
-    A(Paragraph("%s bostadsrätter granskade, varav %s kvar i den sparade listan: risker, "
+    A(Paragraph("%s bostadsrätter granskade, varav %s i den sparade listan: risker, "
                 "föreningsekonomi, bedömt slutpris och motiverat värde"
                 % (spell(len(OBJECTS)).capitalize(), spell(len(ACTIVE))),
                 ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
@@ -2604,12 +2586,12 @@ def concepts(A):
       "för percentilerna, och <b>rapporten skriver ut att underlaget är tunt</b>."
       % (spell(VL.MIN_COMPARABLES), round(100 * VL.THIN_SPREAD))),
      ("Träffsäkerhet",
-      "%s av objekten såldes under arbetets gång och är modellens facit. Räknat <b>utan bostadens "
+      "%s av objekten är sålda och är modellens facit. Räknat <b>utan bostadens "
       "egen försäljning</b> i underlaget hamnar modellens median i snitt inom %s %% av det som "
       "faktiskt betalades."
       % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1))),
      ("Nedtonade objekt",
-      "Bostäder som inte längre går att köpa — sålda eller lyfta ur listan. De redovisas med "
+      "Bostäder som inte går att köpa — sålda, eller inte med i den sparade listan. De redovisas med "
       "bilder, fakta och prisbedömning men <b>utan budstrategi</b>, och avsnitt som handlar om vad "
       "ni ska göra räknar inte över dem. De står kvar därför att de är det enda facit som finns "
       "på prisnivån i just de kvarter vi jämför mot."),
@@ -2666,21 +2648,18 @@ def summary_and_ranking(A):
     """Section 1, printed as "Sammanfattning och rangordning"."""
     A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
-    A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s. Sedan förra körningen har "
-        "%s objekt tillkommit i listan — %s — och %s. "
-        "Sammanlagt %s objekt har fallit ur listan under arbetets gång. Samtliga %s bostäder är "
+    A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s. Samtliga %s bostäder är "
         "analyserade och allt underlag bevaras, men <b>rapporten redovisar de %s främst "
         "rangordnade</b> — en rapport som går igenom hela urvalet är en arkivhandling och inte ett "
         "beslutsunderlag. Var gränsen går och vad som händer med de övriga står i avsnitt 2. "
-        "Av de redovisade står %s kvar <b>nedtonade</b>, med bilder, fakta och prisbedömning men "
+        "Av de redovisade står %s <b>nedtonade</b>, med bilder, fakta och prisbedömning men "
         "utan budstrategi: de går inte att köpa, och ett råd om ett bud som inte kan läggas är "
         "ingen uppgift. Skälet till att de står kvar är att de är det enda måttet på vad de kvarvarande "
-        "hade behövt mäta sig mot — de är numera slutpriser i precis de kvarter vi jämför mot, och "
+        "hade behövt mäta sig mot — de är slutpriser i precis de kvarter vi jämför mot, och "
         "de sålda bland dem är det facit modellen prövas emot. "
         "%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
         % (spell(len(ACTIVE)).capitalize(), LIST_DATE_TEXT,
-           spell(COUNT_NEW), NEW_SENTENCE, DEPARTED_NOW_CLAUSE,
-           spell(len(UTGANGNA_OBJ)), spell(len(RANK_ALL)), spell(len(FEATURED)),
+           spell(len(RANK_ALL)), spell(len(FEATURED)),
            spell(len(FEATURED_OUT)), SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
            spell(len(FEATURED))), "lead"))
     A(P("%s%s I en bostadsrätt äger man ytskiktet och inåt, så de tunga posterna sitter i "
@@ -2819,7 +2798,7 @@ def method_and_sources(A):
     COUNT_ACCOUNTS = sum(1 for s_ in _COVERAGE if "läst" in _sources[s_][0])
     COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
     A(P("Objektslistan är hämtad ur den sparade listan på Booli den %s, och det är den listan som "
-        "avgör vad som analyseras: %s bostäder, varav %s är nya sedan den förra versionen den %s. "
+        "avgör vad som analyseras: %s bostäder. "
         "För varje objekt har både Booli-annonsen och byråns egen annonssida lästs, inklusive de "
         "strukturerade objektsdata som byråernas system publicerar (Vitec, Fasad, Kowboy och "
         "motsvarande). Där föreningens årsredovisning och energideklaration funnits tillgängliga "
@@ -2832,7 +2811,7 @@ def method_and_sources(A):
         "planen lästs i stället. En ekonomisk plan är en prognos upprättad av styrelsen, inte ett "
         "utfall granskat av en revisor, och de bedömningarna ska läsas med den skillnaden i "
         "minnet."
-        % (LIST_DATE_TEXT, spell(len(RANK_ALL)), spell(COUNT_NEW), PREVIOUS_LIST_DATE_TEXT), "p"))
+        % (LIST_DATE_TEXT, spell(len(RANK_ALL))), "p"))
     # The cap, said once and in the one place a reader asks what decided the
     # selection. The figures are counted and never written down: a limit
     # described by hand goes on describing the old one after it moves.
@@ -2844,15 +2823,13 @@ def method_and_sources(A):
             "att en genomgång av hela urvalet är en arkivhandling: %s bostäder med bilder, "
             "prisbedömning och föreningsgranskning är inte ett underlag man tar ett beslut ur. "
             "Gränsen går på rangordningen och ingenting annat, och den räknar in de bostäder som "
-            "fallit ur listan — de är rangordnade på sina meriter, och en av dem kan mycket väl "
+            "inte står i listan — de är rangordnade på sina meriter, och en av dem kan mycket väl "
             "vara det bästa måttet på vad de kvarvarande hade behövt mäta sig mot."
             % (spell(len(FEATURED)), spell(len(DROPPED)), spell(len(RANK_ALL))), "p"))
     A(P("<b>%s årsredovisningar och %s energideklarationer har kunnat granskas direkt</b> för de "
-        "%s redovisade bostäder som fortfarande går att köpa. Den lucka som stod här den "
-        "20 september – Skånegatan 95, där ingenting alls var publicerat – stängdes den 22:a, "
-        "när mäklaren lade upp årsredovisning, energideklaration och stadgar. Det som återstår "
-        "är i stället årtalet: några av föreningarna har inte publicerat något nyare bokslut "
-        "än 2023 eller 2024, och det framgår av tabellen nedan."
+        "%s redovisade bostäder som går att köpa. Det som skiljer dem åt är årtalet: några av "
+        "föreningarna har inte publicerat något nyare bokslut än 2023 eller 2024, och det framgår "
+        "av tabellen nedan."
         % (num(COUNT_ACCOUNTS), num(COUNT_CERTIFICATES), spell(len(_COVERAGE))), "p"))
 
     for s_ in _COVERAGE:
@@ -2861,10 +2838,10 @@ def method_and_sources(A):
         _k.append([o["name"], a, b_, c_, d_])
     A(table(_k, [W * 0.19, W * 0.17, W * 0.16, W * 0.19, W * 0.29]))
     A(Spacer(1, 3 * mm))
-    A(Paragraph("Tabellen omfattar de %s redovisade bostäder som fortfarande går att köpa. De %s "
-                "som fallit ur listan redovisas med ett kortare avsnitt utan föreningsbedömning, "
-                "och står därför inte här — deras dokumentunderlag finns kvar i faktabasen, men "
-                "rapporten granskar det inte i den här versionen."
+    A(Paragraph("Tabellen omfattar de %s redovisade bostäder som går att köpa. De %s som inte "
+                "går att köpa redovisas med ett kortare avsnitt utan föreningsbedömning, och står "
+                "därför inte här — deras dokumentunderlag finns i faktabasen, men rapporten "
+                "granskar det inte."
                 % (spell(len(_COVERAGE)), spell(len(FEATURED_OUT))), S["fot"]))
     A(Spacer(1, 4 * mm))
 
@@ -2925,7 +2902,7 @@ def method_and_sources(A):
     A(Spacer(1, 4 * mm))
 
     A(P("Så har priset räknats fram", "h3"))
-    A(P("Prisbilderna i den här versionen kommer ur en modell och inte ur en handbedömning. "
+    A(P("Prisbilderna kommer ur en modell och inte ur en handbedömning. "
         "Underlaget är <b>%s slutpriser</b> hämtade ur Boolis öppna slutprislistor, fördelade "
         "på %s delmarknader — inte stadsdelar utan kvarter: Mariatorget, Katarina/Sofia, "
         "Birkastan, Nedre Östermalm och så vidare. Ett stadsdelssnitt döljer att enskilda stråk "
@@ -2981,18 +2958,17 @@ def method_and_sources(A):
         "<b>Avgiften</b> kapitaliseras med %s kr i pris per krona "
         "månadsavgift — en antagen siffra, inte en skattad. Regressionens egen avgiftskoefficient "
         "bär samvariationen (större och bättre lägenheter har högre avgift) och inte den effekt vi "
-        "vill justera för, och hur opålitlig den är syns på att den byter tecken med underlaget: "
-        "på förra materialet +237 kr/kr, på detta −238. <b>Objektsfaktorn</b> finns bara på %s av "
+        "vill justera för. <b>Objektsfaktorn</b> finns bara på %s av "
         "objekten och bär namngivna, bestående "
         "egenskaper som modellen inte kan se; var och en är motiverad i klartext i objektets "
         "avsnitt."
         % (num(100 * VL.TREND, 1), num(VL.FEE_CAPITALISATION), spell(len(VL.OBJECT_FACTOR))), "pS"))
     _FG = FG.underlag()
     A(P("<b>Föreningens ekonomi.</b> I en bostadsrätt sitter de tunga posterna i föreningen, och "
-        "fram till den här versionen såg modellen bara avgiften — alltså vad skulden kostar i "
-        "månaden i dag, inte hur stor den är. Två bostäder med samma yta, samma epok och samma "
-        "avgift fick därmed samma prisbild, fast den ena föreningen var skuldfri och den andra låg "
-        "på %s kr/kvm. Modellen justerar nu för skillnaden mot materialets egen median, "
+        "avgiften visar bara vad skulden kostar i månaden i dag, inte hur stor den är. Två bostäder "
+        "med samma yta, samma epok och samma avgift skulle därmed få samma prisbild, fast den ena "
+        "föreningen är skuldfri och den andra ligger på %s kr/kvm. Modellen justerar därför för "
+        "skillnaden mot materialets egen median, "
         "<b>%s kr/kvm</b>, räknad över de %s föreningar vars underlag faktiskt är läst — "
         "årsredovisning, ekonomisk plan eller styrelsens eget svar. %s av dem är skuldfria. "
         "Genomslaget är satt till %d %% av skillnaden och kapat till %d %% av det bedömda "
@@ -3012,10 +2988,10 @@ def method_and_sources(A):
         "vår egen medianförening och inte poolens. <b>Genomslaget är antaget</b>, inte skattat: att "
         "skatta det skulle kräva just de föreningsdata vi saknar på jämförelseobjekten. Provet mot "
         "de sålda objekten kan varken bekräfta eller motbevisa siffran — medelfelet rör sig mindre "
-        "än en tiondels procentenhet mellan 30 och 80 %% genomslag — men det gjorde det det var till "
-        "för: termen räknade först på bruttoskuld, medelfelet steg då från 8,5 till 9,0 %%, och hela "
-        "försämringen låg hos en enda förening som har 26 Mkr i lån och 26 Mkr i kassan. "
-        "<b>Skulden räknas därför netto</b> där årsredovisningen anger den, brutto i övrigt. "
+        "än en tiondels procentenhet mellan 30 och 80 %% genomslag — men det har vetorätt: räknat "
+        "på bruttoskuld blir provet sämre, och hela skillnaden ligger hos en enda förening som har "
+        "lika mycket i kassan som i lån. <b>Skulden räknas därför netto</b> där årsredovisningen "
+        "anger den, brutto i övrigt. "
         "%s Och för de %s bostäder vars föreningsunderlag inte är läst görs ingen justering alls: "
         "de räknas som genomsnittliga, vilket är det enda ärliga svaret när vi inte vet, och det "
         "står utskrivet i deras avsnitt."
@@ -3041,13 +3017,13 @@ def method_and_sources(A):
         "halvt: en förening som inte bytt stammar på nittio år har inte gjort det därför att den "
         "inte behövt det i den takt en schablon förutsätter."
         % (num(FG.RUNDA_KVM), spell(len(_FG["u_utan"]))), "pS"))
-    A(P("Underhållshalvan <b>försämrade provet mot de sålda</b> medan termen låg i det bedömda "
-        "slutpriset, och det ska sägas rakt ut även sedan den flyttats. Försämringen låg nästan "
-        "helt på två bostäder som modellen redan underskattar kraftigt, och den mest talande av "
-        "dem är Bellmansgatan 15: originalstammar i ett hus från 1929, och marknaden betalade "
-        "tjugo procent <i>över</i> modellen. Det var för litet för att avgöra saken åt något "
-        "håll — men det pekade åt ett håll, och det är underhållshalvan som ska omprövas först "
-        "om fler objekt säljs och bilden står sig.", "pS"))
+    A(P("Underhållshalvan har <b>det svagaste stödet i provet mot de sålda</b>: lagd i det "
+        "bedömda slutpriset gör den provet något sämre. Försämringen ligger nästan helt på två "
+        "bostäder som modellen redan underskattar kraftigt, och den mest talande av dem är "
+        "Bellmansgatan 15: originalstammar i ett hus från 1929, och marknaden betalade tjugo "
+        "procent <i>över</i> modellen. Det är för litet för att avgöra saken åt något håll — men "
+        "det pekar åt ett håll, och det är underhållshalvan som ska omprövas först om fler objekt "
+        "säljs och bilden står sig.", "pS"))
     _bu = FG.betyg_underlag()["kvartil"]
     _bn = {b: sum(1 for s_ in RANK_ALL if BETYG[s_]["betyg"] == b) for b in FG.BETYG}
     A(P("<b>Föreningen i rangordningen.</b> Avdraget är ett väntevärde: till sitt motiverade värde "
@@ -3064,8 +3040,7 @@ def method_and_sources(A):
         "höjning som redan trätt i kraft ligger i avgiften och därmed i priset. Betyget har fem "
         "steg: Stark eller Svag när fler mått pekar åt det ena hållet än åt det andra, "
         "<i>Mycket</i> stark eller svag när minst %s gör det, och Medel när de tar ut varandra. "
-        "Den första versionen hade bara tre steg, och då hamnade samtliga redovisade bostäder på "
-        "Medel — skillnaderna fanns i underlaget men inte i betyget. Över hela rangordningen blir "
+        "Över hela rangordningen blir "
         "det %s Mycket stark, %s Stark, %s Medel, %s Svag, %s Mycket svag och %s Okänd."
         % (num(_bu["skuld"]["q1"]), num(_bu["skuld"]["q3"]), num(_bu["underhall"]["q3"]),
            num(_bu["rantechock"]["q3"], 1), num(FG.GRANS_HOJNING), spell(FG.TROSKEL),
@@ -3078,14 +3053,11 @@ def method_and_sources(A):
         "och ingen av siffrorna säger något om styrkan. Den står kvar i föreningstabellen med sina "
         "fotnoter.",
         "pS"))
-    A(P("<b>Rangordningen räknas fram.</b> Fram till den här versionen var den handskriven, och "
-        "kriterierna vägdes mot varandra utan att det stod hur. När vägningen till slut skrevs ut "
-        "visade den sig innehålla en regel som ingen beställt — en förening några steg svagare "
-        "fick väga upp ett steg natur, tillämpat på ett enda par. Nu har varje kriterium en vikt, "
-        "utskriven under <i>Begrepp och hur de används</i>. Vikterna är ert val och inte en "
-        "skattning: de säger vad ni värderar, inte vad marknaden betalar, och de sattes genom att "
-        "provas mot hela urvalet. Att stegen på en skala räknas som lika stora är ett antagande, "
-        "och där det inte höll har skalan gjorts om i stället för vikten. Uterum och eldstad kontrolleras "
+    A(P("<b>Rangordningen räknas fram.</b> Varje kriterium har en vikt, utskriven under "
+        "<i>Begrepp och hur de används</i>, och placeringen är summan och ingen handbedömning. "
+        "Vikterna är ert val och inte en skattning: de säger vad ni värderar, inte vad marknaden "
+        "betalar. Att stegen på en skala räknas som lika stora är ett antagande, och håller det "
+        "inte ska skalan göras om, inte vikten. Uterum och eldstad kontrolleras "
         "dessutom mot Boolis utrustningslista: säger de två emot varandra utan att faktabasen "
         "säger varför, varnar bygget.",
         "pS"))
@@ -3096,14 +3068,10 @@ def method_and_sources(A):
         "inget påslag för höjd och ingen budgetspärr. Det trycks i en egen ruta bredvid "
         "intervallet och säger där var det kommer ifrån, så att de två inte läses som två svar."
         % (num(VL.VIKT_AKUT, 1), num(VL.VIKT_VARDEHOJANDE, 1))))
-    A(P("<b>Hur väl träffar den?</b> %s av objekten såldes under arbetets gång, vilket ger ett "
-        "facit modellen inte kunnat anpassa sig till. Räknat utan bostadens egen försäljning i "
-        "underlaget hamnar modellens median i snitt inom %s %% av det som faktiskt betalades. "
-        "Den förra versionens handbedömning låg i samma storleksordning, men den siffran går inte "
-        "att räkna om i dag — bedömningarna den byggde på finns inte längre kvar, och ett tal som "
-        "bara går att skriva av och inte att räkna fram hör inte hemma i rapporten. Skillnaden "
-        "som går att belägga är i stället att varje siffra här kan spåras till namngivna "
-        "försäljningar, och att modellen räknar om samtliga objekt likadant."
+    A(P("<b>Hur väl träffar den?</b> %s av objekten är sålda, vilket ger ett facit modellen "
+        "inte kunnat anpassa sig till. Räknat utan bostadens egen försäljning i underlaget hamnar "
+        "modellens median i snitt inom %s %% av det som faktiskt betalades. Varje siffra kan "
+        "spåras till namngivna försäljningar, och modellen räknar om samtliga objekt likadant."
         % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1))))
     A(Spacer(1, 3 * mm))
     A(P("Riskklassning", "h3"))
@@ -3121,57 +3089,10 @@ def method_and_sources(A):
         "som ska kontrolleras på visningen snarare än räknas på."))
     A(Spacer(1, 3 * mm))
 
-    A(fact_box("Inkrementell körning", [
-        "Varje objekt har <i>två</i> fingerprints, och det är skillnaden mellan dem som bär signalen. Den "
-        "första tas över vår egen avskrift (pris, ytor, rum, avgift, drift, våning, byggår, energiklass, "
-        "förening, markupplåtelse). Den andra tas över vad annonssidan själv säger – i första hand om bostaden "
-        "är såld, till vilket pris och när den togs bort. Båda sparas i "
-        "<i>src/cache/objekt_fingerprints.json</i>.",
-        "Uppdelningen finns därför att en fingerprint enbart över avskriften jämför två versioner av samma "
-        "sida av muren. Den svarar sant på frågan <i>har faktabasen ändrats?</i> – men det är inte den fråga "
-        "läsaren ställer. Ordet <i>oförändrad</i> läses som <i>kontrollerad</i>, och med bara den ena summan "
-        "kunde ett objekt stå som oförändrat i den här rutan samtidigt som det låg med slutpris i avsnittet "
-        "om sålda bostäder.",
-        "Med båda betyder statusen det man tror att den betyder: <b>oförändrad</b> att källan och avskriften "
-        "står still, <b>uppdaterad</b> att vi fört in något nytt, och <b>källan ändrad</b> att "
-        "annonssidan rört sig utan att avskriften följt med – det objektet behöver läsas om.",
-        "Vid sidan av de två summorna bokförs <i>vilka föreningsdokument</i> som ligger i <i>src/docs</i> "
-        "för varje objekt. Det är en tredje fråga, och ingen av summorna kunde svara på den: en "
-        "årsredovisning som laddats ned men ännu inte lästs sätter inget spår i vår avskrift, och Booli "
-        "redovisar inte mäklarens dokumentvalv. Ett bokslut kunde därmed ligga oläst i katalogen medan "
-        "rapporten fortsatte trycka att föreningen saknar årsredovisning. Tillkommer ett dokument får "
-        "objektet status <b>nya dokument</b>, och <i>bygget stoppas</i> tills handlingen är läst. I en "
-        "bostadsrätt sitter de tunga posterna i föreningen, så ett läst bokslut flyttar hela "
-        "föreningsbedömningen från mäklarens sammanfattning till granskade tal – och den sammanfattningen "
-        "är skriven av den som ska sälja. Flaggan står kvar körning efter körning tills avskriften ändras "
-        "eller någon kvitterar dokumentet som läst utan följd.",
-        "Samma bokföring kontrolleras åt andra hållet: säger tabellen över dokumentunderlaget i det här "
-        "avsnittet att en handling saknas som faktiskt ligger i <i>src/docs</i>, avbryts bygget. Ett sådant "
-        "påstående är tyst falskt och lutar dessutom åt fel håll, eftersom det är den svagare bedömningen "
-        "som blir kvar när det finns en granskad handling att läsa i stället.",
-        "Riskbedömningar och renoveringsposter ingår inte i någon av summorna: de är vår bedömning av "
-        "underlaget och ska inte utlösa en omanalys av sig själva. Båda summorna frågar om underlaget rört "
-        "sig, ingen av dem om metoden gjort det: en text kan alltså stå som oförändrad och ändå vara skriven "
-        "mot en äldre version av prismodellen.",
-        "Avsnitt som spänner över flera fastigheter – sammanfattning, rangordning, jämförelsetabeller, "
-        "budstrategi – genereras alltid om vid varje körning. Objekt som utgår ur listan behåller sin post i "
-        "cachen, så att ett objekt som kommer tillbaka inte räknas som nytt.",
-        # Objects that arrived with the current list update are reported as new in the
-        # list and not with the cache's status. The cache answers whether the
-        # fingerprint has moved since the previous BUILD, and the build can be run
-        # several times in a day -- an object that arrived today then stands as
-        # "oforandrat" by the second run. For whoever reads the report the question is
-        # a different one: did this property arrive with this list or was it here
-        # before? That answer is in the added_on field and not in the cache.
-        "Status vid denna körning: "
-        + ", ".join("%s = %s" % (o["name"],
-                                 ("ny i listan %s" % LIST_DATE_TEXT)
-                                 if o.get("added_on") == LIST_DATE else STATUS[o["slug"]])
-                    for o in OBJECTS) + ".",
-    ]
-      + (["<b>Avvikelser mot källan:</b> " + "; ".join(SOURCE_DEVIATIONS) + ". En sådan rad betyder att objektets "
-          "fingerprint mot källan inte går att lita på, och ska åtgärdas innan siffrorna används skarpt."]
-         if SOURCE_DEVIATIONS else [])))
+    if SOURCE_DEVIATIONS:
+        A(fact_box("Avvikelser mot källan", [
+            "; ".join(SOURCE_DEVIATIONS) + ". En sådan rad betyder att objektets fingerprint mot "
+            "källan inte går att lita på, och ska åtgärdas innan siffrorna används skarpt."]))
 
     A(PageBreak())
 
@@ -4189,12 +4110,9 @@ def property_sections(A):
                       kr_model(o["pris_med"]), num(abs(_error), 1),
                       "för högt" if _error > 0 else "för lågt"))
         else:
-            what = ("Bostaden låg fortfarande till salu när annonssidan senast lästes, så den "
-                   "lyftes ur listan som ett beslut och inte av marknaden. Prisbedömningen "
-                   "ovan står kvar oförändrad.")
-        out.append(fact_box("Ur den sparade listan %s"
-                             % (_date_text(o["left_list_on"])[len("den "):] if o.get("left_list_on")
-                                else "under arbetets gång"), [what], colour=DAMPBG))
+            what = ("Bostaden är till salu enligt annonssidan men står inte i den sparade "
+                   "listan – den är vald bort och inte såld. Prisbedömningen ovan gäller.")
+        out.append(fact_box("Utanför den sparade listan", [what], colour=DAMPBG))
         out.append(Spacer(1, 3.5 * mm))
 
         # The fact box stays in full. It is the property's characteristics, and those
@@ -4277,16 +4195,17 @@ def sold_properties(A):
     A(Spacer(1, 5 * mm))
     _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.facts_of(k)["borttagen"] or "")
     _SOLD_OUT = [k for k in _SOLD_ALL if k not in _ACTIVE]
-    A(P("%s bostäder i underlaget har sålts under arbetets gång, och %s. Ingen av dem går längre "
-        "att köpa, men <b>de behåller sin plats i rangordningen</b> och sitt underlag, och det av "
-        "två skäl: de är numera slutpriser i precis de kvarter vi jämför mot och ingår i "
+    A(P("%s bostäder i underlaget är sålda, och %s. Ingen av dem går att köpa, men <b>de har "
+        "sin plats i rangordningen</b> och sitt underlag, och det av två skäl: de är slutpriser "
+        "i precis de kvarter vi jämför mot och ingår i "
         "jämförelseunderlaget för de bostäder som är kvar, och de är det enda facit vi har på hur "
         "väl bedömningarna faktiskt träffar. Det här avsnittet samlar provet; varje bostads eget "
         "avsnitt står kvar på sin plats i ordningen."
         % (spell(len(_SOLD_ALL)).capitalize(),
-           ("samtliga har fallit ur den sparade listan" if not SOLD else
-            "%s av dem står kvar i den sparade listan medan %s fallit ur den"
-            % (spell(len(SOLD)), spell(len(_SOLD_OUT))))), "lead"))
+           ("ingen av dem står i den sparade listan" if len(_SOLD_OUT) == len(_SOLD_ALL) else
+            "%s av dem står i den sparade listan och %s inte"
+            % ((lambda n: "en" if n == 1 else spell(n))(len(_SOLD_ALL) - len(_SOLD_OUT)),
+               spell(len(_SOLD_OUT))))), "lead"))
     _sa = [["Objekt", "Rang", "I listan", "Utgångspris", "Slutpris", "Mot utgång",
             "Modellens median", "Modellfel", "Såld"]]
     for s_ in _SOLD_ALL:
@@ -4329,17 +4248,12 @@ def recommendation(A):
     """The recommendation and bid strategy."""
     A(band_heading("Rekommendation och budstrategi", str(NR_RECOMMENDATION)))
     A(Spacer(1, 5 * mm))
-    A(P("Sedan förra versionen har %s objekt tillkommit i listan — %s — och %s fallit ur den. "
-        "Rangordningen är dessutom omgjord från grunden, därför att er kravlista ändrades: "
-        "ljuset är nu det främsta kriteriet och naturen i utsikten det andra, balkong eller "
-        "terrass och eldstad har tillkommit, och hissen väger inte längre. Ordningen räknas "
-        "dessutom fram: varje kriterium har en vikt, och placeringen är summan av dem och inte "
-        "en handbedömning. De nya objekten är "
-        "invägda på sina meriter och inte lagda sist, jämförelseavsnitten är gjorda om, och "
-        "samtliga prisbilder är skattade på nytt ur %s. "
-        "%s av de %s bostäder rapporten redovisar står kvar att ta ställning till.%s"
-        % (spell(COUNT_NEW), NEW_SENTENCE, spell(len(DEPARTED_NOW)), NEW_POOL_CLAUSE,
-           spell(len(RANK)).capitalize(), spell(len(FEATURED)),
+    A(P("Ljuset är ert främsta kriterium och naturen i utsikten det andra, följda av "
+        "föreningen, balkong eller terrass och eldstad; hissen väger inte. Ordningen räknas "
+        "fram: varje kriterium har en vikt, och placeringen är summan av dem och inte en "
+        "handbedömning. "
+        "%s av de %s bostäder rapporten redovisar går att köpa och återstår att ta ställning till.%s"
+        % (spell(len(RANK)).capitalize(), spell(len(FEATURED)),
            (" Av dem faller %s på formell grund: %s innehas med tomträtt, vilket bryter mot ert "
             "grundkrav." % (spell(len(LEASEHOLD)), _name_list(LEASEHOLD))) if LEASEHOLD else ""),
         "lead"))
@@ -4440,8 +4354,8 @@ def recommendation(A):
         "Vita Bergens trädkronor, och vidare över Hammarby Sjöstad. De två sovrummen vetter mot "
         "en tyst innergård, så ni får både vyn och en sovsida. Bostaden är totalrenoverad 2021 "
         "och behöver ingenting. Den står efter Sankt Paulsgatan 18, som har samma ljus och natur "
-        "och en eldstad där Skånegatan har en balkong. Modellen säger %s. Föreningen är läst sedan mäklaren "
-        "publicerade valvet den 22 september: <b>komplett stambyte med badrumsrenovering "
+        "och en eldstad där Skånegatan har en balkong. Modellen säger %s. Föreningens årsredovisning "
+        "är läst: <b>komplett stambyte med badrumsrenovering "
         "2007–2008</b>, 3 904 kr/kvm i skuld och en underhållsplan till 2070. Kvar att begära före "
         "bud: kostnadsbedömningen för innergårdens bjälklag, som enligt planen rivs och läggs om "
         "2028, och energideklarationens åtgärdsförslag — huset ligger på klass E."
@@ -4562,9 +4476,9 @@ def recommendation(A):
                        "efter radonresultatet från 2025. Slutligen: gå ut på balkongen. Annonsen "
                        "säger grönskande innergård, bilden visar fasader och ställningar.",
      # --- tillkomna med listlasningen 19 september 2026
-     "skanegatan95": "De två frågor som stod här den 20 september är besvarade av valvet som "
-                     "mäklaren lade upp den 22:a: <b>stambytet är komplett och gjort "
-                     "2007–2008</b>, och föreningens bokslut för 2025 är läst. Kvar att begära "
+     "skanegatan95": "Årsredovisningen besvarar de två tyngsta frågorna: <b>stambytet är "
+                     "komplett och gjort 2007–2008</b>, och föreningens bokslut för 2025 är "
+                     "läst. Kvar att begära "
                      "före bud: <b>kostnadsbedömningen för innergårdens bjälklag</b>, som "
                      "enligt underhållsplanen rivs och läggs om 2028, energideklarationens "
                      "åtgärdsförslag, samt andelstal och våtrumsintyg för renoveringen 2021. "

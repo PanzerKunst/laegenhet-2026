@@ -37,7 +37,7 @@ FETCH_STOP_DAYS = 14
 # Every sentence the guard can print. Swedish, because they reach the reader.
 MESSAGES = {
     'unknown_outcome':
-        '%s har fallit ur listan och utfallet går inte att styrka: %s. Rapporten redovisar bostaden som utgången med okänt utfall och påstår ingen försäljning',
+        '%s står inte i listan och utfallet går inte att styrka: %s. Rapporten redovisar bostaden som utgången med okänt utfall och påstår ingen försäljning',
     'new_document':
         '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python document_set.py --kvittera" om den inte föranleder någon ändring',
     'vault_unchecked':

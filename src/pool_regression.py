@@ -66,7 +66,12 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # innanfor tullarna och granspoolen hornsberg star redan har; att
              # lata den nya poolen lana lutningen via GRUPP utan att bidra med
              # sina egna rader vore samma bifang som kommentaren ovan varnar for.
-             "stadshagen"]
+             "stadshagen",
+             # Tillkomna 2026-09-25 med Lilla Vasterbron 10 och Skoldgatan 5.
+             # Bada ligger innanfor tullarna, i Kungsholmens och Sodermalms
+             # bestand, och skulle na innerstadens lutning via GRUPP anda --
+             # samma skal som ovan: placeringen ska vara ett beslut.
+             "fredhall", "sodra_station"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is
