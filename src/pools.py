@@ -149,6 +149,10 @@ FINE = {
  # heleneborgsgatan38 har, ligger vaster om Ringvagens kurva och ar inte ett
  # av objektets egna namn.
  "sodra_station":    ("Södra Station", 905784),
+ # Tillkommen 2026-09-28 med Sjobjornsvagen 12. Grondal ar Boolis mest
+ # granulara namn pa adressen utover gatan och den enda av dem som ar ett
+ # kvarter och inte hela stadsdelen Hagersten-Liljeholmen.
+ "grondal":          ("Gröndal", 874646),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -246,6 +250,43 @@ OBJECT_POOL = {
  "lillavasterbron10":      ("fredhall", "kungsholmen"),
  "skoldgatan5":            ("sodra_station", "sodermalm"),
  "badstrandsvagen26":      ("stora_essingen", "essingeoarna"),
+ # -- tillkomna med listlasningen 28 september 2026. Alla utom en far en
+ # befintlig pool, och i varje fall bar poolen redan affarer pa objektets egen
+ # gata: Riddargatan (30) i nedre_ostermalm, Tomtebogatan (60) och
+ # Rorstrandsgatan (42) i birkastan, Karlsviksgatan (21) i nedre_kungsholmen,
+ # Tjarhovsgatan, Hokens gata och Folkungagatan i katarina_mosebacke,
+ # Folkungagatan och Renstiernas gata i sofo, Hogbergsgatan (13) i
+ # sodra_station och Angskarsgatan i nedre_gardet. Tjarhovsgatan 12 och
+ # Hokens gata 8 bar ocksa Medborgarplatsen respektive Mosebacke, men
+ # katarina_mosebacke ar poolen Ostgotagatan 19 -- 150 och 250 m bort -- redan
+ # har; samma skal som for fleminggatan105.
+ "riddargatan28b":         ("nedre_ostermalm", "ostermalm"),
+ "tjarhovsgatan12":        ("katarina_mosebacke", "sodermalm"),
+ "tomtebogatan46":         ("birkastan", "vasastan"),
+ "folkungagatan81":        ("katarina_mosebacke", "sodermalm"),
+ "renstiernasgata28":      ("sofo", "sodermalm"),
+ "karlsviksgatan10":       ("nedre_kungsholmen", "kungsholmen"),
+ "rorstrandsgatan22a":     ("birkastan", "vasastan"),
+ # Surbrunnsgatan 4 och 16 ar tva avsteg av samma slag som valhallavagen67:
+ # Booli hanger bara Ostermalm och Vasastan/Norrmalm pa adresserna, alltsa
+ # ingen kvartersniva alls. Sibirien bar sexton affarer pa Surbrunnsgatan och
+ # kvarteren runt den (Roslagsgatan, Tulegatan, Dobelnsgatan); larkstaden, som
+ # ligger lika nara nummer 4, bar ingen. De tva husen ligger 130 m fran
+ # varandra och far samma pool, och grov pool blir vasastan av samma skal.
+ "surbrunnsgatan4":        ("sibirien", "vasastan"),
+ "folkungagatan102":       ("sofo", "sodermalm"),
+ "hokensgata8":            ("katarina_mosebacke", "sodermalm"),
+ "surbrunnsgatan16":       ("sibirien", "vasastan"),
+ "sjobjornsvagen12":       ("grondal", "hagersten_liljeholmen"),
+ "hogbergsgatan67":        ("sodra_station", "sodermalm"),
+ # Assessorsgatan 14 ar ett tredje avsteg: Booli hanger bara Sodermalm och
+ # gatan pa adressen, och gatan finns inte i nagon hamtad pool. Huset ligger
+ # i Maria forsamling ("Sodermalm Maria" pa listkortet), och sodra_station ar
+ # Marias pool i materialet -- Ringvagen, Wollmar Yxkullsgatan,
+ # Timmermansgatan, Maria Prastgardsgata -- dar ocksa Hogbergsgatan 67 och
+ # Skoldgatan 5 ligger.
+ "assessorsgatan14":       ("sodra_station", "sodermalm"),
+ "angskarsgatan6":         ("nedre_gardet", "gardet"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

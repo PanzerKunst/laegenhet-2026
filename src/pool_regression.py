@@ -93,7 +93,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-09-24 med Fabrikorvagen 20. Nacka Strand ar Nacka,
         # utanfor tullarna och med egen prisbildning, av samma skal som
         # kvarnholmen alldeles intill.
-        "nacka_strand"]
+        "nacka_strand",
+        # Tillkommen 2026-09-28 med Sjobjornsvagen 12. Grondal ar sodra
+        # forortens funkis fran 1940-talet vid Arstaviken, utanfor tullarna
+        # och med en egen prisniva; samma skal som arstaberg.
+        "grondal"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
