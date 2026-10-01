@@ -1,0 +1,404 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Vad projektet är
+
+Ett engångsverktyg som producerar `Analys Lägenheter.pdf` – en svensk köpanalys av bostadsrätter i
+Stockholm. `Task.md` i roten är kravspecifikationen: den definierar värderingsmodellen (steg 1–6),
+maxbudet och rapportens innehåll. Läs den innan något ändras i modellen.
+
+**Den har däremot inte automatiskt företräde framför koden.** Ibland ligger sanningen i Task.md –
+koden har glidit från vad som beställdes – och ibland i koden, som lärt sig något under arbetets
+gång och bär motiveringen i en kommentar. Går de två isär är det alltså inte givet vilken som ska
+ändras: **säg till om motsägelsen och låt uppdragsgivaren avgöra** i stället för att tyst följa den
+ena. Det som aldrig är rätt är att lämna dem åtskilda – ändras regeln ska både koden och Task.md
+ändras i samma veva.
+
+**Vilka bostäder det gäller står däremot inte i `Task.md`** utan i en delad lista på Booli,
+`booli.se/sparade/bostader/836796`, som uppdragsgivarna själva ändrar. Task.md pekar bara dit.
+Listsidan kräver inloggning och bygger sin lista med JavaScript, så ett hämtskript utan
+webbläsare får en sida helt utan bostäder — vilket ser ut som en tom lista och inte som ett fel.
+Den läses därför i Claude-in-Chrome och skrivs av till `src/lista.json`; `booli_list.py` jämför sedan
+avskriften med `facts.ALL` – hela faktabasen, inte bara de bostäder rapporten redovisar – och
+vakten avbryter bygget om de inte säger samma sak.
+
+Ren stdlib plus `reportlab` och `Pillow` (globalt installerade, Python 3.14, Windows). Ingen
+paketfil, inget testramverk, ingen linter.
+
+## Kommandon
+
+Allt körs ur `src/`.
+
+```
+python build_report.py            # bygger ../Analys Lägenheter.pdf (huvudkommandot)
+python build_report.py --forbiga-vakt   # bygger trots att vakten säger stopp; förbigåendet trycks i rapporten
+
+python refresh_listings.py               # hämtar om objektens annonssidor, säger vad som rört sig hos källan
+python refresh_listings.py <slug>        # bara ett objekt; --torrkor visar vad som skulle hämtas; --osalda hoppar över sålda
+python areas.py                 # löser ut Boolis områdes-id per objekt -> raw/omraden.json
+python pool_depth.py                    # mäter hur många sidor varje pool kräver innan hämtningen dras
+python fetch_sold_prices.py              # slutpriser för alla finpooler -> raw/slutpriser.json
+python fetch_sold_prices.py --vidga 12 tule    # vidgar namngivna pooler till 12 månaders fönster
+python enrich.py                  # avgift/byggår/utrustning för de jämförelseobjekt modellen använder
+python source_manifest.py                  # bygger docs/kallor.json; --luckor listar dokument utan adress
+python source_manifest.py --satt <fil> <url>     # skriver in en dokumentadress för hand
+
+python booli_list.py                   # den sparade listan på Booli mot rapportens objektsurval
+python document_set.py                # vilka föreningsdokument varje objekt har i docs/, och vad som är nytt
+python document_set.py --kvittera tulegatan25   # dokumentet är läst men föranledde ingen ändring
+python broker_documents.py              # hämtar om mäklarsidorna, laddar ned nya dokument
+python broker_documents.py --bara-lista # visar vad mäklaren har utan att ladda ned
+python broker_documents.py --torrkor    # visar vilka sidor som skulle hämtas
+python document_watch.py                # vilka objekt som saknar dokument, och vilka valv som är okontrollerade
+python document_watch.py --chrome kungsgatan86              # valvet är läst i Claude-in-Chrome
+python document_watch.py --chrome kungsgatan86 --fynd arsredovisning   # ... och där låg ett bokslut
+```
+
+Inspektion och kontroll (närmaste motsvarighet till tester – kör dessa efter modelländringar):
+
+```
+python method_figures.py               # alla skattade konstanter + backtest mot de sålda objekten
+python valuation.py [slug ...]    # P25/median/P75 och motiverat värde per objekt med stegflaggor
+python pool_regression.py          # k_boa, R², leave-one-out-stabilitet
+python forening.py                  # föreningstermen: referensmedian, avdrag per objekt, motsägelser
+python try_terms.py            # provar om byggår/avgift faktiskt förbättrar modellen
+python sold.py                   # läser raw/obj/ – vilka objekt är sålda?
+```
+
+## Dataflöde
+
+```
+Booli (nätet)
+  areas.py ──► raw/obj/<slug>.html          objektens egna annonssidor
+  fetch_sold_prices.py ─► raw/slut/<pool>_pN.html ──► raw/slutpriser.json   jämförelsematerial per fin pool
+  enrich.py ────► raw/jmf/<id>.html ────────► raw/berikning.json     avgift/byggår/utrustning
+                                   │
+Booli (sparad lista) ──läst i Chrome──► src/lista.json ──► booli_list.py ──► prebuild_check.py
+facts.py  (handskriven faktabas per objekt: förening, risker, prosa)
+  facts.forening ──► forening.py ──► referensmedian + föreningsavdrag per objekt
+pools.py       (objekt -> fin/grov pool)
+                                   ▼
+  method_figures.py + pool_regression.py  ──► modellens konstanter
+  valuation.py                      ──► J_låg / median / J_hög / motiverat värde per objekt
+                                   ▼
+  build_report.py ──► ../Analys Lägenheter.pdf
+```
+
+De två hämtskripten delar inte uppgift. `refresh_listings.py` hämtar **Booli-sidorna**, som bär skede,
+pris, areor, avgift och utrustning i samma Next.js-blob oavsett byrå — det är därför de och inte
+mäklarsidorna bär `fp_kalla`. `broker_documents.py` hämtar **mäklarsidorna**, som är de enda som
+redovisar dokumentvalvet: Booli vet ingenting om föreningens årsredovisning. Täckningen är delvis
+— sjutton av trettiosju sparade mäklarsidor bär sina dokumentlänkar i levererad HTML, resten
+bygger listan med JavaScript eller lägger den bakom byråns dokumentserver och redovisas som
+**okontrollerbara**, aldrig som "inget nytt". De kräver en runda i Claude-in-Chrome.
+
+`build_report.py` **rör aldrig nätet**. Alla hämtningar är separata, manuellt körda skript.
+
+`booli.hamta()` cachar på disk **utan utgångstid** – en fil som ligger i `raw/` hämtas aldrig om.
+För att hämta om jämförelsematerial måste filerna raderas för hand. Objektens egna annonssidor är
+undantaget: `refresh_listings.py` skriver över dem, men bara när svaret bevisligen är en läsbar Booli-sida.
+Booli svarar 403 vid för täta anrop; `booli.PAUS` (9 s) och `BACKOFF` finns för att vara en artig
+gäst och ska inte sänkas.
+
+**Booli levererar sin JSON-blob i två skepnader, och cachen innehåller båda.** Fram till
+2026-09 var sidorna Next.js Pages Router med en normaliserad Apollo-karta i
+`<script id="__NEXT_DATA__">`; någon gång mellan den 20 och den 22 september 2026 blev de
+App Router, där samma objekt kommer som en RSC-nyttolast styckad över
+`self.__next_f.push([1,"...")`-anrop. Eftersom `raw/` aldrig går ut ligger båda formaten kvar
+sida vid sida för alltid. `booli.poster()` är enda stället som vet det: den returnerar samma
+sak ur båda — varje dict på sidan som bär `__typename` — och `areas()`, `props()` och
+`sold.from_html()` filtrerar den listan. Formatbytet gav inget undantag utan lät
+`from_html()` returnera `None` för samtliga objekt samtidigt, vilket `refresh_listings.py`
+rapporterar som "FEL" per objekt och som läser som att Booli ligger nere.
+
+**Boolis föreningssidor (`booli.se/bostadsrattsforening/<id>`) bär föreningens egna
+handlingar** – årsredovisning, stadgar och energideklaration som PDF – och är den enda vägen
+in när mäklaren inte har något valv, vilket är regel för bostäder i skedet *Snart till salu*.
+Sidan anger vilket räkenskapsår uppgifterna vilar på, och det är ofta ett par år gammalt:
+handlingen är läst, men `accounts_year` ska följa handlingen och inte dagens datum.
+Föreningens id står i annonssidans `housingCoop`.
+
+## Invarianter som koden aktivt skyddar
+
+Dessa är inte stilpreferenser – de finns för fel som redan har inträffat i rapporten, och
+motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
+
+- **Modellen är enda källan till J, motiverat värde och maxbud.** `build_report.check_prose()`
+  avbryter bygget om faktabasens prosa innehåller egna prisintervall, värden eller maxbud
+  (`FORBIDDEN_PHRASES`). Kostnader i kronor (renovering, stambyte) är tillåtna – de konkurrerar
+  inte med modellen.
+- **Konstanter skattas vid körning, aldrig skrivna som tal.** `method_figures.py` är enda källan till de
+  tal som beskriver materialet, både de modellen räknar med och de rapporten trycker. Ett tal som
+  skrivs av åldras utan att något går sönder.
+- **Tidsfönstret ankras mot underlagets datahorisont, inte mot klockan** (`valuation.datahorisont`).
+  Följer ankaret klockan svälter fönstret när hämtningen blir gammal, och inaktualitet förkläs till
+  marknadsrörelse. Glappet flaggas i stället via `DATA_ALDER_MAN`.
+- **Priset har tre lager** (Task.md steg 5–6), som i husanalysen: **bedömt slutpris** (J_låg–J_hög,
+  vad marknaden betalar), **motiverat värde** (J − föreningsavdrag − R, vad bostaden är värd för
+  oss) och **maxbud**, som är det motiverade värdets övre gräns och inget annat tal — ingen
+  budgetarm, inget påslag för högt läge (borttaget 2026-09-20). `valuation.motiverat_varde()`
+  räknar det andra lagret; `build_report.model()` bär `v_lag`/`v_hog`, och maxbudet bärs inte som
+  ett eget fält. Det trycks ändå i en egen ruta i bandet under bilderna (`verdict_band()`), med
+  sin källa utskriven — uppdragsgivarens beslut 2026-09-24. Fram till dess var budtaket J_hög och
+  trycktes inte alls, för att samma tal under två rubriker kan börja säga olika saker; rutan
+  finns för att den som budar behöver ett tal och inte ett intervall, och källan står där för
+  att de två inte ska läsas som två svar. Provet mot de sålda mäter bara det första lagret.
+- **Urvalsreglerna ligger i koden, inte i handen.** Stegarna `FONSTER_LADDER` / `BAND_LADDER`, taket
+  `CAP` och samma-hus-regeln tillämpas av `valuation.valj()`; varje vidgning flaggas i rapporten.
+- **Objektslistan är Boolis, och den kontrolleras.** `lista.json` är en daterad avskrift av
+  listsidan — inte ett snapshot, eftersom sidan kräver inloggning och byggs med JavaScript.
+  `booli_list.avvikelser()` kontrollerar först avskriften mot sig själv (rubrikens antal mot antalet
+  rader; läsningen görs i omgångar, och en avklippt omgång ser annars ut som en färdig lista),
+  sedan listan mot faktabasen. En bostad som står i listan utan att vara analyserad, eller som
+  analyseras efter att den tagits bort, **stoppar bygget**: listan ligger utanför repot och rör sig
+  utan att en enda fil ändras, så ingen felsignal uppstår av sig själv. Raderna knyts till objekt
+  via Booli-id ur `url_booli` — listan blandar `/bostad/` och `/annons/`, så det är taljen som
+  jämförs, aldrig adressen.
+- **Rapporten har ingen historik** (uppdragsgivarens beslut 2026-09-25). Den beskriver läget som
+  det är, aldrig hur det kom dit: inget "sedan förra versionen", inga tillkomna eller utfallna
+  objekt, inga statusar per objekt (`ny`/`uppdaterad`/`oförändrad` stannar i terminalen och i
+  cachen), inga "fram till 2026-09-24 låg termen i J" och inga "valvet öppnades den 22:a".
+  Metoden redovisas i presens med sina skäl, och en bostad utanför listan beskrivs som det den
+  är – såld, eller till salu men inte i listan – utan datum för när den lämnade listan.
+  Historiken hör hemma i kommentarer, i CLAUDE.md och i git. Samma regel gäller husanalysen.
+- **`build_report.LIST_DATE` läses ur `lista.json`**. Den stod förut skriven för hand. Skriv inte
+  tillbaka den: ett datum som står kvar när listan lästs om får rapporten att beskriva en annan
+  läsning än den vakten kontrollerat.
+- **`ALL` vs `ACTIVE` i `facts.py`.** `ACTIVE` är de som står i den sparade
+  listan; `ALL` inklusive utgångna driver modell, backtest och källförteckning. Utgångna objekt
+  raderas aldrig – de bär `active=False` och `left_list_on=<datum>`, tillkomna bär
+  `added_on=<datum>`.
+  Motsvarande rader i `pools.OBJEKT_POOL` och `pool_regression.INNERSTAD`/`EGNA` måste stå kvar.
+- **Listan, rangordningen och rapportens innehåll är tre frågor.** `aktiv` svarar på om bostaden
+  går att köpa, inte på om den hör hemma i rapporten. `build_report.PRINTED` (= `ACTIVE +
+  DEPARTED`) är allt som analyseras, och `RANK_ALL` är hela rangordningen med de utgångna invägda
+  på sina meriter — numret löper över hela urvalet, så "plats 6" betyder samma sak i varje tabell
+  och i varje version. Fyra mängder används: `RANK_ALL` (hela rangordningen), `FEATURED` /
+  `DROPPED` (de 15 rapporten trycker, och resten — se `common/shortlist.py`), `OUT_OF_PLAY`
+  (sålda, lyfta ur listan, eller kvar i listan med annonsen borttagen — `booli_list.withdrawn()`,
+  läst ur kortets skede `Borttagen`; nedtonade, kort avsnitt via `departed_section()`, inget maxbud)
+  och `RANK` (det bland de redovisade som återstår att buda på). **Allt som handlar om vad man ska
+  göra räknas över `RANK`**: jämförelser, föreningsekonomi, budstrategi, rekommendation,
+  täckningstabellen i avsnitt 2. Ett råd om en bostad som redan gått till någon annan är inte
+  försiktigt, det är falskt — och ett råd om en bostad rapporten aldrig visar är värre, eftersom
+  det inte finns något att läsa.
+- **Rapporten är kapad, analysen är det inte.** `common/shortlist.LIMIT` (15) bestämmer hur många
+  av rangordningen som trycks. Allt annat fortsätter som förut: varje bostad i listan analyseras,
+  varje dokument hämtas och bevaras, vakten kontrollerar hela listan, och `booli_list.py` mäter
+  mot `facts.ALL` och inte mot de redovisade. Det som faller bort är presentationen. **Ingen
+  tabell och ingen namnlista ersätter de bortkapade** — att de finns sägs en gång, i
+  metodavsnittet, med siffror som räknas fram. Två undantag, båda medvetna: källförteckningen
+  omfattar hela materialet (det som är läst ska bokföras), och provet mot de sålda objekten mäts
+  på hela den mängd `method_figures.backtest()` räknar på, annars säger tabellen och meningen
+  bredvid den olika saker. Lägg till en bostad i `FEATURED` och dess handskrivna prosa måste
+  skrivas in i jämförelseavsnitten igen; ta bort en och dess namn ska ut ur dem. Filen är delad
+  med husanalysen och ändras bara via `common/mirror.py --sync`.
+- **Vaktens fingerprints kör bara på de aktiva** (`_AKTIVA`). En utgången bostads annonssida *har*
+  rört sig — den bytte typ från `Listing` till `SoldProperty` när affären avslutades — så
+  `källan ändrad` på den vore en uppmaning att föra in något som redan är infört; statusen blir
+  `utgången`. Cacheposten skrivs ändå, så att en bostad som kommer tillbaka inte räknas som ny.
+  Identiteten kontrolleras på alla, men en träff på en utgången bostad går till `UTFALL_OKANT`
+  (rapporten skriver ut utfallet som okänt) i stället för till `KALLAVVIK`. Båda varnar.
+- **Begreppssidan definierar, metodavsnittet redovisar.** `build_report.concepts()` ligger
+  onumrerad mellan omslaget och avsnitt 1 och är det enda stället där rapportens begrepp
+  definieras — avsnitt 2 bär underlaget, skattningarna och deras svagheter, och fotnoten under
+  rangordningen hänvisar dit i stället för att definiera om. Sidan är hämtad från husanalysens
+  motsvarighet men inte avskriven. Sedan 2026-09-24 har den husets tre rader (bedömt slutpris,
+  motiverat värde, maxbud), därför att modellen nu producerar två tal; husets budgetarm har den
+  inte. Sidan numreras inte och refereras med namn, aldrig med sidnummer: den växer med
+  modellen.
+- **Föreningens ekonomi är en term i det motiverade värdet, och den är ensidig.** Den låg i J
+  fram till 2026-09-24 och flyttades därför att provet mot de sålda inte märkte den —
+  `method_figures.backtest()` räknar felet både med och utan termen, och rapporten trycker båda.
+  Den kapas mot J_låg och J_hög var för sig. `forening.py` justerar för
+  vår andel av föreningens skuld mätt mot materialets egen median, räknad vid körning över de
+  föreningar vars underlag faktiskt är läst. Jämförelseobjektens föreningar är okända — Boolis
+  slutprissidor bär en länk men inga siffror — så justeringen går från *typisk förening i
+  kvarteret* till *den här föreningen*, och det ska stå i rapporten. Tre regler bär termen:
+  skulden räknas **netto där årsredovisningen anger den** (brutto steg medelfelet från 8,5 till
+  9,0 % på en enda förening med lika mycket i kassan som i lån), kapitaliseringsgraden är
+  **antagen och inte skattad** — backtestet har vetorätt men inte bevisbörda, och det är
+  okänsligt för graden — och en bostad vars förening inte är läst får **noll och en flagga**,
+  aldrig medianen tyst. Soliditet och räntekänslighet ligger medvetet utanför: den första är i
+  hög grad en bokföringsfråga, den andra är skulden en gång till.
+- **Bostadens egen renovering är R i det motiverade värdet**, 0,7 × akut + 0,2 × värdehöjande
+  (`valuation.VIKT_AKUT`/`VIKT_VARDEHOJANDE`). Posterna står i `facts.RENOVERING`, handavlästa ur
+  varje posts `renovation`-prosa: bara ett **prissatt utbyte av något befintligt** räknas — kök,
+  badrum, ytskikt — aldrig ett tillägg eller en omdisponering (ett tredje rum, en eldstad, en
+  terrass), för att en möjlighet inte är en brist. Beloppet är mitten av prosans spann, och
+  `valuation.renovering_kontroll()` varnar via vakten när de glider isär eller när ett objekt
+  saknas i tabellen; en tom lista betyder *genomgången, inget att räkna*. Där skicket inte går
+  att bedöma står bostaden i `facts.RENOVERING_OKAND` och får **noll och en flagga**, som en
+  oläst förening. Tak, stammar och fasad hör inte hit: de är föreningens och ligger i
+  föreningsavdraget.
+- **Underhållshalvan vilar på `facts.UNDERHALL`**, en handavläst tabell över när varje förening
+  senast gjorde stam, fasad, fönster och tak, plus det dess egen plan namnger. `None` betyder
+  *vet ej* och utesluter posten; står byggåret där är det för att källan säger att arbetet aldrig
+  gjorts. Tabellen är avläst för hand och inte nyckelordssökt ur prosan, därför att spolning inte
+  är stambyte och takmålning inte är takomläggning — orden ser likadana ut för en sökning och
+  betyder motsatta saker. Kostnaden är **en schablon för en hel runda**, inte fyra prislappar;
+  en planerad post väger fullt men en förfallen cykel utan plan bara halvt. Lagd i J gör halvan
+  backtestet något sämre (0,07 procentenheter när det mättes), rapporten säger det i presens,
+  och det är den som ska omprövas först om fler objekt säljs.
+- **Föreningen vägs också i rangordningen, men bara det priset inte bär.** `forening.betyg()`
+  ger Mycket stark / Stark / Medel / Svag / Mycket svag / Okänd ur fyra mått — skuld och ofinansierat underhåll per kvm,
+  räntechock (`rk × andel_12m`) och aviserad avgiftshöjning som inte ligger i annonsens avgift —
+  mot materialets egna kvartiler. Riskmåtten står i `facts.FORENINGSRISK`, handavläst ur
+  bokslutens lånenoter och händelser efter räkenskapsåret. Avdraget i kronor räknas **inte** in
+  igen: det ligger redan i det motiverade värdet. Soliditeten är medvetet ute, ur både pris och betyg — den mäter
+  när föreningen köpte sitt hus. Betyget är ett av rangordningens fem viktade kriterier.
+- **Rangordningen räknas fram, och vikterna står i Task.md** (*Så läses kriterierna*):
+  ljus, natur, förening, uterum och eldstad, var och en med en skala av jämnt fördelade steg
+  och en vikt som är poängen för hela skalan. `rank_check.ordna()` sorterar på summan; lika
+  poäng skiljs åt kriterium för kriterium i viktordning, och ramen avgör sist — den är ingen
+  vikt. `build_report.RANK_ALL` är resultatet och ingen lista: skriv aldrig in en plats för
+  hand, ändra en grad eller en vikt. Fram till 2026-09-24 var ordningen handskriven, och
+  vägningen i handen visade sig innehålla en regel ingen beställt, tillämpad på ett enda par.
+  Vikterna i `rank_check.VIKT` och tabellen i Task.md ändras i samma veva, och rapporten
+  trycker dem ur koden. Svansen står av regel och inte av poäng: först de markägare vars ljus
+  inte gått att bedöma, sist tomträtterna.
+  Ljuset (`light_rating` i varje post) bedöms ur planritning och bilder, först på hur öppet det
+  är framför fönstren — vatten, park och takåsar är öppet, en gårdsfasad är det inte — och
+  våningen räknas bara så långt den friar utsikten. Uterum och eldstad står i
+  `facts.UTERUM` och `facts.ELDSTAD`, handavlästa ur annonsens text, bilder och planritning
+  och inte ur Boolis utrustningslista: Booli säger `balcony` om en fransk balkong och
+  `fireplace` om en kakelugn som inte är i bruk. `rank_check.utrustning_motsagelser()` varnar
+  när de två säger emot varandra och posten inte säger varför. Fransk balkong och gemensam takterrass är inget uterum;
+  en eldstad som annonsen inte nämner finns inte. **Hiss är inget kriterium** — den står i
+  faktarutan och i priset, men en motivering får inte luta sig mot den.
+- **Skulden står på två ställen i faktabasen**, i `forening`-fältet modellen räknar med och i
+  `key_figures` rapporten trycker. Det är med flit — tabellen är prosa med enheter och förbehåll,
+  fältet är ett tal — men `forening.kontroll()` jämför dem och vakten varnar när de glider isär.
+  Ett härlett tal märks `harledd=True`; hellre en rad till i nyckeltalstabellen än ett tal som
+  bara finns i koden.
+- **En såld bostads egen affär rensas ur poolen innan dess pris skattas** (`valuation.utan_egen()`,
+  anropad från `build_report.model()`). Annars värderas den delvis mot sig själv, och det är just
+  dess prisbedömning läsaren använder för att bedöma hur de kvarvarande står sig. Samma funktion
+  används av `method_figures.backtest()`, så tabellernas median och backtestets är samma tal — de var
+  förut två, räknade på olika mängder, i samma dokument.
+- **Två fingerprints per objekt** i `build_report.py`: `fp_underlag` över vår egen avskrift och
+  `fp_kalla` över vad annonssidan själv säger (`sald`, `slutpris`, `borttagen`). Bara den andra kan
+  upptäcka att källan rört sig, och den betyder ingenting om inte `refresh_listings.py` har körts.
+  Statusen de ger skrivs ut i terminalen och styr vakten, men trycks inte i rapporten.
+- **Dokumentuppsättningen är en tredje axel**, inte en del av någon av summorna. Vilka
+  föreningsdokument som ligger i `docs/` bokförs per objekt i cachen och ger status `nya dokument`.
+  Att i stället hasha in dem i `fp_underlag` vore fel: "uppdaterad" betyder *vi har fört in något
+  nytt*, och en nedladdad årsredovisning som ingen läst är raka motsatsen. Baslinjen flyttas fram
+  först när avskriften hunnit ikapp, annars blir flaggan en engångssignal. Se `document_set.py`.
+- **Vakten** (`prebuild_check.py`) stoppar bygget när annonssidorna är äldre än 14 dagar, när ett dokument
+  tillkommit utan att vara inläst eller när urvalet glidit ifrån den sparade listan. Att en
+  annonssida saknas eller pekar på fel bostad är däremot en **varning**: rapporten trycker raden
+  under "Avvikelser mot källan", och en trasig sida låser inte bygget för de övriga bostäderna.
+  Ta inte bort vakten – använd `--forbiga-vakt`, som skrivs ut i rapporten.
+- **Ett tillkommet dokument är ett stopp**, inte en varning: i en bostadsrätt sitter de tunga
+  posterna i föreningen, så ett läst bokslut flyttar hela föreningsbedömningen från mäklarens
+  sammanfattning till granskade tal — och sammanfattningen är skriven av den som ska sälja. Spärren
+  lyfts genom att dokumentet förs in i `facts.py`, eller — om det lästs utan att föranleda
+  ändring — med `python document_set.py --kvittera <slug>`. Vakten stoppar också när
+  `facts.DOKUMENTLAGE` säger "Saknas" om en handling som faktiskt ligger i `docs/`.
+- **Ett okontrollerat dokumentvalv är också ett stopp**, ett steg närmare källan. Säger
+  täckningstabellen att en årsredovisning saknas, och har ingen varit tillbaka hos mäklaren
+  sedan annonssidan hämtades om, så påstår rapporten något ingen har kontrollerat — och för de
+  flesta sidor kan hämtaren inte kontrollera det, eftersom valvet byggs med JavaScript eller
+  ligger på byråns egen dokumentserver. `document_watch.py` för liggaren över när varje valv
+  senast lästes och hur; `broker_documents.py` stämplar de valv den kunde läsa, och resten
+  stämplas för hand efter en runda i Claude-in-Chrome. Det är den enda spärren vars åtgärd är
+  ett ärende och inte en filändring. Att hämtaren inte hittar några länkar är aldrig ett
+  besked om att det inte finns några dokument.
+
+## Konventioner
+
+- **Allt är på svenska**: modulnamn, funktioner, variabler, utdata. Koden i `src/*.py` skriver
+  kommentarer och docstrings i translittererad svenska utan diakriter (`jamforelse`, `vaning`);
+  strängar som hamnar i rapporten använder riktig svenska med å/ä/ö. Följ det som redan står i
+  filen du ändrar.
+- Varje modul har en docstring som förklarar *varför* den ser ut som den gör, ofta med det konkreta
+  felet den infördes för att hindra. Håll den stilen – kommentarer motiverar beslut, inte mekanik.
+- Skript som kan köras direkt gör `sys.stdout.reconfigure(encoding="utf-8")` och lägger `HERE` först
+  i `sys.path`; modulerna importeras platt (`import pooler`), inte som paket.
+- **Objektets slug** (`folkungagatan118`) är nyckeln överallt: `raw/obj/<slug>.html`,
+  `images/<slug>/sel{1,2,3}.jpg`, `docs/<slug>_<typ>.pdf`, `pools.OBJEKT_POOL`, cachen.
+- Bilder: tre per objekt i `images/<slug>/sel1..3.jpg`, hämtade för hand från byråns annonssida via
+  Claude-in-chrome. `build_report.image_row()` genererar `sel*_c.jpg` (beskuren 3:2) automatiskt –
+  radera dem om originalen byts. Bildtexter står i `BILDTEXT` i `build_report.py`.
+- Handskriven prosa i `facts.py` får innehålla platshållare som `{dagar}`, `{ram_kvar}`,
+  `{golvyta}`, `{j_golv}`; de fylls av `build_report.fill_placeholders()` så att texten inte åldras.
+- Föreningsdokument ligger som PDF i `src/docs/`, utdrag som text i `src/text/`, och deras härkomst
+  bokförs i `src/docs/kallor.json` via `source_manifest.py`. En lucka skrivs ut som `url: null` – den ska
+  synas, inte döljas. Vilka dokument varje objekt *har* svarar `document_set.py` på (offline, sant om
+  katalogen); vad mäklaren *har publicerat* svarar `broker_documents.py` på (rör nätet, sant om källan
+  bara så långt en hämtare utan webbläsare ser). De två hör ihop men ska inte slås samman.
+- **Cachefilen har en ägare**: `fingerprints.py`. `build_report.py` går inte att importera för att nå
+  den – hela modulen är ett bygge på modulnivå – och `document_set.py --kvittera` måste kunna flytta
+  baslinjen utan att rendera en PDF.
+- `facts.DOKUMENTLAGE` är tabellen över vilket dokumentunderlag varje objekt vilar på, den
+  rapporten trycker i avsnitt 2. Den bor i faktabasen och inte i `build_report.py` just för att
+  `document_set.motsagelser()` ska kunna kontrollera den mot `docs/` utan att bygga.
+
+## Att uppdatera analysen
+
+Blir du ombedd att **uppdatera analysen** — utan att något särskilt pekas ut — är det den här
+ordningen som gäller, hela vägen. Uppdragsgivaren vet när den sparade listan har rört sig, men
+inte när en mäklare har lagt upp en årsredovisning: den frågan är vår, och den ska aldrig behöva
+ställas för hand.
+
+1. **Läs om den sparade listan i Claude-in-Chrome** (`booli.se/sparade/bostader/836796`) och skriv
+   av den till `src/lista.json`. Skriv inte in rader för hand — då kontrollerar avskriften bara
+   sig själv. `python booli_list.py` visar vad som skiljer listan från faktabasen.
+2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` och säger vad som rört
+   sig hos källan. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
+   liggaren i `document_watch.py` mäts mot annonssidans hämtdatum.
+3. **`python broker_documents.py`** — hämtar om mäklarsidorna, laddar ned det som saknas i `docs/`
+   och stämplar de valv den faktiskt kunde läsa. Sjutton av trettiosju sidor.
+4. **`python document_watch.py`** — resten. Den listar de objekt som saknar ett bevakat dokument
+   och vars valv ingen har öppnat sedan annonssidan hämtades om, och skriver ut vilka dokument som
+   ska letas efter på varje sida. **Öppna dem i Claude-in-Chrome**, ladda ned det som finns till
+   `docs/` (utdrag till `text/`), och kvittera rundan med
+   `python document_watch.py --chrome <slug> [--fynd <typ> ...]`.
+
+   Det här steget hoppas inte över för att mäklarsidan "såg likadan ut". Att hämtaren inte hittar
+   några länkar är inte ett besked om att det inte finns några dokument — det är ett besked om att
+   valvet ligger utom räckhåll för den.
+5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
+6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
+   `DOKUMENTLAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i `FORENINGSRISK` (räntekänslighet, kortfristig andel av lånen,
+   aviserad höjning), som rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte bara texten. Föranledde ett dokument ingen ändring kvitteras det med
+   `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
+7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
+   säger till om något av stegen ovan hoppades över. Bygg inte med `--forbiga-vakt` för att komma
+   förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
+
+Utgångna objekt står utanför steg 3–4: deras valv är stängda och deras underlag är fryst med flit.
+
+## Att lägga till ett nytt objekt
+
+1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
+   inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
+   vad som skiljer listan från faktabasen.
+2. Lägg in posten i `facts.ALLA` med `tillkom=<listans läsdatum>` (fälten framgår av
+   befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,
+   `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad
+   uppgiften vilar på. Står den inte i ett läst underlag får bostaden ingen
+   föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
+   `facts.FORENINGSRISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `aktiv=False` och
+   `ur_listan=<datum>`, och behåller allt annat.
+3. `python areas.py` för att hämta annonssidan och se Boolis områdeshierarki.
+4. Välj fin och grov pool i `pools.py` – finpoolen på kvartersnivå, aldrig gatunivå – och lägg in
+   objektet i `pools.OBJEKT_POOL`. Ny finpool placeras dessutom i `pool_regression.INNERSTAD`
+   eller `EGNA`, som ett medvetet beslut och inte som bifang.
+5. `python fetch_sold_prices.py` (bara nya pooler hämtas), sedan `python enrich.py`.
+6. Graderna som ger bostaden dess plats — `light_rating` satt enligt ljusets bedömningsgrund,
+   en rad i `_GREEN_RATING`, `facts.UTERUM` och `facts.ELDSTAD` (föreningens betyg räknas ur
+   `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,
+   en rad i `facts.RENOVERING` (tom lista om inget är slitet och prissatt; `RENOVERING_OKAND` om
+   skicket inte går att bedöma),
+   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Hamnar bostaden
+   bland de `common/shortlist.LIMIT` främsta behövs dessutom tre bilder i `images/<slug>/`
+   med bildtexter i `CAPTIONS`, och den handskrivna prosan i jämförelse-, rekommendations-
+   och checklistavsnitten ska läsas igenom: de namnger bostäder, och namnen ska vara sådana
+   läsaren kan slå upp. Hamnar den utanför trycks den inte, och då behövs inga bilder –
+   men underlaget hämtas, kontrolleras och bevaras precis som för de övriga. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
+   den kan objektets dokumentvalv aldrig kontrolleras, och `broker_documents.py` säger då "ingen sparad
+   mäklarsida i raw/".
+7. `python method_figures.py` och `python valuation.py <slug>` innan `python build_report.py`.
