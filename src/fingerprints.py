@@ -51,5 +51,4 @@ STATUS_TEXT = {
     incremental.NEW_DOCUMENTS:  "nya dokument",
     incremental.SOURCE_CHANGED: "källan ändrad",
     incremental.UNCHANGED:      "oförändrad",
-    incremental.DEPARTED:       "utgången",
 }

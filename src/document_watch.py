@@ -168,10 +168,11 @@ if __name__ == "__main__":
         if not onskade:
             raise SystemExit("usage: python document_watch.py --chrome <slug> "
                              "[<slug> ...] [--fynd <type> ...]")
-        kanda = {o["slug"] for o in ALL}
+        kanda = set(slugar)
         for s in onskade:
             if s not in kanda:
-                print("  Unknown object: %s" % s)
+                print("  %s: %s" % ("Departed from the list, not recorded"
+                                    if s in {o["slug"] for o in ALL} else "Unknown object", s))
                 continue
             dag = record(s, vault.BROWSER, fynd)
             print("  %-26s vault recorded as read in Claude-in-Chrome %s%s"

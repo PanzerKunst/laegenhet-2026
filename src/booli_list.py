@@ -121,11 +121,10 @@ def deviations(lst, alla, build_date):
     never seen, and the two require different action.
 
     Note that the question is whether the object stands as ACTIVE in the fact
-    base, not whether it is printed in the report. Since the departed
-    properties kept their place in the ranking those are two different things:
-    a departed property is printed, but its own text says it has fallen out of
-    the list, so its absence there is what the report claims and not a
-    contradiction of it.
+    base, not whether it is printed in the report: the report prints only the
+    head of the ranking, and the list check covers every property in it. A
+    departed property is neither ranked nor printed, so its absence from the
+    list is exactly what the fact base says.
 
     The read date does not need to be passed in and checked: build_report reads
     it from the same transcription (LIST_DATE), so it cannot stand against a
@@ -157,9 +156,9 @@ def deviations(lst, alla, build_date):
         if o.get("active", True) and o["slug"] not in in_list:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
                          "sparade listan — sätt active=False och left_list_on=<datum>. "
-                         "Bostaden behåller sin plats i rangordningen och trycks "
-                         "nedtonad; det som ändras är att den inte längre räknas som "
-                         "något ni kan buda på" % o["name"])
+                         "Bostaden försvinner då ur rangordningen och rapporten och "
+                         "analyseras inte om; underlaget behålls, och ett slutpris "
+                         "räknas fortfarande i provet mot de sålda" % o["name"])
 
     varning.extend(saved_list.staleness(lst, build_date, READ_WARNING_DAYS, STALE_SENTENCE))
     return stopp, varning

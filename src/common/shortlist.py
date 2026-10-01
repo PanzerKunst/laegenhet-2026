@@ -10,21 +10,26 @@ document and becomes an archive of everything that was looked at, and the
 first fifteen are where the decision is.
 
 So the ranking and the report are separated. RANK_ALL keeps naming every
-object in order, every fact, fingerprint, comparable and downloaded document
-stays exactly where it was, and the guard goes on checking all of them against
-the saved list -- nothing here removes data. What is capped is the presenting:
-the first LIMIT keys are featured, and the rest are not printed at all.
+object in the saved list in order, every fact, fingerprint, comparable and
+downloaded document stays exactly where it was, and the guard goes on checking
+all of them against the saved list -- nothing here removes data. What is capped
+is the presenting: the first LIMIT keys are featured, and the rest are not
+printed at all.
 
 Two properties of the rule are worth stating, because both were decided and
 neither is obvious:
 
-    the cut is by rank alone   an object that has fallen out of the list keeps
-                               its place in the ranking and is counted against
-                               the limit like any other. It was ranked on its
-                               merits, and the reason it is worth printing --
-                               it is what the remaining ones had to measure
-                               themselves against -- does not weaken because
-                               it is rank 9 rather than rank 2.
+    the cut is by rank alone   among the objects still in the saved list. One
+                               that has fallen out of the list is not in the
+                               ranking at all, so it never takes a place from
+                               one that can still be bought. Its data is kept
+                               -- a sale it closed still counts in the test
+                               against final prices -- but it is no longer
+                               ranked, reported or re-analysed. Until
+                               2026-10-01 the departed kept their places and
+                               counted against the limit; with most of them
+                               sold, the fifteen places filled up with
+                               properties nobody could bid on.
     nothing replaces the tail  the dropped objects get no summary row and no
                                list of names. They are analysed, their data is
                                kept, and the report says so once in the method

@@ -36,8 +36,6 @@ FETCH_STOP_DAYS = 14
 
 # Every sentence the guard can print. Swedish, because they reach the reader.
 MESSAGES = {
-    'unknown_outcome':
-        '%s står inte i listan och utfallet går inte att styrka: %s. Rapporten redovisar bostaden som utgången med okänt utfall och påstår ingen försäljning',
     'new_document':
         '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python document_set.py --kvittera" om den inte föranleder någon ändring',
     'vault_unchecked':
@@ -62,14 +60,14 @@ MESSAGES = {
 
 
 def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_documents=None,
-                document_contradictions=None, list_stops=None, list_warnings=None, unknown_outcome=None,
+                document_contradictions=None, list_stops=None, list_warnings=None,
                 vault_overdue=None):
     """Returnerar (stopp, varningar) - tva listor med fardiga meningar."""
     stopp, varning, _ = guard.check(
         MESSAGES, source_deviations, fetch_date, build_date,
         new_documents=new_documents, document_contradictions=document_contradictions,
         list_stops=list_stops, list_warnings=list_warnings,
-        unknown_outcome=unknown_outcome, vault_overdue=vault_overdue,
+        vault_overdue=vault_overdue,
         warn_days=FETCH_WARN_DAYS, stop_days=FETCH_STOP_DAYS)
 
     # Said regardless of fetch age -- see the module docstring.

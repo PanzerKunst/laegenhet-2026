@@ -26,8 +26,6 @@ With both, the status means what people think it means:
     NEW_DOCUMENTS    a document arrived in docs/ that the transcription has
                      not taken up. Stays put run after run until the
                      transcription changes or someone acknowledges it by hand
-    DEPARTED         the object has left the saved list; its evidence is
-                     frozen on purpose and is not asked to move
     UNCHANGED        all three stand still; the object really is finished
 
 The third status exists because documents are published afterwards and fell
@@ -54,9 +52,12 @@ more than no flag at all. The question it asked -- is the text written against
 the model that now calculates -- is still a fair one, but it was not answered
 by this machinery.
 
-Objects that have left the list keep their cache entry. Their underlying
-evidence is meant to be preserved, and then the fingerprint should be
-preserved with it -- otherwise the object counts as new if it comes back.
+Only objects still in the saved list are classified. One that has left it is
+out of the analysis altogether -- not ranked, not reported, not asked to move
+-- so it is never passed in, and there used to be a DEPARTED status for it
+that has no work left to do. Its cache entry is kept all the same, untouched:
+its underlying evidence is preserved, and the fingerprint is preserved with it,
+so that an object coming back into the list does not count as new.
 
 The status values here are internal names. Each repository maps them to its
 own Swedish wording for the console and the report's method box.
@@ -68,7 +69,6 @@ NEW = "new"
 UPDATED = "updated"
 NEW_DOCUMENTS = "new-documents"
 SOURCE_CHANGED = "source-changed"
-DEPARTED = "departed"
 UNCHANGED = "unchanged"
 
 
@@ -90,18 +90,18 @@ def write(path, data):
 
 
 def classify(keys, previous, transcript_fp, source_fp, documents_now,
-             first_run, active, today, newly_added):
+             first_run, today, newly_added):
     """Returns (status, new_documents, next_cache).
 
-    `active` is the set of keys still in the saved list; anything outside it
-    can reach DEPARTED. Pass every key when the repository has no such
-    distinction and that branch simply never fires.
+    `keys` are the objects still in the saved list, and only those. A departed
+    object is left out by the caller; its entry in `previous` is carried over
+    into next_cache as it stands.
 
     The cache is not written here. If the build breaks, the next run should
     see the same situation this one did, not believe everything is analysed.
     """
     status, new_documents = {}, {}
-    next_cache = dict(previous)          # departed objects keep their entries
+    next_cache = dict(previous)          # departed objects keep their entries, untouched
 
     for key in keys:
         fu = transcript_fp[key]
@@ -129,16 +129,10 @@ def classify(keys, previous, transcript_fp, source_fp, documents_now,
             # move -- the same rule as SOURCE_CHANGED below.
             status[key] = NEW_DOCUMENTS
             analysed = old.get("analyserad", today)
-        elif (key in active and fk is not None
+        elif (fk is not None
                 and old.get("fp_kalla") is not None and old.get("fp_kalla") != fk):
             status[key] = SOURCE_CHANGED
             analysed = old.get("analyserad", today)
-        elif key not in active:
-            # A departed object's page HAS moved -- it changed type when the
-            # sale closed -- so SOURCE_CHANGED on it would be an instruction to
-            # enter something already entered.
-            status[key] = DEPARTED
-            analysed = old.get("analyserad", today) if old else today
         else:
             status[key] = UNCHANGED
             analysed = old.get("analyserad", today)

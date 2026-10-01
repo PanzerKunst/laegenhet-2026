@@ -160,7 +160,7 @@ def acknowledge(slugar):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    from facts import ALL, ACTIVE, DOCUMENT_COVERAGE
+    from facts import ACTIVE, DOCUMENT_COVERAGE
     if "--kvittera" in sys.argv:
         _s = [a for a in sys.argv[sys.argv.index("--kvittera") + 1:]
               if not a.startswith("--")]
@@ -172,18 +172,17 @@ if __name__ == "__main__":
                 print("  %-26s acknowledged%s"
                       % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", nothing new to acknowledge"))
         sys.exit(0)
-    _slugar = [o["slug"] for o in ALL]
+    # The objects in the saved list only: a departed object's documents are kept in
+    # docs/, but nobody is asked to read anything new into it.
+    _slugar = [o["slug"] for o in ACTIVE]
     dok = present(_slugar)
     gammal = fingerprints.read()
-    _aktiva = {o["slug"] for o in ACTIVE}
     for s in sorted(dok):
         fore = (gammal.get(s) or {}).get("dokument")
         ny = newly_added(fore, dok[s])
-        print("  %-26s %s %-52s %s"
-              % (s, " " if s in _aktiva else "*", describe(dok[s]) or "—",
-                 "NYTT: " + describe(ny) if ny else ""))
-    print("\n  * = utgånget ur listan; underlaget behålls men objektet bygger inte rapporten")
-    _name = {o["slug"]: o["name"].split(",")[0] for o in ALL}
+        print("  %-26s %-52s %s"
+              % (s, describe(dok[s]) or "—", "NYTT: " + describe(ny) if ny else ""))
+    _name = {o["slug"]: o["name"].split(",")[0] for o in ACTIVE}
     for f in contradictions(dok, DOCUMENT_COVERAGE, _name):
         print("\n  CONTRADICTION  %s" % f)
     _utan = without_extract(_slugar)

@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli
-from facts import ALL as OBJEKT
+from facts import ACTIVE as OBJEKT     # a departed object is never fetched again
 
 UT = os.path.join(booli.RAW, "omraden.json")
 

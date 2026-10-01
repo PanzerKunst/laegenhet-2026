@@ -31,20 +31,17 @@ from common import tables
 from common.fingerprint import sha
 from common.text import normalise
 
-from facts import ACTIVE, DEPARTED, DOCUMENT_COVERAGE  # noqa: E402
+from facts import ACTIVE, DOCUMENT_COVERAGE  # noqa: E402
 import facts as FACTS  # noqa: E402
 
-# What the report prints. The saved list answers whether the property can be
-# bought; that is a different question from whether it belongs in the report,
-# and the two used to be tied together -- if a property fell out of the list it
-# fell out of the ranking, and the reader lost the comparison exactly when it
-# became interesting. A property that went to someone else is the only verdict
-# we have on what the remaining ones are worth fighting over, and that verdict
-# belongs in the order and not in a footnote.
-#
-# ACTIVE remains "the active ones" everywhere the question concerns the list.
-# PRINTED is what gets a row and a section.
-PRINTED = ACTIVE + DEPARTED
+# What the report analyses, ranks and prints: the properties in the saved list,
+# and nothing else. A property that has left the list keeps its evidence in
+# facts.ALL -- and a sale it closed still counts in the backtest, the sold table
+# and the source list -- but it gets no rank, no row and no section, and no
+# later run re-reads it. Up to 2026-10-01 the departed were printed too, toned
+# down, on the argument that they were what the remaining ones had to measure
+# themselves against; by then most of the fifteen places had gone to properties
+# nobody could bid on (uppdragsgivarens beslut 2026-10-01).
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -211,11 +208,8 @@ import pools as POOLS  # noqa: E402
 
 _POOL = VL.read_pools()
 # The listing pages' own particulars. Needed already in enrich() for days on
-# market. Over PRINTED and not only the active ones: enrich() needs the listing
-# page's own fields for the departed too -- publication day, final price, stage
-# -- and those are precisely the fields that answer what happened to the
-# property after it left the list.
-_BOOLI = sold.all_of([o["slug"] for o in PRINTED])
+# market, and for a property still in the list that has sold, the final price.
+_BOOLI = sold.all_of([o["slug"] for o in ACTIVE])
 
 
 def model(o):
@@ -323,9 +317,9 @@ def check_prose(objects):
             "motiverat värde och maxbudet:" + "".join(chr(10) + "  " + f for f in error))
 
 
-check_prose(PRINTED)
+check_prose(ACTIVE)
 
-OBJECTS = [enrich(o) for o in PRINTED]
+OBJECTS = [enrich(o) for o in ACTIVE]
 
 # ------------------------------------------------------- the method's figures
 # Everything describing the material is taken from method_figures and not
@@ -696,28 +690,19 @@ CACHE = fingerprints.read()
 FIRST_RUN = not os.path.exists(OUT)
 # Departed objects keep their entries. If an object falls out of the list its
 # fingerprint is to be preserved with the rest of its evidence -- otherwise it
-# counts as new if it comes back. This line used to start as an empty dict and
-# dropped them silently.
+# counts as new if it comes back. incremental.classify() carries them over
+# untouched; only the objects in the list are classified.
 STATUS = {}
 SOURCE_DEVIATIONS = []
-# Departed properties whose listing page cannot be tied to the address. Kept
-# apart from SOURCE_DEVIATIONS because the two say different things: the first
-# is a deviation against the source for a property we are still bidding on, the
-# second an unknown outcome for one we are not. Both warn, but they are printed
-# in different forms in the report.
-UNKNOWN_OUTCOME = {}
 _TODAY_ISO = datetime.date.today().isoformat()
 # Which association documents are in docs/ right now. A third axis beside the
 # two sums, and the only one that can see a set of accounts arrive: it leaves no
 # trace in our transcription until somebody has read it, and Booli does not
 # report the broker's document vault. See document_set.py.
 _DOCUMENTS = document_set.present([o["slug"] for o in OBJECTS])
-# Which objects the guard actually makes demands of. The departed appear in
-# OBJECTS, but their evidence is frozen on purpose: the listing page HAS moved
-# -- it changed type from Listing to SoldProperty when the sale closed -- and
-# flagging that every run would be asking someone to re-read a page in order to
-# enter a change that is already entered. Their cache entry is written all the
-# same, so that a property returning to the list does not count as new.
+# The properties in the saved list, as a set. Since 2026-10-01 that is the same
+# as OBJECTS; the name stays because the sold table also shows departed sales and
+# asks of each one whether it is still in the list.
 _ACTIVE = {o["slug"] for o in ACTIVE}
 
 _SLUGS = [o["slug"] for o in OBJECTS]
@@ -725,25 +710,18 @@ _FU = {o["slug"]: transcript_fingerprint(o) for o in OBJECTS}
 _FK = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
 
 _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
-    _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _ACTIVE, _TODAY_ISO,
+    _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _TODAY_ISO,
     document_set.newly_added)
 STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 
-# Identity is checked on the departed too -- a fingerprint or a final price from
-# the wrong page is worse than none -- but the two are reported separately. For
-# a departed property the page is needed only to answer what happened next, and
-# an unanswered "what happened next" is something the report can state outright
-# instead of guessing.
+# A fingerprint or a final price from the wrong page is worse than none.
 for o in OBJECTS:
     s_ = o["slug"]
     f_ = _BOOLI.get(s_)
     _error = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
             else identity(o, f_))
     if _error:
-        if s_ in _ACTIVE:
-            SOURCE_DEVIATIONS.append("%s: %s" % (s_, _error))
-        else:
-            UNKNOWN_OUTCOME[o["name"]] = _error
+        SOURCE_DEVIATIONS.append("%s: %s" % (s_, _error))
 
 # Does the coverage table say "Saknas" about a document sitting in docs/? See
 # document_set.contradictions() -- that is one of the two ways the table and the
@@ -775,11 +753,9 @@ WITHDRAWN = booli_list.withdrawn(SAVED_LIST, ACTIVE)
 OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
 GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
-    # The active ones only. That a departed property is sold is not an objection to
-    # the build but the whole reason it is still in the report; the warning concerns
-    # the properties in the list, which you therefore still believe can be bought.
-    sold_slugs=[o["name"] for o in OBJECTS
-           if o["slug"] in _ACTIVE and (_BOOLI.get(o["slug"]) or {}).get("sald")],
+    # The warning concerns the properties in the list, which you therefore still
+    # believe can be bought.
+    sold_slugs=[o["name"] for o in OBJECTS if (_BOOLI.get(o["slug"]) or {}).get("sald")],
     # The guard stops only on objects whose status is actually "nya dokument".
     # NEW_DOCUMENTS is broader: what was downloaded and transcribed in the same run
     # appears there too, and a stop on an object where the transcription has already
@@ -787,13 +763,12 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     new_documents={_NAME_OF[s_]: document_set.describe(NEW_DOCUMENTS[s_])
            for s_ in NEW_DOCUMENTS if STATUS[s_] == "nya dokument"},
     document_contradictions=DOCUMENT_CONTRADICTIONS, list_stops=LIST_STOPS, list_warnings=LIST_WARNINGS,
-    unknown_outcome=UNKNOWN_OUTCOME,
     # The other half of the document rule. new_documents covers documents that
     # have landed in docs/ and not been read; this covers documents the coverage
     # table denies on an object nobody has been back to the broker for since the
-    # advert was last fetched. The active ones only: a departed property's vault
-    # is shut and its evidence is deliberately frozen, so sending anyone to look
-    # would be an errand with no possible outcome.
+    # advert was last fetched. A departed property is not asked: its vault is shut
+    # and its evidence is deliberately frozen, so sending anyone to look would be
+    # an errand with no possible outcome.
     vault_overdue=document_watch.overdue(sorted(_ACTIVE), _NAME_OF))
 # The guard's verdict is printed and decides whether the build may proceed --
 # but that happens in main(), not here. A module that terminates the process on
@@ -999,9 +974,9 @@ CAPTIONS = {
                   "Köket från Ballingslöv och matplatsen, totalrenoverat 2021",
                   "Sofia kyrka sedd från balkongen i söderläge"],
  "amarantergrand1": ["Piperska murens barockträdgård – annonsens enda publicerade bild"],
- # --- departed from the saved list. The captions stay for the same reason the
- # images do: a row in the ranking without a picture says nothing about what was
- # missed.
+ # --- departed from the saved list. Not printed: a property outside the list has
+ # no section. The captions are kept with the images, as the rest of its evidence
+ # is, and are needed again only if it comes back into the list.
  "bastugatan55": ["Kök och matplats under snedtaket, med takfönster",
                   "Vardagsrummet med braskamin, takstolar och bokvägg",
                   "Utsikten över Riddarfjärden och Söders trädkronor"],
@@ -1215,20 +1190,19 @@ _GREEN_RATING = {
 # and the weighing between the criteria lived in comments beside it, including
 # a rule nobody had asked for that was applied to one single pair.
 #
-# Both active and departed stand here, in one single order. The saved list
-# answers whether the property can be bought, which is a different question from
-# whether it belongs in the ranking; the sold ones are the only verdict we have
-# on what the remaining ones are worth fighting over.
+# Only the properties in the saved list stand here. One that has left the list
+# is not ranked at all (decided 2026-10-01); a sold or withdrawn property that is
+# still in the list keeps its place.
 #
 # The tail stands where a rule puts it and not on merits. Last of all are the
 # associations that do not own their land: Task.md makes that a requirement, and
 # a property that fails it is still reported briefly with the reason. Kungsgatan
 # 86 joined it on 2026-09-20, when its 2023 accounts said the property is held
 # on a ground lease, and Fleminggatan 105 on 2026-09-22. Before them stand the
-# freeholds whose light could not be judged at all -- Narkesgatan 2, with neither
-# floor nor aspect in the material -- since light is the first criterion and a
-# sum without it would rank the property on everything but the thing that
-# matters most.
+# freeholds whose light could not be judged at all (_UNJUDGED; Narkesgatan 2,
+# with neither floor nor aspect in the material, until it left the list) since
+# light is the first criterion and a sum without it would rank the property on
+# everything but the thing that matters most.
 def _pts(x):
     """1.5 -> '1,5', 1.0 -> '1', 0.75 -> '0,75'."""
     return num(x, next(d for d in (0, 1, 2) if round(x, d) == x))
@@ -1283,22 +1257,22 @@ RANK_ALL = (rank_check.ordna({s_: RANK_GRADES[s_] for s_ in _OWNS if s_ in RANK_
 # Four sets, and the differences between them are the whole point of this
 # version.
 #
-# RANK_ALL     every analysed property, in order. Not what is printed: it is
-# the ranking, and it is also the ledger -- every property in it
-# keeps its facts, its fingerprints, its documents and its place
-# in the comparable material whether or not the report shows it.
+# RANK_ALL     every property in the saved list, in order. Not what is
+# printed: it is the ranking, and it is also the ledger -- every
+# property in it keeps its facts, its fingerprints, its documents
+# and its place in the comparable material whether or not the
+# report shows it. A property that has left the list is not in it.
 # FEATURED     the head of the ranking that the report actually presents, and
 # DROPPED the tail it does not. See common/shortlist.py for why
 # the report is capped and the analysis is not. The rank number
 # still runs over RANK_ALL, so "place 6" means the same thing in
 # every table and in every version.
-# OUT_OF_PLAY  what cannot be bought -- sold, lifted out of the saved list, or
-#              still in it with its advert withdrawn (WITHDRAWN).
+# OUT_OF_PLAY  what is still in the saved list but cannot be bought -- sold, or
+#              with its advert withdrawn (WITHDRAWN).
 # Featured ones are toned down in the tables and get a short
 # section instead of a full one. The set is computed over the
 # whole ranking because it is a property of the flat and not of
-# the report: the sold table asks the same question of properties
-# far down the order.
+# the report.
 # RANK         what remains to take a position on, among those presented.
 # Every section about what you should DO -- comparisons,
 # economics, bid strategy, recommendation -- is counted over this
@@ -1307,8 +1281,7 @@ RANK_ALL = (rank_check.ordna({s_: RANK_GRADES[s_] for s_ in _OWNS if s_ in RANK_
 # never shows the reader is worse, since there is nothing to read.
 FEATURED, DROPPED = shortlist.split(RANK_ALL)
 SOLD = [s_ for s_ in RANK_ALL if VL.SUBJECTS[s_]["sald"]]
-OUT_OF_PLAY = [s_ for s_ in RANK_ALL
-           if VL.SUBJECTS[s_]["sald"] or s_ not in _ACTIVE or s_ in WITHDRAWN]
+OUT_OF_PLAY = [s_ for s_ in RANK_ALL if VL.SUBJECTS[s_]["sald"] or s_ in WITHDRAWN]
 FEATURED_OUT = shortlist.within(OUT_OF_PLAY, FEATURED)
 RANK = [s_ for s_ in FEATURED if s_ not in OUT_OF_PLAY]
 
@@ -1763,8 +1736,8 @@ RANK_REASONS = {
                       "Tre riktiga rum på 71 kvm utan att något behöver byggas, och en öppen spis som "
                       "bilderna visar i bruk. Det är avsaknaden av uterum som håller den efter Förmansvägen 21 "
                       "och Kvarngatan 22, trots att båda har en utsikt ett steg mindre grön."
-                      " Huset och föreningen är desamma som Bellmansgatan 15:s, och föreningen bär samma "
-                      "kritiska post: <b>stammarna är original i ett hus från 1929</b> och något stambyte "
+                      " Föreningens kritiska post är "
+                      "stammarna: <b>de är original i ett hus från 1929</b> och något stambyte "
                       "finns varken utfört eller planerat. Fasaden mot Bellmansgatan står 2027, avgiften "
                       "höjdes 6 % i maj 2026 och ett nytt lån togs upp i mars. Skulden är samtidigt mycket "
                       "låg (1 560 kr/kvm), så föreningen har utrymme att låna till fasaden — det är stammarna"
@@ -1825,8 +1798,8 @@ RANK_REASONS = {
                    "och inte runt hörnet; de andra är Sankt Paulsgatan 18 över Maria Magdalena kyrkogård "
                    "och Valhallavägen 67 över trädkronorna mot Gärdet. Därtill <b>urvalets bästa energiprestanda: klass "
                    "C, 65 kWh/kvm och år mot ett nybyggnadskrav på 80</b>, och en avgift som inkluderar "
-                   "värme, vatten, tv och bredband. Bostaden har samma terrass och eldstad som Bastugatan "
-                   "55, men föreningen väger bara Medel: 7 321 kr/kvm i skuld, ett sparande på noll två "
+                   "värme, vatten, tv och bredband. Bostaden har både stor terrass och eldstad, "
+                   "men föreningen väger bara Medel: 7 321 kr/kvm i skuld, ett sparande på noll två "
                    "år i rad, i praktiken ingen amortering och en soliditet som i sin helhet vilar på en "
                    "uppskrivningsfond. Begär underhållsplanen, och besiktiga tätskikt och takfönster – "
                    "vinden är inredd 2007.",
@@ -1989,9 +1962,8 @@ RANK_REASONS = {
                     "<b>3,4 meter i takhöjd</b>, fungerande kakelugn från byggnadsåret 1896, "
                     "stuckaturer, höga bröstpaneler och en genomgående planlösning med fönster åt "
                     "två väderstreck, plus en rymlig balkong mot en stor, lummig gård intill "
-                    "Van der Nootska palatset. Energiklass D med 91 kWh/kvm är urvalets tredje "
-                    "bästa primärenergital, efter Roslagsgatan 37 (65) och Riddargatan 54 (74), "
-                    "sedan direktverkande el konverterades till vattenburen "
+                    "Van der Nootska palatset. Energiklassen är D med 91 kWh/kvm sedan "
+                    "direktverkande el konverterades till vattenburen "
                     "fjärrvärme 2023. Det som drar ned är först ljuset, det svagaste bland de redovisade: "
                     "våning 2 av 3 med fönster mot gata och gård ger God och inte mer. Därtill ligger "
                     "modellens övre gräns över ramen, huset saknar hiss – det väger inte i "
@@ -2021,8 +1993,8 @@ RANK_REASONS = {
                  "våning 2 av 5 och att balkongen bara är fransk.",
  "mjolnarvagen26": "<b>Utsikt och ljus i toppskiktet, och en söderterrass.</b> Vindsvåning högst upp i "
                    "frontläge med tre fönster i fil mot Saltsjön och Djurgården och ett tornrum med "
-                   "fönster åt flera håll – ljus från det öppnaste landskapet i urvalet. Den står efter "
-                   "Eknäsvägen 8B och Bastugatan 55 för att eldstad saknas; terrassen väger upp en del "
+                   "fönster åt flera håll – ljus från det öppnaste landskapet i urvalet. Eldstad "
+                   "saknas, och det kostar placeringar; terrassen väger upp en del "
                    "av det, men inte allt. Priset är fel: utgångspriset ligger 15–20 % över"
                    " vad Kvarnholmen betalar, och det är ett skäl att inte bjuda över maxbudet snarare än "
                    "att placera bostaden lågt. Föreningen har sju medlemmar, 227 tkr i kassa och 7 856 "
@@ -2070,9 +2042,9 @@ RANK_REASONS = {
                   "med tolv lägenheter, hämtar <b>bara 37,5 % av intäkterna från årsavgifter</b>, sparar "
                   "minus 27 kr/kvm och själv lägger fasad, fönster, el och ventilation inom "
                   "samma decennium.",
- # --- departed from the saved list. The reasoning says what the property was
- # worth fighting over, and not what you should do: there is nothing to do. That
- # is the information they are still here for.
+ # --- departed from the saved list. Not printed: a property outside the list is
+ # not ranked. The reasoning is kept as the rest of its evidence is, and would
+ # have to be read again against the current ranking if it came back.
  "bastugatan55": "Urvalets bredaste utblick — fönster i tre väderstreck, egen takterrass, braskamin, "
                  "Riddarfjärden och Skinnarviksberget rakt utanför — och utmärkt ljus i en vindsvåning "
                  "högst upp. Den har samma poäng som Eknäsvägen 8B och står efter den för att föreningen "
@@ -2128,7 +2100,7 @@ _OUT_OF_PLAY = set(OUT_OF_PLAY)
 
 
 def is_out_of_play(s_):
-    """Can the property no longer be bought? Sold, lifted out of the saved list, or withdrawn."""
+    """Can the property no longer be bought, although it is in the list? Sold, or withdrawn."""
     return s_ in _OUT_OF_PLAY
 
 
@@ -2160,24 +2132,14 @@ def cell_style(s_, num=False):
 
 
 def outcome_short(s_):
-    """What happened to the property? Empty for those still in the list.
+    """What happened to the property? Empty for those that can still be bought.
 
-    Three outcomes and not two: sold, still for sale but lifted out of the list,
-    and unknown. Merging the last with either of the first two would let a gap
-    look like a fact.
+    Two outcomes for a property still in the list: sold, or its advert taken
+    down without a sale.
     """
     if not is_out_of_play(s_):
         return ""
-    o = BY_SLUG[s_]
     f = _BOOLI.get(s_) or {}
-    from_ = o.get("left_list_on")
-    del_ = "Ej i listan · " if from_ else ""
-    if o["name"] in UNKNOWN_OUTCOME:
-        return del_ + "utfall okänt"
-    if f.get("sald"):
-        return del_ + "<b>såld %s Mkr</b>" % num(f["slutpris"] / 1e6, 2)
-    if from_:
-        return del_ + "till salu"
     return "Såld %s" % kr_model(f["slutpris"]) if f.get("slutpris") else "Ej till salu"
 
 
@@ -2185,10 +2147,6 @@ def outcome_short(s_):
 # "nya sedan förra versionen", no "fallit ur". That history belongs in git and
 # in the build's terminal output, not in a document the buyer reads
 # (uppdragsgivarens beslut 2026-09-25).
-#
-# DEPARTED are those that are not in the saved list; they carry their evidence
-# onward and appear in the report only if they rank among the printed.
-from facts import DEPARTED as UTGANGNA_OBJ  # noqa: E402
 
 # The date the saved list on Booli was read. lista.json is a dated
 # transcription of exactly the reading the report rests on, so the date is read
@@ -2221,11 +2179,11 @@ def _sold_in_list_sentence():
     An empty set is the normal state, and then the sentence should be dropped
     rather than printed as "Noll av de 29".
 
-    Counted over the ACTIVE ones and not over RANK_ALL: the departed are sold
-    almost throughout, and that is exactly what this sentence is not about. The
-    question is whether a property you believe you can buy has already gone.
+    The question is whether a property you believe you can buy has already
+    gone. The sold ones that have left the list are not counted: they are not
+    in the ranking.
     """
-    n = len([s_ for s_ in RANK_ALL if s_ in _ACTIVE and VL.SUBJECTS[s_]["sald"]])
+    n = len([s_ for s_ in RANK_ALL if VL.SUBJECTS[s_]["sald"]])
     if not n:
         return ("Samtliga bostäder i listan går att köpa; de sålda "
                 "prövas mot modellen i avsnitt %d. " % NR_SOLD)
@@ -2292,8 +2250,8 @@ ACTIVE_OBJECTS = [BY_SLUG[s_] for s_ in RANK]
 # Section numbering. Must stand before section 1, which refers to the section
 # on the sold objects.
 FIRST_OBJECT_SECTION = 6
-# The section number runs across the whole ranking, departed objects included.
-# They get a shorter section but a number of their own: a line in the contents
+# The section number runs across the whole featured ranking, the out-of-play
+# included. They get a shorter section but a number of their own: a line in the contents
 # pointing at nothing would be worse than no number at all, and the number is
 # besides what binds the table's place to the section.
 SECTION_NUMBER = {s_: FIRST_OBJECT_SECTION + i for i, s_ in enumerate(FEATURED)}
@@ -2483,9 +2441,9 @@ def cover(A):
     A(Paragraph("Lägenhetsanalys", ParagraphStyle("t1", parent=S["titel"], textColor=colors.white)))
     A(Paragraph("Stockholm 2026", ParagraphStyle("t2", parent=S["titel"], textColor=ACCENT)))
     A(Spacer(1, 7 * mm))
-    A(Paragraph("%s bostadsrätter granskade, varav %s i den sparade listan: risker, "
+    A(Paragraph("%s bostadsrätter i den sparade listan granskade: risker, "
                 "föreningsekonomi, bedömt slutpris och motiverat värde"
-                % (spell(len(OBJECTS)).capitalize(), spell(len(ACTIVE))),
+                % spell(len(OBJECTS)).capitalize(),
                 ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
     A(Spacer(1, 4 * mm))
     _GUARD_COVER_TEXT = ""
@@ -2715,19 +2673,19 @@ def concepts(A):
       "för percentilerna, och <b>rapporten skriver ut att underlaget är tunt</b>."
       % (spell(VL.MIN_COMPARABLES), round(100 * VL.THIN_SPREAD))),
      ("Träffsäkerhet",
-      "%s av objekten är sålda och är modellens facit. Räknat <b>utan bostadens "
+      "%s av de analyserade bostäderna är sålda och är modellens facit. Räknat <b>utan bostadens "
       "egen försäljning</b> i underlaget hamnar modellens median i snitt inom %s %% av det som "
       "faktiskt betalades."
       % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1))),
      ("Nedtonade objekt",
-      "Bostäder som inte går att köpa — sålda, eller inte med i den sparade listan. De redovisas med "
-      "bilder, fakta och prisbedömning men <b>utan budstrategi</b>, och avsnitt som handlar om vad "
-      "ni ska göra räknar inte över dem. De står kvar därför att de är det enda facit som finns "
-      "på prisnivån i just de kvarter vi jämför mot."),
+      "Bostäder i den sparade listan som inte går att köpa — sålda, eller med annonsen "
+      "borttagen. De redovisas med bilder, fakta och prisbedömning men <b>utan budstrategi</b>, "
+      "och avsnitt som handlar om vad ni ska göra räknar inte över dem."),
      ("Redovisade av analyserade",
-      "Samtliga %s bostäder är analyserade och allt underlag bevaras, men rapporten ger de %s "
-      "främst rangordnade ett eget avsnitt. Gränsen går på rangordningen och ingenting annat. "
-      "Källförteckningen och provet mot de sålda omfattar däremot hela materialet."
+      "Samtliga %s bostäder i listan är analyserade och allt underlag bevaras, men rapporten ger "
+      "de %s främst rangordnade ett eget avsnitt. Gränsen går på rangordningen och ingenting "
+      "annat. Bostäder som lämnat listan rangordnas och redovisas inte. Källförteckningen och "
+      "provet mot de sålda omfattar däremot hela materialet, också dem."
       % (spell(len(RANK_ALL)), spell(len(FEATURED)))),
      ("Grundkrav och ram",
       "Föreningen ska äga marken: tomträtt placerar bostaden sist i rangordningen, med "
@@ -2781,15 +2739,14 @@ def summary_and_ranking(A):
         "analyserade och allt underlag bevaras, men <b>rapporten redovisar de %s främst "
         "rangordnade</b> — en rapport som går igenom hela urvalet är en arkivhandling och inte ett "
         "beslutsunderlag. Var gränsen går och vad som händer med de övriga står i avsnitt 2. "
-        "Av de redovisade står %s <b>nedtonade</b>, med bilder, fakta och prisbedömning men "
-        "utan budstrategi: de går inte att köpa, och ett råd om ett bud som inte kan läggas är "
-        "ingen uppgift. Skälet till att de står kvar är att de är det enda måttet på vad de kvarvarande "
-        "hade behövt mäta sig mot — de är slutpriser i precis de kvarter vi jämför mot, och "
-        "de sålda bland dem är det facit modellen prövas emot. "
-        "%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
+        "%s%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
         % (spell(len(ACTIVE)).capitalize(), LIST_DATE_TEXT,
            spell(len(RANK_ALL)), spell(len(FEATURED)),
-           spell(len(FEATURED_OUT)), SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
+           ("Av de redovisade står %s <b>nedtonade</b>, med bilder, fakta och prisbedömning "
+            "men utan budstrategi: de står kvar i listan men går inte att köpa, och ett råd om "
+            "ett bud som inte kan läggas är ingen uppgift. " % spell(len(FEATURED_OUT)))
+           if FEATURED_OUT else "",
+           SOLD_IN_LIST_SENTENCE, spell(len(RANK)),
            spell(len(FEATURED))), "lead"))
     A(P("%s%s I en bostadsrätt äger man ytskiktet och inåt, så de tunga posterna sitter i "
         "föreningen: tak, stammar, fasad och grund. Det är därför föreningens ekonomi och "
@@ -2911,8 +2868,8 @@ def method_and_sources(A):
     # that is RANK and not the whole ranking.
     #
     # The reason is what the table is for. It answers what evidence an assessment of
-    # the association rests on ahead of a bid -- and the departed properties have no
-    # such assessment in this version: their section is the short one, without key
+    # the association rests on ahead of a bid -- and the out-of-play properties have
+    # no such assessment in this version: their section is the short one, without key
     # figures, maintenance plan and risk list. Listing them in a coverage table for
     # evidence the report does not present would be promising a review that does not
     # exist.
@@ -2948,9 +2905,8 @@ def method_and_sources(A):
             "här, och de avsnitt som handlar om vad ni ska göra räknas inte över dem. Skälet är "
             "att en genomgång av hela urvalet är en arkivhandling: %s bostäder med bilder, "
             "prisbedömning och föreningsgranskning är inte ett underlag man tar ett beslut ur. "
-            "Gränsen går på rangordningen och ingenting annat, och den räknar in de bostäder som "
-            "inte står i listan — de är rangordnade på sina meriter, och en av dem kan mycket väl "
-            "vara det bästa måttet på vad de kvarvarande hade behövt mäta sig mot."
+            "Gränsen går på rangordningen och ingenting annat. Bostäder som lämnat den sparade "
+            "listan står inte i rangordningen alls."
             % (spell(len(FEATURED)), spell(len(DROPPED)), spell(len(RANK_ALL))), "p"))
     A(P("<b>%s årsredovisningar och %s energideklarationer har kunnat granskas direkt</b> för de "
         "%s redovisade bostäder som går att köpa. Det som skiljer dem åt är årtalet: några av "
@@ -3934,10 +3890,9 @@ def compare_associations(A):
     A(P("Intäktsstruktur – den underskattade risken", "h3"))
     _i = [["Förening / objekt", "Årsavgifternas andel", "Innebörd"]]
     _i += [
-     ["Brf Magdalena 4<br/><font size=7>Sankt Paulsgatan 18 (och Bellmansgatan 15)</font>", "97,3 %",
+     ["Brf Magdalena 4<br/><font size=7>Sankt Paulsgatan 18</font>", "97,3 %",
       "Hyresintäkterna är försumbara, men 31 % av intäkterna betalas av fem bostadsrättslokaler. "
-      "En lokalinnehavare betalar avgift oavsett vakans – risken är obestånd, inte tomma lokaler. "
-      "Gäller båda bostäderna: de ligger i samma förening och samma fastighet."],
+      "En lokalinnehavare betalar avgift oavsett vakans – risken är obestånd, inte tomma lokaler."],
      ["Brf Stjärnhusen Stockholm<br/><font size=7>Sjöbjörnsvägen 12</font>", "78 %",
       "18 lokaler, tre bostadsrättslokaler och drygt hundra parkeringsplatser, spridda på "
       "många hyresgäster i en förening om 214 bostadsrätter. Marginell exponering."],
@@ -4226,17 +4181,16 @@ def property_sections(A):
         return out
 
 
-    def departed_section(o, nr):
-        """A short section for a property that can no longer be bought.
+    def out_of_play_section(o, nr):
+        """A short section for a property in the list that can no longer be bought.
 
-        The images come along. What is dropped is everything that is an
-        instruction: the risk list, the renovation assessment, the comparison
-        table, the price box. Those are written for someone about to
-        attend a viewing and place a bid, and that viewing will not happen. What
-        stays is what makes the property comparable -- the images, the fact box,
-        the price assessment and what happened -- because that is the whole
-        reason the object was not removed: to see what the remaining ones were
-        measured against.
+        Sold, or with its advert withdrawn. The images come along. What is
+        dropped is everything that is an instruction: the risk list, the
+        renovation assessment, the comparison table, the price box. Those are
+        written for someone about to attend a viewing and place a bid, and that
+        viewing will not happen. What stays is what makes the property
+        comparable -- the images, the fact box, the price assessment and what
+        happened. A property that has left the list gets no section at all.
         """
         s_ = o["slug"]
         f = _BOOLI.get(s_) or {}
@@ -4247,14 +4201,10 @@ def property_sections(A):
         # Vad bostaden ar, inte vad som hande med den: rapporten har ingen historik.
         if f.get("sald"):
             state = "SÅLD"
-        elif o["name"] in UNKNOWN_OUTCOME:
-            state = "INTE I DEN SPARADE LISTAN – UTFALLET OKÄNT"
         elif s_ in WITHDRAWN:
             state = "ANNONSEN ÄR BORTTAGEN"
-        elif o.get("active", True):
-            state = "INTE TILL SALU"
         else:
-            state = "TILL SALU, MEN INTE I DEN SPARADE LISTAN"
+            state = "INTE TILL SALU"
         out.append(Paragraph(
             "<font color='#5A6560'><b>%s</b></font><br/>"
             "<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s"
@@ -4265,13 +4215,8 @@ def property_sections(A):
         out.append(verdict_band(o))
         out.append(Spacer(1, 3.5 * mm))
 
-        # What happened, in plain words and with its own uncertainty written out.
-        if o["name"] in UNKNOWN_OUTCOME:
-            what = ("<b>Vad som hände går inte att styrka.</b> %s, så annonssidan i "
-                   "<i>raw/obj/</i> svarar om en annan adress än den vi frågar om. Rapporten "
-                   "påstår därför ingen försäljning och inget slutpris — uppgifterna nedan är "
-                   "de vi hade medan bostaden stod i listan." % UNKNOWN_OUTCOME[o["name"]])
-        elif f.get("sald"):
+        # What happened, in plain words.
+        if f.get("sald"):
             _error = 100.0 * (o["pris_med"] - f["slutpris"]) / f["slutpris"]
             what = ("Bostaden såldes för <b>%s</b>%s och avpublicerades. Slutpriset är källans "
                    "eget och inte vår bedömning, vilket gör affären till ett prov på modellen: "
@@ -4282,16 +4227,13 @@ def property_sections(A):
                       (" den " + _date_text(f["borttagen"])[len("den "):]) if f.get("borttagen") else "",
                       kr_model(o["pris_med"]), num(abs(_error), 1),
                       "för högt" if _error > 0 else "för lågt"))
-        elif s_ in WITHDRAWN:
+        else:
             what = ("Annonsen är borttagen utan att bostaden är såld. Den står kvar i den "
                    "sparade listan, men det finns ingen annons att buda genom, och därför "
                    "räknas den inte med i jämförelserna och budråden. Prisbedömningen ovan "
                    "gäller om den läggs ut igen.")
-        else:
-            what = ("Bostaden är till salu enligt annonssidan men står inte i den sparade "
-                   "listan – den är vald bort och inte såld. Prisbedömningen ovan gäller.")
-        out.append(fact_box("Annonsen är borttagen" if s_ in WITHDRAWN
-                            else "Utanför den sparade listan", [what], colour=DAMPBG))
+        out.append(fact_box("Såld" if f.get("sald") else "Annonsen är borttagen",
+                            [what], colour=DAMPBG))
         out.append(Spacer(1, 3.5 * mm))
 
         # The fact box stays in full. It is the property's characteristics, and those
@@ -4351,7 +4293,7 @@ def property_sections(A):
 
 
     for s_ in FEATURED:
-        _section = departed_section if is_out_of_play(s_) else object_section
+        _section = out_of_play_section if is_out_of_play(s_) else object_section
         for fl in _section(BY_SLUG[s_], SECTION_NUMBER[s_]):
             A(fl)
             # Straight after the page break the section opens with, so that a
@@ -4369,17 +4311,17 @@ def sold_properties(A):
     # over exactly that set: were the table to show only the sold ones that happen
     # to remain in the list it would say "one object" while the sentence beside it
     # said "eight sold", and the reader would have no way of seeing that these were
-    # two different sets.
+    # two different sets. It is also the one place, beside the source list, where a
+    # property that has left the list is still named: as evidence behind the
+    # figure, not as an object of the report (decided 2026-10-01).
     A(band_heading("Sålda objekt – rapportens eget prov", str(NR_SOLD)))
     A(Spacer(1, 5 * mm))
     _SOLD_ALL = sorted(_B["per"], key=lambda k: sold.facts_of(k)["borttagen"] or "")
     _SOLD_OUT = [k for k in _SOLD_ALL if k not in _ACTIVE]
-    A(P("%s bostäder i underlaget är sålda, och %s. Ingen av dem går att köpa, men <b>de har "
-        "sin plats i rangordningen</b> och sitt underlag, och det av två skäl: de är slutpriser "
-        "i precis de kvarter vi jämför mot och ingår i "
-        "jämförelseunderlaget för de bostäder som är kvar, och de är det enda facit vi har på hur "
-        "väl bedömningarna faktiskt träffar. Det här avsnittet samlar provet; varje bostads eget "
-        "avsnitt står kvar på sin plats i ordningen."
+    A(P("%s bostäder i underlaget är sålda, och %s. Ingen av dem går att köpa, men de är "
+        "<b>det enda facit vi har</b> på hur väl bedömningarna faktiskt träffar, och deras "
+        "slutpriser ingår i jämförelseunderlaget för de bostäder som är kvar. Därför står de "
+        "alla här, också de som lämnat listan och i övrigt inte redovisas i rapporten."
         % (spell(len(_SOLD_ALL)).capitalize(),
            ("ingen av dem står i den sparade listan" if len(_SOLD_OUT) == len(_SOLD_ALL) else
             "%s av dem står i den sparade listan och %s inte"
@@ -4392,9 +4334,8 @@ def sold_properties(A):
         b = _B["per"][s_]
         _facts = sold.facts_of(s_)
         _sa.append([f["name"],
-                    # The rank is included since the sold ones kept their place in the order: that
-                    # is the figure the reader compares against, and without it the table becomes a
-                    # list of properties that no longer exist anywhere else.
+                    # The rank for a sold property still in the list, which keeps its place in
+                    # the order; a dash for one that has left the list and is no longer ranked.
                     str(RANK_ALL.index(s_) + 1) if s_ in RANK_ALL else "–",
                     "Ja" if s_ in _ACTIVE else "Nej",
                     kr(f["asking_price"]), kr(f["slutpris"]),
@@ -4521,9 +4462,9 @@ def recommendation(A):
         "innerstadsvyer: femte våningen av sex, rakt ut över Maria Magdalena kyrkogårds "
         "trädkronor, med tre riktiga rum på 71 kvm och en öppen spis som bilderna visar i bruk. "
         "Det som saknas är uterummet — ingen balkong, och ingen på planritningen. Modellen säger "
-        "%s. Bostaden ligger i samma förening och samma fastighet som <b>Bellmansgatan 15</b>, som "
-        "såldes den 19 september för 13,0 Mkr — 30 %% över utgångspriset; den affären ligger redan "
-        "i modellens underlag. Föreningens kritiska post är gemensam och tung — <b>stammarna är "
+        "%s. En annan lägenhet i samma förening och samma fastighet såldes den 19 september för "
+        "13,0 Mkr — 30 %% över utgångspriset; den affären ligger redan i modellens underlag. "
+        "Föreningens kritiska post är tung — <b>stammarna är "
         "original i ett hus från 1929 och något stambyte finns varken utfört eller "
         "planerat</b>. Begär andelstalet, det avgör vad det kostar er. Annonsen är en "
         "'Kommande'-publicering utan utgångspris, och den redovisar inte den öppna spisen, så "
@@ -5432,9 +5373,8 @@ def disclaimer(A):
     A(P("<b>Underlagets kvalitet varierar.</b> Flera av årsredovisningarna är inskannade bilder "
         "utan textlager och har lästs sida för sida, och några är satta med teckensnitt utan "
         "teckentabell och har avkodats tecken för tecken. I båda fallen har de citerade talen "
-        "stämts av mot noterna och mot balansräkningens egna summeringar. För Brf Vridmaskinen 3 "
-        "(Eknäsvägen 8B) går lånesumman inte att läsa ut ur den skannade redovisningen; skulden "
-        "per kvadratmeter är däremot redovisad. För <b>Brf Nederland mindre 13 (Kvarngatan 22)</b> "
+        "stämts av mot noterna och mot balansräkningens egna summeringar. "
+        "För <b>Brf Nederland mindre 13 (Kvarngatan 22)</b> "
         "avser samtliga uppgifter räkenskapsåret 2024 – någon årsredovisning för 2025 är inte "
         "publicerad, och objektet är därmed det enda redovisade vars föreningsekonomi beskrivs "
         "ett år efter de övrigas."))

@@ -5,11 +5,11 @@ Updated when listing data changes -- see the fingerprints in build_report.py.
 
 ALL is everything we have ever analysed; ACTIVE is what still stands in the
 saved list on Booli. Task.md says a property that falls out of the list should
-no longer appear in the report but that its evidence is to be kept, and those
-are not the same thing: the departed objects are by now final prices in
-precisely the neighbourhoods we compare against, and the sold ones among them
-are the only verdict we have on how well the model hits. Delete them and the
-backtest would shrink every time the list changes.
+no longer appear in the report and no longer be re-analysed, but that its
+evidence is to be kept, and those are not the same thing: the departed objects
+are by now final prices in precisely the neighbourhoods we compare against, and
+the sold ones among them are the only verdict we have on how well the model
+hits. Delete them and the backtest would shrink every time the list changes.
 
 Departed objects carry active=False and left_list_on=<the day they vanished>;
 objects that arrived with a list update carry added_on=<date>. Both fields sit
@@ -1947,7 +1947,7 @@ ALL = [
   maintenance_plan="Föreningen har en underhållsplan från 2021 som sträcker sig till 2070, men den "
                  "är inte publicerad. Bokslutet nämner stamspolning våren 2026 och ingen plan för "
                  "fönsterbyte, trots att fastigheten har tvåglasfönster och energiklass E.",
-  view="Urvalets grönaste närmiljö tillsammans med Heleneborgsgatan 38. Balkongen vetter ut över "
+  view="En av urvalets grönaste närmiljöer. Balkongen vetter ut över "
          "föreningens egen trädgård med pergola, fruktträd, odlingslådor och stora gräsytor, och "
          "byråns bild från balkongen visar trädkronor i hela blickfånget. Runt knuten ligger "
          "Brunnsviken, Bergianska trädgården, Hagaparken och Nationalstadsparken. Detta är den enda "
@@ -2006,7 +2006,7 @@ ALL = [
      "innerstadens."),
   ],
   strengths=[
-    "Urvalets grönaste utblick tillsammans med Heleneborgsgatan 38, och den enda adressen där "
+    "En av urvalets grönaste utblickar, och den enda adressen där "
     "grönskan är park och natur: egen trädgård med fruktträd utanför balkongen, Brunnsviken, "
     "Bergianska trädgården och Nationalstadsparken runt knuten.",
     "108 + 16 kvm över två plan med 2,90 m takhöjd – urvalets största bostad, och den ger både "
@@ -2095,7 +2095,7 @@ ALL = [
          "trädkronor, färgglada takåsar och Essingeledens broar i fonden. Lilla Essingen är i "
          "praktiken en park med hus på – strandpromenaden, badbryggorna och Essingeparken ligger "
          "hundra meter bort, och byråns egna bilder visar pilträd som hänger ut över vattnet vid "
-         "bryggan nedanför. Utblicken kombinerar vatten och grönska på ett sätt som i övrigt bara Heleneborgsgatan 38, Eknäsvägen 8B, Kvarnholmsvägen 126 och Mjölnarvägen 26 gör bland de redovisade.",
+         "bryggan nedanför. Utblicken kombinerar vatten och grönska på ett sätt som bara ett fåtal av de redovisade gör, bland dem Kvarnholmsvägen 126 och Mjölnarvägen 26.",
   light="Högst upp i huset, med hiss ända upp. Annonsen beskriver "
        "'stora fönsterpartier i två väderstreck', djupa fönsternischer och en balkong i soligt läge; "
        "köket har två stora fönsterpartier, båda sovrummen stora fönsterpartier, och badrummet "
@@ -2131,8 +2131,7 @@ ALL = [
      "tar medvetet in mer än den behöver och använder överskottet till att amortera 1,0 Mkr per år "
      "(både 2024 och 2025) och till ett sparande på 626 kr/kvm – urvalets högsta. Skulden har fallit "
      "från 6 490 till 4 710 kr/kvm bostadsrättsyta i fyra steg sedan 2022. Ni betalar alltså inte "
-     "för höga kostnader utan för snabb skuldnedbetalning. Det är ändå en verklig månadskostnad ni "
-     "inte kan förhandla bort, och drygt 3 100 kr/mån mer än Brf Loket 35-36 tar ut för Sankt Eriksgatan 74:s 77 kvm."),
+     "för höga kostnader utan för snabb skuldnedbetalning. Det är ändå en verklig månadskostnad ni inte kan förhandla bort."),
     ("Stambytet är gjort 1986 – och därmed 40 år gammalt", "Medel", "Total ombyggnad 1986 med byte av "
      "samtliga V/A-stammar och elledningar. Det tar bort den stora osäkerheten, men flyttar den "
      "framåt snarare än bort: stammar håller normalt 50–60 år, så nästa byte ligger inom "
@@ -2206,8 +2205,7 @@ ALL = [
              "avgift som inte gick att förklara. Årsredovisningen för 2025 löser alla tre. "
              "Stambytet är gjort 1986, föreningen har urvalets högsta sparande och en soliditet på "
              "83,7 % utan uppskrivning, och den höga avgiften visar sig finansiera 1,0 Mkr i årlig "
-             "amortering. Kvar som prisdämpare står avgiften i sig – 2 950 kr/mån mer än "
-             "Brf Loket 35-36 tar för Sankt Eriksgatan 74:s 77 kvm – och ränteomsättningen i januari 2026.",
+             "amortering. Kvar som prisdämpare står avgiften i sig och ränteomsättningen i januari 2026.",
   renovation="Ingen kritisk och ingen omedelbar renovering. Köket och ytskikten är från 2015 och "
              "badrumsinredningen från 2016 – båda har alltså ett drygt decennium kvar innan de "
              "ens är aktuella. För ett händigt par finns här ingen uppenbar uppsida att renovera "
@@ -2968,8 +2966,7 @@ ALL = [
   risks=[
     ("Urvalets högsta årsavgift per kvadratmeter i föreningen", "Hög", "1 004 kr/kvm och år – "
      "högst av samtliga föreningar i urvalet. Den här bostaden betalar 6 307 kr/mån för 80 kvm "
-     "plus 276 kr i obligatoriska tillägg, vilket motsvarar 946 kr/kvm och år; bara "
-     "Tulegatan 25 ligger högre räknat på bostadens egen avgift. "
+     "plus 276 kr i obligatoriska tillägg, vilket motsvarar 946 kr/kvm och år räknat på bostadens egen avgift – bland de högsta i urvalet. "
      "Föreningens skuld ligger på 8 059 kr/kvm och "
      "räntekänsligheten på 8,03 %. Avgiften är alltså inte satt av slarv utan av en skuld som "
      "ska bäras av sjutton lägenheter – men den är en månadskostnad ni inte kan förhandla bort."),
@@ -3573,8 +3570,7 @@ ALL = [
      "tillsammans med Döbelnsgatan 87, och det går inte att åtgärda. Modellen drar av för "
      "gatuplan; för er väger det tyngre än så, eftersom ljus via högt läge är det kriterium ni "
      "satt främst."),
-    ("Två rum på 62 kvm", "Medel", "Bostaden ger ett sovrum och en sällskapsdel. Det är "
-     "urvalets tredje minsta boarea efter Alströmergatan 35 och Götgatan 69, och underlaget "
+    ("Två rum på 62 kvm", "Medel", "Bostaden ger ett sovrum och en sällskapsdel. Det är en av urvalets minsta boarea, och underlaget "
      "nämner ingen möjlighet "
      "till ombyggnad. För ett par "
      "som vill ha både sovrum och arbetsrum är det en begränsning."),
@@ -4320,8 +4316,7 @@ ALL = [
   association_size="43 bostadsrätter (2 917 kvm), 5 bostadsrättslokaler och 1 hyreslokal "
                    "(tillsammans 1 342 kvm). Byggnadernas totalyta 4 259 kvm. 57 medlemmar vid "
                    "årsskiftet, två överlåtelser under 2025. Äkta förening. "
-                   "<b>Samma förening och samma fastighet som Bellmansgatan 15</b> – kvarteret "
-                   "Magdalena 4 har fasad mot båda gatorna, och föreningens årsredovisning "
+                   "Kvarteret Magdalena 4 har fasad mot både Sankt Paulsgatan och Bellmansgatan, och föreningens årsredovisning "
                    "namnger arbeten på båda sidor.",
   accounts_year="2025",
   forening=dict(sparande_kvm=57, skuld_kvm=1560, namnare="bostadsrattsyta", kalla="arsredovisning"),
@@ -4358,7 +4353,7 @@ ALL = [
          "till skillnad från en utsikt över en gata skyddad av att det som ligger nedanför är "
          "kyrkomark. Mariatorget ligger runt hörnet, och Mariaberget, Monteliusvägen och Söder "
          "Mälarstrand nås på några minuters promenad.",
-  light="Våning 5 av 6 med hiss i samma tjugotalshus som Bellmansgatan 15. Annonsen framhåller "
+  light="Våning 5 av 6 med hiss i ett tjugotalshus. Annonsen framhåller "
         "'stora fönster med marmorbänkar, tidstypiska spanjoletter, välbevarade originaldörrar "
         "och generös takhöjd'. Planritningen visar fönster åt tre håll – vardagsrummet i hörnet "
         "med ett burspråksparti, sovrummen åt två andra – och det höga läget över kyrkogårdens "
@@ -4416,8 +4411,7 @@ ALL = [
      "654 tkr under 2025. Åtgärdsförslag har lämnats i deklarationen – begär dem och styrelsens "
      "ställningstagande."),
     ("Ingen balkong och ett badrum som ligger före i kön", "Medel", "Varken Booli, faktarutan "
-     "eller planritningen redovisar balkong, och ingen syns på bilderna. Det är den tydligaste "
-     "skillnaden mot Bellmansgatan 15 i samma hus, som har två. Badrummet är helkaklat men äldre "
+     "eller planritningen redovisar balkong, och ingen syns på bilderna. Badrummet är helkaklat men äldre "
      "och det enda rum som ser ut att behöva göras om; en totalrenovering i egen regi med "
      "anlitad våtrumsentreprenör kostar 200–350 tkr."),
     ("Nio av tio kronor i årsavgift – men en tredjedel från lokalägare", "Medel", "Att 97,3 % av "
@@ -4443,10 +4437,9 @@ ALL = [
     "minuters promenad.",
   ],
   price_reason="Inget utgångspris är publicerat – annonsen är en 'Kommande'-publicering från den "
-             "16 september. Mariatorget är rapportens mest väl underbyggda fina pool, och samma pool bär Bellmansgatan 15, så jämförelseunderlaget är gemensamt och kan läsas mot varandra. Det som talar upp är utblicken över kyrkogårdens "
+             "16 september. Mariatorget är rapportens mest väl underbyggda fina pool. Det som talar upp är utblicken över kyrkogårdens "
              "trädkronor, det höga läget med hiss, tre riktiga rum på 71 kvm, en mycket låg "
-             "avgift och en förening bland urvalets lägst belånade – 1 560 kr/kvm, där bara de två "
-             "skuldfria föreningarna och Valhallavägen 172 ligger under. Det som "
+             "avgift och en förening bland urvalets lägst belånade – 1 560 kr/kvm, där bara de skuldfria föreningarna ligger under. Det som "
              "talar ned är föreningens öppna poster – stammarna och fasaden 2027 – att bostaden "
              "saknar balkong, och att badrummet är det enda rum som ser ut att ligga före i kön. "
              "Lägg därtill att modellen inte ser den öppna spisen, eftersom annonsen inte "
@@ -5745,8 +5738,7 @@ ALL = [
      "gäller de 19 lägenheter som har fönster mot gården och undantar uttryckligen våningarna "
      "högst upp. Bostaden ligger på våning 4 av 4. Till skillnad från övriga objekt utan "
      "balkong finns här alltså ingen framtida uppsida att hoppas på."),
-    ("Energiklass F", "Medel", "156 kWh/kvm och år mot ett nybyggnadskrav på 84 – sämst i "
-     "urvalet tillsammans med Folkungagatan 118. Fasad och fönster renoverades visserligen "
+    ("Energiklass F", "Medel", "156 kWh/kvm och år mot ett nybyggnadskrav på 84. Fasad och fönster renoverades visserligen "
      "2021, men deklarationen från 2020 är den senaste och fångar inte det."),
     ("Det egna kapitalet bärs av en uppskrivning", "Medel", "Eget kapital är 5,3 Mkr, men det "
      "innehåller en uppskrivningsfond på 8,8 Mkr – varav 3,0 Mkr skrevs upp under 2025 som "
@@ -5890,9 +5882,7 @@ ALL = [
     "ingenting behöver göras. Bland urvalets fyror är den den minsta och den enda i "
     "innerstaden som är nybyggd.",
     "<b>Två badrum</b>, varav ett med tvättmaskin och torktumlare i bostaden.",
-    "Nyproduktion 2022 med treglasfönster och <b>energiklass C</b>, byggd enligt Svanen – "
-    "delad topp i urvalet med Roslagsgatan 37 och Riddargatan 54, och den enda av de tre "
-    "som har klassen på ett nybyggnadskrav från 2022.",
+    "Nyproduktion 2022 med treglasfönster och <b>energiklass C</b>, byggd enligt Svanen, och klassen är satt mot ett nybyggnadskrav från 2022.",
     "Balkong mot en stor planterad innergård med växthus och grillplatser, och Norra "
     "Stationsparken utanför porten.",
     "Hiss, och garage i huset med elbilsladdning.",
@@ -6317,8 +6307,7 @@ ALL = [
     "Föreningens tio lokaler om 615 kvm ger hyresintäkter vid sidan av årsavgifterna.",
   ],
   price_reason="Inget utgångspris är publicerat – bostaden är i skedet Snart till salu – så "
-             "bedömningen görs helt ur slutpriser i Övre Kungsholmen, samma pool som "
-             "Alströmergatan 35 och Fleminggatan 70 värderas mot. Det som talar upp är "
+             "bedömningen görs helt ur slutpriser i Övre Kungsholmen, samma pool som Alströmergatan 35 värderas mot. Det som talar upp är "
              "ytan, hörnläget, takhöjden och de tre kakelugnarna. Det som talar ned är tre "
              "saker som var för sig är hanterbara och tillsammans inte är det: ett "
              "odefinierat renoveringsbehov, energiklass F och avsaknaden av balkong. "
@@ -6611,8 +6600,7 @@ ALL = [
     "Sibirien, med Odenplan och Vasaparken inom gångavstånd.",
   ],
   price_reason="Inget utgångspris är publicerat – bostaden är i skedet Snart till salu – så "
-             "bedömningen görs helt ur slutpriser i Sibirien, samma pool som Roslagsgatan "
-             "32, Roslagsgatan 37 och Döbelnsgatan 87 värderas mot, och en pool där "
+             "bedömningen görs helt ur slutpriser i Sibirien, samma pool som Roslagsgatan 37 och Döbelnsgatan 87 värderas mot, och en pool där "
              "Tulegatan har egna affärer. Det som talar upp är avgiften, balkongen, hissen "
              "och kakelugnen. Det som talar ned är våningsplanet, energiklass E och att "
              "både skicket och underhållet är obeskrivna. Till det kommer en villkorsfråga "
@@ -6712,9 +6700,7 @@ ALL = [
      "färdigställande och driftsättning av husets avancerade automatiska uppvärmningssystem "
      "pågår – sju år efter att huset stod färdigt. Energiklass E i en byggnad från 2018 är "
      "svagt, och de två uppgifterna hör sannolikt ihop."),
-    ("Avgiften är hög", "Medel", "7 359 kr i månaden för 86 kvm är 1 027 kr per "
-     "kvadratmeter och år – bland de redovisade näst högst efter Pipersgatan 16, där el och "
-     "värme ingår. Den speglar skulden och "
+    ("Avgiften är hög", "Medel", "7 359 kr i månaden för 86 kvm är 1 027 kr per kvadratmeter och år – bland de högsta i urvalet. Den speglar skulden och "
      "har redan höjts en gång under 2026."),
   ],
   strengths=[
@@ -9666,7 +9652,9 @@ ALL = [
 ]
 
 # Active objects: those that still stand in the saved list on Booli. The
-# report is built from this list; ALL is used by the model and the backtest.
+# report is built, ranked and re-analysed from this list; ALL is used by the
+# model, the backtest and the source list, and nothing in DEPARTED is fetched
+# or re-read again.
 ACTIVE = [o for o in ALL if o.get("active", True)]
 DEPARTED = [o for o in ALL if not o.get("active", True)]
 
@@ -10004,8 +9992,7 @@ DOCUMENT_COVERAGE = {
 
  # -- tillkomna med listuppdateringen 18 september 2026
  "sanktpaulsgatan18": ("2025, läst", "2018, läst",
-                       "Föreningens årsredovisning, energideklaration och stadgar (samma "
-                       "förening som Bellmansgatan 15) + annons",
+                       "Föreningens årsredovisning, energideklaration och stadgar + annons",
                        "<b>Föreningsunderlaget är fullständigt men bostadens är tunt.</b> "
                        "Annonsen är en 'Kommande'-publicering: sju bilder, en planritning och en "
                        "faktaruta, men inget utgångspris, ingen rumsbeskrivning och inga "
@@ -10435,8 +10422,7 @@ UNDERHALL = {
                               "aterstaller nagon cykel. Inget stambyte namns i underlaget, sa "
                               "stamaret star som okant"),
  "sanktpaulsgatan18": dict(stam=1930, fasad=2025, planerat={"fasad": 2027},
-                           anm="samma forening som Bellmansgatan 15: inget stambyte i vare sig "
-                               "utfort underhall eller plan, och huset ar fran 1930"),
+                           anm="inget stambyte i vare sig utfort underhall eller plan, och huset ar fran 1930"),
  "kvarnholmsvagen126": dict(stam=2025, fasad=2025, fonster=2025, tak=2025,
                             anm="nyproduktion inom garantitiden"),
  "hornsbergsstrand21": dict(stam=2012, fasad=2012, fonster=2012, tak=2012, fonderat=True,

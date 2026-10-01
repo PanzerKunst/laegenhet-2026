@@ -34,7 +34,7 @@ Allt körs ur `src/`.
 python build_report.py            # bygger ../Analys Lägenheter.pdf (huvudkommandot)
 python build_report.py --forbiga-vakt   # bygger trots att vakten säger stopp; förbigåendet trycks i rapporten
 
-python refresh_listings.py               # hämtar om objektens annonssidor, säger vad som rört sig hos källan
+python refresh_listings.py               # hämtar om annonssidorna för objekten i listan (aldrig de utgångna), säger vad som rört sig hos källan
 python refresh_listings.py <slug>        # bara ett objekt; --torrkor visar vad som skulle hämtas; --osalda hoppar över sålda
 python areas.py                 # löser ut Boolis områdes-id per objekt -> raw/omraden.json
 python pool_depth.py                    # mäter hur många sidor varje pool kräver innan hämtningen dras
@@ -170,15 +170,25 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   raderas aldrig – de bär `active=False` och `left_list_on=<datum>`, tillkomna bär
   `added_on=<datum>`.
   Motsvarande rader i `pools.OBJEKT_POOL` och `pool_regression.INNERSTAD`/`EGNA` måste stå kvar.
-- **Listan, rangordningen och rapportens innehåll är tre frågor.** `aktiv` svarar på om bostaden
-  går att köpa, inte på om den hör hemma i rapporten. `build_report.PRINTED` (= `ACTIVE +
-  DEPARTED`) är allt som analyseras, och `RANK_ALL` är hela rangordningen med de utgångna invägda
-  på sina meriter — numret löper över hela urvalet, så "plats 6" betyder samma sak i varje tabell
-  och i varje version. Fyra mängder används: `RANK_ALL` (hela rangordningen), `FEATURED` /
-  `DROPPED` (de 15 rapporten trycker, och resten — se `common/shortlist.py`), `OUT_OF_PLAY`
-  (sålda, lyfta ur listan, eller kvar i listan med annonsen borttagen — `booli_list.withdrawn()`,
-  läst ur kortets skede `Borttagen`; nedtonade, kort avsnitt via `departed_section()`, inget maxbud)
-  och `RANK` (det bland de redovisade som återstår att buda på). **Allt som handlar om vad man ska
+- **En utgången bostad finns inte i rapporten och analyseras inte om** (uppdragsgivarens beslut
+  2026-10-01). Den rangordnas inte, får ingen rad och inget avsnitt, och inget skript hämtar eller
+  läser om den: `refresh_listings.py`, `areas.py`, `broker_documents.py`, `document_set.py` och
+  `document_watch.py` går bara över `ACTIVE`, och `incremental.classify()` får bara de aktiva —
+  de utgångnas cacheposter förs vidare orörda, så att en bostad som kommer tillbaka inte räknas
+  som ny. Underlaget ligger kvar i `facts.ALL`, `raw/`, `docs/` och `images/`, och de kvarstående
+  nycklarna i `CAPTIONS`, `RANK_REASONS` och de andra tabellerna per bostad trycks inte. Det
+  enda en utgången bostad fortfarande gör i rapporten är att vara facit: den sålda tabellen,
+  `method_figures.backtest()` och källförteckningen räknar över `ALL` och namnger den där — och
+  bara där. Handskriven prosa om en bostad i listan ska inte jämföra den med en utgången; ett
+  slutpris i samma hus kan nämnas som en affär, utan bostadens namn.
+- **Listan, rangordningen och rapportens innehåll är tre frågor.** `build_report.OBJECTS` är
+  `ACTIVE`, och `RANK_ALL` är hela rangordningen över dem — numret löper över hela listan, så
+  "plats 6" betyder samma sak i varje tabell. Fyra mängder används: `RANK_ALL` (hela
+  rangordningen), `FEATURED` / `DROPPED` (de 15 rapporten trycker, och resten — se
+  `common/shortlist.py`), `OUT_OF_PLAY` (kvar i listan men sålda eller med annonsen borttagen —
+  `booli_list.withdrawn()`, läst ur kortets skede `Borttagen`; nedtonade, kort avsnitt via
+  `out_of_play_section()`, inget maxbud) och `RANK` (det bland de redovisade som återstår att
+  buda på). **Allt som handlar om vad man ska
   göra räknas över `RANK`**: jämförelser, föreningsekonomi, budstrategi, rekommendation,
   täckningstabellen i avsnitt 2. Ett råd om en bostad som redan gått till någon annan är inte
   försiktigt, det är falskt — och ett råd om en bostad rapporten aldrig visar är värre, eftersom
@@ -194,12 +204,11 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   bredvid den olika saker. Lägg till en bostad i `FEATURED` och dess handskrivna prosa måste
   skrivas in i jämförelseavsnitten igen; ta bort en och dess namn ska ut ur dem. Filen är delad
   med husanalysen och ändras bara via `common/mirror.py --sync`.
-- **Vaktens fingerprints kör bara på de aktiva** (`_AKTIVA`). En utgången bostads annonssida *har*
-  rört sig — den bytte typ från `Listing` till `SoldProperty` när affären avslutades — så
-  `källan ändrad` på den vore en uppmaning att föra in något som redan är infört; statusen blir
-  `utgången`. Cacheposten skrivs ändå, så att en bostad som kommer tillbaka inte räknas som ny.
-  Identiteten kontrolleras på alla, men en träff på en utgången bostad går till `UTFALL_OKANT`
-  (rapporten skriver ut utfallet som okänt) i stället för till `KALLAVVIK`. Båda varnar.
+- **Vaktens fingerprints kör bara på de aktiva.** En utgången bostads annonssida *har* rört sig
+  — den bytte typ från `Listing` till `SoldProperty` när affären avslutades — men den är
+  utanför analysen och klassas inte alls; dess cachepost står kvar orörd, så att en bostad som
+  kommer tillbaka inte räknas som ny. Identiteten kontrolleras på de aktiva, och en träff på fel
+  sida går till `SOURCE_DEVIATIONS` och varnar.
 - **Begreppssidan definierar, metodavsnittet redovisar.** `build_report.concepts()` ligger
   onumrerad mellan omslaget och avsnitt 1 och är det enda stället där rapportens begrepp
   definieras — avsnitt 2 bär underlaget, skattningarna och deras svagheter, och fotnoten under
@@ -369,7 +378,8 @@ ställas för hand.
    säger till om något av stegen ovan hoppades över. Bygg inte med `--forbiga-vakt` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
 
-Utgångna objekt står utanför steg 3–4: deras valv är stängda och deras underlag är fryst med flit.
+Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras
+underlag är fryst med flit.
 
 ## Att lägga till ett nytt objekt
 
@@ -381,8 +391,11 @@ Utgångna objekt står utanför steg 3–4: deras valv är stängda och deras un
    `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad
    uppgiften vilar på. Står den inte i ett läst underlag får bostaden ingen
    föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
-   `facts.FORENINGSRISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `aktiv=False` och
-   `ur_listan=<datum>`, och behåller allt annat.
+   `facts.FORENINGSRISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `active=False` och
+   `left_list_on=<datum>`, och behåller allt annat; den försvinner då ur rangordningen och
+   rapporten. Läs igenom den handskrivna prosan om bostäderna i listan och stryk jämförelser
+   med den — namnet ska inte stå kvar någon annanstans än i den sålda tabellen och
+   källförteckningen.
 3. `python areas.py` för att hämta annonssidan och se Boolis områdeshierarki.
 4. Välj fin och grov pool i `pools.py` – finpoolen på kvartersnivå, aldrig gatunivå – och lägg in
    objektet i `pools.OBJEKT_POOL`. Ny finpool placeras dessutom i `pool_regression.INNERSTAD`

@@ -18,8 +18,7 @@ Two levels, and the line between them is the whole design:
              code in src/common that differs between the two repositories.
     WARNING  the build continues and the report prints the reason. A listing
              page that could not be read or turned out to describe someone
-             else's property, pages that are getting old, an outcome that
-             cannot be confirmed.
+             else's property, pages that are getting old.
 
 That an unreadable listing page warns rather than stops is deliberate. The
 rule once bit the other way -- the brief said to abandon the work if a link
@@ -72,7 +71,6 @@ DEFAULT_STOP_DAYS = 14
 # loudly at import in the repository that forgot it, rather than silently
 # printing a KeyError-shaped gap onto the cover.
 REQUIRED_MESSAGES = (
-    "unknown_outcome",   # (name, reason)
     "new_document",      # (name, document list)
     "vault_unchecked",   # (name, document list, when it was last looked at)
     "fetch_too_old",     # (age, date, limit)
@@ -82,8 +80,7 @@ REQUIRED_MESSAGES = (
 
 def check(messages, source_deviations, fetch_date, build_date,
           new_documents=None, document_contradictions=None,
-          list_stops=None, list_warnings=None, unknown_outcome=None,
-          vault_overdue=None,
+          list_stops=None, list_warnings=None, vault_overdue=None,
           warn_days=DEFAULT_WARN_DAYS, stop_days=DEFAULT_STOP_DAYS,
           mirror_check=True):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
@@ -117,21 +114,6 @@ def check(messages, source_deviations, fetch_date, build_date,
     stops.extend(document_contradictions or [])
     stops.extend(list_stops or [])
     warnings.extend(list_warnings or [])
-
-    # A property that has left the list but whose page points elsewhere warns
-    # like one still in the list, but the sentence is worded differently, and
-    # the difference follows from what the report claims about each kind.
-    #
-    # For a property still in the list the page is the live source of stage and
-    # price, so a page about someone else's property means its figures rest on
-    # shaky evidence -- which is what "Avvikelser mot kallan" says about them.
-    #
-    # A departed property is printed from its preserved evidence and needs the
-    # page only to answer what happened next. There it is not the figures that
-    # are uncertain but the outcome, and an unanswered "what happened next" is
-    # something the report can state outright instead of guessing at.
-    for name in sorted(unknown_outcome or {}):
-        warnings.append(messages["unknown_outcome"] % (name, unknown_outcome[name]))
 
     for name in sorted(new_documents or {}):
         stops.append(messages["new_document"] % (name, new_documents[name]))

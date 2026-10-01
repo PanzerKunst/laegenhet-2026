@@ -34,7 +34,10 @@ sys.path.insert(0, HERE)
 
 import booli, sold
 from common.fetching import get
-from facts import ALL as OBJEKT
+# The objects in the saved list only. One that has left the list is out of the
+# analysis: its snapshot in raw/obj/ is its preserved evidence -- the final price
+# the backtest reads -- and is never fetched again.
+from facts import ACTIVE as OBJEKT
 
 MINSTA = 15000          # a shorter answer than this is an error page, not a listing
 
@@ -146,7 +149,7 @@ if __name__ == "__main__":
     dry_run = "--torrkor" in sys.argv
     slugar = arg or [o["slug"] for o in OBJEKT]
     for s in [s for s in slugar if s not in URL]:
-        print("Unknown object: %s" % s)
+        print("Unknown object, or departed from the list: %s" % s)
     slugar = [s for s in slugar if s in URL]
     if "--osalda" in sys.argv:
         kvar = []
