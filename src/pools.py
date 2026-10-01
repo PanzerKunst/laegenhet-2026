@@ -32,6 +32,12 @@ COARSE = {
  "bergshamra":  ("Bergshamra", 874691),
  # Tillkommen 2026-09-19 med Nybodaringen 89. Forsta objektet i Soderort.
  "hagersten_liljeholmen": ("Hägersten-Liljeholmen", 115357),
+ # Tillkommen 2026-10-01 med Rorgangargatan 11, och med samma id som den fina poolen:
+ # Hammarby Sjostad ar Boolis stadsdel och samtidigt det finaste namn Booli hanger pa
+ # adressen. En egen grov pool och inte sicklaon, som Booli ocksa anger: k_for_group
+ # lanar lutningen fran forsta fina poolen under den grova, och under sicklaon ar det
+ # kvarnholmen.
+ "hammarby_sjostad": ("Hammarby Sjöstad", 2476),
 }
 
 FINE = {
@@ -153,6 +159,11 @@ FINE = {
  # granulara namn pa adressen utover gatan och den enda av dem som ar ett
  # kvarter och inte hela stadsdelen Hagersten-Liljeholmen.
  "grondal":          ("Gröndal", 874646),
+ # Tillkommen 2026-10-01 med Rorgangargatan 11. Booli hanger bara gatan, Hammarby
+ # Sjostad och den breda Katarina/Sofia pa adressen; katarina_sofia blandar
+ # Sjostadens nyproduktion med SoFo:s sekelskifte, och en fjardedel av bostadens
+ # jamforelseobjekt kom darifran.
+ "hammarby_sjostad": ("Hammarby Sjöstad", 2476),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -287,6 +298,19 @@ OBJECT_POOL = {
  # Skoldgatan 5 ligger.
  "assessorsgatan14":       ("sodra_station", "sodermalm"),
  "angskarsgatan6":         ("nedre_gardet", "gardet"),
+ # Tillkomna 2026-09-29. Hagaesplanaden 73 och Torsplan 8 ligger i Hagastadens egna
+ # kvarter, Kampementsgatan 14 bar sin gata i ovre_gardet-poolen och Banergatan 55 har
+ # Nedre Gardet som Boolis mest granulara namn utover gatan. Rorgangargatan 11 far
+ # hammarby_sjostad; se FINE.
+ "hagaesplanaden73":       ("hagastaden", "vasastan"),
+ "torsplan8":              ("hagastaden", "vasastan"),
+ "kampementsgatan14":      ("ovre_gardet", "gardet"),
+ "banergatan55":           ("nedre_gardet", "gardet"),
+ "rorgangargatan11":       ("hammarby_sjostad", "hammarby_sjostad"),
+ # Tillkomna 2026-10-01. Torsgatan 63 har Birkastan som Boolis mest granulara namn
+ # utover gatan; Mjolnarvagen 4B ligger pa Kvarnholmen, samma pool som Mjolnarvagen 26.
+ "torsgatan63":            ("birkastan", "vasastan"),
+ "mjolnarvagen4b":         ("kvarnholmen", "sicklaon"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

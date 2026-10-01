@@ -8,6 +8,7 @@ place and lower case in another, a Booli list mixing /bostad/ and /annons/ in
 front of the same number.
 """
 import re
+import html
 import unicodedata
 
 _CANONICAL = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*>', re.I)
@@ -24,8 +25,16 @@ def normalise(s):
     "Årsredovisning 2025", "Arsredovisning, 2025" and "arsredovisning-2025".
     What is left is enough to decide whether two labels mean the same document
     and little enough that nothing else survives to make them differ.
+
+    Character references are decoded first. Link text is cut out of raw HTML,
+    and some agencies write it as "Fr&#229;gelista" or "M&#xE4;tbevis": folded
+    as it stands that becomes "fr229gelista", which matches no document type,
+    so the link was skipped as if it were not a document at all. Found
+    2026-09-29 on Maklarhuset's and SkandiaMaklarna's pages, where a question
+    list and an area survey sat in delivered HTML unharvested.
     """
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = html.unescape(s or "")
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return "".join(c for c in s if c.isalnum())
 
 

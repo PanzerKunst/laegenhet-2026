@@ -41,6 +41,20 @@
   "typ": "stadgar",
   "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5px7kdk2jfqtkl54be&documentId=_F_ORG_T572_243336&intake=false"
  },
+ "angskarsgatan6_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur angskarsgatan6_svenskfast.html",
+  "objekt": "angskarsgatan6",
+  "typ": "arsredovisning",
+  "url": "https://www.svenskfast.se/resurs/dokument/470359/mdiynnwwmdaynde4otkznxw5ng../%c3%85rsredovisning_2025.pdf"
+ },
+ "angskarsgatan6_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur angskarsgatan6_svenskfast.html",
+  "objekt": "angskarsgatan6",
+  "typ": "stadgar",
+  "url": "https://www.svenskfast.se/resurs/dokument/470359/mdiynnwwmdaynde4otkznhw5ng../stadgar.pdf"
+ },
  "argangsgatan1_arsredovisning2025.pdf": {
   "hamtad": "2026-09-24",
   "kalla": "hand",
@@ -82,6 +96,27 @@
   "objekt": "artillerigatan85",
   "typ": "stadgar",
   "url": "https://tradition.maklarobjekt.se/vitec/document/M24285/_F_ORG_T1067_11686.pdf"
+ },
+ "assessorsgatan14_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur assessorsgatan14_bjurfors.html",
+  "objekt": "assessorsgatan14",
+  "typ": "arsredovisning",
+  "url": "https://www.bjurfors.se/contentassets/902f9ca34bc24e8ba4efc492c1a6deec/arsredovisning-2025.pdf"
+ },
+ "assessorsgatan14_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur assessorsgatan14_bjurfors.html",
+  "objekt": "assessorsgatan14",
+  "typ": "energideklaration",
+  "url": "https://www.bjurfors.se/contentassets/902f9ca34bc24e8ba4efc492c1a6deec/energideklaration.pdf"
+ },
+ "assessorsgatan14_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur assessorsgatan14_bjurfors.html",
+  "objekt": "assessorsgatan14",
+  "typ": "stadgar",
+  "url": "https://www.bjurfors.se/contentassets/902f9ca34bc24e8ba4efc492c1a6deec/stadgar.pdf"
  },
  "atlasgatan11_arsredovisning2025.pdf": {
   "hamtad": "2026-09-01",
@@ -126,20 +161,53 @@
   "url": "https://ae.maklarobjekt.se/vitec/document/M15808/_F_ORG_T816_6839.pdf"
  },
  "badstrandsvagen26_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "badstrandsvagen26",
+  "typ": "arsredovisning",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10317_20260923095531.pdf"
  },
  "badstrandsvagen26_energideklaration.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "badstrandsvagen26",
+  "typ": "energideklaration",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_2603_20220311094115.pdf"
  },
  "badstrandsvagen26_revisionsberattelse2025.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "badstrandsvagen26",
+  "typ": null,
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10320_20260924123222.pdf"
  },
  "badstrandsvagen26_stadgar.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "badstrandsvagen26",
+  "typ": "stadgar",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10316_20260923095523.pdf"
+ },
+ "banergatan55_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "banergatan55",
+  "typ": "arsredovisning",
+  "url": "https://media.fastighetsbyran.se/Fil/16912929"
+ },
+ "banergatan55_energideklaration.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "banergatan55",
+  "typ": "energideklaration",
+  "url": "https://media.fastighetsbyran.se/Fil/3148694"
+ },
+ "banergatan55_stadgar.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "banergatan55",
+  "typ": "stadgar",
+  "url": "https://media.fastighetsbyran.se/Fil/2983267"
  },
  "bastugatan55_arsredovisning2025.pdf": {
   "hamtad": "2026-09-01",
@@ -388,24 +456,24 @@
  },
  "fabrikorvagen20_energideklaration.pdf": {
   "hamtad": "2026-09-24",
-  "kalla": "skördad ur fabrikorvagen20_svenskfast.html",
+  "kalla": null,
   "objekt": "fabrikorvagen20",
   "typ": "energideklaration",
-  "url": "https://www.svenskfast.se/resurs/dokument/470258/mdiynnwwmdaynda4otqzoxw5ng../energideklaration.pdf"
+  "url": null
  },
  "fabrikorvagen20_stadgar.pdf": {
   "hamtad": "2026-09-24",
-  "kalla": "skördad ur fabrikorvagen20_svenskfast.html",
+  "kalla": null,
   "objekt": "fabrikorvagen20",
   "typ": "stadgar",
-  "url": "https://www.svenskfast.se/resurs/dokument/470258/mdiynnwwmdaynda4otqzm3w5ng../stadgar.pdf"
+  "url": null
  },
  "fleminggatan105_arsredovisning2024.pdf": {
   "hamtad": "2026-09-22",
-  "kalla": null,
+  "kalla": "skördad ur fleminggatan105_skandiamaklarna.html",
   "objekt": "fleminggatan105",
   "typ": "arsredovisning",
-  "url": null
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/2aa04a80-b6c0-11f1-8dfc-d1c6a302cc58.pdf"
  },
  "fleminggatan105_energideklaration.pdf": {
   "hamtad": "2026-09-22",
@@ -442,6 +510,27 @@
   "typ": "stadgar",
   "url": "https://crm.fasad.eu/api/document/render/documentid/4214087"
  },
+ "folkungagatan102_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan102_tradition.html",
+  "objekt": "folkungagatan102",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_12458.pdf"
+ },
+ "folkungagatan102_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan102_tradition.html",
+  "objekt": "folkungagatan102",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_4246.pdf"
+ },
+ "folkungagatan102_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan102_tradition.html",
+  "objekt": "folkungagatan102",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_12498.pdf"
+ },
  "folkungagatan118_arsredovisning2025.pdf": {
   "hamtad": "2026-09-01",
   "kalla": null,
@@ -455,6 +544,27 @@
   "objekt": "folkungagatan118",
   "typ": "energideklaration",
   "url": null
+ },
+ "folkungagatan81_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan81_tradition.html",
+  "objekt": "folkungagatan81",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_12632.pdf"
+ },
+ "folkungagatan81_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan81_tradition.html",
+  "objekt": "folkungagatan81",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_1795.pdf"
+ },
+ "folkungagatan81_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur folkungagatan81_tradition.html",
+  "objekt": "folkungagatan81",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_1796.pdf"
  },
  "formansvagen21_arsredovisning2025.pdf": {
   "hamtad": "2026-09-23",
@@ -497,6 +607,27 @@
   "objekt": "gotgatan69",
   "typ": "stadgar",
   "url": "https://simoncrest.se/wp-content/uploads/2026/08/Stadgar-2.pdf"
+ },
+ "hagaesplanaden73_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "hagaesplanaden73",
+  "typ": "arsredovisning",
+  "url": "https://bronzefast.se/wp-content/uploads/2026/09/Brf-Pilastern-i-Haga-OBJ5PV84DB3HQD2LZ4SBP.pdf"
+ },
+ "hagaesplanaden73_energideklaration.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "hagaesplanaden73",
+  "typ": "energideklaration",
+  "url": "https://bronzefast.se/wp-content/uploads/2026/09/Energideklaration-OBJ5PV84DB3HQD2LZ4SBP.pdf"
+ },
+ "hagaesplanaden73_stadgar.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "hagaesplanaden73",
+  "typ": "stadgar",
+  "url": "https://bronzefast.se/wp-content/uploads/2026/09/Stadgar-OBJ5PV84DB3HQD2LZ4SBP.pdf"
  },
  "hagagatan14_arsredovisning2025.pdf": {
   "hamtad": "2026-09-20",
@@ -542,10 +673,10 @@
  },
  "heleneborgsgatan38_arsredovisning2025.pdf": {
   "hamtad": "2026-09-02",
-  "kalla": null,
+  "kalla": "skördad ur heleneborgsgatan38_bjurfors.html",
   "objekt": "heleneborgsgatan38",
   "typ": "arsredovisning",
-  "url": null
+  "url": "https://www.bjurfors.se/contentassets/2c29179b079346dbbc4b9ead24398994/arsredovisning-2025.pdf"
  },
  "heleneborgsgatan38_energideklaration.pdf": {
   "hamtad": "2026-09-02",
@@ -563,10 +694,59 @@
  },
  "heleneborgsgatan38_underhallsplan.pdf": {
   "hamtad": "2026-09-02",
-  "kalla": null,
+  "kalla": "skördad ur heleneborgsgatan38_bjurfors.html",
   "objekt": "heleneborgsgatan38",
   "typ": "underhallsplan",
+  "url": "https://www.bjurfors.se/contentassets/2c29179b079346dbbc4b9ead24398994/underhallsplan-brf-borren-350.pdf"
+ },
+ "hogbergsgatan67_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "hogbergsgatan67",
+  "typ": "arsredovisning",
   "url": null
+ },
+ "hogbergsgatan67_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "hogbergsgatan67",
+  "typ": "energideklaration",
+  "url": null
+ },
+ "hogbergsgatan67_matbevis.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "hogbergsgatan67",
+  "typ": "matbevis",
+  "url": null
+ },
+ "hogbergsgatan67_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "hogbergsgatan67",
+  "typ": "stadgar",
+  "url": null
+ },
+ "hokensgata8_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur hokensgata8_heddamone.html",
+  "objekt": "hokensgata8",
+  "typ": "arsredovisning",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M13477/OBJ5PSL6F32M7C4RTQ8B9/_F_ORG_T1319_8.pdf"
+ },
+ "hokensgata8_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur hokensgata8_heddamone.html",
+  "objekt": "hokensgata8",
+  "typ": "energideklaration",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M13477/OBJ5PSL6F32M7C4RTQ8B9/_F_ORG_T1319_7.pdf"
+ },
+ "hokensgata8_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur hokensgata8_heddamone.html",
+  "objekt": "hokensgata8",
+  "typ": "stadgar",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M13477/OBJ5PSL6F32M7C4RTQ8B9/_F_ORG_T1319_6.pdf"
  },
  "hornsbergsstrand21_ekonomiskplan.pdf": {
   "hamtad": "2026-09-18",
@@ -603,6 +783,27 @@
   "typ": "energideklaration",
   "url": null
  },
+ "kampementsgatan14_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "kampementsgatan14",
+  "typ": "arsredovisning",
+  "url": "https://media.fastighetsbyran.se/Fil/16929911"
+ },
+ "kampementsgatan14_energideklaration.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "kampementsgatan14",
+  "typ": "energideklaration",
+  "url": "https://media.fastighetsbyran.se/Fil/8635467"
+ },
+ "kampementsgatan14_stadgar.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "kampementsgatan14",
+  "typ": "stadgar",
+  "url": "https://media.fastighetsbyran.se/Fil/3253863"
+ },
  "karlbergsvagen78_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -623,6 +824,34 @@
   "objekt": "karlbergsvagen78",
   "typ": "stadgar",
   "url": "https://ae.maklarobjekt.se/vitec/document/M15808/_F_ORG_T816_5066.pdf"
+ },
+ "karlsviksgatan10_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur karlsviksgatan10_aliciaedelman.html",
+  "objekt": "karlsviksgatan10",
+  "typ": "arsredovisning",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_8443.pdf"
+ },
+ "karlsviksgatan10_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur karlsviksgatan10_aliciaedelman.html",
+  "objekt": "karlsviksgatan10",
+  "typ": "energideklaration",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_8436.pdf"
+ },
+ "karlsviksgatan10_matbevis.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur karlsviksgatan10_aliciaedelman.html",
+  "objekt": "karlsviksgatan10",
+  "typ": "matbevis",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_8448.pdf"
+ },
+ "karlsviksgatan10_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur karlsviksgatan10_aliciaedelman.html",
+  "objekt": "karlsviksgatan10",
+  "typ": "stadgar",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_8445.pdf"
  },
  "katarinabangata33_arsredovisning2025.pdf": {
   "hamtad": "2026-09-20",
@@ -709,15 +938,31 @@
   "url": "https://api.brkr.se/file/DOKFA19A170661A40C3A73082ABD7085300?agencyId=1"
  },
  "lillavasterbron10_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "lillavasterbron10",
+  "typ": "arsredovisning",
   "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_8343.pdf"
  },
  "lillavasterbron10_energideklaration.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "lillavasterbron10",
+  "typ": "energideklaration",
   "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_6219.pdf"
  },
+ "lillavasterbron10_objektsbeskrivning.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur lillavasterbron10_aliciaedelman.html",
+  "objekt": "lillavasterbron10",
+  "typ": "objektsbeskrivning",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12730/DOK5Q2Q5CC2L8NL4LNL21.pdf"
+ },
  "lillavasterbron10_stadgar.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "lillavasterbron10",
+  "typ": "stadgar",
   "url": "https://ae.maklarobjekt.se/vitec/document/M12730/_F_ORG_T816_6218.pdf"
  },
  "lindvallsgatan2_arsredovisning2024.pdf": {
@@ -768,6 +1013,41 @@
   "objekt": "mjolnarvagen26",
   "typ": "stadgar",
   "url": "https://crm.fasad.eu/api/document/render/documentid/4217301"
+ },
+ "mjolnarvagen4b_arsredovisning2024.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "mjolnarvagen4b",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/_F_ORG_T1067_10122.pdf"
+ },
+ "mjolnarvagen4b_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "mjolnarvagen4b",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/_F_ORG_T1067_12751.pdf"
+ },
+ "mjolnarvagen4b_ekonomiskplan.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "mjolnarvagen4b",
+  "typ": "ekonomiskplan",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/_F_ORG_T1067_10125.pdf"
+ },
+ "mjolnarvagen4b_energideklaration.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "mjolnarvagen4b",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/_F_ORG_T1067_10123.pdf"
+ },
+ "mjolnarvagen4b_stadgar.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "mjolnarvagen4b",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/_F_ORG_T1067_10124.pdf"
  },
  "norrastationsgatan62b_arsredovisning2025.pdf": {
   "hamtad": "2026-09-20",
@@ -855,31 +1135,31 @@
  },
  "pipersgatan16_arsredovisning2025.pdf": {
   "hamtad": "2026-09-23",
-  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "kalla": null,
   "objekt": "pipersgatan16",
   "typ": "arsredovisning",
-  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOK5PDVNHZ2TL2FPKG50A.pdf"
+  "url": null
  },
  "pipersgatan16_energideklaration.pdf": {
   "hamtad": "2026-09-23",
-  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "kalla": null,
   "objekt": "pipersgatan16",
   "typ": "energideklaration",
-  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOKA380825DE8BE45D7BB14F6C68F1F4235.pdf"
+  "url": null
  },
  "pipersgatan16_matbevis.pdf": {
   "hamtad": "2026-09-23",
-  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "kalla": null,
   "objekt": "pipersgatan16",
   "typ": "matbevis",
-  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOK8D4A154477744B33A0446C792D575475.pdf"
+  "url": null
  },
  "pipersgatan16_stadgar.pdf": {
   "hamtad": "2026-09-23",
-  "kalla": "skördad ur pipersgatan16_tradition.html",
+  "kalla": null,
   "objekt": "pipersgatan16",
   "typ": "stadgar",
-  "url": "https://tradition.maklarobjekt.se/vitec/document/M18480/DOKE8B5F03B87D94EAEBBC230EB0170F6CF.pdf"
+  "url": null
  },
  "pipersvag165_energideklaration.pdf": {
   "hamtad": "2026-09-20",
@@ -894,6 +1174,48 @@
   "objekt": "pipersvag165",
   "typ": "stadgar",
   "url": "https://www.bjurfors.se/contentassets/7fd770feec8c4f8d978e682b6d91baf0/stadgar.pdf"
+ },
+ "renstiernasgata28_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur renstiernasgata28_tradition.html",
+  "objekt": "renstiernasgata28",
+  "typ": "arsredovisning",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_11419.pdf"
+ },
+ "renstiernasgata28_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur renstiernasgata28_tradition.html",
+  "objekt": "renstiernasgata28",
+  "typ": "energideklaration",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_12672.pdf"
+ },
+ "renstiernasgata28_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur renstiernasgata28_tradition.html",
+  "objekt": "renstiernasgata28",
+  "typ": "stadgar",
+  "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_12673.pdf"
+ },
+ "riddargatan28b_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "riddargatan28b",
+  "typ": "arsredovisning",
+  "url": null
+ },
+ "riddargatan28b_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "riddargatan28b",
+  "typ": "energideklaration",
+  "url": null
+ },
+ "riddargatan28b_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "riddargatan28b",
+  "typ": "stadgar",
+  "url": null
  },
  "riddargatan54_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
@@ -915,6 +1237,48 @@
   "objekt": "riddargatan54",
   "typ": "stadgar",
   "url": "https://crm.fasad.eu/api/document/render/apartmentcooperativedocumentid/368643"
+ },
+ "rorgangargatan11_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "rorgangargatan11",
+  "typ": "arsredovisning",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0283/files/3525b470-a2e5-11f1-a24f-fbfff2a7c85e.pdf"
+ },
+ "rorgangargatan11_energideklaration.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "rorgangargatan11",
+  "typ": "energideklaration",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0283/files/477335e0-b10d-11f1-9980-bbe7627bacda.pdf"
+ },
+ "rorgangargatan11_stadgar.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "rorgangargatan11",
+  "typ": "stadgar",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0283/files/361f0890-a2e5-11f1-a24f-fbfff2a7c85e.pdf"
+ },
+ "rorstrandsgatan22a_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "2 kandidater i rorstrandsgatan22a_alexanderwhite.html — välj för hand",
+  "objekt": "rorstrandsgatan22a",
+  "typ": "arsredovisning",
+  "url": null
+ },
+ "rorstrandsgatan22a_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur rorstrandsgatan22a_alexanderwhite.html",
+  "objekt": "rorstrandsgatan22a",
+  "typ": "energideklaration",
+  "url": "https://cdn-realestate.kowboy.se/v310/vitec/files/M26608/OBJ5PWHQ7L37XBRQVXBBM/_F_ORG_T1074_787.pdf"
+ },
+ "rorstrandsgatan22a_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "2 kandidater i rorstrandsgatan22a_alexanderwhite.html — välj för hand",
+  "objekt": "rorstrandsgatan22a",
+  "typ": "stadgar",
+  "url": null
  },
  "roslagsgatan32_arsredovisning.pdf": {
   "hamtad": "2026-09-19",
@@ -1014,6 +1378,41 @@
   "typ": "stadgar",
   "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/495764__F_ORG_T1087_2291.pdf"
  },
+ "sjobjornsvagen12_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur sjobjornsvagen12_historiskahem.html",
+  "objekt": "sjobjornsvagen12",
+  "typ": "arsredovisning",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_9693_20260608163300.pdf"
+ },
+ "sjobjornsvagen12_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur sjobjornsvagen12_historiskahem.html",
+  "objekt": "sjobjornsvagen12",
+  "typ": "energideklaration",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_7112_20260911161742.pdf"
+ },
+ "sjobjornsvagen12_fragelista.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur sjobjornsvagen12_historiskahem.html",
+  "objekt": "sjobjornsvagen12",
+  "typ": "fragelista",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/DOK5Q2RJPZ2TJLD67RZ08_20260925174017.pdf"
+ },
+ "sjobjornsvagen12_matbevis.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur sjobjornsvagen12_historiskahem.html",
+  "objekt": "sjobjornsvagen12",
+  "typ": "matbevis",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/DOK5Q2PZGM2TJLD66KV5D_20260925081445.pdf"
+ },
+ "sjobjornsvagen12_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur sjobjornsvagen12_historiskahem.html",
+  "objekt": "sjobjornsvagen12",
+  "typ": "stadgar",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_7363_20250415115001.pdf"
+ },
  "skanegatan95_arsredovisning.pdf": {
   "hamtad": "2026-09-22",
   "kalla": "skördad ur skanegatan95_tfagency.html",
@@ -1036,16 +1435,67 @@
   "url": "https://tfagency.com/wp-content/uploads/F_ORG_T936_1412.pdf"
  },
  "skoldgatan5_arsredovisning2024.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "skoldgatan5",
+  "typ": "arsredovisning",
   "url": "https://documents.bcdn.se/8d/ff/6a9b70b64661/8774172.pdf"
  },
  "skoldgatan5_energideklaration.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "skoldgatan5",
+  "typ": "energideklaration",
   "url": "https://documents.bcdn.se/67/41/6d6338b39500/F_ORG_T493_115239.pdf"
  },
  "skoldgatan5_stadgar.pdf": {
+  "hamtad": "2026-09-25",
   "kalla": "hand",
+  "objekt": "skoldgatan5",
+  "typ": "stadgar",
   "url": "https://documents.bcdn.se/dd/c7/4efc629afbce/CFIL5LKBHQFHF94SK8KR.pdf"
+ },
+ "surbrunnsgatan16_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur surbrunnsgatan16_bergetsro.html",
+  "objekt": "surbrunnsgatan16",
+  "typ": "arsredovisning",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/496445__F_ORG_T1087_5559.pdf"
+ },
+ "surbrunnsgatan16_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "2 kandidater i surbrunnsgatan16_bergetsro.html — välj för hand",
+  "objekt": "surbrunnsgatan16",
+  "typ": "energideklaration",
+  "url": null
+ },
+ "surbrunnsgatan16_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur surbrunnsgatan16_bergetsro.html",
+  "objekt": "surbrunnsgatan16",
+  "typ": "stadgar",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/496445__F_ORG_T1087_474.pdf"
+ },
+ "surbrunnsgatan4_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "surbrunnsgatan4",
+  "typ": "arsredovisning",
+  "url": null
+ },
+ "surbrunnsgatan4_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "surbrunnsgatan4",
+  "typ": "energideklaration",
+  "url": null
+ },
+ "surbrunnsgatan4_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "surbrunnsgatan4",
+  "typ": "stadgar",
+  "url": null
  },
  "teknologgatan7c_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
@@ -1060,6 +1510,118 @@
   "objekt": "teknologgatan7c",
   "typ": "energideklaration",
   "url": "https://www.skeppsholmen.se/wp-json/vitec/objekt/41291/document?file_id=DOK4353B11D5F6E4D6697BEB5363E4553A3"
+ },
+ "tjarhovsgatan12_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur tjarhovsgatan12_aliciaedelman.html",
+  "objekt": "tjarhovsgatan12",
+  "typ": "arsredovisning",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7919.pdf"
+ },
+ "tjarhovsgatan12_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur tjarhovsgatan12_aliciaedelman.html",
+  "objekt": "tjarhovsgatan12",
+  "typ": "energideklaration",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7918.pdf"
+ },
+ "tjarhovsgatan12_matbevis.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur tjarhovsgatan12_aliciaedelman.html",
+  "objekt": "tjarhovsgatan12",
+  "typ": "matbevis",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/DOK5PLVXQQ3HCM6H3DS2D.pdf"
+ },
+ "tjarhovsgatan12_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": "skördad ur tjarhovsgatan12_aliciaedelman.html",
+  "objekt": "tjarhovsgatan12",
+  "typ": "stadgar",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7917.pdf"
+ },
+ "tomtebogatan46_arsredovisning2024.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "tomtebogatan46",
+  "typ": "arsredovisning",
+  "url": null
+ },
+ "tomtebogatan46_ekonomiskplan.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "tomtebogatan46",
+  "typ": "ekonomiskplan",
+  "url": null
+ },
+ "tomtebogatan46_energideklaration.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "tomtebogatan46",
+  "typ": "energideklaration",
+  "url": null
+ },
+ "tomtebogatan46_stadgar.pdf": {
+  "hamtad": "2026-09-28",
+  "kalla": null,
+  "objekt": "tomtebogatan46",
+  "typ": "stadgar",
+  "url": null
+ },
+ "torsgatan63_arsredovisning2022.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "torsgatan63",
+  "typ": "arsredovisning",
+  "url": "https://documents.bcdn.se/47/3e/580d9bed907a/702002-3540.pdf"
+ },
+ "torsgatan63_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "torsgatan63",
+  "typ": "arsredovisning",
+  "url": "https://api.brkr.se/file/DOK5Q37CTG2S7NH6ZMX33"
+ },
+ "torsgatan63_energideklaration.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "torsgatan63",
+  "typ": "energideklaration",
+  "url": "https://documents.bcdn.se/70/d5/7b7bf4084e88/F_ORG_T1074_317.pdf"
+ },
+ "torsgatan63_stadgar.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "torsgatan63",
+  "typ": "stadgar",
+  "url": "https://api.brkr.se/file/DOK5Q37D352S7NH6ZN23X"
+ },
+ "torsgatan63_stadgar1996.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "torsgatan63",
+  "typ": "stadgar",
+  "url": "https://documents.bcdn.se/f1/9d/3df800bf3586/314673.pdf"
+ },
+ "torsplan8_arsredovisning2025.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "torsplan8",
+  "typ": "arsredovisning",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2026/09/195370__F_ORG_T1087_5370.pdf"
+ },
+ "torsplan8_energideklaration.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "torsplan8",
+  "typ": "energideklaration",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2025/04/195370__F_ORG_T1087_735.pdf"
+ },
+ "torsplan8_stadgar.pdf": {
+  "hamtad": "2026-09-29",
+  "kalla": "hand",
+  "objekt": "torsplan8",
+  "typ": "stadgar",
+  "url": "https://www.bergetsro.se/wp-content/uploads/2025/04/195370__F_ORG_T1087_736.pdf"
  },
  "torstenssonsgatan8_arsredovisning2025.pdf": {
   "hamtad": "2026-09-05",
@@ -1172,6 +1734,13 @@
   "objekt": "valhallavagen67",
   "typ": "arsredovisning",
   "url": "https://documents.bcdn.se/b4/ea/fb2bc3c6a20a/A_rsredovisning_2023_BRF_Roslagsbanan_11.pdf"
+ },
+ "valhallavagen67_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-01",
+  "kalla": "hand",
+  "objekt": "valhallavagen67",
+  "typ": "arsredovisning",
+  "url": "https://notar-media.b-cdn.net/objects/OBJ5PZJFQN2GS3XRZ38BW/files/S10610/_F_ORG_T493_146179.pdf"
  },
  "valhallavagen67_energideklaration.pdf": {
   "hamtad": "2026-09-22",

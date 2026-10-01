@@ -93,6 +93,26 @@ def by_id(objects):
     return {booli_id(o.get("url_booli")): o for o in objects if booli_id(o.get("url_booli"))}
 
 
+# The stage the list page prints on a card whose advert has been taken down
+# without a sale. The card stays in the list -- the property is still saved --
+# but there is no advert left to bid through.
+WITHDRAWN_STAGE = "Borttagen"
+
+
+def withdrawn(lst, objects):
+    """Slugs whose card in the list says the advert is withdrawn.
+
+    The list is the only source that says so. When Booli takes an unsold
+    advert down, the /bostad/ address falls back to the residence page, which
+    carries the flat's previous sale (Upplandsgatan 62: 2019) and nothing about
+    the advert that just vanished -- so the snapshot cannot be refreshed, and a
+    snapshot that could would read as a sale at a years-old price.
+    """
+    ids = by_id(objects)
+    return {ids[b["id"]]["slug"] for b in lst["bostader"]
+            if b.get("skede") == WITHDRAWN_STAGE and b["id"] in ids}
+
+
 def deviations(lst, alla, build_date):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
 

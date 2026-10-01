@@ -97,7 +97,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-09-28 med Sjobjornsvagen 12. Grondal ar sodra
         # forortens funkis fran 1940-talet vid Arstaviken, utanfor tullarna
         # och med en egen prisniva; samma skal som arstaberg.
-        "grondal"]
+        "grondal",
+        # Tillkommen 2026-10-01 med Rorgangargatan 11. Hammarby Sjostad ar
+        # nyproduktion fran 2000-talet utanfor tullarna, med en egen
+        # prisbildning; samma skal som liljeholmskajen.
+        "hammarby_sjostad"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
