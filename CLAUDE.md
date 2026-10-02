@@ -62,7 +62,7 @@ python method_figures.py               # alla skattade konstanter + backtest mot
 python valuation.py [slug ...]    # P25/median/P75 och motiverat värde per objekt med stegflaggor
 python pool_regression.py          # k_boa, R², leave-one-out-stabilitet
 python forening.py                  # föreningstermen: referensmedian, avdrag per objekt, motsägelser
-python try_terms.py            # provar om byggår/avgift faktiskt förbättrar modellen
+python try_terms.py            # provar om byggår/avgift förbättrar modellen, och utgångsprisläsningens vikt
 python sold.py                   # läser raw/obj/ – vilka objekt är sålda?
 ```
 
@@ -144,6 +144,17 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   trycktes inte alls, för att samma tal under två rubriker kan börja säga olika saker; rutan
   finns för att den som budar behöver ett tal och inte ett intervall, och källan står där för
   att de två inte ska läsas som två svar. Provet mot de sålda mäter bara det första lagret.
+- **J tas över två läsningar av samma jämförelseobjekt** (`common/asking.py`, delad med
+  husanalysen). Den första är det justerade beloppet; den andra är bostadens utgångspris ×
+  jämförelseobjektets slutpris / dess utgångspris, för de objekt som har båda priserna
+  (`berikning.json` bär `utgangspris`). Den andra justeras inte för någonting — `OBJECT_FACTOR`
+  läggs bara på den första, eftersom mäklaren redan prissatt tomträtten — och behöver ingen
+  tidsfaktor. Vikten är lika och **antagen**, inte skattad: `try_terms.py` visar provet vid andra
+  vikter, men en vikt avläst på ett tjugotal affärer är anpassad till provet som ska döma den.
+  Saknar bostaden utgångspris eller har färre än `asking.MIN_RATIOS` jämförelseobjekt båda
+  priserna vilar J på jämförelserna ensamma, och bandet säger "bara jämförelser".
+  `method_figures.backtest()` redovisar felet kombinerat, med jämförelserna ensamma och med
+  utgångspriset ensamt; ändras regeln ska det ske i `common/` och synkas med `mirror.py`.
 - **Urvalsreglerna ligger i koden, inte i handen.** Stegarna `FONSTER_LADDER` / `BAND_LADDER`, taket
   `CAP` och samma-hus-regeln tillämpas av `valuation.valj()`; varje vidgning flaggas i rapporten.
 - **Objektslistan är Boolis, och den kontrolleras.** `lista.json` är en daterad avskrift av

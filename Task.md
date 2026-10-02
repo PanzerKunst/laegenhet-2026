@@ -4,7 +4,7 @@ Jag och min sambo planerar att köpa en lägenhet (bostadsrätt) i Stockholmsomr
 
 För varje lägenhet ska du analysera:
 - Risker, inklusiv möjliga problem nu eller i framtiden. Värdera föreningens finansiell styrka och skuld. Sök på årsredovisningen, energideklaration, frågedokument på annonssidan, alt `Resources` mappen.
-- Rimligt pris räknas fram ur jämförbara slutpriser, inte ur ett stadsdelssnitt. Ett stadsdelssnitt döljer att enskilda stråk ligger 15–40 % över eller under det.
+- Rimligt pris räknas fram ur jämförbara slutpriser, inte ur ett stadsdelssnitt – och ur bostadens utgångspris, läst genom vad de jämförbara gick för mot sina (steg 4). Ett stadsdelssnitt döljer att enskilda stråk ligger 15–40 % över eller under det.
 - Priset redovisas i tre lager, i den här ordningen. **Bedömt slutpris** är vad marknaden sannolikt betalar. **Motiverat värde** är vad bostaden är värd för oss när föreningens ekonomi och bostadens eget skick är avräknade. **Maxbudet** är det högsta vi bjuder. De två första säger något om bostaden; maxbudet är det motiverade värdets övre gräns och ingenting annat.
 
   1. **Delmarknad i två nivåer.** Varje objekt hör till en **fin** pool – kvarteret där bostaden faktiskt handlas – och en **grov** pool, stadsdelen. Den fina poolen ger jämförelseobjekten. Den grova beskriver marknadsläget och grupperar poolerna när marginalvärden skattas.
@@ -39,6 +39,17 @@ För varje lägenhet ska du analysera:
 
      Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i det här materialet är ett avdrag för gatuplan och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en dokumenterad procentsats för bestående egenskaper och karaktär som inte ligger i någon annan term. Skicket ligger inte här utan i renoveringsavdraget i steg 5.
 
+     **Utgångsprisläsning.** Varje jämförelseobjekt som har både utgångspris och slutpris läses en gång till, genom bostadens eget utgångspris:
+
+     **utgångsprisläsning = bostadens utgångspris × jämförelseobjektets slutpris / dess utgångspris**
+
+     – med den konkurrens det objektet fick går den här för så mycket. Formeln ovan ser det materialet registrerar om en affär och ingenting annat; den ser varken ljus, utblick eller skick, och det gör mäklaren som satt utgångspriset. Provet mot de sålda visar det: de största missarna var alla underskattningar, nästan alla av ljusa översta våningar som gått 20–35 % över utgångspriset. Läsningen justeras inte för någonting – utgångspriset bär redan storlek, epok, våning, skick och upplåtelseform, så objektsfaktorn läggs bara på de justerade beloppen – och den behöver ingen tidsfaktor, eftersom båda priserna hör till samma affär. Tre regler hör till den och ska stå i rapporten:
+     - **Läsningarna väger lika, och vikten är antagen och inte skattad.** Provet talar för mer vikt åt utgångspriset, men en vikt avläst på ett tjugotal affärer är anpassad till just det prov som ska döma den, och ett J som följer utgångspriset tätare än jämförelserna kan inte längre säga att ett utgångspris är lågt. Provet har vetorätt men inte bevisbörda, och rapporten redovisar felet med båda läsningarna, med jämförelserna ensamma och med utgångspriset ensamt.
+     - **Saknar bostaden utgångspris, eller har färre än tre av jämförelseobjekten båda priserna, vilar J på jämförelserna ensamma**, och det flaggas i objektets avsnitt – samma regel som för en förening vars underlag inte är läst.
+     - **Utgångspriset bär bostadens skick**, så för den läsningen dras renoveringen i steg 5 delvis två gånger. Det felar åt det försiktiga hållet och ska skrivas ut, inte rättas till.
+
+     Regeln är gemensam med husanalysen och ligger i `common/asking.py`.
+
      **Föreningsavdraget** bär föreningens ekonomi, och det dras i det motiverade värdet i steg 5 och inte i det justerade priset. Fram till den 24 september 2026 låg det här, på varje jämförelserad; det flyttades därför att provet mot de sålda inte märkte det – medelfelet var detsamma med och utan termen – och en term som inte förutsäger slutpriset hör inte hemma i ett tal som heter bedömt slutpris. Vad skulden är värd för den som tar över den är däremot precis vad motiverat värde är till för. I en bostadsrätt sitter de tunga posterna i föreningen, och en modell som bara ser månadsavgiften ser vad skulden kostar i dag men inte hur stor den är: två bostäder med samma yta, samma epok och samma avgift får samma prisbild fast den ena föreningen är skuldfri och den andra lånetyngd. Avdraget är **vår andel av föreningens skuld, mätt som avvikelsen från materialets egen median och kapitaliserad till en dokumenterad andel**. Skulden räknas netto där årsredovisningen anger nettoskulden och brutto i övrigt, och per kvadratmeter upplåten bostadsrättsyta där föreningen redovisar den basen. Termen är i kronor och inte i procent: vår andel av en skuld är ett belopp i dagens pengar, den ska inte räknas upp med tidsfaktorn, och den växer redan med bostadens yta genom sin egen räkning.
 
      Tre egenskaper hör till termen och ska stå utskrivna i rapporten, eftersom de är begränsningar och inte detaljer:
@@ -69,7 +80,7 @@ För varje lägenhet ska du analysera:
 
      **Alla konstanter i formeln skattas ur underlaget vid körning och skrivs inte som tal i koden eller i rapporttexten.** Ett tal som skattats en gång och sedan skrivits av åldras utan att något går sönder: nästa gång underlaget hämtas om säger koden en sak och materialet en annan, och ingenting säger ifrån.
 
-  5. **Tre lager.** J_låg = 25:e percentilen och J_hög = 75:e percentilen av de justerade beloppen; intervallet redovisas som **bedömt slutpris** och medianen som **förväntat slutpris**.
+  5. **Tre lager.** J_låg = 25:e percentilen och J_hög = 75:e percentilen av de justerade beloppen och utgångsprisläsningarna tillsammans; intervallet redovisas som **bedömt slutpris** och medianen som **förväntat slutpris**.
 
      **Motiverat värde = J_x − föreningsavdrag − R**, där **R = 0,7 × akut + 0,2 × värdehöjande**. R är bostadens egen renovering – ytskiktet och inåt, det enda en bostadsrättshavare äger; tak, stammar, fasad och fönster ligger i föreningsavdragets underhållshalva och får inte räknas här igen.
      - **Akut (vikt 0,7)**: måste åtgärdas inom 24 månader och ger ingen synlig värdehöjning – tätskikt, fukt, el i bostaden. Det är en övertagen skuld och inte en investering.
@@ -81,7 +92,7 @@ För varje lägenhet ska du analysera:
 
      Modellen är enda källan till J, till det motiverade värdet och till maxbudet. Den löpande texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte innehålla egna prisintervall, egna värden eller egna maxbud. Annars trycker rapporten två olika svar på samma fråga i samma dokument, och det syns inte vid genomläsning. Kostnader i kronor (renovering, stambyte, underhåll) är inte prisbedömningar och berörs inte av regeln.
 
-  6. **Högt läge – inget påslag, varken i J eller vid sidan av det.** Marknaden i underlaget betalar **inte** för höjd: medianpriset per kvadratmeter är platt från plan två och uppåt, och det enda som syns är ett avdrag för gatuplan. Det är goda nyheter och ska skrivas ut som sådana – vi konkurrerar inte med en budgivarskara som jagar samma egenskap, så en översta våning kostar oss ingenting extra.
+  6. **Högt läge – inget påslag, varken i J eller vid sidan av det.** Medianpriset per kvadratmeter är platt från plan två och uppåt, och det enda som syns är ett avdrag för gatuplan, så jämförelserna lägger ingenting på för höjd. Det betyder inte att höjden är gratis. En median per våning säger ingenting om vad som syns från fönstren, och provet mot de sålda säger att ljuset betalas: de bostäder jämförelserna underskattade mest var nästan alla ljusa översta våningar, och de gick långt mer över utgångspriset än materialet i övrigt. Vi konkurrerar alltså med en budgivarskara som jagar samma egenskap, och det ska skrivas ut som det. Det marknaden betalar för ljus och utblick når J genom utgångsprisläsningen i steg 4 och inte genom en våningsterm.
 
      Högt läge är värt något för oss bara genom **ljuset**: en hög våning ger oftare fönster mot ett öppet landskap, och det är ljuset och inte våningen som vägs i **rangordningen** – se Omgivning nedan. En låg våning med fri utsikt över vatten eller park står sig därför lika bra som en hög, och en hög våning mot en gårdsfasad inte bättre än en låg. Det vägs inte i priset. Ett preferenspåslag om +2 % på budtaket för översta och näst översta våningen gällde fram till den 20 september 2026 och är borttaget: **maxbudet är det motiverade värdets övre gräns och ingenting mer.**
 

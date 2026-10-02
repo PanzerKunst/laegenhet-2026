@@ -5,6 +5,10 @@ Enrichment gives the build year and the fee for the comparables the model
 uses. The question is whether they add anything: a term that does not improve
 the estimate should not enter the formula merely because it sounds reasonable.
 
+The same goes for the asking-price reading (common/asking.py): the last table
+shows the backtest with the two readings weighted differently, so the assumed
+equal weight can be seen against the evidence.
+
 Two measures are reported. R2 says how much of the price spread the term
 explains in the regression. The backtest against the seven sold objects says
 whether the model's median comes closer to what was actually paid -- and it is
@@ -82,6 +86,30 @@ def backtest(pd, kapa_till=None):
     return sum(fel) / len(fel) if fel else None
 
 
+def backtest_weight(pd, k_jmf, k_utg):
+    """The backtest with the two readings weighted k_jmf : k_utg.
+
+    The model weights them equally, by assumption and not by this table (see
+    common/asking.py): a weight read off twenty sales is a weight fitted on the
+    test that is meant to judge it. The table is here so that the assumption can
+    be seen against the evidence as the number of sales grows.
+    """
+    from common.stats import percentiles
+    sd = sold.all_of([o["slug"] for o in OBJEKT])
+    fel = []
+    for slug, f in sd.items():
+        if not f["sald"]:
+            continue
+        _rows, _lo, _med, _hi, meta = V.value_of(slug, V.without_own(slug, f["slutpris"], pd))
+        u = meta["utg"]
+        if not u["used"]:
+            continue
+        jmf = u["values"][:len(u["values"]) - len(u["asking_values"])]
+        med = percentiles(jmf * k_jmf + u["asking_values"] * k_utg)[1]
+        fel.append(abs((med - f["slutpris"]) / f["slutpris"] * 100))
+    return sum(fel) / len(fel) if fel else None
+
+
 if __name__ == "__main__":
     pd = V.read_pools()
     ber = enrichment()
@@ -115,3 +143,9 @@ if __name__ == "__main__":
     print("\nBACKTEST (medelfel mot de %d salda)" % _salda)
     print("  utan berikning:  %.1f %%" % backtest(pd))
     print("  with a fee term: %.1f %%" % backtest(pdb))
+
+    print("\nUTGANGSPRIS (medelfel mot de salda med en utgangsprislasning)")
+    for name, k_jmf, k_utg in (("bara jamforelser", 1, 0), ("2 : 1", 2, 1),
+                               ("1 : 1, modellens", 1, 1), ("1 : 2", 1, 2),
+                               ("bara utgangspris", 0, 1)):
+        print("  %-18s %.2f %%" % (name, backtest_weight(pd, k_jmf, k_utg)))

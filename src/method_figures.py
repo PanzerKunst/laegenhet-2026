@@ -66,7 +66,8 @@ def rows():
                      # berikning.json is a stored format with Swedish spelling.
                      avgift=ber.get(r.get("url") or "", {}).get("avgift"),
                      byggar=ber.get(r.get("url") or "", {}).get("byggar"),
-                     amenities=ber.get(r.get("url") or "", {}).get("amenities"))
+                     amenities=ber.get(r.get("url") or "", {}).get("amenities"),
+                     utgangspris=ber.get(r.get("url") or "", {}).get("utgangspris"))
                 for r in v["rader"]])
         return ut
     return _memo("pd", gor)
@@ -240,6 +241,26 @@ def fittings():
     return _memo("utrustning", gor)
 
 
+# ---------------------------------------------------------------- budpremie
+def overbid():
+    """How far the material's sales went over their asking price.
+
+    Over every enriched comparable that carries both prices. The model does not
+    compute with this figure -- each property reads the ratios of its own
+    comparables, see common/asking.py -- but the report calls the asking price a
+    lure and should say by how much, from the material and not from a figure
+    written down once.
+    """
+    def gor():
+        from common.stats import percentiles
+        q = [r["pris"] / r["utgangspris"] for r in _all_rows()
+             if r.get("utgangspris") and r.get("pris")]
+        lo, med, hi = percentiles(q)
+        return dict(n=len(q), p25=lo, median=med, p75=hi,
+                    over=sum(1 for x in q if x > 1) / len(q))
+    return _memo("budpremie", gor)
+
+
 # ---------------------------------------------------------------- backtest
 def backtest():
     """Mean error against the sold objects, computed without their own sale.
@@ -274,19 +295,43 @@ def backtest():
             # the ranking, and two copies would sooner or later have given two different
             # figures for the same property without anything breaking.
             ren = VL.without_own(slug, f["slutpris"], pd)
-            lo, med, hi = VL.value_of(slug, ren)[1:4]
+            _rows, lo, med, hi, meta = VL.value_of(slug, ren)
             # Medianen med foreningsavdraget draget, som det dras i motiverat
             # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
             # de tva felen ar lika; det ska rapporten kunna visa med tal som
             # raknas fram, inte med ett som skrivits av den dagen.
             med_f = VL.motiverat_varde(slug, med, med)["v_lag"] + VL.renoveringsavdrag(slug)["r"]
+            # The two readings J is taken over, each on its own as well. The
+            # asking-price reading enters J by an assumed weight and not by one
+            # fitted here (common/asking.py), and the report must be able to show
+            # with figures computed at run time how each reading fares.
+            u = meta["utg"]
+            med_utg = u["asking"][1] if u["used"] else None
             per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100,
-                             fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100)
-        fel = [abs(v["fel"]) for v in per.values()]
-        fel_f = [abs(v["fel_forening"]) for v in per.values()]
-        return dict(n=len(fel), medelfel=(sum(fel) / len(fel)) if fel else None,
-                    medelfel_forening=(sum(fel_f) / len(fel_f)) if fel_f else None,
+                             fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100,
+                             median_jmf=meta["jmf"][1],
+                             fel_jmf=(meta["jmf"][1] - f["slutpris"]) / f["slutpris"] * 100,
+                             median_utg=med_utg, utg=u["used"],
+                             fel_utg=((med_utg - f["slutpris"]) / f["slutpris"] * 100
+                                      if med_utg else None))
+
+        def mean_abs(key, which=None):
+            v = [abs(x[key]) for s_, x in per.items() if which is None or s_ in which]
+            return (sum(v) / len(v)) if v else None
+        with_asking = {s_ for s_, x in per.items() if x["utg"]}
+        return dict(n=len(per), medelfel=mean_abs("fel"),
+                    medelfel_forening=mean_abs("fel_forening"),
+                    medelfel_jmf=mean_abs("fel_jmf"),
+                    # The subset with an asking-price reading, where all three can
+                    # be compared on the same sales.
+                    n_utg=len(with_asking),
+                    delmangd=dict(kombinerat=mean_abs("fel", with_asking),
+                                  jmf=mean_abs("fel_jmf", with_asking),
+                                  utg=mean_abs("fel_utg", with_asking)),
+                    inom=sum(1 for x in per.values() if x["lag"] <= x["slutpris"] <= x["hog"]),
+                    over=sum(1 for x in per.values() if x["slutpris"] > x["hog"]),
+                    under=sum(1 for x in per.values() if x["slutpris"] < x["lag"]),
                     per=per)
     return _memo("backtest", gor)
 
@@ -327,6 +372,14 @@ if __name__ == "__main__":
     print("  weakest identified: %s" % t["svagast"])
 
     b = backtest()
-    print('\nBACKTEST   %.2f %% mean error against %d sold' % (b["medelfel"], b["n"]))
+    print('\nBACKTEST   %.2f %% mean error against %d sold; %d inside J_low..J_high, %d above, %d below'
+          % (b["medelfel"], b["n"], b["inom"], b["over"], b["under"]))
+    print('           %.2f %% from the comparables alone' % b["medelfel_jmf"])
     print('           %.2f %% with the association term drawn, as it was in J until 2026-09-24'
           % b["medelfel_forening"])
+    d = b["delmangd"]
+    print('           on the %d with an asking-price reading: combined %.2f %%, comparables '
+          '%.2f %%, asking price %.2f %%' % (b["n_utg"], d["kombinerat"], d["jmf"], d["utg"]))
+    ob = overbid()
+    print('\nOVERBID    median %.3f x asking (P25 %.3f, P75 %.3f), n=%d, %.0f %% over asking'
+          % (ob["median"], ob["p25"], ob["p75"], ob["n"], 100 * ob["over"]))

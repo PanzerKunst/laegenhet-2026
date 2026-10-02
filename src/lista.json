@@ -1,11 +1,59 @@
 {
  "url": "https://www.booli.se/sparade/bostader/836796",
  "namn": "Christophe och Malinda lägenhet",
- "last": "2026-10-01",
- "antal": 52,
- "antal_rubrik": 53,
- "anm": "Rubriken säger 53 bostäder, men sidans egen data (totalCount) och korten säger 52 på två sidor.",
+ "last": "2026-10-02",
+ "antal": 56,
+ "antal_rubrik": 57,
+ "anm": "Rubriken säger 57 bostäder, men sidans egen data (totalCount) och korten säger 56 på två sidor.",
  "bostader": [
+  {
+   "id": 750582,
+   "href": "/bostad/750582",
+   "adress": "Storskärsgatan 6",
+   "omrade": "Gärdet",
+   "pris": "10 950 000 kr",
+   "yta": "80 m²",
+   "rum": "3 rum",
+   "vaning": "vån 6",
+   "avgift": "5 515 kr/mån",
+   "skede": "Inkommet igår"
+  },
+  {
+   "id": 82634,
+   "href": "/bostad/82634",
+   "adress": "Valhallavägen 38",
+   "omrade": "Östermalm",
+   "pris": "9 750 000 kr",
+   "yta": "72 m²",
+   "rum": "3 rum",
+   "vaning": "vån 4",
+   "avgift": "4 206 kr/mån",
+   "skede": "Inkommet igår"
+  },
+  {
+   "id": 721267,
+   "href": "/bostad/721267",
+   "adress": "Sankt Eriksplan 15",
+   "omrade": "Vasastan",
+   "pris": "11 500 000 kr",
+   "yta": "72 m²",
+   "rum": "2,5 rum",
+   "vaning": "vån 5",
+   "avgift": "3 091 kr/mån",
+   "skede": "Inkommet igår"
+  },
+  {
+   "id": 6290729,
+   "href": "/annons/6290729",
+   "adress": "Birkagatan 28A",
+   "omrade": "Vasastan",
+   "pris": "Pris ej angivet",
+   "yta": "77,1 m²",
+   "rum": "3 rum",
+   "vaning": "vån 2,5",
+   "avgift": "2 541 kr/mån",
+   "skede": "2 dagar på Booli"
+  },
   {
    "id": 771929,
    "href": "/bostad/771929",
@@ -16,7 +64,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "5 787 kr/mån",
-   "skede": "Inkommet igår"
+   "skede": "2 dagar på Booli"
   },
   {
    "id": 4310936,
@@ -28,7 +76,7 @@
    "rum": "4 rum",
    "vaning": "vån 10",
    "avgift": "6 769 kr/mån",
-   "skede": "Inkommet igår"
+   "skede": "2 dagar på Booli"
   },
   {
    "id": 4515304,
@@ -40,7 +88,7 @@
    "rum": "4 rum",
    "vaning": "vån 4",
    "avgift": "5 979 kr/mån",
-   "skede": "2 dagar på Booli"
+   "skede": "3 dagar på Booli"
   },
   {
    "id": 3926882,
@@ -52,7 +100,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "5 368 kr/mån",
-   "skede": "2 dagar på Booli"
+   "skede": "3 dagar på Booli"
   },
   {
    "id": 6289180,
@@ -64,7 +112,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "4 840 kr/mån",
-   "skede": "2 dagar på Booli"
+   "skede": "3 dagar på Booli"
   },
   {
    "id": 595418,
@@ -76,7 +124,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "6 245 kr/mån",
-   "skede": "2 dagar på Booli"
+   "skede": "3 dagar på Booli"
   },
   {
    "id": 4043853,
@@ -88,7 +136,7 @@
    "rum": "3 rum",
    "vaning": "vån 12",
    "avgift": "7 472 kr/mån",
-   "skede": "3 dagar på Booli"
+   "skede": "4 dagar på Booli"
   },
   {
    "id": 6286588,
@@ -100,7 +148,7 @@
    "rum": "3 rum",
    "vaning": "vån 0,5",
    "avgift": "4 818 kr/mån",
-   "skede": "3 dagar på Booli"
+   "skede": "4 dagar på Booli"
   },
   {
    "id": 6267017,
@@ -112,7 +160,7 @@
    "rum": "4 rum",
    "vaning": "vån 5",
    "avgift": "399 kr/mån",
-   "skede": "4 dagar på Booli"
+   "skede": "5 dagar på Booli"
   },
   {
    "id": 6274380,
@@ -124,7 +172,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "6 590 kr/mån",
-   "skede": "5 dagar på Booli"
+   "skede": "6 dagar på Booli"
   },
   {
    "id": 150017,
@@ -136,7 +184,7 @@
    "rum": "3 rum",
    "vaning": "vån 1",
    "avgift": "2 692 kr/mån",
-   "skede": "5 dagar på Booli"
+   "skede": "6 dagar på Booli"
   },
   {
    "id": 139216,
@@ -148,7 +196,7 @@
    "rum": "5 rum",
    "vaning": "vån 5",
    "avgift": "3 797 kr/mån",
-   "skede": "5 dagar på Booli"
+   "skede": "6 dagar på Booli"
   },
   {
    "id": 6281333,
@@ -160,19 +208,19 @@
    "rum": "2 rum",
    "vaning": "vån 1,5",
    "avgift": "3 741 kr/mån",
-   "skede": "2 dagar på Booli"
+   "skede": "3 dagar på Booli"
   },
   {
    "id": 717751,
    "href": "/bostad/717751",
    "adress": "Rörstrandsgatan 22A",
    "omrade": "Vasastan",
-   "pris": "Pris ej angivet",
+   "pris": "9 100 000 kr",
    "yta": "61 m²",
    "rum": "2 rum",
    "vaning": "vån 1",
-   "avgift": "2 137 kr/mån",
-   "skede": "6 dagar på Booli"
+   "avgift": "",
+   "skede": "Slutpris 2026-10-01"
   },
   {
    "id": 6284010,
@@ -184,7 +232,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 4",
    "avgift": "6 361 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 6284564,
@@ -196,7 +244,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "2 963 kr/mån",
-   "skede": "5 dagar på Booli"
+   "skede": "6 dagar på Booli"
   },
   {
    "id": 6284842,
@@ -208,7 +256,7 @@
    "rum": "2 rum",
    "vaning": "vån 3",
    "avgift": "6 576 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 6284934,
@@ -220,7 +268,7 @@
    "rum": "4 rum",
    "vaning": "vån 3",
    "avgift": "6 443 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 6285299,
@@ -232,7 +280,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "4 036 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 6285337,
@@ -244,7 +292,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "5 980 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 3987722,
@@ -256,7 +304,7 @@
    "rum": "4 rum",
    "vaning": "vån 7",
    "avgift": "5 415 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 709503,
@@ -268,7 +316,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "4 153 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 6282874,
@@ -280,7 +328,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 731 kr/mån",
-   "skede": "7 dagar på Booli"
+   "skede": "8 dagar på Booli"
   },
   {
    "id": 4042456,
@@ -292,7 +340,7 @@
    "rum": "4 rum",
    "vaning": "vån 17",
    "avgift": "6 673 kr/mån",
-   "skede": "7 dagar på Booli"
+   "skede": "8 dagar på Booli"
   },
   {
    "id": 308684,
@@ -304,7 +352,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "3 863 kr/mån",
-   "skede": "8 dagar på Booli"
+   "skede": "9 dagar på Booli"
   },
   {
    "id": 6278517,
@@ -316,7 +364,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "5 449 kr/mån",
-   "skede": "9 dagar på Booli"
+   "skede": "10 dagar på Booli"
   },
   {
    "id": 782693,
@@ -328,7 +376,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "3 986 kr/mån",
-   "skede": "10 dagar på Booli"
+   "skede": "11 dagar på Booli"
   },
   {
    "id": 775404,
@@ -340,7 +388,7 @@
    "rum": "2 rum",
    "vaning": "vån 2",
    "avgift": "3 814 kr/mån",
-   "skede": "10 dagar på Booli"
+   "skede": "11 dagar på Booli"
   },
   {
    "id": 4096670,
@@ -352,7 +400,7 @@
    "rum": "3 rum",
    "vaning": "vån 8",
    "avgift": "7 359 kr/mån",
-   "skede": "11 dagar på Booli"
+   "skede": "12 dagar på Booli"
   },
   {
    "id": 4388859,
@@ -364,7 +412,7 @@
    "rum": "4 rum",
    "vaning": "vån 6",
    "avgift": "5 179 kr/mån",
-   "skede": "12 dagar på Booli"
+   "skede": "13 dagar på Booli"
   },
   {
    "id": 312825,
@@ -376,7 +424,7 @@
    "rum": "3 rum",
    "vaning": "vån 1",
    "avgift": "3 711 kr/mån",
-   "skede": "12 dagar på Booli"
+   "skede": "13 dagar på Booli"
   },
   {
    "id": 6259941,
@@ -388,7 +436,7 @@
    "rum": "5 rum",
    "vaning": "vån 4",
    "avgift": "7 937 kr/mån",
-   "skede": "13 dagar på Booli"
+   "skede": "14 dagar på Booli"
   },
   {
    "id": 646169,
@@ -400,7 +448,7 @@
    "rum": "4 rum",
    "vaning": "vån 2",
    "avgift": "5 449 kr/mån",
-   "skede": "13 dagar på Booli"
+   "skede": "14 dagar på Booli"
   },
   {
    "id": 6274142,
@@ -412,7 +460,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "5 243 kr/mån",
-   "skede": "13 dagar på Booli"
+   "skede": "14 dagar på Booli"
   },
   {
    "id": 6272583,
@@ -424,7 +472,7 @@
    "rum": "3,5 rum",
    "vaning": "vån 4",
    "avgift": "4 988 kr/mån",
-   "skede": "Inkommet igår"
+   "skede": "2 dagar på Booli"
   },
   {
    "id": 575894,
@@ -436,7 +484,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "3 587 kr/mån",
-   "skede": "15 dagar på Booli"
+   "skede": "16 dagar på Booli"
   },
   {
    "id": 4545416,
@@ -448,7 +496,7 @@
    "rum": "4 rum",
    "vaning": "vån 2",
    "avgift": "6 992 kr/mån",
-   "skede": "15 dagar på Booli"
+   "skede": "16 dagar på Booli"
   },
   {
    "id": 4537360,
@@ -460,7 +508,7 @@
    "rum": "4 rum",
    "vaning": "vån 2",
    "avgift": "7 448 kr/mån",
-   "skede": "14 dagar på Booli"
+   "skede": "15 dagar på Booli"
   },
   {
    "id": 6272336,
@@ -472,7 +520,7 @@
    "rum": "4 rum",
    "vaning": "vån 1",
    "avgift": "6 612 kr/mån",
-   "skede": "14 dagar på Booli"
+   "skede": "15 dagar på Booli"
   },
   {
    "id": 657445,
@@ -484,7 +532,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "4 478 kr/mån",
-   "skede": "15 dagar på Booli"
+   "skede": "16 dagar på Booli"
   },
   {
    "id": 6268985,
@@ -496,19 +544,19 @@
    "rum": "3 rum",
    "vaning": "vån 0,5",
    "avgift": "4 969 kr/mån",
-   "skede": "13 dagar på Booli"
+   "skede": "14 dagar på Booli"
   },
   {
    "id": 6264674,
    "href": "/annons/6264674",
    "adress": "Östgötagatan 19",
    "omrade": "Södermalm",
-   "pris": "10 250 000 kr",
+   "pris": "10 900 000 kr",
    "yta": "80 m²",
    "rum": "3 rum",
    "vaning": "vån 1",
    "avgift": "6 307 kr/mån",
-   "skede": "19 dagar på Booli"
+   "skede": "20 dagar på Booli"
   },
   {
    "id": 6263506,
@@ -520,7 +568,7 @@
    "rum": "2 rum",
    "vaning": "vån 5",
    "avgift": "3 620 kr/mån",
-   "skede": "6 dagar på Booli"
+   "skede": "7 dagar på Booli"
   },
   {
    "id": 575155,
@@ -532,7 +580,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "5 133 kr/mån",
-   "skede": "20 dagar på Booli"
+   "skede": "Inkommet idag"
   },
   {
    "id": 4005869,
@@ -544,7 +592,7 @@
    "rum": "2 rum",
    "vaning": "vån 0,5",
    "avgift": "3 555 kr/mån",
-   "skede": "22 dagar på Booli"
+   "skede": "23 dagar på Booli"
   },
   {
    "id": 588513,
@@ -556,7 +604,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "5 613 kr/mån",
-   "skede": "27 dagar på Booli"
+   "skede": "28 dagar på Booli"
   },
   {
    "id": 4553017,
@@ -568,7 +616,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "6 721 kr/mån",
-   "skede": "28 dagar på Booli"
+   "skede": "29 dagar på Booli"
   },
   {
    "id": 765546,
@@ -580,7 +628,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 3",
    "avgift": "6 008 kr/mån",
-   "skede": "19 dagar på Booli"
+   "skede": "20 dagar på Booli"
   },
   {
    "id": 5816081,
@@ -592,7 +640,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "5 171 kr/mån",
-   "skede": "20 dagar på Booli"
+   "skede": "21 dagar på Booli"
   },
   {
    "id": 6171764,

@@ -311,6 +311,16 @@ OBJECT_POOL = {
  # utover gatan; Mjolnarvagen 4B ligger pa Kvarnholmen, samma pool som Mjolnarvagen 26.
  "torsgatan63":            ("birkastan", "vasastan"),
  "mjolnarvagen4b":         ("kvarnholmen", "sicklaon"),
+ # Tillkomna 2026-10-02. Storskarsgatan 6 har Nedre Gardet som Boolis mest granulara
+ # kvartersnamn (Tessinparken ar parken och inte ett kvarter), samma pool som
+ # Angskarsgatan 6 hundra meter bort. Sankt Eriksplan 15 har Sabbatsberg/Atlas och
+ # Birkagatan 28A Birkastan. Valhallavagen 38 ar ett fjarde avsteg av samma slag som
+ # Surbrunnsgatan 4: Booli hanger bara Ostermalm och Vasastan/Norrmalm pa adressen,
+ # och huset ligger 80 m fran Surbrunnsgatan 4 -- sibirien, och grov pool vasastan.
+ "storskarsgatan6":        ("nedre_gardet", "gardet"),
+ "valhallavagen38":        ("sibirien", "vasastan"),
+ "sankteriksplan15":       ("sabbatsberg", "vasastan"),
+ "birkagatan28a":          ("birkastan", "vasastan"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

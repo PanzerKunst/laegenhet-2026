@@ -15,6 +15,14 @@ price can be brought forward with the time factor and costs only precision,
 whereas a wider band takes in properties that are something other than the one
 being valued.
 
+Every comparable is read twice. Once restated onto the property, as above, and
+once through the asking price: our asking price times what the comparable went
+for over its own. J is the percentiles of both readings together. The second
+reading is there because the first cannot see light, outlook or condition and
+the broker can -- the backtest's largest misses were all underestimates of
+bright top-floor flats. The rules are in common/asking.py, shared with the
+house analysis.
+
 Run directly:  python valuation.py [slug]
 """
 import os
@@ -24,6 +32,7 @@ import re
 import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.stats import percentiles
+from common import asking
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pools, sold, method_figures, forening
@@ -319,7 +328,8 @@ def read_pools(with_enrichment=True):
         # manifest.
         v["rader"] = [dict(r, avgift=ber.get(r.get("url") or "", {}).get("avgift"),
                            byggar=ber.get(r.get("url") or "", {}).get("byggar"),
-                           amenities=ber.get(r.get("url") or "", {}).get("amenities"))
+                           amenities=ber.get(r.get("url") or "", {}).get("amenities"),
+                           utgangspris=ber.get(r.get("url") or "", {}).get("utgangspris"))
                       for r in v["rader"]]
     return pd
 
@@ -507,6 +517,14 @@ def adjust(r, o, k_boa):
                 f_avg=f_avg, just=just)
 
 
+def _range(values):
+    """(P25, median, P75, fallback) -- the percentile rule and its thin fallback."""
+    if len(values) >= MIN_COMPARABLES:
+        return percentiles(values) + (False,)
+    med = percentiles(values)[1] if values else 0.0
+    return med * (1 - THIN_SPREAD), med, med * (1 + THIN_SPREAD), True
+
+
 def value_of(slug, pooldata=None, k_boa=None):
     o = SUBJECTS[slug]
     pd = pooldata if pooldata is not None else read_pools()
@@ -530,14 +548,20 @@ def value_of(slug, pooldata=None, k_boa=None):
         just = [r["just"] for r in rows
                 if (r["adress"], r["datum"], r["pris"]) not in in_selection]
         just += [h["just"] for h in same_building_hits] * SAME_BUILDING_WEIGHT
-    if len(just) >= MIN_COMPARABLES:
-        lo, med, hi = percentiles(just)
-        fallback = False
-    else:
-        med = percentiles(just)[1] if just else 0.0
-        lo, hi = med * (1 - THIN_SPREAD), med * (1 + THIN_SPREAD)
-        fallback = True
+    # The asking-price reading: every comparable with both an asking and a final
+    # price reads the property a second time, as our asking price times what that
+    # comparable went for over its own -- see common/asking.py. It takes no
+    # adjustment, OBJECT_FACTOR included: the broker has priced the leasehold and
+    # the sloping ceilings into the asking price already.
+    for r in rows:
+        r["kvot"] = asking.ratio(r["pris"], r.get("utgangspris"))
+    utg = asking.combine(just, o.get("asking_price"), [r["kvot"] for r in rows])
+    for r in rows:
+        r["via_utg"] = o["asking_price"] * r["kvot"] if utg["used"] and r["kvot"] else None
+    jmf_lo, jmf_med, jmf_hi, _ = _range(just)
+    lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
+                utg=utg, jmf=(jmf_lo, jmf_med, jmf_hi),
                 hus=same_building_hits, hus_n=len(same_building_hits), hus_med=same_building_median, hus_viktat=weighted,
                 capped=len(_hits(comparable_rows, o, window, band)) > len(rows),
                 n_within=len(_hits(comparable_rows, o, window, band)),
@@ -657,8 +681,15 @@ if __name__ == "__main__":
         mv = motiverat_varde(slug, lo, hi)
         if mv["renovering"]["okand"]:
             flags.append("skick okant")
+        u = meta["utg"]
+        if not u["used"]:
+            flags.append("utan utgangspris" if u["reason"] == asking.NO_ASKING_PRICE
+                         else "%d kvoter" % u["n_ratios"])
         print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s - %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
                  sek(mv["v_lag"]), sek(mv["v_hog"]),
                  ("← " + ", ".join(flags)) if flags else ""))
+        print("%-24s          jamforelser %s   utgangspris %s   (kvot %s, n=%d)"
+              % ("", sek(meta["jmf"][1]), sek(u["asking"][1]) if u["used"] else "-",
+                 ("%.3f" % u["ratio_median"]) if u["ratio_median"] else "-", u["n_ratios"]))

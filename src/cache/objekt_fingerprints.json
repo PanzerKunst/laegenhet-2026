@@ -125,8 +125,18 @@
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "8462a9075f778de64953cbfcb09c0b502e4fef54698ff809028ea8ae9a2fb893",
+  "fp_kalla": "dcc7834cd25e86398ff7f47cdcda9e0d5cfc5cc3e73cdf493fc4eaeb62b4a843",
   "fp_underlag": "ae9acfab6c46f1c5ece6afa5721048b20432ec4eaf131dce9424a7ddfe700d44"
+ },
+ "birkagatan28a": {
+  "analyserad": "2026-10-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "c6b92c7547b6e7af7ff185a44f88fe836e0047dd7b502a74bd93205cb306e7d9",
+  "fp_underlag": "fad839e07b61610c0e7e470b5f4d41fc5e1d15f7a92e271f085014c40bb155a7"
  },
  "bravallagatan9b": {
   "analyserad": "2026-09-19",
@@ -509,14 +519,14 @@
   "fp_underlag": "48e584fc3cf6e2ec7732a11d6842ddb821d3cafd3f247f8b7c2317a58622372f"
  },
  "ostgotagatan19": {
-  "analyserad": "2026-09-25",
+  "analyserad": "2026-10-02",
   "dokument": [
    "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "bab1f3128080aeb2164e1317034a0ae0af00a545f30fb497cab48bad280601ab",
-  "fp_underlag": "b7b7ada6f14b438777435a902d04f2ce05011eb6caa9e0b2fed659863a636723"
+  "fp_kalla": "e0454fb8e488af8e9506133ccc2582b898666b68040bfc5bd84c3acef92181c9",
+  "fp_underlag": "c74f5ffa53395a8c09899b4d044868827ae5fb251f48daabaa2f2ef556c5b5d6"
  },
  "pipersgatan16": {
   "analyserad": "2026-09-23",
@@ -592,7 +602,7 @@
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "57389421a5f46ffc5bd91df5e5a481ad3158fc30b5e20e3e8b4335565af9be89",
+  "fp_kalla": "7cd602ca8def965a33d28c59a8cd6ea5bd7f23d9e75251e51794c7465e244aa3",
   "fp_underlag": "d25646072ee2de079b3207a89173030cbd420ce950fe13f642ad67083475c91e"
  },
  "roslagsgatan32": {
@@ -636,6 +646,16 @@
   "fp_kalla": "fab7977491c64e8c65f1d7e8b597e516b71d946eedd68578301402cf0851540f",
   "fp_underlag": "bd964e65df15a3a2c04d39d05f0298bab0860bcaeef306819cb819de2ec908c2"
  },
+ "sankteriksplan15": {
+  "analyserad": "2026-10-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "1d3e054d616d9d7dc7150d43ca1b9c30a29b04234b31f3e69c908b2a9bf4104f",
+  "fp_underlag": "21a81731c4560a4b9307c2ed3452e7f51d4f5dd93620ede26a9a6e27d0877165"
+ },
  "sanktpaulsgatan18": {
   "analyserad": "2026-09-18",
   "dokument": [],
@@ -673,6 +693,16 @@
   ],
   "fp_kalla": "941b4fbabcacfe9b0ce9d0db50483c25428fba7b3f4ba158322fedafdcf82287",
   "fp_underlag": "728259bdc42e32abe752cc0941e59b4cbf1f8fe4f6f0a257dc353afad51cb0ba"
+ },
+ "storskarsgatan6": {
+  "analyserad": "2026-10-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "57926657af7533137320c6f3c5b0787ac59bc414ea28f4747f6eb2d1c20ad035",
+  "fp_underlag": "d91a2a50f7a724ede3b3a241a7fd278cad9729f4d41b6a6dd8292d15cc8db6c6"
  },
  "surbrunnsgatan16": {
   "analyserad": "2026-09-28",
@@ -795,15 +825,25 @@
   "fp_kalla": "856054b1e577fe9ece2f13c5d8359b1e97aa59c8b3afd6b40e4c662bae3208c7",
   "fp_underlag": "d7e8f683f2eca76d5beb36c252ebe60ed7fd9df03f0a88116158576f8423732d"
  },
+ "valhallavagen38": {
+  "analyserad": "2026-10-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "526ac5155b56153e8f670cf2dd1a18db14fa52332fa4996b241e1d16add0fc67",
+  "fp_underlag": "156c4262724d30834a72744abae592ed36bc5471b9e16b6866bbed7bc8635cc3"
+ },
  "valhallavagen67": {
-  "analyserad": "2026-09-22",
+  "analyserad": "2026-10-02",
   "dokument": [
    "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
   "fp_kalla": "b28cf97aa6cb4d491fbb7bf8dd9340a4b76f110ceb25cae6b58e0e58aac576fb",
-  "fp_underlag": "5bf99247d00f29c455192931d9ac1d8cb7330bb8b0980ee2f0aee91a003dd6c7"
+  "fp_underlag": "a6fb7a3b7ae8daf37ce205490a507ee7f5f6a260183dc64607ebe0cc03f9c25a"
  },
  "vastmannagatan22": {
   "analyserad": "2026-09-20",
