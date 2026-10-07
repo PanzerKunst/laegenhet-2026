@@ -20,8 +20,9 @@ once through the asking price: our asking price times what the comparable went
 for over its own. J is the percentiles of both readings together. The second
 reading is there because the first cannot see light, outlook or condition and
 the broker can -- the backtest's largest misses were all underestimates of
-bright top-floor flats. The rules are in common/asking.py, shared with the
-house analysis.
+bright top-floor flats. The two readings weigh half each, and a selection with
+too few ratios of its own reads the overbid off every pool instead. The rules
+are in common/asking.py, shared with the house analysis.
 
 Run directly:  python valuation.py [slug]
 """
@@ -539,15 +540,33 @@ def value_of(slug, pooldata=None, k_boa=None):
     if k_boa is None:
         from pool_regression import k_for_group
         k_boa = k_for_group(o["grov"])
-    return value_from(o, pd[o["pool"]]["rader"], k_boa)
+    return value_from(o, pd[o["pool"]]["rader"], k_boa, pooled_ratios=pooled_ratios(pd))
 
 
-def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since):
+def pooled_ratios(pooldata):
+    """Final over asking for every enriched sale in every pool, within the first window.
+
+    What a flat reads its overbid off when fewer than asking.MIN_RATIOS of
+    its own comparables carry an asking price -- see common/asking.py. Every
+    pool and not the flat's own district: the point is to have enough sales,
+    and a selection short of ratios is usually a thin one. Taken from the
+    pooldata the caller passes, so that without_own() removes a sold flat's
+    own sale here too.
+    """
+    return [q for v in pooldata.values() for r in v["rader"]
+            if months_since(r["datum"]) <= WINDOW_LADDER[0]
+            for q in [asking.ratio(r["pris"], r.get("utgangspris"))] if q]
+
+
+def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
+               pooled_ratios=None):
     """value_of() for any property o against any pool rows.
 
     Split out so that backtest.py prices a pool row from the rest of its pool
     with the report's own selection, weighting and adjustment. age and months
     are as in select() and adjust(); in the report both are months_since().
+    pooled_ratios is the overbid material for a selection with too few ratios
+    of its own.
     """
     window, band, selection = select(comparable_rows, o, age)
     selection = cap_to(selection, o, age=age)
@@ -572,9 +591,11 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since)
     # the sloping ceilings into the asking price already.
     for r in rows:
         r["kvot"] = asking.ratio(r["pris"], r.get("utgangspris"))
-    utg = asking.combine(just, o.get("asking_price"), [r["kvot"] for r in rows])
+    utg = asking.combine(just, o.get("asking_price"), [r["kvot"] for r in rows],
+                         pooled_ratios=pooled_ratios)
     for r in rows:
-        r["via_utg"] = o["asking_price"] * r["kvot"] if utg["used"] and r["kvot"] else None
+        r["via_utg"] = (o["asking_price"] * r["kvot"]
+                        if utg["used"] and not utg["pooled"] and r["kvot"] else None)
     jmf_lo, jmf_med, jmf_hi, _ = _range(just)
     lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
@@ -699,7 +720,9 @@ if __name__ == "__main__":
         if mv["renovering"]["okand"]:
             flags.append("skick okant")
         u = meta["utg"]
-        if not u["used"]:
+        if u["pooled"]:
+            flags.append("poolad kvot (%d lokala)" % u["n_ratios"])
+        elif not u["used"]:
             flags.append("utan utgangspris" if u["reason"] == asking.NO_ASKING_PRICE
                          else "%d kvoter" % u["n_ratios"])
         print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s - %s   %s"

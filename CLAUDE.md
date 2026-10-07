@@ -150,10 +150,11 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   jämförelseobjektets slutpris / dess utgångspris, för de objekt som har båda priserna
   (`berikning.json` bär `utgangspris`). Den andra justeras inte för någonting — `OBJECT_FACTOR`
   läggs bara på den första, eftersom mäklaren redan prissatt tomträtten — och behöver ingen
-  tidsfaktor. Vikten är lika och **antagen**, inte skattad: `try_terms.py` visar provet vid andra
-  vikter, men en vikt avläst på ett tjugotal affärer är anpassad till provet som ska döma den.
-  Saknar bostaden utgångspris eller har färre än `asking.MIN_RATIOS` jämförelseobjekt båda
-  priserna vilar J på jämförelserna ensamma, och bandet säger "bara jämförelser".
+  tidsfaktor. Läsningarna väger **hälften var** (vald vikt, stödd av `backtest.py`;
+  `try_terms.py` visar samma fråga mot de sålda). Har färre än `asking.MIN_RATIOS`
+  jämförelseobjekt båda priserna läses marginalen ur hela materialet
+  (`valuation.pooled_ratios()`). Saknar bostaden utgångspris vilar J på jämförelserna
+  ensamma, och bandet säger "bara jämförelser".
   `method_figures.backtest()` redovisar felet kombinerat, med jämförelserna ensamma och med
   utgångspriset ensamt; ändras regeln ska det ske i `common/` och synkas med `mirror.py`.
 - **Urvalsreglerna ligger i koden, inte i handen.** Stegarna `FONSTER_LADDER` / `BAND_LADDER`, taket

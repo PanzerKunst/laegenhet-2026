@@ -44,85 +44,65 @@ set the figure on its own.
 
 Shared with laegenhet-2026 / hus-2026 and changed only via common/mirror.py.
 """
-from common.stats import percentiles, median
+from common.stats import median
 from common import asking
 
 
-def _balanced(values, asking_values, w_values, w_asking):
-    """The two readings as one list in which they weigh w_values : w_asking.
+def _rule(case, pooled=True):
+    return asking.combine(case["values"], case["asking_price"], case["ratios"],
+                          pooled_ratios=case.get("pooled_ratios") if pooled else None)
 
-    By replication rather than a weighted percentile, so that J is still taken
-    with common.stats.percentiles and nothing else -- the same device as the
-    flat analysis's same-building weight.
+
+def _each_once(case):
+    """Every value counted once in each reading, no pooled fallback.
+
+    The rule before 2026-10-07, kept as the yardstick the present one replaced:
+    where deed rows carry no asking price, it gives the asking reading well
+    under half the weight.
     """
-    if not asking_values:
-        return list(values)
-    return (list(values) * (len(asking_values) * w_values)
-            + list(asking_values) * (len(values) * w_asking))
+    u = _rule(case, pooled=False)
+    return list(case["values"]) + u["asking_values"]
 
 
-def _rule(case):
-    return asking.combine(case["values"], case["asking_price"], case["ratios"])
-
-
-def _weighted(w_values, w_asking):
-    def f(case):
-        u = _rule(case)
-        return _balanced(case["values"], u["asking_values"], w_values, w_asking)
-    return f
+def _asking_2to1(case):
+    u = _rule(case)
+    return (list(case["values"]) * len(u["asking_values"])
+            + u["asking_values"] * (2 * len(case["values"]))) if u["used"] else list(case["values"])
 
 
 def _asking_only(case):
-    u = _rule(case)
-    return u["asking_values"] or list(case["values"])
-
-
-def _pooled_fallback(w_values, w_asking):
-    """The rule in force, but with pooled ratios where the local ones are too few."""
-    def f(case):
-        u = _rule(case)
-        if u["used"]:
-            return u["values"]
-        if u["reason"] != asking.TOO_FEW_RATIOS:
-            return u["values"]
-        pooled = [q for q in (case.get("pooled_ratios") or []) if q]
-        if len(pooled) < asking.MIN_RATIOS:
-            return u["values"]
-        return _balanced(case["values"], [case["asking_price"] * q for q in pooled],
-                         w_values, w_asking)
-    return f
+    return _rule(case)["asking_values"] or list(case["values"])
 
 
 # name -> (what it is, values(case)). "rule" is the one in force; the others
-# are the alternatives on the table.
+# are the alternatives it is measured against.
 VARIANTS = {
-    "comparables":     ("comparables only", lambda c: list(c["values"])),
-    "rule":            ("the rule in force: each comparable once in each reading", lambda c: _rule(c)["values"]),
-    "balanced":        ("both readings, 50/50", _weighted(1, 1)),
-    "asking_2to1":     ("both readings, 2:1 to the asking reading", _weighted(1, 2)),
-    "asking_only":     ("asking reading only", _asking_only),
-    "pooled_balanced": ("rule, pooled ratios when local are too few, 50/50", _pooled_fallback(1, 1)),
-    "pooled_2to1":     ("rule, pooled ratios when local are too few, 2:1", _pooled_fallback(1, 2)),
+    "comparables": ("comparables only", lambda c: list(c["values"])),
+    "each_once":   ("each value once in each reading, no pooled ratios", _each_once),
+    "no_pooled":   ("the rule without pooled ratios", lambda c: _rule(c, pooled=False)["values"]),
+    "rule":        ("the rule in force: half each, pooled when local are too few", lambda c: _rule(c)["values"]),
+    "asking_2to1": ("2:1 to the asking reading, pooled when local are too few", _asking_2to1),
+    "asking_only": ("asking reading only", _asking_only),
 }
 
 
-def _uses_asking(case):
-    return _rule(case)["used"]
+def local_ratios(case):
+    return _rule(case, pooled=False)["used"]
 
 
-def _lacks_ratios(case):
-    return _rule(case)["reason"] == asking.TOO_FEW_RATIOS
+def lacks_ratios(case):
+    return _rule(case, pooled=False)["reason"] == asking.TOO_FEW_RATIOS
 
 
 # Each section compares variants on the SAME cases -- a variant that only
 # applies to some sales must not be scored against one that ran on all of them.
 SECTIONS = [
     ("all priced sales", lambda c: True,
-     ["comparables", "rule", "pooled_balanced", "pooled_2to1"]),
-    ("sales where the rule uses the asking price", _uses_asking,
-     ["comparables", "rule", "balanced", "asking_2to1", "asking_only"]),
-    ("sales with an asking price but too few local ratios", _lacks_ratios,
-     ["rule", "pooled_balanced", "pooled_2to1"]),
+     ["comparables", "each_once", "rule"]),
+    ("sales with enough local ratios", local_ratios,
+     ["comparables", "each_once", "rule", "asking_2to1", "asking_only"]),
+    ("sales with an asking price but too few local ratios", lacks_ratios,
+     ["no_pooled", "rule", "asking_2to1"]),
 ]
 
 
@@ -157,12 +137,12 @@ def report(cases, range_of, out=print):
         out("  %s (n = %d)" % (title, len(sub)))
         if not sub:
             continue
-        out("    %-56s %6s %7s %7s %9s %9s" % ("", "MAE", "bias", "P25-75", "50 % in", "80 % in"))
+        out("    %-62s %6s %7s %7s %9s %9s" % ("", "MAE", "bias", "P25-75", "50 % in", "80 % in"))
         for name in names:
             label, values_of = VARIANTS[name]
             s = score(sub, values_of, range_of)
             if not s:
                 continue
-            out("    %-56s %5.1f%% %+6.1f%% %6.0f%%   +/-%4.1f%%  +/-%4.1f%%"
+            out("    %-62s %5.1f%% %+6.1f%% %6.0f%%   +/-%4.1f%%  +/-%4.1f%%"
                 % (label, 100 * s["mae"], 100 * s["bias"], 100 * s["coverage"],
                    100 * s["half50"], 100 * s["half80"]))

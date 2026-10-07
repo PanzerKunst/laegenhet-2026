@@ -1401,15 +1401,53 @@ def _bright_sentence():
 
 
 def _without_asking(objects):
-    """(no asking price, too few ratios) among the given properties."""
+    """(no asking price, too few ratios, pooled ratios) among the given properties."""
     u = [o["meta"]["utg"] for o in objects]
     return (sum(1 for x in u if x["reason"] == VL.asking.NO_ASKING_PRICE),
-            sum(1 for x in u if x["reason"] == VL.asking.TOO_FEW_RATIOS))
+            sum(1 for x in u if x["reason"] == VL.asking.TOO_FEW_RATIOS),
+            sum(1 for x in u if x["pooled"]))
+
+
+_BACKTEST = {}
+
+
+def _backtest_figures():
+    """Mean errors from backtest.py, for the method section's account of the rule.
+
+    Computed at build time and not written in: the figures move with every sale
+    that enters the pools, and a transcribed one would age without anything
+    breaking.
+    """
+    if not _BACKTEST:
+        import backtest
+        from common import backtest as shared
+        pd = VL.read_pools()
+        cases = backtest.cases(pd)
+        for name, member, variants in (("local", shared.local_ratios, ("rule", "each_once", "comparables")),
+                                       ("fallback", shared.lacks_ratios, ("rule", "no_pooled"))):
+            sub = [c for c in cases if member(c)]
+            row = dict(n=len(sub))
+            for v in variants:
+                row[v] = shared.score(sub, shared.VARIANTS[v][1], backtest.range_of)["mae"]
+            _BACKTEST[name] = row
+        _BACKTEST["pooled"] = VL.pooled_ratios(pd)
+    return _BACKTEST
 
 
 def _asking_reading_text(o):
     """The asking-price reading of one property, in the words of its price section."""
     u = o["meta"]["utg"]
+    if u["pooled"]:
+        q = 100 * (u["pooled_median"] - 1)
+        return ("%s, för få för en egen läsning, så marginalen över utgångspriset läses av hela "
+                "materialet: de %s försäljningar i alla kvarter som har båda priserna och gjordes "
+                "de senaste sex månaderna gick i median %s %% %s utgångspriset. Läst så ger "
+                "bostadens utgångspris på %s %s och jämförelserna ensamma %s, och percentilerna "
+                "räknas på båda läsningarna tillsammans."
+                % (("Bara %s av jämförelseobjekten har ett utgångspris" % spell(u["n_ratios"]))
+                   if u["n_ratios"] else "Inget av jämförelseobjekten har ett utgångspris",
+                   num(u["n_pooled"]), num(abs(q), 0), "över" if q > 0 else "under",
+                   kr(o["asking_price"]), kr_model(u["asking"][1]), kr_model(u["comparables"][1])))
     if u["used"]:
         return ("Varje jämförelseobjekt med både utgångspris och slutpris läses dessutom en gång "
                 "till, genom bostadens eget utgångspris på %s: %s av dem har båda, och de gick i "
@@ -2631,7 +2669,7 @@ def concepts(A):
         [Paragraph("Varje jämförbart slutpris räknas om till den här bostadens egenskaper, och de som har "
                    "ett utgångspris läses en gång till genom bostadens eget. "
                    "Bedömt slutpris&nbsp;=&nbsp;J_låg–J_hög, 25:e till 75:e percentilen av båda "
-                   "läsningarna &nbsp;·&nbsp; median&nbsp;=&nbsp;förväntat slutpris", S["formel_s"])],
+                   "läsningarna, som väger hälften var &nbsp;·&nbsp; median&nbsp;=&nbsp;förväntat slutpris", S["formel_s"])],
         [Paragraph("motiverat värde&nbsp;=&nbsp;J&nbsp;−&nbsp;föreningsavdrag&nbsp;−&nbsp;"
                    "(%s&nbsp;×&nbsp;akut + %s&nbsp;×&nbsp;värdehöjande renovering)"
                    % (num(VL.VIKT_AKUT, 1), num(VL.VIKT_VARDEHOJANDE, 1)), S["formel"])],
@@ -2689,9 +2727,10 @@ def concepts(A):
       "och ser det jämförelserna inte kan se: ljus, utblick och skick. Läsningen justeras därför "
       "inte för någonting, och den behöver ingen tidsfaktor, eftersom båda priserna hör till samma "
       "affär. I materialet gick hälften av bostäderna mer än %s %% över utgångspriset. De två "
-      "läsningarna väger lika, och vikten är <b>antagen och inte skattad</b>. Saknar bostaden "
-      "utgångspris, eller har färre än %s av jämförelseobjekten båda priserna, vilar prisbilden "
-      "på jämförelserna ensamma, och det står i bandet."
+      "läsningarna <b>väger hälften var</b>, hur många värden var och en än har, och vikten är "
+      "vald och inte skattad. Har färre än %s av jämförelseobjekten båda priserna läses "
+      "marginalen över utgångspriset av hela materialet i stället, och saknar bostaden "
+      "utgångspris vilar prisbilden på jämförelserna ensamma. Båda står i bandet."
       % (num(100 * (_OB["median"] - 1), 1), spell(VL.asking.MIN_RATIOS))),
      ("Datahorisont",
       "Tidsfönstret och tidsfaktorn räknas mot underlagets sista slutpris, %s, och aldrig mot "
@@ -3187,24 +3226,40 @@ def method_and_sources(A):
         % (num(100 * (_OB["median"] - 1), 1), num(100 * (_OB["p75"] - 1), 1), num(_OB["n"])),
         "pS"))
     _d = _B["delmangd"]
-    _no_ask, _few = _without_asking(OBJECTS)
-    A(P("Läsningarna väger lika, och vikten är <b>antagen och inte skattad</b>. På de %s sålda som "
-        "har ett utgångspris hamnar medianen i snitt %s %% från slutpriset med båda läsningarna, "
-        "%s %% med jämförelserna ensamma och %s %% med utgångspriset ensamt. %s En vikt avläst på "
-        "%s affärer är en vikt anpassad till just det prov som ska döma den, och en prisbild som "
-        "följer utgångspriset tätare än jämförelserna kan inte längre säga att ett utgångspris är "
-        "lågt. Provet har vetorätt, inte bevisbörda. Utgångspriset bär dessutom bostadens skick, så "
-        "för den läsningen dras renoveringen i det motiverade värdet delvis två gånger; det felar åt "
-        "det försiktiga hållet och står kvar med flit. Av de %s bostäderna i listan saknar %s "
-        "utgångspris%s, och för dem vilar prisbilden på jämförelserna ensamma — det står i bandet "
-        "under bilderna."
-        % (spell(_B["n_utg"]), num(_d["kombinerat"], 1), num(_d["jmf"], 1), num(_d["utg"], 1),
-           ("Provet talar alltså för mer vikt åt utgångspriset, men det är inte provet som får "
-            "sätta den." if _d["utg"] < _d["kombinerat"] else
-            "Provet talar alltså inte för mer vikt åt utgångspriset, och vikten är ändå inte "
-            "provets att sätta."),
-           spell(_B["n_utg"]), spell(len(OBJECTS)), spell(_no_ask),
-           (" och %s har för få jämförelseobjekt med ett" % spell(_few)) if _few else ""),
+    _no_ask, _few, _pooled = _without_asking(OBJECTS)
+    _bt = _backtest_figures()
+    A(P("Läsningarna <b>väger hälften var</b>, hur många värden var och en än har, och vikten är "
+        "<b>vald och inte skattad</b>. Det större provet — varje berikad försäljning i materialet "
+        "värderad mot resten av sitt kvarter, med svaret undanhållet — talar för den: på de %s som "
+        "har en egen utgångsprisläsning hamnar medianen i snitt %s %% från slutpriset med halva "
+        "vikten var, mot %s %% när varje värde räknas en gång och %s %% med jämförelserna ensamma. "
+        "Mer vikt åt utgångspriset ger bara några tiondelar till, och en prisbild som följer "
+        "utgångspriset tätare än jämförelserna kan inte längre säga att ett utgångspris är lågt. "
+        "På de %s sålda bostäderna som har ett utgångspris hamnar medianen i snitt %s %% från "
+        "slutpriset med båda läsningarna, %s %% med jämförelserna ensamma och %s %% med "
+        "utgångspriset ensamt."
+        % (num(_bt["local"]["n"]), num(100 * _bt["local"]["rule"], 1),
+           num(100 * _bt["local"]["each_once"], 1), num(100 * _bt["local"]["comparables"], 1),
+           spell(_B["n_utg"]), num(_d["kombinerat"], 1), num(_d["jmf"], 1), num(_d["utg"], 1)),
+        "pS"))
+    A(P("Har färre än %s av jämförelseobjekten båda priserna läses marginalen över utgångspriset "
+        "i stället av <b>hela materialet</b>: alla försäljningar i alla kvarter som har båda "
+        "priserna och gjordes de senaste sex månaderna, i dag %s stycken med medianen %s %% över "
+        "utgångspriset. Det är en grövre siffra än den lokala — samma marginal för kvarter som "
+        "budas olika — men på de %s försäljningar i provet där regeln gäller hamnar medianen i "
+        "snitt %s %% från slutpriset med den och %s %% utan. Utgångspriset bär dessutom bostadens "
+        "skick, så för den läsningen dras renoveringen i det motiverade värdet delvis två gånger; "
+        "det felar åt det försiktiga hållet och står kvar med flit. Av de %s bostäderna i listan "
+        "saknar %s utgångspris%s, och för dem vilar prisbilden på jämförelserna ensamma; %s läser "
+        "marginalen ur hela materialet. Båda står i bandet under bilderna."
+        % (spell(VL.asking.MIN_RATIOS), num(len(_bt["pooled"])),
+           num(100 * (VL.percentiles(_bt["pooled"])[1] - 1), 1),
+           num(_bt["fallback"]["n"]), num(100 * _bt["fallback"]["rule"], 1),
+           num(100 * _bt["fallback"]["no_pooled"], 1),
+           spell(len(OBJECTS)), spell(_no_ask),
+           (" och %s har för få jämförelseobjekt med ett även i hela materialet" % spell(_few))
+           if _few else "",
+           spell(_pooled) if _pooled else "ingen"),
         "pS"))
     _FG = FG.underlag()
     A(P("<b>Föreningens ekonomi.</b> I en bostadsrätt sitter de tunga posterna i föreningen, och "

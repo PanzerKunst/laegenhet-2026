@@ -6,8 +6,9 @@ uses. The question is whether they add anything: a term that does not improve
 the estimate should not enter the formula merely because it sounds reasonable.
 
 The same goes for the asking-price reading (common/asking.py): the last table
-shows the backtest with the two readings weighted differently, so the assumed
-equal weight can be seen against the evidence.
+shows the backtest with the two readings weighted differently, so the chosen
+half-and-half weight can be seen against the evidence on the sold flats. The
+larger test of the same question is backtest.py, over every enriched sale.
 
 Two measures are reported. R2 says how much of the price spread the term
 explains in the regression. The backtest against the seven sold objects says
@@ -87,12 +88,15 @@ def backtest(pd, kapa_till=None):
 
 
 def backtest_weight(pd, k_jmf, k_utg):
-    """The backtest with the two readings weighted k_jmf : k_utg.
+    """The backtest with the two readings weighing k_jmf : k_utg of J.
 
-    The model weights them equally, by assumption and not by this table (see
-    common/asking.py): a weight read off twenty sales is a weight fitted on the
-    test that is meant to judge it. The table is here so that the assumption can
-    be seen against the evidence as the number of sales grows.
+    The weights are shares of J, not counts: each reading's values are repeated
+    so that it carries its share however many values it holds -- the device
+    common/asking.balanced() uses for the model's own half and half. The model
+    does not read its weight off this table (see common/asking.py): a weight
+    read off the sold flats is a weight fitted on the test that is meant to
+    judge it. The table is here so that the choice can be seen against the
+    evidence as the number of sales grows.
     """
     from common.stats import percentiles
     sd = sold.all_of([o["slug"] for o in OBJEKT])
@@ -104,8 +108,9 @@ def backtest_weight(pd, k_jmf, k_utg):
         u = meta["utg"]
         if not u["used"]:
             continue
-        jmf = u["values"][:len(u["values"]) - len(u["asking_values"])]
-        med = percentiles(jmf * k_jmf + u["asking_values"] * k_utg)[1]
+        jmf = u["comparable_values"]
+        av = u["asking_values"]
+        med = percentiles(jmf * (len(av) * k_jmf) + av * (len(jmf) * k_utg))[1]
         fel.append(abs((med - f["slutpris"]) / f["slutpris"] * 100))
     return sum(fel) / len(fel) if fel else None
 
