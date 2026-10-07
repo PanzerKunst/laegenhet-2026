@@ -410,10 +410,10 @@ def months_since(iso):
     return (HORIZON.year - y) * 12 + (HORIZON.month - m)
 
 
-def _hits(comparable_rows, o, window, band):
+def _hits(comparable_rows, o, window, band, age=months_since):
     ut = []
     for r in comparable_rows:
-        if months_since(r["datum"]) > window:
+        if age(r["datum"]) > window:
             continue
         if abs(r["boa"] - o["boa"]) > band * o["boa"]:
             continue
@@ -424,17 +424,20 @@ def _hits(comparable_rows, o, window, band):
     return ut
 
 
-def select(comparable_rows, o):
+def select(comparable_rows, o, age=months_since):
     """Two ladders per Task.md. Time is widened before size.
 
     Returns (window, band, selection). If no step reaches TARGET_COMPARABLES,
     the first that at least reaches MIN_COMPARABLES is taken; if that fails too
     the widest step is returned and value_of() falls back on median +/- 5 %.
+
+    age(iso) is a row's distance in months: its age at HORIZON in the report,
+    the gap to the priced sale in backtest.py.
     """
     smallest_usable = None
     for band in BAND_LADDER:
         for window in WINDOW_LADDER:
-            sub = _hits(comparable_rows, o, window, band)
+            sub = _hits(comparable_rows, o, window, band, age)
             if len(sub) >= TARGET_COMPARABLES:
                 return window, band, sub
             if len(sub) >= MIN_COMPARABLES and smallest_usable is None:
@@ -442,7 +445,7 @@ def select(comparable_rows, o):
     if smallest_usable:
         return smallest_usable
     f, b = WINDOW_LADDER[-1], BAND_LADDER[-1]
-    return f, b, _hits(comparable_rows, o, f, b)
+    return f, b, _hits(comparable_rows, o, f, b, age)
 
 
 # ---------------------------------------------------------------- same building
@@ -477,17 +480,22 @@ def same_building(o, comparable_rows):
             and abs(r["boa"] - o["boa"]) <= SAME_BUILDING_BAND * o["boa"]]
 
 
-def cap_to(selection, o, cap=None):
+def cap_to(selection, o, cap=None, age=months_since):
     """De narmaste jamforelseobjekten, i forsta hand i storlek och sedan i tid."""
     cap = CAP if cap is None else cap
     if not cap or len(selection) <= cap:
         return selection
     return sorted(selection,
-                  key=lambda r: (abs(r["boa"] - o["boa"]), months_since(r["datum"])))[:cap]
+                  key=lambda r: (abs(r["boa"] - o["boa"]), age(r["datum"])))[:cap]
 
 
-def adjust(r, o, k_boa):
-    """One comparable restated onto the property's characteristics."""
+def adjust(r, o, k_boa, months=months_since):
+    """One comparable restated onto the property's characteristics.
+
+    months(iso) is how many months of TREND the row is brought forward -- its
+    age at HORIZON in the report, the signed gap to the priced sale in
+    backtest.py.
+    """
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_build_year = 0.0
     e_o, e_r = era_level(o.get("build_year")), era_level(r.get("byggar"))
@@ -496,7 +504,7 @@ def adjust(r, o, k_boa):
         d_build_year = r["pris"] * (kvot - 1)
     d_utr = _utrustning(o.get("amenities"), r.get("amenities"))
     bas = r["pris"] + d_boa + d_build_year + d_utr
-    f_tid = (1 + TREND) ** months_since(r["datum"])
+    f_tid = (1 + TREND) ** months(r["datum"])
 
     f_van = 1.0
     nv_o, nv_r = floor_level(o.get("floor")), floor_level(r.get("vaning"))
@@ -528,16 +536,25 @@ def _range(values):
 def value_of(slug, pooldata=None, k_boa=None):
     o = SUBJECTS[slug]
     pd = pooldata if pooldata is not None else read_pools()
-    comparable_rows = pd[o["pool"]]["rader"]
     if k_boa is None:
         from pool_regression import k_for_group
         k_boa = k_for_group(o["grov"])
-    window, band, selection = select(comparable_rows, o)
-    selection = cap_to(selection, o)
-    rows = [adjust(r, o, k_boa) for r in selection]
+    return value_from(o, pd[o["pool"]]["rader"], k_boa)
+
+
+def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since):
+    """value_of() for any property o against any pool rows.
+
+    Split out so that backtest.py prices a pool row from the rest of its pool
+    with the report's own selection, weighting and adjustment. age and months
+    are as in select() and adjust(); in the report both are months_since().
+    """
+    window, band, selection = select(comparable_rows, o, age)
+    selection = cap_to(selection, o, age=age)
+    rows = [adjust(r, o, k_boa, months) for r in selection]
 
     # Salda i samma hus, aven de som faller utanfor storleksbandet.
-    same_building_hits = [adjust(r, o, k_boa) for r in same_building(o, comparable_rows)]
+    same_building_hits = [adjust(r, o, k_boa, months) for r in same_building(o, comparable_rows)]
     same_building_median = percentiles([h["just"] for h in same_building_hits])[1] if same_building_hits else None
 
     # Weight only when there are enough -- see SAME_BUILDING_MIN.
@@ -561,10 +578,10 @@ def value_of(slug, pooldata=None, k_boa=None):
     jmf_lo, jmf_med, jmf_hi, _ = _range(just)
     lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
-                utg=utg, jmf=(jmf_lo, jmf_med, jmf_hi),
+                utg=utg, jmf=(jmf_lo, jmf_med, jmf_hi), just=just,
                 hus=same_building_hits, hus_n=len(same_building_hits), hus_med=same_building_median, hus_viktat=weighted,
-                capped=len(_hits(comparable_rows, o, window, band)) > len(rows),
-                n_within=len(_hits(comparable_rows, o, window, band)),
+                capped=len(_hits(comparable_rows, o, window, band, age)) > len(rows),
+                n_within=len(_hits(comparable_rows, o, window, band, age)),
                 widened_time=window > WINDOW_LADDER[0],
                 widened_band=band > BAND_LADDER[0],
                 tunt=fallback or window > WINDOW_LADDER[0]

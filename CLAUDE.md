@@ -63,6 +63,7 @@ python valuation.py [slug ...]    # P25/median/P75 och motiverat värde per obje
 python pool_regression.py          # k_boa, R², leave-one-out-stabilitet
 python forening.py                  # föreningstermen: referensmedian, avdrag per objekt, motsägelser
 python try_terms.py            # provar om byggår/avgift förbättrar modellen, och utgångsprisläsningens vikt
+python backtest.py [pool ...]     # varje berikad försäljning värderad mot resten av sin pool: MAE, bias, täckning per J-variant
 python sold.py                   # läser raw/obj/ – vilka objekt är sålda?
 ```
 
