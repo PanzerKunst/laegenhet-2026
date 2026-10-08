@@ -360,39 +360,8 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
 
 ## Att uppdatera analysen
 
-Blir du ombedd att **uppdatera analysen** — utan att något särskilt pekas ut — är det den här
-ordningen som gäller, hela vägen. Uppdragsgivaren vet när den sparade listan har rört sig, men
-inte när en mäklare har lagt upp en årsredovisning: den frågan är vår, och den ska aldrig behöva
-ställas för hand.
-
-1. **Läs om den sparade listan i Claude-in-Chrome** (`booli.se/sparade/bostader/836796`) och skriv
-   av den till `src/lista.json`. Skriv inte in rader för hand — då kontrollerar avskriften bara
-   sig själv. `python booli_list.py` visar vad som skiljer listan från faktabasen.
-2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` och säger vad som rört
-   sig hos källan. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
-   liggaren i `document_watch.py` mäts mot annonssidans hämtdatum.
-3. **`python broker_documents.py`** — hämtar om mäklarsidorna, laddar ned det som saknas i `docs/`
-   och stämplar de valv den faktiskt kunde läsa. Sjutton av trettiosju sidor.
-4. **`python document_watch.py`** — resten. Den listar de objekt som saknar ett bevakat dokument
-   och vars valv ingen har öppnat sedan annonssidan hämtades om, och skriver ut vilka dokument som
-   ska letas efter på varje sida. **Öppna dem i Claude-in-Chrome**, ladda ned det som finns till
-   `docs/` (utdrag till `text/`), och kvittera rundan med
-   `python document_watch.py --chrome <slug> [--fynd <typ> ...]`.
-
-   Det här steget hoppas inte över för att mäklarsidan "såg likadan ut". Att hämtaren inte hittar
-   några länkar är inte ett besked om att det inte finns några dokument — det är ett besked om att
-   valvet ligger utom räckhåll för den.
-5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
-6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
-   `DOKUMENTLAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i `FORENINGSRISK` (räntekänslighet, kortfristig andel av lånen,
-   aviserad höjning), som rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte bara texten. Föranledde ett dokument ingen ändring kvitteras det med
-   `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
-7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
-   säger till om något av stegen ovan hoppades över. Bygg inte med `--forbiga-vakt` för att komma
-   förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
-
-Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras
-underlag är fryst med flit.
+Ordningen för att **uppdatera analysen** och bygga om rapporten står i skillen
+`.claude/skills/update-analysis/SKILL.md`.
 
 ## Att lägga till ett nytt objekt
 
