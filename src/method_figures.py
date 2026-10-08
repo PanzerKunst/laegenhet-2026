@@ -300,7 +300,7 @@ def backtest():
             # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
             # de tva felen ar lika; det ska rapporten kunna visa med tal som
             # raknas fram, inte med ett som skrivits av den dagen.
-            med_f = VL.motiverat_varde(slug, med, med)["v_lag"] + VL.renoveringsavdrag(slug)["r"]
+            med_f = VL.motiverat_varde(slug, lo, hi, med)["v_med"] + VL.renoveringsavdrag(slug)["r"]
             # The two readings J is taken over, each on its own as well. The
             # asking-price reading enters J by an assumed weight and not by one
             # fitted here (common/asking.py), and the report must be able to show

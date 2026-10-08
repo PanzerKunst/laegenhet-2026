@@ -682,17 +682,25 @@ def renovering_kontroll():
     return fel
 
 
-def motiverat_varde(slug, lo, hi):
-    """Motiverat varde ur J_lag och J_hog. Den ovre gransen ar maxbudet."""
+def motiverat_varde(slug, lo, hi, med):
+    """Motiverat varde ur J_lag och J_hog, och mittvardet ur det forvantade
+    slutpriset. Den ovre gransen ar maxbudet.
+
+    Mittvardet ar intervallets motsvarighet till medianen, som i husanalysen:
+    samma avdrag dragna fran J_med, med termen kapad mot J_med. Det ar det tal
+    rangordningstabellen trycker, och det styr ingenting -- varken flaggan for
+    att bli overbjuden eller maxbudet, som bada laser intervallets granser.
+    """
     f = _foreningsavdrag(slug)
     rn = renoveringsavdrag(slug)
 
     def _f(j):
         return min(forening.TAK * j, max(-forening.TAK * j, f["kr"]))
 
-    f_lag, f_hog = _f(lo), _f(hi)
-    return dict(v_lag=lo - f_lag - rn["r"], v_hog=hi - f_hog - rn["r"],
-                d_forening_lag=f_lag, d_forening_hog=f_hog,
+    f_lag, f_med, f_hog = _f(lo), _f(med), _f(hi)
+    return dict(v_lag=lo - f_lag - rn["r"], v_med=med - f_med - rn["r"],
+                v_hog=hi - f_hog - rn["r"],
+                d_forening_lag=f_lag, d_forening_med=f_med, d_forening_hog=f_hog,
                 # Termen redovisas rat och inte kapad: det rata ar bostadens eget
                 # tal. Att taket band ar en egen upplysning och ska synas.
                 forening=f, forening_kapat=abs(f_lag - f["kr"]) > 1 or abs(f_hog - f["kr"]) > 1,
@@ -716,7 +724,7 @@ if __name__ == "__main__":
             flags.append("band +/-%d %%" % round(meta["band"] * 100))
         if meta["fallback"]:
             flags.append("median ±5 %")
-        mv = motiverat_varde(slug, lo, hi)
+        mv = motiverat_varde(slug, lo, hi, med)
         if mv["renovering"]["okand"]:
             flags.append("skick okant")
         u = meta["utg"]
@@ -725,10 +733,10 @@ if __name__ == "__main__":
         elif not u["used"]:
             flags.append("utan utgangspris" if u["reason"] == asking.NO_ASKING_PRICE
                          else "%d kvoter" % u["n_ratios"])
-        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s - %s   %s"
+        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s / %s / %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
-                 sek(mv["v_lag"]), sek(mv["v_hog"]),
+                 sek(mv["v_lag"]), sek(mv["v_med"]), sek(mv["v_hog"]),
                  ("← " + ", ".join(flags)) if flags else ""))
         print("%-24s          jamforelser %s   utgangspris %s   (kvot %s, n=%d)"
               % ("", sek(meta["jmf"][1]), sek(u["asking"][1]) if u["used"] else "-",

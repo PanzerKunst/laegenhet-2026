@@ -88,6 +88,8 @@ För varje lägenhet ska du analysera:
      - Bara ett **prissatt utbyte av något befintligt** räknas. Tillägg och omdisponeringar – ett tredje rum, en eldstad som tas i bruk, en terrass, en extra wc – är möjligheter och inte brister, och räknas inte.
      - **Där skicket inte går att bedöma räknas ingenting**, och det skrivs ut i objektets avsnitt – samma regel som för en förening vars underlag inte är läst.
 
+     Intervallets motsvarighet till medianen är **motiverat mittvärde** = förväntat slutpris − föreningsavdrag − R, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög. Det är det pris rangordningstabellen visar, och det står också i varje bostads prisruta och i stegen från bedömt slutpris till motiverat värde – men det styr varken flaggorna eller maxbudet.
+
      **Maxbud = det motiverade värdets övre gräns.** Det tar ingen hänsyn till budgeten: ligger det över ramen står det så, men taket sänks inte. Ligger det motiverade värdets övre gräns **under det förväntade slutpriset** blir vi sannolikt överbjudna, och det flaggas.
 
      Modellen är enda källan till J, till det motiverade värdet och till maxbudet. Den löpande texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte innehålla egna prisintervall, egna värden eller egna maxbud. Annars trycker rapporten två olika svar på samma fråga i samma dokument, och det syns inte vid genomläsning. Kostnader i kronor (renovering, stambyte, underhåll) är inte prisbedömningar och berörs inte av regeln.

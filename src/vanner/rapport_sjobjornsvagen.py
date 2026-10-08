@@ -62,7 +62,7 @@ LISTING = sold.all_of([SLUG]).get(SLUG) or {}
 assert not LISTING.get("sald"), "the flat has sold -- model() would clear its own sale first"
 PD = V.read_pools()
 ROWS, LO, MED, HI, META = V.value_of(SLUG, PD)
-MV = V.motiverat_varde(SLUG, LO, HI)
+MV = V.motiverat_varde(SLUG, LO, HI, MED)
 FA = MV["forening"]
 RN = MV["renovering"]
 SUBJ = V.SUBJECTS[SLUG]

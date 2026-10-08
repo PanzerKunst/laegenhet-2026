@@ -139,12 +139,14 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   vad marknaden betalar), **motiverat värde** (J − föreningsavdrag − R, vad bostaden är värd för
   oss) och **maxbud**, som är det motiverade värdets övre gräns och inget annat tal — ingen
   budgetarm, inget påslag för högt läge (borttaget 2026-09-20). `valuation.motiverat_varde()`
-  räknar det andra lagret; `build_report.model()` bär `v_lag`/`v_hog`, och maxbudet bärs inte som
+  räknar det andra lagret; `build_report.model()` bär `v_lag`/`v_med`/`v_hog`, och maxbudet bärs inte som
   ett eget fält. Det trycks ändå i en egen ruta i bandet under bilderna (`verdict_band()`), med
   sin källa utskriven — uppdragsgivarens beslut 2026-09-24. Fram till dess var budtaket J_hög och
   trycktes inte alls, för att samma tal under två rubriker kan börja säga olika saker; rutan
   finns för att den som budar behöver ett tal och inte ett intervall, och källan står där för
   att de två inte ska läsas som två svar. Provet mot de sålda mäter bara det första lagret.
+  `v_med` är **motiverat mittvärde** — J_med med samma avdrag, termen kapad mot J_med — som i
+  husanalysen: rangordningstabellens priskolumn, men det styr varken flaggor eller maxbud.
 - **J tas över två läsningar av samma jämförelseobjekt** (`common/asking.py`, delad med
   husanalysen). Den första är det justerade beloppet; den andra är bostadens utgångspris ×
   jämförelseobjektets slutpris / dess utgångspris, för de objekt som har båda priserna

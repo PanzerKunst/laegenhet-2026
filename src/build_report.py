@@ -176,11 +176,6 @@ def mkr(v):
     return num(v / 1e6, 2)
 
 
-def mkr_range(o):
-    """The justified value as an interval in Mkr, as the ranking table prints it."""
-    return "%s–%s" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
-
-
 # ---------------------------------------------------------------- the model
 # The price range comes from valuation.py and not from handwritten numbers in
 # facts.py. That is the same device the house analysis uses: the model is the
@@ -239,9 +234,9 @@ def model(o):
     if f.get("sald") and f.get("slutpris"):
         pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
-    mv = VL.motiverat_varde(o["slug"], lo, hi)
+    mv = VL.motiverat_varde(o["slug"], lo, hi, median)
     return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta,
-                v_lag=mv["v_lag"], v_hog=mv["v_hog"], mv=mv)
+                v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], mv=mv)
 
 
 # ------------------------------------------------------- derived figures
@@ -296,6 +291,7 @@ FORBIDDEN_PHRASES = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
              # must not be written by hand either. "Maxbudet lämnar {ram_kvar}"
              # stays allowed: the placeholder is computed.
              "motiverat värde", "motiverade värdet", "maxbudet är", "maxbudet blir",
+             "motiverat mittvärde", "motiverade mittvärdet",
              "maxbud på", "maxbud om")
 
 
@@ -508,7 +504,8 @@ def _renovation_sentence(o):
 
 
 def _value_steps(o):
-    """The step from the market's upper bound to the maximum bid, in kronor.
+    """The step from the market's upper bound to the maximum bid, in kronor, and
+    from its median to the middle figure the ranking table prints.
 
     The house report prints each layer with its amounts so that the final figure
     can be checked; the band under the pictures gives the result, this the
@@ -526,6 +523,17 @@ def _value_steps(o):
         txt += (" Det ligger under det förväntade slutpriset, %s: <b>ni blir sannolikt "
                 "överbjudna</b>, och det är föreningen eller skicket och inte marknaden som "
                 "säger det." % kr_model(o["pris_med"]))
+    # The middle figure the same way, from the median. The association term is
+    # capped against each J on its own, so the amount drawn from the median is
+    # stated and not taken for the one above.
+    d_med = mv["d_forening_med"]
+    txt += (" Samma räkning från det förväntade slutpriset, %s, ger <b>motiverat mittvärde "
+            "%s</b>%s."
+            % (kr_model(o["pris_med"]), kr_model(o["v_med"]),
+               "" if abs(d_med - d) < 1 else
+               " — där %s för föreningen, eftersom avdragets tak räknas mot medianen"
+               % ("dras %s" % kr(round(d_med, -3)) if d_med >= 0
+                  else "läggs %s till" % kr(round(-d_med, -3)))))
     return txt
 
 
@@ -2699,8 +2707,11 @@ def concepts(A):
       "bostadens egen renovering. Det är en utsaga om bostaden och ingenting annat — det tar "
       "ingen hänsyn till er ram, och får gärna ligga över både den och utgångspriset, som "
       "når det bara som en av det bedömda slutprisets två läsningar. "
-      "Ligger det under det förväntade slutpriset blir ni sannolikt överbjudna, och det står "
-      "i bandet under bilderna."),
+      "<b>Motiverat mittvärde</b> är det förväntade slutpriset med samma avdrag, "
+      "intervallets motsvarighet till medianen; det är talet rangordningen trycker, och det "
+      "styr varken maxbudet eller någon flagga. "
+      "Ligger det motiverade värdets övre gräns under det förväntade slutpriset blir ni "
+      "sannolikt överbjudna, och det står i bandet under bilderna."),
      ("Maxbud",
       "Det motiverade värdets övre gräns, och ingenting annat: inget påslag för högt läge och "
       "ingen budgetspärr. Ligger det över er ram står det så i bandet, men taket sänks inte "
@@ -2877,8 +2888,10 @@ def concepts(A):
 # three layers. The table keeps one price column, the justified value: it is
 # what the property is worth to you, which is what a ranking of your own
 # criteria is read beside, and every printed property has one -- the
-# out-of-play have no maximum bid.
-RANK_COLUMNS = ["#", "Objekt", "Motiverat värde, Mkr",
+# out-of-play have no maximum bid. It prints the middle figure and not the
+# range, as the house analysis does: one number per row reads down the
+# column, and the range stands under each property's pictures.
+RANK_COLUMNS = ["#", "Objekt", "Motiverat mittvärde, Mkr",
                 "Ljus", "Natur", "Uterum", "Eldstad", "Förening"]
 RANK_WIDTHS = [0.040, 0.225, 0.110, 0.115, 0.115, 0.130, 0.115, 0.130]
 
@@ -2891,7 +2904,7 @@ def rank_row(s_):
     if is_out_of_play(s_):
         _name += "<br/><font size=7 color='#5A6560'>%s</font>" % outcome_short(s_)
     return [str(FEATURED.index(s_) + 1), _name,
-            mkr_range(o), o["light_rating"], _GREEN_RATING[s_],
+            mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
             FACTS.UTERUM[s_][0], FACTS.ELDSTAD[s_][0], BETYG[s_]["betyg"]]
 
 
@@ -2988,9 +3001,9 @@ def summary_and_ranking(A):
              damp=damped_rows(FEATURED),
              links={i: anchor(s_) for i, s_ in enumerate(FEATURED)}))
     A(Spacer(1, 3 * mm))
-    A(Paragraph("Motiverat värde, och de övriga begreppen i tabellen, är definierade under "
-                "<i>Begrepp och hur de används</i> först i rapporten; bedömt slutpris och maxbud "
-                "står under varje bostads bilder, och budstrategin i avsnitt %s säger vad som "
+    A(Paragraph("Motiverat mittvärde, och de övriga begreppen i tabellen, är definierade under "
+                "<i>Begrepp och hur de används</i> först i rapporten; bedömt slutpris, motiverat "
+                "värde och maxbud står under varje bostads bilder, och budstrategin i avsnitt %s säger vad som "
                 "bjuds på vägen mot maxbudet. "
                 "Förening är föreningens betyg, rangordningens eget mått på den risk i föreningens ekonomi som "
                 "föreningsavdraget i det motiverade värdet inte bär — skuld, underhåll, räntechock och aviserade "
@@ -4226,7 +4239,7 @@ def verdict_band(o):
          + small % ("förväntat %s Mkr" % mkr(o["pris_med"])
                     + ("" if o["meta"]["utg"]["used"] else " · bara jämförelser"))),
         ("Motiverat värde", "%s–%s Mkr" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
-         + (small % " · ".join(v_notes) if v_notes else "")),
+         + small % " · ".join(["mittvärde %s Mkr" % mkr(o["v_med"])] + v_notes)),
         last])
 
     def row(cs):
