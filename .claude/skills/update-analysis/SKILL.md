@@ -1,0 +1,123 @@
+---
+name: update-analysis
+description: Uppdatera lägenhetsanalysen och bygg om rapporten (`Analys Lägenheter.pdf`), hela vägen från den sparade Booli-listan via annonssidor, dokumentvalv och faktabas till bygget. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+disable-model-invocation: true
+---
+
+# Att uppdatera analysen
+
+Blir du ombedd att **uppdatera analysen** — utan att något särskilt pekas ut — är det den här
+ordningen som gäller, hela vägen. Uppdragsgivaren vet när den sparade listan har rört sig, men
+inte när en mäklare har lagt upp en årsredovisning: den frågan är vår, och den ska aldrig behöva
+ställas för hand.
+
+Allt körs ur `src/`.
+
+## Hållning under körningen
+
+- **Fråga inte om nya bostäder ska analyseras.** En bostad som står i den sparade listan men
+  saknas i `facts.ALLA` analyseras hela vägen i samma körning, enligt *Att lägga till ett nytt
+  objekt* i `CLAUDE.md` — pooler, slutprishämtning, föreningsdokument, faktabastext, bilder och
+  plats i rangordningen. En bostad som fallit ur listan får `active=False` och
+  `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
+  `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
+  bostäder tillkommit, valde uppdragsgivaren "analysera alla fem nu" framför att bygga utan
+  dem — frågan pausade uppdraget i onödan.)
+- **Nedladdningar: fråga samlat, i två omgångar.** Föreningsdokument som PDF till `src/docs/`,
+  tre annonsbilder per objekt till `src/images/<slug>/sel1..3.jpg` och mäklarsidans HTML till
+  `src/raw/<slug>_<byrå>.html` är önskade — de är underlaget analysen vilar på, och har
+  godkänts varje gång de frågats om. Nedladdning kräver ändå ett uttryckligt ja per session,
+  men ska inte pausa arbetet styckvis. Ställ **fråga ett före steg 2**, med samtliga
+  nedladdningar för nya objekt (filnamn, källa, storlek), och **fråga två direkt efter
+  valvrundan i steg 4**, med samtliga fynd. Två frågor är normalt: valvrundan hittar
+  regelbundet dokument hos *andra* objekt än de nytillkomna (2026-09-20 visade Kungsgatan 86:s
+  årsredovisning att föreningen sitter på tomträtt).
+- **Rapporten har ingen historik** (Task.md, `CLAUDE.md`): ny rapporttext formulerar nuläget
+  ("står i listan", "är såld"), aldrig förändringen sedan förra körningen.
+
+## Ordningen
+
+1. **Läs om den sparade listan i Claude-in-Chrome** (`booli.se/sparade/bostader/836796`) och skriv
+   av den till `src/lista.json` — se *Att läsa listan* nedan. Gör det varje gång, även när
+   `lista.json` redan bär dagens datum, och fråga inte om det. Skriv inte in rader för hand — då
+   kontrollerar avskriften bara sig själv. `python booli_list.py` visar vad som skiljer listan
+   från faktabasen.
+2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` och säger vad som rört
+   sig hos källan. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
+   liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
+   *När Booli blockerar skripten* nedan.
+3. **`python broker_documents.py`** — hämtar om mäklarsidorna, laddar ned det som saknas i `docs/`
+   och stämplar de valv den faktiskt kunde läsa. Sjutton av trettiosju sidor.
+4. **`python document_watch.py`** — resten. Den listar de objekt som saknar ett bevakat dokument
+   och vars valv ingen har öppnat sedan annonssidan hämtades om, och skriver ut vilka dokument som
+   ska letas efter på varje sida. **Öppna dem i Claude-in-Chrome**, ladda ned det som finns till
+   `docs/` (utdrag till `text/`), och kvittera rundan med
+   `python document_watch.py --chrome <slug> [--fynd <typ> ...]`.
+
+   Det här steget hoppas inte över för att mäklarsidan "såg likadan ut". Att hämtaren inte hittar
+   några länkar är inte ett besked om att det inte finns några dokument — det är ett besked om att
+   valvet ligger utom räckhåll för den. Mäklarspecifika knep (vilka valv som går att hämta
+   direkt, BOM före `%PDF`, inloggningskrav, inskannade bokslut) står i projektets minne.
+5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
+6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
+   `DOKUMENTLAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i
+   `FORENINGSRISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning), som
+   rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte
+   bara texten. Föranledde ett dokument ingen ändring kvitteras det med
+   `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
+7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
+   säger till om något av stegen ovan hoppades över. Bygg inte med `--forbiga-vakt` för att komma
+   förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
+
+Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras
+underlag är fryst med flit.
+
+## Att läsa listan
+
+Listan ligger utanför repot och rör sig utan att en enda fil ändras, så en avskrift är färskvara
+oavsett vad datumet säger. Sidan kräver inloggning och byggs med JavaScript: ett hämtskript får
+en tom lista som ser ut som en tom lista och inte som ett fel. Den heter sedan 2026-09-29
+"Christophe och Malinda lägenhet".
+
+- Korten ligger som `a.object-card-link`. Plocka `href` (Booli-id:t är taljen), adress, område,
+  pris, yta, rum, våning, avgift och skede.
+- **Listan är paginerad, 35 kort per sida** (`?page=2`). Den sista bostaden på sida två ser
+  annars ut som en bostad som fallit ur listan.
+- Varje kort förekommer två gånger i DOM:en — dedupa på `href`. Sidan använder hårda mellanslag
+  (U+00A0), som måste normaliseras före jämförelse med `lista.json`.
+- Ett kort med skede **Borttagen** saknar `a.object-card-link` och räknas inte av kortsökningen;
+  jämför antalet "Sparad …"-rader mot rubriken.
+- Ett sålt kort visar "Slutpris" överst och bara datumet sist: avskriv skedet som
+  `Slutpris <datum>` med tom `avgift`.
+- **Rubriken räknar konsekvent en bostad mer** än sidans egen data (2026-10-01: 53 mot 52;
+  2026-10-02: 57 mot 56). Kontrollera mot `totalCount` i sidans HTML och mot "Sparad …"-raderna;
+  stämmer de två är avskriften hel. Skriv rubrikens tal i `antal_rubrik` och förklaringen i `anm`.
+- JS-verktygets utdata kapas vid ungefär 1000 tecken, men `get_page_text` gör det inte: lägg det
+  som ska läsas i ett nyskapat `<article>` först i `body` och läs det med `get_page_text`
+  (fungerar på Booli och mäklarsidor). Diffa annars mot befintlig avskrift i sidan i stället för
+  att skriva ut alla rader.
+
+## När Booli blockerar skripten
+
+2026-09-29–30 svarade booli.se varje skriptat anrop (även startsidan) med en Cloudflare-utmaning:
+HTTP 403, `Cf-Mitigated: challenge`, "Just a moment…". Det slår ut `refresh_listings.py`,
+`areas.py`, `fetch_sold_prices.py` och `enrich.py`; mäklarsidor och dokument påverkas inte.
+Blocket var tillfälligt — 2026-10-01 gick skripten igenom igen — så **testa med ett enda anrop**
+innan något annat planeras, och vänta hellre än att tvinga fram något.
+
+Ta dig inte förbi utmaningen via Claude-in-Chrome: att låta webbläsaren ersätta det blockerade
+skriptet är att kringgå botskyddet. Det gäller också en hämtloop (`fetch('/bostad/<id>')`) i en
+booli.se-flik — den prövades i husanalysen 2026-10-06, och Booli strypte den. Går det inte att
+vänta sparar uppdragsgivaren i stället sidorna själv (Ctrl+S, "Webpage, HTML only") till
+Downloads. Uppdragsgivaren vill ha *allt* saknat underlag
+hämtat, inte bara det som ändrar råd.
+
+- Ta fram vilka sidor som behövs: nya objekt, sålda enligt listan, och aktiva vars listrad (pris,
+  avgift, skede) skiljer sig från cachen i `raw/obj/`. Ge exakta URL:er ur `lista.json`s `href`
+  — blanda inte ihop `/bostad/` och `/annons/` (en gissad `/bostad/` gav 404 för Roslagsgatan 37).
+- Kör varje fil genom `sold.from_html()` och kontrollera adressen innan den flyttas till
+  `raw/obj/<slug>.html`; töm Downloads på Booli-filerna efteråt.
+- En **borttagen** annons `/bostad/<id>` visar Boolis värderingssida
+  (`ResidenceWithSoldProperty`) med lägenhetens *förra* försäljning — cacha den inte, den läses
+  som såld till ett gammalt pris. Flytta den till scratchpad.
+- Filens mtime är hämtdatumet som vakten och `document_watch.py` räknar med.
