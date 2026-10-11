@@ -192,6 +192,7 @@ OBJECT_POOL = {
  "hornsgatan178":          ("hornstull", "sodermalm"),
  "ekhagsvagen12b":         ("ekhagen", "norra_djurgarden"),
  "karlbergsvagen33b":      ("sabbatsberg", "vasastan"),
+ "torsgatan25":            ("sabbatsberg", "vasastan"),
  # -- aktiva, ur den sparade listan pa Booli
  "roslagsgatan32":         ("sibirien", "vasastan"),
  "nybodaringen89":         ("arstaberg", "hagersten_liljeholmen"),

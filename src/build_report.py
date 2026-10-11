@@ -973,6 +973,9 @@ CAPTIONS = {
  "tralgrand1": ["Balkongen högst upp, mot vattnet och takåsarna",
                 "Vardagsrummet med utgång till balkongen",
                 "Köket"],
+ "torsgatan25": ["Vardagsrummet med det bågformade fönstret",
+                 "Utsikten över Vasaparken från den största balkongen",
+                 "Köket från Canadakök i massiv björk"],
  "badstrandsvagen26": ["Utsikten över takåsarna mot Äppelviken och Brommas stränder",
                        "Vardagsrummet med den öppna spisen",
                        "Sovrummet på övervåningen, under takfönstren"],
@@ -1171,6 +1174,7 @@ _GREEN_RATING = {
  "fleminggatan45": "God", "folkskolegatan20": "Svag",
  "sanktgoransgatan78": "Måttlig",
  "tegelviksgatan14": "God", "ingemarsgatan5": "God", "tralgrand1": "Mycket god",
+ "torsgatan25": "Mycket god",
  # Tillkomna 2026-10-08, satta mot annonsernas text och bilder. Vatten fran fonstren ger
  # Utmarkt: Siloplatsen 2 (Saltsjon och Djurgarden), Ormbergsvagen 20 och Gronviksvagen 191
  # (Malaren), Marviksvagen 5 (Arstaviken och Arstaskogen). Riddarfjarden over gata eller
@@ -1629,6 +1633,10 @@ RANK_REASONS = {
                "förening.</b> Genomgående trea med vatten och takåsar från båda balkongerna. "
                "Brf Tullstugan 3 amorterade bort nästan hela skulden 2025, men sparar lite inför "
                "hissbytena.",
+ "torsgatan25": "<b>Högst upp i hörnet mot Vasaparken med tre balkonger, i en skuldfri "
+                "förening.</b> Fönster åt tre håll över parken och Atlasområdet. Brf Eken nr 18 "
+                "har ingen skuld men sparar lite, och en stamrenovering väntar inom fem år. Kök "
+                "och badrum behöver göras om.",
  # --- tillkomna med listlasningen 8 oktober 2026
  "sigtunagatan5": "<b>Vindsvåning med terrass i sydväst och fungerande eldstad.</b> Högst upp "
                   "vid Vasaparken, med himmel och takåsar framför fönstren. Föreningen väger "
@@ -2639,6 +2647,7 @@ _FEE_ROWS = {
  "tegelviksgatan14": ("2025", "15 841 kr", "85 %", "92 kr", "15,97 %", "992 kr", "4,59 %", "–"),
  "ingemarsgatan5": ("2025", "6 664 kr", "74 %", "328 kr", "10 %", "657 kr", "3,0 %", "22,85 Mkr"),
  "tralgrand1": ("2025", "341 kr (totalyta)", "97 %", "59 kr", "1 %", "678 kr", "–", "–"),
+ "torsgatan25": ("2025", "0 kr", "95 %", "50 kr", "0 %", "577 kr", "–", "0 Mkr"),
  "badstrandsvagen26": ("2025", "0 kr", "97 %", "85 kr", "0 %", "644 kr", "–", "0 Mkr"),
  # --- tillkomna med listlasningen 8 oktober 2026. Volundsgatan 3:s snittranta ar
  # beraknad av oss ur rantekostnaden och skulden, markt med *.
@@ -3135,7 +3144,7 @@ def summary_and_ranking(A):
         "rangordnade. De övriga står kort uppräknade under "
         "rangordningen, med skälet. "
         "%s%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
-        % (spell(len(ACTIVE)).capitalize(), LIST_DATE_TEXT,
+        % (spell(len(ACTIVE) + len(FACTS.EJ_ANALYSERADE)).capitalize(), LIST_DATE_TEXT,
            spell(len(OBJECTS)), PERIOD_TEXT, spell(len(OBJECTS)), spell(len(RANK_ALL)),
            ("Av de redovisade står %s <b>nedtonade</b>, med bilder, fakta och prisbedömning "
             "men utan budstrategi: de står kvar i listan men går inte att köpa, och ett råd om "
@@ -3858,6 +3867,9 @@ def compare_properties(A):
                         "God – parkens trädkronor i vyn"),
      "tralgrand1": ("Hammarbykanalen och Södermalms takåsar från båda balkongerna; Stora "
                     "Blecktornsparken i närheten", "Mycket god – vatten i vyn"),
+     "torsgatan25": ("Vasaparkens gräsytor och träd från sovrummets balkong, med city och Norra "
+                     "tornen bortom; Atlasområdet och Kungsholmen åt andra hållet",
+                     "Mycket god – parken i hela vyn"),
      "badstrandsvagen26": ("Från vardagsrummets två västerfönster och övervåningens takfönster "
                            "ser man över grannhusens tak mot Äppelviken, Västerleds kyrktorn och "
                            "Brommas skogklädda stränder; föreningens stora trädgård ligger "
@@ -4865,6 +4877,9 @@ def recommendation(A):
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Maxbud", "Kommentar"]]
     _came = {
+     "torsgatan25": "Fråga vad Fastighetsägarnas bedömning av stamrenoveringen säger om "
+                    "omfattning och kostnad, hur styrelsen tänker finansiera den, och om "
+                    "badrummen ingår. Lägg inte om badrummet förrän det är klart.",
      "badstrandsvagen26": "Snart till salu, utan pris och utan visningsdatum. Anmäl intresse hos "
                           "mäklaren nu. Fråga hur stort lånet för fönstren och gårdsbjälklaget "
                           "blev och till vilken ränta, innan ni lägger första budet.",
@@ -5205,6 +5220,11 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     "torsgatan25": "<b>Stamrenoveringen</b>: konsulternas bedömning, kostnad, tidplan och "
+                    "finansiering, och om föreningen bygger om badrummen. Underhållsplanen – "
+                    "årsredovisningen säger att den finns, mäklaren att den ska tas fram 2026. "
+                    "Arean: 80 kvm enligt föreningen, uppmätt till 78 kvm 2026. Annonsens "
+                    "AI-möblerade bilder – se bostaden omöblerad. Balkongernas tätskikt från 2013.",
      # --- tillkomna med listlasningen 8 oktober 2026
      "smedsbacksgatan32": "<b>Bygglov och slutbesked för etaget</b>, som byggdes på föreningens "
                           "upplåtna råvind 2025, och vem som ansvarar för terrassens tätskikt. "

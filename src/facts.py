@@ -8513,7 +8513,7 @@ ALL = [
  ),
 
  dict(
-  slug="hokensgata8", added_on="2026-09-28",
+  slug="hokensgata8", added_on="2026-09-28", active=False, left_list_on="2026-10-11",
   name="Hökens gata 8",
   district="Södermalm (Mosebacke), Stockholm",
   heading="2 rok, 83 kvm, våning 3 av 3 – två kakelugnar och söderbalkong vid Mosebacke torg",
@@ -11111,7 +11111,7 @@ ALL = [
  ),
 
  dict(
-  slug="tegelviksgatan14", added_on="2026-10-11",
+  slug="tegelviksgatan14", added_on="2026-10-11", active=False, left_list_on="2026-10-11",
   name="Tegelviksgatan 14",
   district="Södermalm (Norra Hammarbyhamnen), Stockholm",
   heading="4 rok, 92 kvm, våning 5 – nyproduktion med stor balkong i söderläge",
@@ -11393,7 +11393,7 @@ ALL = [
  ),
 
  dict(
-  slug="ingemarsgatan5", added_on="2026-10-11",
+  slug="ingemarsgatan5", added_on="2026-10-11", active=False, left_list_on="2026-10-11",
   name="Ingemarsgatan 5",
   district="Vasastan (Sibirien), Stockholm",
   heading="3 rok, 88 kvm, våning 6 – hörnläge mot Vanadislunden",
@@ -11676,6 +11676,79 @@ ALL = [
              "låga våningen.",
   renovation="Ingenting – kök och badrum är moderna.",
  ),
+
+ dict(
+  slug="torsgatan25", added_on="2026-10-11",
+  name="Torsgatan 25",
+  district="Vasastan (Atlas), Stockholm",
+  heading="3,5 rok, 80 kvm, våning 5 av 5 – hörnlägenhet högst upp med tre balkonger mot Vasaparken",
+  agent="Fastighetsmäklarna",
+  url_booli="https://www.booli.se/bostad/160536",
+  url_agency="https://fastighetsmaklarna.se/till-salu/torsgatan-25-mdc1m3wwmdawmdawotazmnw1oa/",
+  asking_price=10900000, living_area=80, secondary_area=0, rooms="3,5", fee=3711,
+  running_costs=None,
+  fee_note=" – värme, vatten, bredband och tv ingår",
+  floor="5 av 5", lift="Ja",
+  balcony="Ja – tre balkonger om 16, 6,5 och 4 kvm; den största från sovrummet mot Vasaparken, "
+          "två med elmarkis",
+  build_year="1928",
+  energy="E – primärenergital 141 kWh/kvm/år mot nybyggnadskravet 85. Fjärrvärme. Giltig till "
+         "2029.",
+  association="Brf Eken nr 18", org_number="702000-4326",
+  land="Äganderätt – föreningen äger fastigheten Loket 17.", owns_land=True,
+  association_size="26 bostadsrätter om 1 696 kvm och två lokaler i ett hus från 1928, med gård, "
+                   "tvättstuga och cykelförråd.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=50, skuld_kvm=0, namnare="bostadsrattsyta",
+                kalla="arsredovisning",
+                anm="Skuldfri; 2,89 Mkr i kassan och 1,62 Mkr i fonden for yttre underhall. "
+                    "Sparandet foll fran 92 till 50 kr/kvm 2025"),
+  key_figures=[
+    ("Räntebärande skuld", "0 kr – skuldfri"),
+    ("Kassa", "2,89 Mkr"),
+    ("Soliditet", "95 %"),
+    ("Räntekänslighet", "0 %"),
+    ("Sparande / kvm totalyta", "50 kr (2024: 92 kr)"),
+    ("Årsavgift / kvm", "577 kr"),
+    ("Avgiftshöjning", "10 % den 1 juni 2025, som ligger i annonsens avgift; ingen planerad "
+                       "enligt styrelsen"),
+  ],
+  maintenance_done="Avloppsstammarna bytta i omgångar 1982, 1986 och 2011; nytt plåttak 1986; "
+                   "fasaden renoverad 1996 och lagad 2011; fönstren renoverade 2013; nya elstigar "
+                   "2018. Stamspolning 2012 och 2024.",
+  maintenance_plan="Fastighetsägarnas konsulter bedömer att en stamrenovering är nödvändig inom "
+                   "tre till fem år. Inget är beslutat, och styrelsen ser över finansieringen; "
+                   "mäklaren skriver att den kan driva en avgiftshöjning. Årsredovisningen säger "
+                   "att en aktuell underhållsplan finns, mäklaren att en långsiktig plan ska tas "
+                   "fram 2026.",
+  view="Femte och översta våningen i hörnet mot Vasaparken, med utsikt över parken mot city och "
+       "Norra tornen, och över Atlasområdet mot Kungsholmen.",
+  light="<b>Högst upp i hörnet med fönster åt tre håll</b>, över Vasaparken och Atlasområdet; "
+        "vardagsrummets bågformade fönster och tre balkonger.",
+  light_rating="Utmärkt",
+  light_short="Våning 5 av 5, hörn åt tre håll, Vasaparken",
+  condition="Kök från Canadakök i massiv björk och helkaklat badrum med badkar, båda äldre och "
+            "inte daterade; trägolv, stenfönsterbänkar och tavellister. Mäklaren skriver att "
+            "lägenheten behöver lite kärlek. Flera av annonsens bilder är AI-möblerade.",
+  risks=[
+    ("Stamrenovering inom fem år utan finansiering", "Hög", "Konsulterna bedömer den nödvändig "
+     "inom tre till fem år. Med 2,9 Mkr i kassan och 50 kr/kvm i sparande lär den lånas till, "
+     "och mäklaren skriver själv att den kan driva en avgiftshöjning."),
+    ("Lågt sparande", "Medel", "50 kr/kvm 2025, efter 92 kr året före."),
+    ("Arean", "Låg", "80 kvm enligt föreningen; uppmätt till 79 kvm 2019 och 78 kvm 2026."),
+  ],
+  strengths=[
+    "<b>Högst upp i hörnet mot Vasaparken, med tre balkonger</b>.",
+    "En skuldfri förening som äger marken.",
+  ],
+  price_reason="Utgångspriset är 10 900 000 kr. Bedömningen görs ur slutpriser kring "
+             "Sabbatsberg och Atlas. Det som talar upp är läget högst upp mot parken och "
+             "balkongerna. Det som talar ned är kök och badrum som behöver göras om och den "
+             "kommande stamrenoveringen.",
+  renovation="Inget akut. Kök 250–450 tkr och badrum 200–350 tkr. Badrummet bör vänta på "
+             "stamrenoveringen, som ligger tre till fem år bort.",
+ ),
+
 ]
 
 # Active objects: those that still stand in the saved list on Booli. The
@@ -11724,6 +11797,9 @@ EJ_ANALYSERADE = [
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": ("2025, läst", "Läst", "Föreningens årsredovisning 2025, energideklaration, stadgar "
+                 "(inskannade) och mätbevis ur mäklarens valv + annonsens underhållshistorik",
+                 "<b>Fullständigt underlag.</b> Skuldfri, men en stamrenovering väntar inom fem år"),
  "nordenflychtsvagen62": ("2025, läst", "Läst", "Föreningens årsredovisning 2025, energideklaration och stadgar ur mäklarens valv + annons",
                           "<b>Fullständigt underlag.</b> Mycket hög skuld i nyproduktion"),
  "kvarnholmsvagen104a": ("2025, läst – upprättad före inflyttningen", "Saknas – uppgiften ur mäklarens faktaruta",
@@ -12348,6 +12424,10 @@ DOCUMENT_COVERAGE = {
 # sokning och betyder motsatta saker.
 UNDERHALL = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": dict(stam=2011, fasad=1996, fonster=2013, tak=1986, planerat={"stam": 2030},
+                    anm="avloppsstammarna bytta i omgangar 1982, 1986 och 2011; stamrenovering "
+                        "bedoms nodvandig inom tre till fem ar men ar inte beslutad. Fasadlagningen "
+                        "2011 och takmalningen 2014 ar underhall, ingen omlaggning"),
  "nordenflychtsvagen62": dict(stam=2017, fasad=2017, fonster=2017, tak=2017, anm="nyproduktion 2017"),
  "kvarnholmsvagen104a": dict(stam=2025, fasad=2025, fonster=2025, tak=2025, anm="nyproduktion 2025"),
  "tegelviksgatan14": dict(stam=2023, fasad=2023, fonster=2023, tak=2023, anm="nyproduktion 2023"),
@@ -12743,6 +12823,8 @@ UNDERHALL = {
 #               avgiften och darmed i avgiftsfaktorn, och raknas inte har.
 FORENINGSRISK = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": dict(rk=0, anm="skuldfri; hojningen 10 % i juni 2025 ligger i avgiften, ingen "
+                                "planerad enligt styrelsen"),
  "nordenflychtsvagen62": dict(rk=24, andel_12m=61.72 / 120.47,
                               anm="hojningarna 10 % 2025 och 9,5 % 2026 ligger i avgiften"),
  "kvarnholmsvagen104a": dict(rk=None, andel_12m=None,
@@ -13027,6 +13109,7 @@ FORENINGSRISK = {
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 UTERUM = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": ("Stor balkong", 26.5, "tre balkonger om 16, 6,5 och 4 kvm", None),
  "nordenflychtsvagen62": ("Stor balkong", None, "rymlig balkong mot husets baksida", None),
  "kvarnholmsvagen104a": ("Stor terrass", 10, "terrass om cirka 10 kvm med utsikt över inloppet", None),
  "tegelviksgatan14": ("Stor balkong", None, "stor balkong i söderläge mot innergården", None),
@@ -13156,6 +13239,7 @@ UTERUM = {
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 ELDSTAD = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": ("Ingen", "", None),
  "nordenflychtsvagen62": ("Ingen", "", None),
  "kvarnholmsvagen104a": ("Ingen", "", None),
  "tegelviksgatan14": ("Ingen", "", None),
@@ -13312,6 +13396,7 @@ ELDSTAD = {
 # last. Det sager renovering_kontroll() till om.
 RENOVERING = {
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "torsgatan25": [("vardehojande", "Kök", 350_000), ("vardehojande", "Badrum", 275_000)],
  "fleminggatan45": [], "tralgrand1": [],
  "nordenflychtsvagen62": [], "kvarnholmsvagen104a": [], "tegelviksgatan14": [],
  "sanktgoransgatan78": [], "ninaeinhornsgata1": [], "folkskolegatan20": [],

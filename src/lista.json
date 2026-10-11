@@ -2,10 +2,22 @@
  "url": "https://www.booli.se/sparade/bostader/836796",
  "namn": "Christophe och Malinda lägenhet",
  "last": "2026-10-11",
- "antal": 53,
- "antal_rubrik": 54,
- "anm": "Rubriken säger 54 bostäder, men sidans egen data (totalCount) och korten säger 53 på två sidor (35 + 18 \"Sparad\"-rader).",
+ "antal": 51,
+ "antal_rubrik": 52,
+ "anm": "Rubriken säger 52 bostäder, men sidans egen data (totalCount) och korten säger 51 på två sidor (35 + 16 \"Sparad\"-rader).",
  "bostader": [
+  {
+   "id": 160536,
+   "href": "/bostad/160536",
+   "adress": "Torsgatan 25",
+   "omrade": "Vasastan",
+   "pris": "10 900 000 kr",
+   "yta": "80 m²",
+   "rum": "3,5 rum",
+   "vaning": "vån 5",
+   "avgift": "3 711 kr/mån",
+   "skede": "Inkommet idag"
+  },
   {
    "id": 4011876,
    "href": "/bostad/4011876",
@@ -29,18 +41,6 @@
    "vaning": "vån 5",
    "avgift": "6 717 kr/mån",
    "skede": "Inkommet idag"
-  },
-  {
-   "id": 6292485,
-   "href": "/annons/6292485",
-   "adress": "Tegelviksgatan 14",
-   "omrade": "Södermalm",
-   "pris": "8 950 000 kr",
-   "yta": "92 m²",
-   "rum": "4 rum",
-   "vaning": "vån 5",
-   "avgift": "6 790 kr/mån",
-   "skede": "Inkommet igår"
   },
   {
    "id": 144202,
@@ -101,18 +101,6 @@
    "vaning": "vån 5",
    "avgift": "5 450 kr/mån",
    "skede": "Inkommet igår"
-  },
-  {
-   "id": 133642,
-   "href": "/bostad/133642",
-   "adress": "Ingemarsgatan 5",
-   "omrade": "Vasastan",
-   "pris": "10 350 000 kr",
-   "yta": "88 m²",
-   "rum": "3 rum",
-   "vaning": "vån 6",
-   "avgift": "4 776 kr/mån",
-   "skede": "2 dagar på Booli"
   },
   {
    "id": 6303450,
@@ -403,18 +391,6 @@
    "skede": "16 dagar på Booli"
   },
   {
-   "id": 6284842,
-   "href": "/annons/6284842",
-   "adress": "Hökens gata 8",
-   "omrade": "Mosebacke",
-   "pris": "11 950 000 kr",
-   "yta": "83 m²",
-   "rum": "2 rum",
-   "vaning": "vån 3",
-   "avgift": "6 576 kr/mån",
-   "skede": "Inkommet idag"
-  },
-  {
    "id": 6285299,
    "href": "/annons/6285299",
    "adress": "Assessorsgatan 14",
@@ -515,12 +491,12 @@
    "href": "/annons/6259941",
    "adress": "Nybodaringen 89",
    "omrade": "Nybodahöjden",
-   "pris": "10 395 000 kr",
+   "pris": "9 995 000 kr",
    "yta": "124 m²",
    "rum": "5 rum",
    "vaning": "vån 4",
-   "avgift": "7 937 kr/mån",
-   "skede": "23 dagar på Booli"
+   "avgift": "",
+   "skede": "Sista bud 2026-10-11"
   },
   {
    "id": 575894,

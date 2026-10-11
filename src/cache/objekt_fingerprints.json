@@ -994,6 +994,17 @@
   "fp_kalla": "471b09a6b88e071c94190bb180a0b6cf5b1dddb8bed921dd7fd7bea82781bc81",
   "fp_underlag": "2fc368c73f377e2b3f3d47a59b79f1e457cabec99a4948bd8c4b0afe6f5e76f4"
  },
+ "torsgatan25": {
+  "analyserad": "2026-10-11",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "matbevis",
+   "stadgar"
+  ],
+  "fp_kalla": "94bfdc1e9f863c8ff40ce781093ecf8fc754f414abe0d05687f42c5b5d312120",
+  "fp_underlag": "a33510ef8b9f9029a42c6a5b0f67ca61d481bc15b2f4752963ae418f0af80626"
+ },
  "torsgatan63": {
   "analyserad": "2026-10-01",
   "dokument": [
