@@ -1,6 +1,7 @@
 ---
 name: update-analysis
-description: Uppdatera lägenhetsanalysen och bygg om rapporten (`Analys Lägenheter.pdf`), hela vägen från den sparade Booli-listan via annonssidor, dokumentvalv och faktabas till bygget. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+description: Uppdatera lägenhetsanalysen för en visningsperiod och bygg rapporten (`Analys Lägenheter <från> – <till>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, dokumentvalv och faktabas till bygget. Kräver ett start- och ett slutdatum. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+argument-hint: <från YYYY-MM-DD> <till YYYY-MM-DD>
 disable-model-invocation: true
 ---
 
@@ -13,12 +14,20 @@ ställas för hand.
 
 Allt körs ur `src/`.
 
+**Skillen kräver två datum**, start och slut, båda inräknade (uppdragsgivarens beslut
+2026-10-11). Analysen gäller bara de bostäder i den sparade listan vars mäklare har en visning
+inom perioden; rapporten heter `Analys Lägenheter <från> – <till>.pdf`. Saknas datumen, fråga
+efter dem innan något annat görs — det är den enda frågan som ska ställas före steg 1. Ett datum
+utan år gäller innevarande år; "tisdag 13 till måndag 19" är den närmaste sådana veckan framåt.
+
 ## Hållning under körningen
 
 - **Fråga inte om nya bostäder ska analyseras.** En bostad som står i den sparade listan men
-  saknas i `facts.ALLA` analyseras hela vägen i samma körning, enligt *Att lägga till ett nytt
-  objekt* i `CLAUDE.md` — pooler, slutprishämtning, föreningsdokument, faktabastext, bilder och
-  plats i rangordningen. En bostad som fallit ur listan får `active=False` och
+  saknas i faktabasen får en minimal rad i `facts.EJ_ANALYSERADE` (slug, namn, `url_booli`,
+  `added_on`). Har den visning i perioden — `python visning.py` säger det, och vakten stoppar på
+  det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt* i
+  `CLAUDE.md`: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
+  föreningsdokument och faktabastext. Bostäder utan visning i perioden analyseras inte. En bostad som fallit ur listan får `active=False` och
   `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
   `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
   bostäder tillkommit, valde uppdragsgivaren "analysera alla fem nu" framför att bygga utan
@@ -42,12 +51,16 @@ Allt körs ur `src/`.
    `lista.json` redan bär dagens datum, och fråga inte om det. Skriv inte in rader för hand — då
    kontrollerar avskriften bara sig själv. `python booli_list.py` visar vad som skiljer listan
    från faktabasen.
-2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` och säger vad som rört
-   sig hos källan. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
+2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` för hela listan, också
+   de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
+   visningarna.
+   Kör sedan **`python visning.py <från> <till>`**: den sparar perioden och listar bostäderna med
+   visning i den. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller
+   bara de bostäder den listar. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
    liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
    *När Booli blockerar skripten* nedan.
-3. **`python broker_documents.py`** — hämtar om mäklarsidorna, laddar ned det som saknas i `docs/`
-   och stämplar de valv den faktiskt kunde läsa. Sjutton av trettiosju sidor.
+3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i perioden, laddar
+   ned det som saknas i `docs/` och stämplar de valv den faktiskt kunde läsa.
 4. **`python document_watch.py`** — resten. Den listar de objekt som saknar ett bevakat dokument
    och vars valv ingen har öppnat sedan annonssidan hämtades om, och skriver ut vilka dokument som
    ska letas efter på varje sida. **Öppna dem i Claude-in-Chrome**, ladda ned det som finns till
@@ -66,7 +79,11 @@ Allt körs ur `src/`.
    bara texten. Föranledde ett dokument ingen ändring kvitteras det med
    `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
 7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
-   säger till om något av stegen ovan hoppades över. Bygg inte med `--forbiga-vakt` för att komma
+   säger till om något av stegen ovan hoppades över. Urvalet — föreningsbetyg Medel eller bättre
+   (inte Okänd) — räknas fram i bygget. Bostäder som
+   klarar det och trycks för första gången saknar ofta bilder, `CAPTIONS` och `_FEE_ROWS`;
+   bygget listar dem innan det börjar. Hämta bilderna (de ingår i nedladdningsfråga två) och
+   skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--forbiga-vakt` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
 
 Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras

@@ -101,7 +101,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-10-01 med Rorgangargatan 11. Hammarby Sjostad ar
         # nyproduktion fran 2000-talet utanfor tullarna, med en egen
         # prisbildning; samma skal som liljeholmskajen.
-        "hammarby_sjostad"]
+        "hammarby_sjostad",
+        # Tillkommen 2026-10-08 med Gronviksvagen 191. Nockeby ar Brommas
+        # villastad vid Malaren, med en egen prisbildning langt fran
+        # innerstadens; samma skal som arstaberg.
+        "nockeby"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

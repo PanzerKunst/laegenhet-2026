@@ -36,8 +36,11 @@ import booli, sold
 from common.fetching import get
 # The objects in the saved list only. One that has left the list is out of the
 # analysis: its snapshot in raw/obj/ is its preserved evidence -- the final price
-# the backtest reads -- and is never fetched again.
-from facts import ACTIVE as OBJEKT
+# the backtest reads -- and is never fetched again. The unanalysed ones are
+# fetched too: their listing page is where visning.py reads whether they have a
+# viewing in the period, and so whether they must be analysed now.
+from facts import ACTIVE, EJ_ANALYSERADE
+OBJEKT = ACTIVE + EJ_ANALYSERADE
 
 MINSTA = 15000          # a shorter answer than this is an error page, not a listing
 

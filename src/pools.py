@@ -38,6 +38,8 @@ COARSE = {
  # lanar lutningen fran forsta fina poolen under den grova, och under sicklaon ar det
  # kvarnholmen.
  "hammarby_sjostad": ("Hammarby Sjöstad", 2476),
+ # Tillkommen 2026-10-08 med Gronviksvagen 191, urvalets forsta bostad i Bromma.
+ "bromma":      ("Bromma", 115355),
 }
 
 FINE = {
@@ -164,6 +166,10 @@ FINE = {
  # Sjostadens nyproduktion med SoFo:s sekelskifte, och en fjardedel av bostadens
  # jamforelseobjekt kom darifran.
  "hammarby_sjostad": ("Hammarby Sjöstad", 2476),
+ # Tillkommen 2026-10-08 med Gronviksvagen 191. Nockeby ar Boolis mest granulara
+ # kvartersnamn pa adressen; Sodra Bromma (982091) ar hela stadsdelsomradet och
+ # Vasterled (9033) ett forsamlingsnamn som spanner fran Alvik till Nockeby.
+ "nockeby":          ("Nockeby", 874657),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -173,6 +179,19 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
+ "nordenflychtsvagen62":   ("hornsberg", "kungsholmen"),
+ "kvarnholmsvagen104a":    ("kvarnholmen", "sicklaon"),
+ "tegelviksgatan14":       ("katarina_sofia", "sodermalm"),
+ "sanktgoransgatan78":     ("ovre_kungsholmen", "kungsholmen"),
+ "ninaeinhornsgata1":      ("hagastaden", "vasastan"),
+ "fleminggatan45":         ("ovre_kungsholmen", "kungsholmen"),
+ "folkskolegatan20":       ("hornstull", "sodermalm"),
+ "ingemarsgatan5":         ("sibirien", "vasastan"),
+ "tralgrand1":             ("tullgarden", "sodermalm"),
+ "hornsgatan178":          ("hornstull", "sodermalm"),
+ "ekhagsvagen12b":         ("ekhagen", "norra_djurgarden"),
+ "karlbergsvagen33b":      ("sabbatsberg", "vasastan"),
  # -- aktiva, ur den sparade listan pa Booli
  "roslagsgatan32":         ("sibirien", "vasastan"),
  "nybodaringen89":         ("arstaberg", "hagersten_liljeholmen"),
@@ -321,6 +340,31 @@ OBJECT_POOL = {
  "valhallavagen38":        ("sibirien", "vasastan"),
  "sankteriksplan15":       ("sabbatsberg", "vasastan"),
  "birkagatan28a":          ("birkastan", "vasastan"),
+ # -- tillkomna med listlasningen 8 oktober 2026. Alla utom Gronviksvagen 191 far en
+ # befintlig pool, och i varje fall ar poolen ett av Boolis egna namn pa adressen:
+ # Sabbatsberg/Atlas for Sigtunagatan 5 och Volundsgatan 3, Mariatorget for
+ # Ludvigsbergsgatan 33, Tullgarden for Katarina Bangata 37 (som Katarina Bangata 33),
+ # Birkastan for Tomtebogatan 13B, Ostra Kungsholmen for Bergsgatan 26, Ovre Gardet for
+ # Sandhamnsgatan 42B och Smedsbacksgatan 32, Kvarnholmen for Siloplatsen 2, Grondal for
+ # Ormbergsvagen 20 och Nedre Kungsholmen for Pontonjargatan 33. Bjurholmsplan 17 bar
+ # Katarina/Sofia, SoFo, Tullgarden och Skanstull; SoFo ar poolen som bar Ringvagen och
+ # kvarteren soder om Nytorget, dar Bjurholmsplan ligger. Marviksvagen 5 bar bara Arsta
+ # (874649), som ingen hamtad pool har; arstaberg ar Arstabergets egen pool, dar
+ # foreningen ligger, och grov pool foljer den.
+ "sigtunagatan5":          ("sabbatsberg", "vasastan"),
+ "ludvigsbergsgatan33":    ("mariatorget", "sodermalm"),
+ "katarinabangata37":      ("tullgarden", "sodermalm"),
+ "tomtebogatan13b":        ("birkastan", "vasastan"),
+ "bergsgatan26":           ("ostra_kungsholmen", "kungsholmen"),
+ "sandhamnsgatan42b":      ("ovre_gardet", "gardet"),
+ "bjurholmsplan17":        ("sofo", "sodermalm"),
+ "volundsgatan3":          ("sabbatsberg", "vasastan"),
+ "smedsbacksgatan32":      ("ovre_gardet", "gardet"),
+ "siloplatsen2":           ("kvarnholmen", "sicklaon"),
+ "ormbergsvagen20":        ("grondal", "hagersten_liljeholmen"),
+ "pontonjargatan33":       ("nedre_kungsholmen", "kungsholmen"),
+ "marviksvagen5":          ("arstaberg", "hagersten_liljeholmen"),
+ "gronviksvagen191":       ("nockeby", "bromma"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

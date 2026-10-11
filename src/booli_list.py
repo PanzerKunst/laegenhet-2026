@@ -113,12 +113,16 @@ def withdrawn(lst, objects):
             if b.get("skede") == WITHDRAWN_STAGE and b["id"] in ids}
 
 
-def deviations(lst, alla, build_date):
+def deviations(lst, alla, build_date, unanalysed=()):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
 
     `all_objects` is facts.ALL, that is both active and departed: a property
     that has come back into the list is a different thing from one we have
-    never seen, and the two require different action.
+    never seen, and the two require different action. `unanalysed` is
+    facts.EJ_ANALYSERADE: listed flats that have had no viewing in an analysed
+    period and carry only a minimal entry (see visning.py). They count as
+    present in the fact base -- the list check is about whether we know the
+    flat, not whether we have analysed it.
 
     Note that the question is whether the object stands as ACTIVE in the fact
     base, not whether it is printed in the report: the report prints only the
@@ -137,13 +141,14 @@ def deviations(lst, alla, build_date):
     # slut innan listan gjorde det - se common/saved_list.py.
     stopp.extend(saved_list.self_check(lst, TRUNCATED_SENTENCE))
 
-    objects = by_id(alla)
+    objects = by_id(list(alla) + list(unanalysed))
     in_list = set()
     for b in lst["bostader"]:
         o = objects.get(b["id"])
         if o is None:
-            stopp.append("%s står i den sparade listan men finns inte i "
-                         "facts.ALL — booli.se%s är aldrig analyserad"
+            stopp.append("%s står i den sparade listan men finns inte i faktabasen — "
+                         "lägg in booli.se%s i facts.EJ_ANALYSERADE, eller i facts.ALL "
+                         "om den har visning i perioden"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
         in_list.add(o["slug"])
@@ -152,6 +157,11 @@ def deviations(lst, alla, build_date):
                          "left_list_on=%s — listan och faktabasen säger emot varandra"
                          % (b["adress"], o.get("left_list_on") or "?"))
 
+    for o in unanalysed:
+        if o["slug"] not in in_list:
+            stopp.append("%s står inte längre i den sparade listan — ta bort raden ur "
+                         "facts.EJ_ANALYSERADE; den är aldrig analyserad och har inget "
+                         "underlag att bevara" % o["name"])
     for o in alla:
         if o.get("active", True) and o["slug"] not in in_list:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
@@ -173,7 +183,8 @@ if __name__ == "__main__":
     print("  %s — %s" % (_l["namn"], _l["url"]))
     print("  read %s, %d properties\n" % (_l["last"], _l["antal"]))
 
-    _obj = by_id(facts.ALL)
+    _obj = by_id(facts.ALL + facts.EJ_ANALYSERADE)
+    _minimal = {o["slug"] for o in facts.EJ_ANALYSERADE}
     for _b in _l["bostader"]:
         _o = _obj.get(_b["id"])
         if _o is None:
@@ -181,11 +192,12 @@ if __name__ == "__main__":
         elif not _o.get("active", True):
             _var = "UTGÅNGEN %s" % (_o.get("left_list_on") or "")
         else:
-            _var = _o["slug"]
+            _var = _o["slug"] + (" (ej analyserad)" if _o["slug"] in _minimal else "")
         print("  %-22s %-13s %-10s %-16s %s"
               % (_b["adress"], _b["pris"], _b["yta"], _b["skede"], _var))
 
-    _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today())
+    _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today(),
+                                  facts.EJ_ANALYSERADE)
     for _v in _varning:
         print("\n  VARNING  %s" % _v)
     for _s in _stopp:

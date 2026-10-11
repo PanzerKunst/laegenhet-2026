@@ -509,7 +509,12 @@ def betyg_underlag():
 
 
 def betyg(slug):
-    """Foreningens betyg i rangordningen, med de styrkor och svagheter det vilar pa."""
+    """Foreningens betyg i rangordningen, med de styrkor och svagheter det vilar pa
+    och poangen inom betyget."""
+    return dict(_betyg(slug), poang=poang(slug), sammanvagt=sammanvagt(slug))
+
+
+def _betyg(slug):
     u = betyg_underlag()
     m, kv = u["matt"][slug], u["kvartil"]
     styrkor, svagheter = [], []
@@ -555,6 +560,112 @@ def betyg(slug):
     else:
         b = "Medel"
     return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m)
+
+
+# ------------------------------------------------------------------ poangen
+#
+# Med fem steg hamnade 19 av 51 foreningar i Medel, och pa tva satt som inte
+# har med varandra att gora: nio dar inget matt sticker ut alls, tio dar en
+# styrka och en svaghet tar ut varandra. Kvartilgransen kastar dessutom bort
+# hur langt forbi den ett matt ligger -- 7 300 kr/kvm i skuld raknas som 26 000.
+# Poangen ar betyget med de decimalerna tillbaka.
+#
+# Den ar ingen ny vagning utan betygets egna regler i finare upplosning. Varje
+# matt bidrar med sin avvikelse fran materialets mitt, 0,5 minus percentilen,
+# och bidragen *summeras*: tva svagheter vager tyngre an en styrka, precis som
+# i betyget. Ett forsta utkast tog medelvardet och gav Birkagatan 28A -- Mycket
+# svag, med urvalets tyngsta ofinansierade underhall och en aviserad hojning --
+# 4,4 av 10, over flera Svag: medelvardet lat den laga skulden spada ut
+# underhallet. Rantechocken kan bara dra ned, som i betyget, eftersom en lag
+# chock mest ar lag skuld en gang till; och en aviserad hojning over
+# GRANS_HOJNING drar lika mycket som det svagaste tankbara mattet, eftersom den
+# i betyget ar en hel svaghet. Ett matt som inte ar last bidrar med noll.
+#
+# Sammanvagningen bestammer bara ordningen *inom* betyget. Poangen ligger i
+# betygets eget band -- Mycket svag 0-2, Svag 2-4, Medel 4-6, Stark 6-8, Mycket
+# stark 8-10 -- och placeras dar efter sin rang bland foreningarna med samma
+# betyg, sa att poang och betyg aldrig kan saga emot varandra: en forening med
+# hogre betyg har alltid hogre poang. Rang och inte avstand, for att underlaget
+# ar handavlast och underhallet en schablon; tva tiondelar i sammanvagningen ar
+# ingen skillnad man ska lasa nagot i. KANT haller poangen borta fran bandets
+# granser, sa att 6,0 aldrig behover betyda bade Medel och Stark. Okänd far
+# ingen poang.
+#
+# Dar sammanvagningen och betyget anda gar isar ska det synas och inte jamnas
+# ut i tysthet. poang_motsagelser() later sammanvagningen dela ut betygen i
+# samma antal som betyget gor och listar de foreningar som da hamnar minst
+# AVSTAND steg fran sitt betyg. Det ar ingen felsignal i koden utan en fraga om
+# betygets regel -- en aviserad hojning om 28 % vager i betyget som en om 5 %.
+BAND = {"Mycket svag": 0.0, "Svag": 2.0, "Medel": 4.0, "Stark": 6.0, "Mycket stark": 8.0}
+BREDD = 2.0
+KANT = 0.2
+AVSTAND = 2
+
+
+def _percentil(namn, x):
+    """Andelen av materialet under x, lika varden till halften (mittrang)."""
+    varden = [m[namn] for m in betyg_underlag()["matt"].values() if m[namn] is not None]
+    under = sum(1 for v in varden if v < x)
+    lika = sum(1 for v in varden if v == x)
+    return (under + 0.5 * lika) / len(varden)
+
+
+def sammanvagt(slug):
+    """Betygets matt sammanvagda till ett tal; over noll ar starkare an materialets mitt."""
+    m = betyg_underlag()["matt"][slug]
+    if m["skuld"] is None:
+        return None
+    s = 0.5 - _percentil("skuld", m["skuld"])
+    if m["underhall"] is not None:
+        s += 0.5 - _percentil("underhall", m["underhall"])
+    if m["rantechock"] is not None:
+        s += min(0.0, 0.5 - _percentil("rantechock", m["rantechock"]))
+    if m["hojning"] is not None and m["hojning"] >= GRANS_HOJNING:
+        s -= 0.5
+    return s
+
+
+def _poang_alla():
+    if "poang" not in _cache:
+        grupper = {}
+        for o in ALLA_OBJEKT:
+            b = _betyg(o["slug"])["betyg"]
+            if b in BAND:
+                grupper.setdefault(b, []).append((sammanvagt(o["slug"]), o["slug"]))
+        ut = {}
+        for b, rader in grupper.items():
+            n = len(rader)
+            for s, slug in rader:
+                if n == 1:
+                    plats = 0.5
+                else:
+                    under = sum(1 for t, _ in rader if t < s)
+                    lika = sum(1 for t, _ in rader if t == s) - 1
+                    plats = (under + 0.5 * lika) / (n - 1)
+                ut[slug] = round(BAND[b] + KANT + (BREDD - 2 * KANT) * plats, 1)
+        _cache["poang"] = ut
+    return _cache["poang"]
+
+
+def poang(slug):
+    """Poangen 0-10 inom betygets band, None for Okänd."""
+    return _poang_alla().get(slug)
+
+
+def poang_motsagelser():
+    """(slug, betyg, betyget sammanvagningen ger) dar de skiljer AVSTAND steg eller mer."""
+    steg = ("Mycket svag", "Svag", "Medel", "Stark", "Mycket stark")
+    satta = [(_betyg(o["slug"])["betyg"], o["slug"]) for o in ALLA_OBJEKT]
+    satta = [(b, s) for b, s in satta if b in BAND]
+    antal = [sum(1 for b, _ in satta if b == g) for g in steg]
+    ordning = sorted((s for _, s in satta), key=sammanvagt)
+    tilldelat, i = {}, 0
+    for g, n in zip(steg, antal):
+        for s in ordning[i:i + n]:
+            tilldelat[s] = g
+        i += n
+    return [(s, b, tilldelat[s]) for b, s in satta
+            if abs(steg.index(b) - steg.index(tilldelat[s])) >= AVSTAND]
 
 
 if __name__ == "__main__":
@@ -610,8 +721,16 @@ if __name__ == "__main__":
           "svaghet fran %.1f %%, hojning fran %.0f %%, troskel %d"
           % (kv["skuld"]["q1"], kv["skuld"]["q3"], kv["underhall"]["q1"],
              kv["underhall"]["q3"], kv["rantechock"]["q3"], GRANS_HOJNING, TROSKEL))
-    for o in sorted(ALLA_OBJEKT, key=lambda o: BETYG.index(betyg(o["slug"])["betyg"])):
+    for o in sorted(ALLA_OBJEKT, key=lambda o: (BETYG.index(betyg(o["slug"])["betyg"]),
+                                                -(betyg(o["slug"])["poang"] or 0))):
         b = betyg(o["slug"])
-        print("  %-24s %-6s %s" % (o["slug"], b["betyg"],
-                                   " | ".join(["+ " + s for s in b["styrkor"]]
-                                              + ["- " + s for s in b["svagheter"]])))
+        print("  %-24s %-12s %4s  %s" % (o["slug"], b["betyg"],
+                                         "%.1f" % b["poang"] if b["poang"] is not None else "-",
+                                         " | ".join(["+ " + s for s in b["styrkor"]]
+                                                    + ["- " + s for s in b["svagheter"]])))
+    mots = poang_motsagelser()
+    print()
+    print("BETYG MOT SAMMANVAGNING  minst %d steg isar: %s"
+          % (AVSTAND, "%d (en fraga om betygets regel)" % len(mots) if mots else "inga"))
+    for s, b, g in mots:
+        print("  %-24s betyg %-12s sammanvagningen %s" % (s, b, g))

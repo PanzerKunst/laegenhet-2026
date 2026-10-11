@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Vad projektet är
 
-Ett engångsverktyg som producerar `Analys Lägenheter.pdf` – en svensk köpanalys av bostadsrätter i
-Stockholm. `Task.md` i roten är kravspecifikationen: den definierar värderingsmodellen (steg 1–6),
+Ett engångsverktyg som producerar `Analys Lägenheter <från> – <till>.pdf` – en svensk köpanalys av
+bostadsrätter i Stockholm med visning inom en given period. `Task.md` i roten är kravspecifikationen: den definierar värderingsmodellen (steg 1–6),
 maxbudet och rapportens innehåll. Läs den innan något ändras i modellen.
 
 **Den har däremot inte automatiskt företräde framför koden.** Ibland ligger sanningen i Task.md –
@@ -31,7 +31,8 @@ paketfil, inget testramverk, ingen linter.
 Allt körs ur `src/`.
 
 ```
-python build_report.py            # bygger ../Analys Lägenheter.pdf (huvudkommandot)
+python visning.py 2026-10-13 2026-10-19   # sätter visningsperioden (båda dagarna inräknade) och visar urvalet
+python build_report.py            # bygger ../Analys Lägenheter <från> – <till>.pdf (huvudkommandot)
 python build_report.py --forbiga-vakt   # bygger trots att vakten säger stopp; förbigåendet trycks i rapporten
 
 python refresh_listings.py               # hämtar om annonssidorna för objekten i listan (aldrig de utgångna), säger vad som rört sig hos källan
@@ -83,7 +84,8 @@ pools.py       (objekt -> fin/grov pool)
   method_figures.py + pool_regression.py  ──► modellens konstanter
   valuation.py                      ──► J_låg / median / J_hög / motiverat värde per objekt
                                    ▼
-  build_report.py ──► ../Analys Lägenheter.pdf
+  visning.py ──► src/visningsperiod.json   (perioden; urvalet läses ur raw/obj/:s showingsV2)
+  build_report.py ──► ../Analys Lägenheter <från> – <till>.pdf
 ```
 
 De två hämtskripten delar inte uppgift. `refresh_listings.py` hämtar **Booli-sidorna**, som bär skede,
@@ -180,15 +182,21 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
 - **`build_report.LIST_DATE` läses ur `lista.json`**. Den stod förut skriven för hand. Skriv inte
   tillbaka den: ett datum som står kvar när listan lästs om får rapporten att beskriva en annan
   läsning än den vakten kontrollerat.
-- **`ALL` vs `ACTIVE` i `facts.py`.** `ACTIVE` är de som står i den sparade
-  listan; `ALL` inklusive utgångna driver modell, backtest och källförteckning. Utgångna objekt
-  raderas aldrig – de bär `active=False` och `left_list_on=<datum>`, tillkomna bär
-  `added_on=<datum>`.
+- **`ALL` vs `ACTIVE` vs `EJ_ANALYSERADE` i `facts.py`.** `ACTIVE` är de analyserade som står i
+  den sparade listan; `ALL` inklusive utgångna driver modell, backtest och källförteckning.
+  Utgångna objekt raderas aldrig – de bär `active=False` och `left_list_on=<datum>`, tillkomna
+  bär `added_on=<datum>`. `EJ_ANALYSERADE` är bostäder i listan som aldrig haft visning i en
+  analyserad period: en minimal rad (slug, namn, `url_booli`, `added_on`) som räcker för att
+  `booli_list.py` ska känna igen dem och `refresh_listings.py` hämta deras annonssida. De står
+  utanför `ALL`, eftersom allt som läser `ALL` väntar sig en full post. Får en sådan visning i
+  perioden stoppar vakten tills den flyttats till `ALL` och analyserats; lämnar den listan
+  raderas raden.
   Motsvarande rader i `pools.OBJEKT_POOL` och `pool_regression.INNERSTAD`/`EGNA` måste stå kvar.
 - **En utgången bostad finns inte i rapporten och analyseras inte om** (uppdragsgivarens beslut
   2026-10-01). Den rangordnas inte, får ingen rad och inget avsnitt, och inget skript hämtar eller
   läser om den: `refresh_listings.py`, `areas.py`, `broker_documents.py`, `document_set.py` och
-  `document_watch.py` går bara över `ACTIVE`, och `incremental.classify()` får bara de aktiva —
+  `document_watch.py` går bara över `ACTIVE` (de tre sista dessutom bara över dem med visning i
+  perioden), och `incremental.classify()` får bara de analyserade i perioden —
   de utgångnas cacheposter förs vidare orörda, så att en bostad som kommer tillbaka inte räknas
   som ny. Underlaget ligger kvar i `facts.ALL`, `raw/`, `docs/` och `images/`, och de kvarstående
   nycklarna i `CAPTIONS`, `RANK_REASONS` och de andra tabellerna per bostad trycks inte. Det
@@ -196,11 +204,33 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   `method_figures.backtest()` och källförteckningen räknar över `ALL` och namnger den där — och
   bara där. Handskriven prosa om en bostad i listan ska inte jämföra den med en utgången; ett
   slutpris i samma hus kan nämnas som en affär, utan bostadens namn.
-- **Listan, rangordningen och rapportens innehåll är tre frågor.** `build_report.OBJECTS` är
-  `ACTIVE`, och `RANK_ALL` är hela rangordningen över dem — numret löper över hela listan, så
-  "plats 6" betyder samma sak i varje tabell. Fyra mängder används: `RANK_ALL` (hela
-  rangordningen), `FEATURED` / `DROPPED` (de 15 rapporten trycker, och resten — se
-  `common/shortlist.py`), `OUT_OF_PLAY` (kvar i listan men sålda eller med annonsen borttagen —
+- **Analysen gäller en visningsperiod** (uppdragsgivarens beslut 2026-10-11). `visning.py`
+  sparar perioden i `src/visningsperiod.json` och läser visningarna ur annonssidornas
+  `showingsV2`, i Stockholmstid; en visning utan datum räknas inte. Perioden ligger i en fil och
+  inte på kommandoraden, för att fem skript och bygget ska analysera samma mängd.
+  `broker_documents.py`, `document_set.py`, `document_watch.py`, vaktens dokumentspärrar,
+  fingerprints och rapporten går bara över bostäderna med visning i perioden
+  (`visning.selection(ACTIVE)`); `refresh_listings.py` går över hela listan, och annonssidornas
+  ålder mäts över hela listan, eftersom det är de sidorna som avgör vem som har visning.
+- **Urvalet: förening Medel eller bättre.**
+  `build_report.REJECTED` är de analyserade som inte klarar `PASSING_GRADES` (Okänd klarar det
+  inte); de nämns med skälet i en lista under rangordningen i
+  avsnitt 1 och får inget avsnitt. Ändras regeln ska Task.md (*Urval*) ändras i samma veva.
+  Ingen övre gräns för antalet redovisade — `common/shortlist.py` togs bort 2026-10-11, i båda
+  repona. En utvald bostad behöver bilder, `CAPTIONS`, `_FEE_ROWS`, `RANK_REASONS` och
+  `_GREEN_RATING`; `build_report.missing_per_property()` listar det som saknas innan bygget
+  börjar. En bortvald behöver bara det urvalet läser: föreningen och modellen.
+- **Handskriven prosa namnger inga bostäder i de avsnitt som spänner över flera.**
+  Sammanfattning, jämförelser, föreningsekonomi och rekommendation räknas fram ur tabellerna per
+  bostad (`RANK_REASONS`, `_GREEN_RATING`, betyget), eftersom mängden byts varje period och en
+  mening som namnger bostäder för hand namnger fel bostäder veckan efter. Text per bostad står i
+  tabeller med slug som nyckel; budtabellens visningsdatum läses ur annonsen och inte ur texten.
+- **Listan, perioden, rangordningen och rapportens innehåll är fyra frågor.**
+  `build_report.OBJECTS` är de aktiva med visning i perioden, och `RANK_ALL` är rangordningen
+  över dem som klarar urvalet — numret löper över hela rangordningen, så "plats 6" betyder samma
+  sak i varje tabell. Mängderna: `RANK_ALL` (rangordningen, och allt som trycks med eget
+  avsnitt; `FEATURED` är samma lista), `REJECTED` (analyserade men utanför urvalet),
+  `OUT_OF_PLAY` (kvar i listan men sålda eller med annonsen borttagen —
   `booli_list.withdrawn()`, läst ur kortets skede `Borttagen`; nedtonade, kort avsnitt via
   `out_of_play_section()`, inget maxbud) och `RANK` (det bland de redovisade som återstår att
   buda på). **Allt som handlar om vad man ska
@@ -208,17 +238,11 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   täckningstabellen i avsnitt 2. Ett råd om en bostad som redan gått till någon annan är inte
   försiktigt, det är falskt — och ett råd om en bostad rapporten aldrig visar är värre, eftersom
   det inte finns något att läsa.
-- **Rapporten är kapad, analysen är det inte.** `common/shortlist.LIMIT` (15) bestämmer hur många
-  av rangordningen som trycks. Allt annat fortsätter som förut: varje bostad i listan analyseras,
-  varje dokument hämtas och bevaras, vakten kontrollerar hela listan, och `booli_list.py` mäter
-  mot `facts.ALL` och inte mot de redovisade. Det som faller bort är presentationen. **Ingen
-  tabell och ingen namnlista ersätter de bortkapade** — att de finns sägs en gång, i
-  metodavsnittet, med siffror som räknas fram. Två undantag, båda medvetna: källförteckningen
-  omfattar hela materialet (det som är läst ska bokföras), och provet mot de sålda objekten mäts
-  på hela den mängd `method_figures.backtest()` räknar på, annars säger tabellen och meningen
-  bredvid den olika saker. Lägg till en bostad i `FEATURED` och dess handskrivna prosa måste
-  skrivas in i jämförelseavsnitten igen; ta bort en och dess namn ska ut ur dem. Filen är delad
-  med husanalysen och ändras bara via `common/mirror.py --sync`.
+- **Källförteckningen och provet mot de sålda är bredare än rapporten**, med flit:
+  källförteckningen omfattar alla analyserade i perioden, också de bortvalda (det som är läst ska
+  bokföras), och provet mot de sålda mäts på hela den mängd `method_figures.backtest()` räknar på,
+  annars säger tabellen och meningen bredvid den olika saker. `booli_list.py` mäter listan mot
+  `facts.ALL` och `facts.EJ_ANALYSERADE`, inte mot de redovisade.
 - **Vaktens fingerprints kör bara på de aktiva.** En utgången bostads annonssida *har* rört sig
   — den bytte typ från `Listing` till `SoldProperty` när affären avslutades — men den är
   utanför analysen och klassas inte alls; dess cachepost står kvar orörd, så att en bostad som
@@ -272,6 +296,12 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   bokslutens lånenoter och händelser efter räkenskapsåret. Avdraget i kronor räknas **inte** in
   igen: det ligger redan i det motiverade värdet. Soliditeten är medvetet ute, ur både pris och betyg — den mäter
   när föreningen köpte sitt hus. Betyget är ett av rangordningens fem viktade kriterier.
+  Bredvid det står en **poäng** 0–10 (`forening.poang()`) som ordnar föreningarna *inom*
+  betyget: måtten summerade som avstånd från materialets mitt, placerade efter rang i betygets
+  eget band (Medel 4–6 osv.), så att poäng och betyg aldrig säger emot varandra. Den skiljer
+  bara lika i `rank_check.ordna()` och är ingen sjätte vikt — summan räknas på betyget. Där
+  sammanvägningen hamnar två steg från betyget listar `python forening.py` det som en fråga om
+  betygets regel, inte som något poängen ska jämna ut.
 - **Rangordningen räknas fram, och vikterna står i Task.md** (*Så läses kriterierna*):
   ljus, natur, förening, uterum och eldstad, var och en med en skala av jämnt fördelade steg
   och en vikt som är poängen för hela skalan. `rank_check.ordna()` sorterar på summan; lika
@@ -370,7 +400,9 @@ Ordningen för att **uppdatera analysen** och bygga om rapporten står i skillen
 1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
    inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
    vad som skiljer listan från faktabasen.
-2. Lägg in posten i `facts.ALLA` med `tillkom=<listans läsdatum>` (fälten framgår av
+2. Har bostaden ingen visning i perioden räcker en minimal rad i `facts.EJ_ANALYSERADE`
+   (slug, namn, `url_booli`, `added_on`), och stegen nedan väntar tills den får en. Annars:
+   lägg in posten i `facts.ALL` med `added_on=<listans läsdatum>` (fälten framgår av
    befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,
    `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad
    uppgiften vilar på. Står den inte i ett läst underlag får bostaden ingen
@@ -390,12 +422,11 @@ Ordningen för att **uppdatera analysen** och bygga om rapporten står i skillen
    `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,
    en rad i `facts.RENOVERING` (tom lista om inget är slitet och prissatt; `RENOVERING_OKAND` om
    skicket inte går att bedöma),
-   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Hamnar bostaden
-   bland de `common/shortlist.LIMIT` främsta behövs dessutom tre bilder i `images/<slug>/`
-   med bildtexter i `CAPTIONS`, och den handskrivna prosan i jämförelse-, rekommendations-
-   och checklistavsnitten ska läsas igenom: de namnger bostäder, och namnen ska vara sådana
-   läsaren kan slå upp. Hamnar den utanför trycks den inte, och då behövs inga bilder –
-   men underlaget hämtas, kontrolleras och bevaras precis som för de övriga. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
+   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Klarar bostaden
+   urvalet behövs dessutom tre bilder i `images/<slug>/` med bildtexter i `CAPTIONS`, en rad
+   i `_FEE_ROWS` och gärna rader i budtabellens `_came` och checklistans `_check`. Klarar den
+   inte urvalet trycks den bara i listan över bortvalda, och då behövs inga bilder – men
+   underlaget hämtas, kontrolleras och bevaras precis som för de övriga. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
    den kan objektets dokumentvalv aldrig kontrolleras, och `broker_documents.py` säger då "ingen sparad
    mäklarsida i raw/".
 7. `python method_figures.py` och `python valuation.py <slug>` innan `python build_report.py`.

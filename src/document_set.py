@@ -172,9 +172,11 @@ if __name__ == "__main__":
                 print("  %-26s acknowledged%s"
                       % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", nothing new to acknowledge"))
         sys.exit(0)
-    # The objects in the saved list only: a departed object's documents are kept in
-    # docs/, but nobody is asked to read anything new into it.
-    _slugar = [o["slug"] for o in ACTIVE]
+    # The flats with a viewing in the period only: a departed object's documents
+    # are kept in docs/, but nobody is asked to read anything new into it, and
+    # one without a viewing in the period is outside this analysis.
+    import visning
+    _slugar = [o["slug"] for o in visning.selection(ACTIVE)]
     dok = present(_slugar)
     gammal = fingerprints.read()
     for s in sorted(dok):

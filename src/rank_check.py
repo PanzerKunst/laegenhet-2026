@@ -79,14 +79,27 @@ def poang(grader):
     return sum(per_steg(k) * SKALA[k][grader[k]] for k in KRITERIER)
 
 
-def ordna(grader, inom_ram):
+def ordna(grader, inom_ram, finare=None):
     """Slugs i rangordning: poang, sedan kriterierna i viktordning, sist ramen.
 
     `grader` mappar slug -> {kriterium: grad}, `inom_ram` slug -> bool. Sluggen
     sist gor ordningen bestamd aven for tva bostader som ar lika i allt.
+
+    `finare` mappar slug -> {kriterium: tal} for de kriterier som har ett
+    finare matt an sin grad -- foreningens poang, forening.poang(). Det skiljer
+    bara bostader at som star lika pa graden; summan raknas pa graden ensam,
+    sa att poangen inte blir en sjatte vikt. Saknas talet (Okänd) star
+    bostaden efter dem som har ett: Okänd vager som Svag men ar osakrare.
     """
+    finare = finare or {}
+
+    def steg(s, k):
+        f = finare.get(s, {})
+        return (-SKALA[k][grader[s][k]],
+                -(f[k] if f.get(k) is not None else float("-inf")) if k in f else 0)
+
     return sorted(grader, key=lambda s: (-round(poang(grader[s]), 9),
-                                         *(-SKALA[k][grader[s][k]] for k in KRITERIER),
+                                         *(steg(s, k) for k in KRITERIER),
                                          -inom_ram[s], s))
 
 

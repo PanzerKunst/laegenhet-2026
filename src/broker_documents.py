@@ -303,11 +303,14 @@ if __name__ == "__main__":
     # list keeps its evidence, but it is out of the analysis: its advert is usually
     # gone, the document vault closed once the sale completes, and nothing it could
     # still publish would reach the report.
-    known = [o["slug"] for o in ACTIVE]
+    # And only those with a viewing in the period (visning.py): the document
+    # round is part of the analysis, and the analysis covers that set.
+    import visning
+    known = [o["slug"] for o in visning.selection(ACTIVE)]
     slugs = named or known
     for s in slugs:
         if s not in known:
-            print("%s: %s" % ("Departed from the list, not fetched"
+            print("%s: %s" % ("Departed from the list or no viewing in the period, not fetched"
                               if s in {o["slug"] for o in ALL} else "Unknown object", s))
     slugs = [s for s in slugs if s in known]
     print("%s %d broker pages (%s)\n"
