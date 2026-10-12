@@ -945,6 +945,13 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkommen med listlasningen 12 oktober 2026, med visning 13-19 oktober
+ "havsfruvagen4": ["Vardagsrummet med matplatsen och den öppna spisen",
+                   "Utsikten från balkongen över radhustaken mot Mälaren",
+                   "Det renoverade köket"],
+ "kvarnholmsvagen104a": ["Utsikten från terrassen över inloppet mot Saltsjön",
+                         "Sällskapsytan med fönsterväggen mot terrassen",
+                         "Köket"],
  # --- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "hokensgata8": ["Vardagsrummet mot Hökens gata",
                  "Den ena kakelugnen, i bruk",
@@ -1170,6 +1177,8 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ "havsfruvagen4": "Mycket god",
+ "kvarnholmsvagen104a": "Utmärkt",
  # --- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "fleminggatan45": "God", "folkskolegatan20": "Svag",
  "sanktgoransgatan78": "Måttlig",
@@ -1610,6 +1619,17 @@ OUTLIER_SENTENCE = _outlier_sentence()
 # strategy and the checklist: the dicts cover the ranking, the loops cover
 # what is printed.
 RANK_REASONS = {
+ # --- tillkommen med listlasningen 12 oktober 2026, med visning 13-19 oktober
+ "havsfruvagen4": "<b>Gavellägenhet vid Mälaren med fönster åt tre håll, sjöglimt och öppen "
+                  "spis.</b> Andra våningen av tre i ett funkishus från 1940, renoverad och "
+                  "klar att flytta in i. Brf Svanjungfrun 2 har mycket låg skuld och äger "
+                  "marken, men gick med förlust 2020–2023, och det senaste lästa bokslutet "
+                  "är från 2023.",
+ "kvarnholmsvagen104a": "<b>Nyproduktion högst upp med terrass över inloppet.</b> Femte "
+                        "och översta våningen, 111 kvm med fem rum, fönstervägg mot terrassen "
+                        "och sovrum under takfönster. Brf Disponenten 1 i Nacka äger marken men "
+                        "bär 12 741 kr/kvm i lån enligt den ekonomiska planen, och ekonomin i "
+                        "drift är ännu inte redovisad i något bokslut.",
  # --- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "fleminggatan45": "<b>Öppen spis, balkong mot trädkronorna och en förening med låg skuld, men "
                    "lågt i huset.</b> Andra våningen vid Kronobergsparken, 90 kvm som disponeras "
@@ -2638,6 +2658,10 @@ for _s, _what, _grade in rank_check.utrustning_motsagelser(
 # The association table's rows. They sit here and not beside the table in
 # section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
+ # --- tillkommen med listlasningen 12 oktober 2026; bokslutet ar fran 2023
+ "havsfruvagen4": ("2023", "1 057 kr (netto)", "69 %", "−45 kr", "2,28 %", "574 kr", "5,35 %", "1,31 Mkr"),
+ "kvarnholmsvagen104a": ("2024‡", "12 741 kr‡", "14 %‡‡‡", "107 kr‡", "13,7 %‡", "754 kr‡",
+                         "3,30 %‡", "87,9 Mkr‡"),
  # --- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "fleminggatan45": ("2025", "3 708 kr", "83 %", "312 kr", "7 %", "525 kr", "2,49 %", "9,23 Mkr"),
  "folkskolegatan20": ("2025", "6 526 kr", "68 %", "195 kr", "7 %", "870 kr", "3,15 %", "17,0 Mkr"),
@@ -3855,6 +3879,11 @@ def compare_properties(A):
     A(P("Natur i utsikten", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Natur i utsikten"]]
     _green = {
+     "havsfruvagen4": ("Radhustaken, trädkronorna och lekparken nedanför balkongen, med en glimt "
+                       "av Mälaren och Mälarhöjdens stränder bortom",
+                       "Mycket god – grönska och vatten i vyn"),
+     "kvarnholmsvagen104a": ("Inloppet mot Saltsjön, båtlivet och Nackas skogklädda stränder från "
+                             "terrassen och fönsterväggen", "Utmärkt – vatten i hela vyn"),
      "fleminggatan45": ("Trädkronorna utanför balkongen; Kronobergsparken runt hörnet",
                         "God – träd i ögonhöjd, ingen vy"),
      "folkskolegatan20": ("Södermalms takåsar och stadens skyline från terrassen; Högalidsparken i "
@@ -4277,9 +4306,9 @@ def compare_associations(A):
       "% mot ett taxeringsvärde på 79,9 Mkr och en skuld på 5,6 Mkr. Talet mäter "
       "bokföringen och inte styrkan; läs skulden per kvadratmeter i stället."),
      ("‡",
-      "Brf Kvarnholmens Udde (Kvarnholmsvägen 126) har ännu inte avslutat något "
-      "räkenskapsår; talen är den ekonomiska planens från 2024, och räntekänsligheten är "
-      "räknad av oss ur planens känslighetsanalys."),
+      "Föreningen har ännu inte redovisat något räkenskapsår i drift; talen är den "
+      "ekonomiska planens, räntan är planens kalkylränta, och räntekänsligheten är läst "
+      "eller räknad ur planens känslighetsanalys."),
      ("‡‡",
       "Brf Montebello 1:s snittränta på 1,72 % är urvalets lägsta men en ögonblicksbild: "
       "hela skulden om 9,0 Mkr var bunden till 2026-01-23 respektive 2026-01-28 och "
@@ -4877,6 +4906,12 @@ def recommendation(A):
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Maxbud", "Kommentar"]]
     _came = {
+     "havsfruvagen4": "Begär årsredovisningen 2025 av mäklaren – den ligger bakom inloggning – "
+                      "och se vad belåningen och resultatet blev efter fönsterrenoveringen. "
+                      "Fråga hur lånen är bundna i dag.",
+     "kvarnholmsvagen104a": "Fråga hur lånen till slut placerades – planen räknar med 87,9 "
+                            "Mkr på två, tre och fyra år till 3,30 % – och vad avgiften blir "
+                            "när det första lånet villkorsändras.",
      "torsgatan25": "Fråga vad Fastighetsägarnas bedömning av stamrenoveringen säger om "
                     "omfattning och kostnad, hur styrelsen tänker finansiera den, och om "
                     "badrummen ingår. Lägg inte om badrummet förrän det är klart.",
@@ -4943,8 +4978,7 @@ def recommendation(A):
                        "hos mäklaren nu. Fråga vilken ränta de 49,1 Mkr som låg på 0,85 % fick "
                        "i juni, och vad styrelsen räknar med för avgift 2027, innan ni lägger "
                        "första budet.",
-     "valhallavagen67": "Kommande försäljning utan pris. Anmäl intresse hos mäklaren nu, och "
-                        "fråga vilken ränta lånet om 2,63 Mkr som förföll i maj 2026 fick. "
+     "valhallavagen67": "Fråga vilken ränta lånet om 2,63 Mkr som förföll i maj 2026 fick. "
                         "Kontrollera bullret från Valhallavägen på visningen, och vilka rum som "
                         "vetter mot gatan.",
      # --- tillkomna med listlasningen 20 september 2026
@@ -5220,6 +5254,14 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     "havsfruvagen4": "<b>Årsredovisningen 2025</b>: belåningen, som mäklaren anger till 1 837 "
+                      "kr/kvm, och om förlusterna vänt efter avgiftshöjningarna. Underhållsplanen "
+                      "från 2024. Sotarens intyg för den öppna spisen. Tätningen av burspråken – "
+                      "vad den kostar och om den rör den här lägenheten.",
+     "kvarnholmsvagen104a": "<b>Lånens slutliga placering</b>: belopp, bindningstider och "
+                            "räntor mot den ekonomiska planens kalkyl. Garagesamfällighetens lån, "
+                            "där föreningens andel är 3,17 Mkr. Tvåårsbesiktningen. Ljuset i "
+                            "sovrummen, som har takfönster.",
      "torsgatan25": "<b>Stamrenoveringen</b>: konsulternas bedömning, kostnad, tidplan och "
                     "finansiering, och om föreningen bygger om badrummen. Underhållsplanen – "
                     "årsredovisningen säger att den finns, mäklaren att den ska tas fram 2026. "

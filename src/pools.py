@@ -170,6 +170,10 @@ FINE = {
  # kvartersnamn pa adressen; Sodra Bromma (982091) ar hela stadsdelsomradet och
  # Vasterled (9033) ett forsamlingsnamn som spanner fran Alvik till Nockeby.
  "nockeby":          ("Nockeby", 874657),
+ # Tillkommen 2026-10-12 med Havsfruvagen 4. Smedslatten ar Boolis mest granulara
+ # kvartersnamn pa adressen; Sodra Bromma (982091) ar hela stadsdelsomradet och
+ # Vasterled (9033) samma forsamlingsnamn som for Nockeby.
+ "smedslatten":      ("Smedslätten", 71747),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -366,6 +370,7 @@ OBJECT_POOL = {
  "pontonjargatan33":       ("nedre_kungsholmen", "kungsholmen"),
  "marviksvagen5":          ("arstaberg", "hagersten_liljeholmen"),
  "gronviksvagen191":       ("nockeby", "bromma"),
+ "havsfruvagen4":          ("smedslatten", "bromma"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

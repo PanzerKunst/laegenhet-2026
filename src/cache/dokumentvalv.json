@@ -1,6 +1,6 @@
 {
  "alstromergatan35": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -124,7 +124,7 @@
   "satt": "hamtare"
  },
  "ekhagsvagen12b": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -150,7 +150,7 @@
   "satt": "hamtare"
  },
  "fleminggatan45": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -159,7 +159,7 @@
   "satt": "hamtare"
  },
  "folkskolegatan20": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -186,7 +186,7 @@
   "satt": "hamtare"
  },
  "formansvagen21": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -264,7 +264,7 @@
   "satt": "hamtare"
  },
  "hornsgatan178": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -282,7 +282,7 @@
   "satt": "hamtare"
  },
  "karlbergsvagen33b": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -318,7 +318,7 @@
   "satt": "chrome"
  },
  "katarinabangata37": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -344,9 +344,9 @@
   "satt": "hamtare"
  },
  "kvarnholmsvagen104a": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
-   "arsredovisning"
+   "energideklaration"
   ],
   "satt": "chrome"
  },
@@ -400,7 +400,7 @@
   "satt": "hamtare"
  },
  "ninaeinhornsgata1": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -462,7 +462,7 @@
   "satt": "hamtare"
  },
  "pontonjargatan33": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -524,7 +524,7 @@
   "satt": "hamtare"
  },
  "sanktgoransgatan78": {
-  "dag": "2026-10-11",
+  "dag": "2026-10-12",
   "fynd": [
    "arsredovisning",
    "energideklaration",

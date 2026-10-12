@@ -818,6 +818,27 @@
   "typ": "stadgar",
   "url": null
  },
+ "havsfruvagen4_arsredovisning2023.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "havsfruvagen4",
+  "typ": "arsredovisning",
+  "url": "https://documents.bcdn.se/63/1e/17fe13725800/A_rsredovisning_2023_BRF_Svanjungfrun_2.pdf"
+ },
+ "havsfruvagen4_energideklaration.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "havsfruvagen4",
+  "typ": "energideklaration",
+  "url": "https://documents.bcdn.se/5a/4f/fe0dbbc3363e/energideklaration.pdf"
+ },
+ "havsfruvagen4_stadgar.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "havsfruvagen4",
+  "typ": "stadgar",
+  "url": "https://documents.bcdn.se/df/32/358461d299f6/.pdf"
+ },
  "heleneborgsgatan38_arsredovisning2025.pdf": {
   "hamtad": "2026-09-02",
   "kalla": "skördad ur heleneborgsgatan38_bjurfors.html",
@@ -1167,6 +1188,27 @@
   "objekt": "kvarnholmsvagen104a",
   "typ": "arsredovisning",
   "url": "https://tzspgsfnlxksarkwkxfh.supabase.co/functions/v1/vitec-proxy-file?url=https%3A%2F%2Fconnect.maklare.vitec.net%2FAdvertising%2FFile%2FM27247%2F_F_ORG_T1285_68"
+ },
+ "kvarnholmsvagen104a_ekonomiskplan.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "kvarnholmsvagen104a",
+  "typ": "ekonomiskplan",
+  "url": "https://tzspgsfnlxksarkwkxfh.supabase.co/functions/v1/vitec-proxy-file?url=https%3A%2F%2Fconnect.maklare.vitec.net%2FAdvertising%2FFile%2FM27247%2F_F_ORG_T1285_9"
+ },
+ "kvarnholmsvagen104a_energideklaration.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "kvarnholmsvagen104a",
+  "typ": "energideklaration",
+  "url": "https://tzspgsfnlxksarkwkxfh.supabase.co/functions/v1/vitec-proxy-file?url=https%3A%2F%2Fconnect.maklare.vitec.net%2FAdvertising%2FFile%2FM27247%2F_F_ORG_T1285_47"
+ },
+ "kvarnholmsvagen104a_stadgar.pdf": {
+  "hamtad": "2026-10-12",
+  "kalla": "hand",
+  "objekt": "kvarnholmsvagen104a",
+  "typ": "stadgar",
+  "url": "https://tzspgsfnlxksarkwkxfh.supabase.co/functions/v1/vitec-proxy-file?url=https%3A%2F%2Fconnect.maklare.vitec.net%2FAdvertising%2FFile%2FM27247%2F_F_ORG_T1285_38"
  },
  "kvarnholmsvagen126_arsredovisning2025.pdf": {
   "hamtad": "2026-10-08",
@@ -2142,19 +2184,31 @@
   "url": null
  },
  "torsgatan25_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-11",
   "kalla": "hand",
+  "objekt": "torsgatan25",
+  "typ": "arsredovisning",
   "url": "https://fastighetsmaklarna.se/uploads_img/Objects/MDc1M3wwMDAwMDAwOTAzMnw1OA/files/2211c440-b8e4-11f1-946e-6b2ec2371d02.pdf"
  },
  "torsgatan25_energideklaration.pdf": {
+  "hamtad": "2026-10-11",
   "kalla": "hand",
+  "objekt": "torsgatan25",
+  "typ": "energideklaration",
   "url": "https://fastighetsmaklarna.se/uploads_img/Objects/MDc1M3wwMDAwMDAwOTAzMnw1OA/files/d10743f0-b8e2-11f1-878b-057c76b0415b.pdf"
  },
  "torsgatan25_matbevis.pdf": {
+  "hamtad": "2026-10-11",
   "kalla": "hand",
+  "objekt": "torsgatan25",
+  "typ": "matbevis",
   "url": "https://fastighetsmaklarna.se/uploads_img/Objects/MDc1M3wwMDAwMDAwOTAzMnw1OA/files/637cdbf0-c252-11f1-9f65-bbac46120b29.pdf"
  },
  "torsgatan25_stadgar.pdf": {
+  "hamtad": "2026-10-11",
   "kalla": "hand",
+  "objekt": "torsgatan25",
+  "typ": "stadgar",
   "url": "https://fastighetsmaklarna.se/uploads_img/Objects/MDc1M3wwMDAwMDAwOTAzMnw1OA/files/9b561b60-b8e1-11f1-8dfc-d1c6a302cc58.pdf"
  },
  "torsgatan63_arsredovisning2022.pdf": {
