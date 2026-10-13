@@ -208,6 +208,10 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   sparar perioden i `src/visningsperiod.json` och läser visningarna ur annonssidornas
   `showingsV2`, i Stockholmstid; en visning utan datum räknas inte. Perioden ligger i en fil och
   inte på kommandoraden, för att fem skript och bygget ska analysera samma mängd.
+  Det som är gemensamt med husanalysen, som fick samma regel 2026-10-13 — var perioden
+  sparas, att en visning räknas först med en starttid, Stockholmstiden — ligger i
+  `common/viewing.py`; `visning.py` står för det som är det här repots eget: var
+  annonssidorna ligger och hur de läses.
   `broker_documents.py`, `document_set.py`, `document_watch.py`, vaktens dokumentspärrar,
   fingerprints och rapporten går bara över bostäderna med visning i perioden
   (`visning.selection(ACTIVE)`); `refresh_listings.py` går över hela listan, och annonssidornas

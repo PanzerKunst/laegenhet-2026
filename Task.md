@@ -128,7 +128,7 @@ Mer kontext:
 
 Skriv analysen på svenska i PDF dokument `Analys Lägenheter <från> – <till>.pdf`, där datumen är visningsperioden nedan. ReportLab libbet finns. Fastigheterna bör listas enligt deras slutliga rangordning.. Inkludera 3 bilder för varje redovisad fastighet, hämtat från byråns annonssida. Claude-in-chrome tillägget finns.
 
-**Analysen gäller en visningsperiod.** Varje körning anges med ett start- och ett slutdatum, båda inräknade. Analysen – dokumentrundan, faktabasen, kontrollerna före bygget och rapporten – omfattar bara de bostäder i den sparade listan vars mäklare har en visning inom perioden, enligt annonsens visningskalender på Booli. En visning "enligt överenskommelse" utan datum räknas inte. Bostäder i listan utan visning i perioden analyseras inte; en sådan som aldrig analyserats står med en minimal rad i faktabasen tills den får en visning i en period.
+**Analysen gäller en visningsperiod.** Varje körning anges med ett start- och ett slutdatum, båda inräknade. Analysen – dokumentrundan, faktabasen, kontrollerna före bygget och rapporten – omfattar bara de bostäder i den sparade listan vars mäklare har en visning inom perioden, enligt annonsens visningskalender på Booli. En visning "enligt överenskommelse" utan datum räknas inte; en visning med datum men utan klockslag räknas. Samma regel gäller i husanalysen. Bostäder i listan utan visning i perioden analyseras inte; en sådan som aldrig analyserats står med en minimal rad i faktabasen tills den får en visning i en period.
 
 **Urval.** Av de analyserade bostäderna rangordnas och redovisas med eget avsnitt bara de vars förening har betyget **Medel eller bättre** – Okänd räcker inte. Priset avgör inte urvalet; det står i rangordningstabellen och i ramens mening.
 
