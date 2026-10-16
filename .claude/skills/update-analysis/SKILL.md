@@ -1,7 +1,7 @@
 ---
 name: update-analysis
 description: Uppdatera lägenhetsanalysen för en visningsperiod och bygg rapporten (`Analys Lägenheter <från> – <till>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, dokumentvalv och faktabas till bygget, plus de bostäder uppdragsgivaren bett om oavsett visning. Kräver ett start- och ett slutdatum; tar också emot bostäder att lägga till eller ta bort på begäran. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
-argument-hint: <från YYYY-MM-DD> <till YYYY-MM-DD> [lägg till <URL> ...] [ta bort <bostad> ...]
+argument-hint: <från YYYY-MM-DD> <till YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
 disable-model-invocation: true
 ---
 
@@ -22,7 +22,7 @@ utan år gäller innevarande år; "tisdag 13 till måndag 19" är den närmaste 
 
 Därtill gäller analysen **bostäderna på begäran** i `facts.PA_BEGARAN` (uppdragsgivarens beslut
 2026-10-16), med eller utan visning och med eller utan plats i listan — se *Bostäder på
-begäran* nedan. Följer det med en `lägg till <URL>` eller `ta bort <bostad>` görs det först,
+begäran* nedan. Följer det med en `add <URL>` eller `remove <bostad>` görs det först,
 före steg 1; en borttagning går också att be om utan datum, och gäller då den sparade perioden.
 
 ## Hållning under körningen
@@ -104,7 +104,7 @@ på byråns egen sida, eftersom Booli inte har fått den än. Den står i `facts
 analyseras och trycks i varje körning tills uppdragsgivaren ber om att få den borttagen eller
 den är såld. Regeln som är gemensam med husanalysen står i `src/common/requested.py`.
 
-**Att lägga till** (`lägg till <URL>`; adressen är byråns sida eller Booli-sidan). Fråga inte
+**Att lägga till** (`add <URL>`; adressen är byråns sida eller Booli-sidan). Fråga inte
 om den ska analyseras — det är vad begäran betyder.
 
 - Analysera den hela vägen enligt *Att lägga till ett nytt objekt* i `../../../AGENTS.md`, med
@@ -123,7 +123,7 @@ om den ska analyseras — det är vad begäran betyder.
 - Rapporten märker den "Tillagd på begäran", med "– inte på Booli" när det gäller, och räknar
   den för sig i inledningen. Det görs av bygget; skriv det inte i prosan.
 
-**Att ta bort** (`ta bort <bostad>`, eller när den är såld). Fråga inte om det. Radera raden i
+**Att ta bort** (`remove <bostad>`, eller när den är såld). Fråga inte om det. Radera raden i
 `facts.PA_BEGARAN`. Står bostaden i den sparade listan blir den en vanlig bostad i listan igen. Står
 den inte där säger `booli_list.py` STOPP, och den får `active=False` och
 `left_list_on=<dagens datum>` som vilken utgången bostad som helst — underlaget behålls.
