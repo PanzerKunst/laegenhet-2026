@@ -3,7 +3,7 @@
 
 Pages are fetched in date order, newest first, and the fetch stops when the
 page's oldest row has fallen outside the window -- not after a predetermined
-number of pages. That is the same principle Task.md sets for the time window:
+number of pages. That is the same principle AGENTS.md sets for the time window:
 the rule belongs in the code, not applied by hand when the material is
 collected.
 

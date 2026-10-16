@@ -35,5 +35,5 @@ here for a few hours and the smoke check is what found them. The safe test is
 `python -c "import <name>"` from an empty directory.
 
 Comments and docstrings here are in English, like the rest of the source.
-Swedish is for the report and for Task.md.
+Swedish is for the report and for AGENTS.md.
 """

@@ -146,6 +146,20 @@ def selection(objects, s=None):
             if not is_sold(o)]
 
 
+def sold_in_run(objects, s=None):
+    """The flats selection() would hold but drops because they have sold.
+
+    They get no analysis, but the report names them in its closing table with
+    the final price (uppdragsgivarens beslut 2026-10-16): a flat on the viewing
+    schedule that is simply absent reads as one nobody looked at.
+    """
+    s = s or start()
+    log = viewing.read_log(LOG_FILE)
+    return [o for o in requested.selection(objects, lambda o: not shown_before(o["slug"], s, log),
+                                           on_request(), key=lambda o: o["slug"])
+            if is_sold(o)]
+
+
 def unanalysed_in_run(s=None):
     """Listed flats the start selects that have no full analysis."""
     from facts import EJ_ANALYSERADE

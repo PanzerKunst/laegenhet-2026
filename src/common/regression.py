@@ -2,7 +2,7 @@
 """Ordinary least squares, small and dependency-free.
 
 Both valuation models estimate their slope from the comparable sales rather
-than having it written down, for the reason the laegenhet Task.md gives in one
+than having it written down, for the reason the laegenhet AGENTS.md gives in one
 line: a number that is transcribed ages without anything breaking. The models
 differ in what they regress -- living area and secondary area across
 single-family areas on one side, living area across pools on the other -- so

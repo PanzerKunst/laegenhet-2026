@@ -9,7 +9,7 @@ have.
 The guard matters more here than in the house repository, because fetching
 goes through booli.hamta(), which caches on disk with no expiry. A file once in
 raw/ is never re-fetched however old it gets, so nothing in the code can notice
-by itself that the evidence has stopped being current. Task.md:41 makes the
+by itself that the evidence has stopped being current. AGENTS.md (*Varderingsmodellen*) makes the
 same observation about estimated constants -- a number transcribed once "ages
 without anything breaking" -- and it is just as true of the evidence.
 

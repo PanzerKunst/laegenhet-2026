@@ -7,7 +7,7 @@ deliberate:
 
   - The quantitative model is the main report's, unchanged: same comparables
     rule, same ladders, same association term, same bid ceiling = J_high
-    (Task.md step 6). Nothing here prices anything by hand, and the prose
+    (AGENTS.md step 6). Nothing here prices anything by hand, and the prose
     carries no price range of its own -- every figure in kronor that competes
     with the model comes from modell.varde().
   - The four qualitative preferences of the main clients are left out on

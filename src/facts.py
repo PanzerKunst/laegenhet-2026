@@ -4,7 +4,7 @@
 Updated when listing data changes -- see the fingerprints in build_report.py.
 
 ALL is everything we have ever analysed; ACTIVE is what still stands in the
-saved list on Booli. Task.md says a property that falls out of the list should
+saved list on Booli. AGENTS.md says a property that falls out of the list should
 no longer appear in the report and no longer be re-analysed, but that its
 evidence is to be kept, and those are not the same thing: the departed objects
 are by now final prices in precisely the neighbourhoods we compare against, and
@@ -6294,7 +6294,7 @@ ALL = [
      "från 2025 och avgälden trappas upp till 1 658 900 kr per år till 2029. Mäklaren "
      "uppskattar att det kräver 5 % avgiftshöjning per år i fem år – på dagens 5 449 kr "
      "blir det drygt 6 950 kr i månaden 2030, utan att någonting annat har hänt. Avgälden "
-     "omförhandlas dessutom igen 2035. Task.md räknar bara föreningar som äger marken som "
+     "omförhandlas dessutom igen 2035. Ni räknar bara föreningar som äger marken som "
      "aktuella, och bostaden redovisas därför kort och utan rangordning på meriter."),
     ("Renoveringsbehov i hela bostaden, utan prislapp", "Hög", "Annonsen säger att lägenheten "
      "har ett visst behov av renovering och beskriver varken kökets eller badrummets ålder. "
@@ -13386,8 +13386,8 @@ FORENINGSRISK = {
 
 
 # ------------------------------------------------------------ uterum och eldstad
-# Tva av rangordningens kriterier sedan 2026-09-23 (Task.md, *Sa lases
-# kriterierna*), avlasta for hand ur annonsens text, bilder och planritning.
+# Tva av rangordningens kriterier sedan 2026-09-23 (AGENTS.md,
+# *Rangordningen*), avlasta for hand ur annonsens text, bilder och planritning.
 #
 # De ligger har och inte som falt i varje post av samma skal som UNDERHALL: det
 # ar tabeller over objekt som ska ga att lasa i ett svep, och rank_check maste

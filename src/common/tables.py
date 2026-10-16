@@ -45,11 +45,18 @@ class Anchor(Flowable):
     therefore lands on the whole page rather than on a coordinate inside it --
     which is what is wanted here, since every section the rows point at starts
     on a page of its own.
+
+    Given a title, the place is also a top-level entry in the PDF's outline.
+    Both reports are a summary, one section per property and a closing list,
+    each on pages of its own, and the outline is what lets a reader on a
+    screen move between them without the table of contents the reports no
+    longer print. Every section is level 0: there is no nesting to show.
     """
 
-    def __init__(self, name):
+    def __init__(self, name, title=None):
         Flowable.__init__(self)
         self.name = name
+        self.title = title
         self.width = self.height = 0
 
     def wrap(self, availWidth, availHeight):
@@ -57,6 +64,9 @@ class Anchor(Flowable):
 
     def draw(self):
         self.canv.bookmarkPage(self.name)
+        if self.title:
+            self.canv.addOutlineEntry(self.title, self.name, level=0)
+            self.canv.showOutline()
 
 
 class LinkTable(Table):

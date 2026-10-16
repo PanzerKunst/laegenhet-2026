@@ -179,7 +179,7 @@ FINE = {
 # objekt -> (fin pool, grov pool)
 #
 # Utgangna objekt star kvar. Faller en bostad ur annonslistan behalls dess
-# evidence (Task.md), and then it must still be lookupable here -- it is part
+# evidence (AGENTS.md), and then it must still be lookupable here -- it is part
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {

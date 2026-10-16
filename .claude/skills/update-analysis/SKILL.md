@@ -54,7 +54,7 @@ startdatumet.
   valvrundan i steg 4**, med samtliga fynd. Två frågor är normalt: valvrundan hittar
   regelbundet dokument hos *andra* objekt än de nytillkomna (2026-09-20 visade Kungsgatan 86:s
   årsredovisning att föreningen sitter på tomträtt).
-- **Rapporten har ingen historik** (Task.md, `../../../AGENTS.md`): ny rapporttext formulerar nuläget
+- **Rapporten har ingen historik** (`../../../AGENTS.md`, *Rapporten*): ny rapporttext formulerar nuläget
   ("står i listan", "är såld"), aldrig förändringen sedan förra körningen.
 
 ## Ordningen
@@ -91,15 +91,16 @@ startdatumet.
    direkt, BOM före `%PDF`, inloggningskrav, inskannade bokslut) står i projektets minne.
 5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
 6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
-   `DOKUMENTLAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i
+   `DOCUMENT_COVERAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i
    `FORENINGSRISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning), som
    rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte
    bara texten. Föranledde ett dokument ingen ändring kvitteras det med
    `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
 7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
-   säger till om något av stegen ovan hoppades över. Urvalet — föreningsbetyg Medel eller bättre
-   (inte Okänd) — räknas fram i bygget, och gäller inte bostäderna på begäran. Bostäder som
-   klarar det och trycks för första gången saknar ofta bilder, `CAPTIONS` och `_FEE_ROWS`;
+   säger till om något av stegen ovan hoppades över. Urvalet — föreningen äger marken och har
+   betyget Medel eller bättre (inte Okänd) — räknas fram i bygget; betygskravet gäller inte
+   bostäderna på begäran. Bostäder som klarar det och trycks för första gången saknar ofta
+   bilder och `CAPTIONS`;
    bygget listar dem innan det börjar. Hämta bilderna (de ingår i nedladdningsfråga två) och
    skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--forbiga-vakt` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
@@ -138,8 +139,9 @@ om den ska analyseras — det är vad begäran betyder.
   också bostadens annonssida: vakten och valvliggaren daterar den efter den filen.
 - Nedladdningarna för den ingår i fråga ett, som för andra nya objekt.
 - Urvalet på föreningens betyg gäller inte en bostad på begäran: den får eget avsnitt och plats i
-  rangordningen oavsett betyg, och är föreningen Okänd trycks en varning i avsnittet. Den
-  behöver därför alltid bilder, `CAPTIONS`, `_FEE_ROWS`, `RANK_REASONS` och `_GREEN_RATING`.
+  rangordningen oavsett betyg, och är föreningen Okänd trycks en varning i avsnittet. Kravet på
+  att föreningen äger marken gäller däremot också den. Den behöver därför alltid bilder,
+  `CAPTIONS`, `RANK_REASONS` och `_GREEN_RATING`, om den inte står på tomträtt.
 - Rapporten märker den "Tillagd på begäran", med "– inte på Booli" när det gäller, och räknar
   den för sig i inledningen. Det görs av bygget; skriv det inte i prosan.
 

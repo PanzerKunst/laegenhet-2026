@@ -10,7 +10,7 @@ are genuinely comparable -- otherwise a one-room flat of 45 m2 is restated into
 a four-room of 112 with a linear marginal value, which says more about the
 formula than about the market.
 
-Hence two ladders per Task.md step 3, and time before size: an older final
+Hence two ladders per AGENTS.md step 3, and time before size: an older final
 price can be brought forward with the time factor and costs only precision,
 whereas a wider band takes in properties that are something other than the one
 being valued.
@@ -198,7 +198,7 @@ def _utrustning(o_am, r_am):
 # next-to-top floor, a statement about the buyers rather than about the market.
 # It was removed on the client's instruction, and with it the last thing that
 # separated the bid ceiling from J_high -- the ceiling is now the upper bound of
-# the reasonable price and nothing else, which is what Task.md's bid-ceiling
+# the reasonable price and nothing else, which is what AGENTS.md's bid-ceiling
 # rule said before step 6 was added.
 #
 # What the material says about height stands unchanged and is worth keeping in
@@ -369,7 +369,7 @@ def _subjekt():
     """The properties' own particulars, supplemented with Booli's where present.
 
     Over ALL and not only the active ones. An object that has fallen out of the
-    listing list keeps its evidence (Task.md), and the model must be able to
+    listing list keeps its evidence (AGENTS.md), and the model must be able to
     value it: the backtest in method_figures is run against the sold ones, and
     most of those have by now departed the list. Were SUBJECTS built only over
     the active objects the test would shrink every time the list changes,
@@ -433,7 +433,7 @@ def _hits(comparable_rows, o, window, band, age=months_since):
 
 
 def select(comparable_rows, o, age=months_since):
-    """Two ladders per Task.md. Time is widened before size.
+    """Two ladders per AGENTS.md. Time is widened before size.
 
     Returns (window, band, selection). If no step reaches TARGET_COMPARABLES,
     the first that at least reaches MIN_COMPARABLES is taken; if that fails too
@@ -623,7 +623,7 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
 # ------------------------------------------------------------ motiverat varde
 # Tre lager, som i husanalysen: bedomt slutpris ar vad marknaden sannolikt
 # betalar, motiverat varde vad bostaden ar vard for oss, och maxbudet ar det
-# motiverade vardets ovre grans. Ingen budgetarm: Task.md sager att budtaket
+# motiverade vardets ovre grans. Ingen budgetarm: AGENTS.md sager att budtaket
 # galler aven over ramen.
 #
 #     Bedomt slutpris = J_lag ... J_hog                    (value_of ovan)

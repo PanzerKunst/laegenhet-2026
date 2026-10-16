@@ -8,7 +8,7 @@ nar vagningen till slut skrevs ut visade den sig vara en regel ingen bestallt
 -- "en forening tva steg svagare far halla tillbaka en bostad ett steg battre
 pa naturen", tillampad pa ett enda par och dessutom fel raknad, tre steg och
 inte tva. En vagning som bara finns i handen gar inte att granska. Nu raknas
-ordningen fram, och vikterna star i Task.md (*Sa lases kriterierna*).
+ordningen fram, och vikterna star i AGENTS.md (*Rangordningen*).
 
 Varje kriterium har en skala med jamnt fordelade steg, och vikten ar poangen
 for hela skalan, samst till bast. Poang per steg ar vikten delad med antalet
@@ -22,7 +22,7 @@ ljuset Utmarkt enbart for att spisen saknades.
 
 Lika poang skiljs at kriterium for kriterium i viktordning, och ramen kommer
 sist: den ar bara ett utslagsgivande kriterium, inte en vikt. Tva kriterier
-med samma vikt tas i Task.md:s ordning, natur fore forening.
+med samma vikt tas i AGENTS.md:s ordning, natur fore forening.
 
 Skalorna ar ordningstal och inte matningar, och att stegen raknas lika stora
 ar ett antagande. Ar det fel for ett kriterium ska skalan goras om, inte
@@ -115,7 +115,7 @@ def utrustning_motsagelser(uterum, eldstad, amenities):
     Fungerande. Mojlig sager emot ingenting: en kakelugn som inte ar i bruk ar
     bade Boolis `fireplace` och ingen eldstad, och bada har ratt. Objekt vars
     annonssida inte redovisar nagon utrustning alls hoppas over; en tom lista
-    ar *vet ej* (Task.md steg 4).
+    ar *vet ej* (AGENTS.md steg 4).
     """
     ut = []
     for s, am in amenities.items():
