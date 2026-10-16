@@ -356,9 +356,9 @@ _OBJ_DIR = os.path.join(HERE, "raw", "obj")
 # Only the objects that actually appear in the report. If departed objects'
 # pages remain in raw/obj/ -- and they do, their evidence is to be kept -- an old
 # page among them would set the date for the whole evidence base, and the guard
-# would stop a build whose own adverts are fresh.
-_LISTING_FILES = [os.path.join(_OBJ_DIR, "%s.html" % o["slug"]) for o in ACTIVE
-                if os.path.exists(os.path.join(_OBJ_DIR, "%s.html" % o["slug"]))]
+# would stop a build whose own adverts are fresh. A flat on request that is not
+# on Booli counts with its agency page, which is its listing page.
+_LISTING_FILES = [p for p in (visning.source_file(o) for o in ACTIVE) if p]
 _LISTING_DATE = min(
     (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _LISTING_FILES),
     default=_U["horisont"]).isoformat()
@@ -741,9 +741,13 @@ _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
     document_set.newly_added)
 STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 
-# A fingerprint or a final price from the wrong page is worse than none.
+# A fingerprint or a final price from the wrong page is worse than none. A flat
+# on request that is not on Booli has no page here to be missing: its listing
+# is the agency's, and broker_documents.py is what watches it.
 for o in OBJECTS:
     s_ = o["slug"]
+    if not visning.on_booli(o):
+        continue
     f_ = _BOOLI.get(s_)
     _error = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
             else identity(o, f_))
@@ -770,7 +774,18 @@ _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 # list is a different thing from one we have never seen.
 SAVED_LIST = booli_list.read()
 LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
-    SAVED_LIST, ALLA_OBJ, datetime.date.today(), FACTS.EJ_ANALYSERADE)
+    SAVED_LIST, ALLA_OBJ, datetime.date.today(), FACTS.EJ_ANALYSERADE, FACTS.PA_BEGARAN)
+# Which of the flats in the run stand in the saved list. The ones on request
+# need not, and the cover counts them apart.
+IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
+# The flats in the run by the list and the period, and the ones in it only by
+# being asked for. Counted apart wherever the report says why a flat is here:
+# folded together, the sentence would claim a viewing or a place in the list
+# the second kind does not have.
+BY_VIEWING = [o for o in OBJECTS
+              if o["slug"] in IN_LIST and visning.in_period(o["slug"], PERIOD)]
+BY_REQUEST = [o for o in OBJECTS if o not in BY_VIEWING]
+OFF_BOOLI = [o for o in OBJECTS if not visning.on_booli(o)]
 # A flat with a viewing in the period that has only a minimal entry. The report
 # would otherwise leave it out without a word, as if it had no viewing.
 LIST_STOPS += ["%s har visning i perioden men är inte analyserad — flytta posten ur "
@@ -1359,11 +1374,21 @@ UNEVEN_TEXT = " ".join(
 # The others are analysed exactly as the selected ones are -- documents,
 # fact base, model -- and the report names them in a short list with the
 # reason, so that a flat on the viewing schedule is never silently missing.
+#
+# A flat on request (facts.PA_BEGARAN) is not put to the selection at all
+# (uppdragsgivarens beslut 2026-10-16): the client asked to see it, and a flat
+# Booli has not listed yet often has an association nobody has read, which is
+# exactly the Okänd the rule keeps out. It is ranked by the same five criteria
+# as the rest, and its weak grade weighs there; the report says why it is
+# printed, and warns before a bid when its association is Okänd.
 PASSING_GRADES = ("Mycket stark", "Stark", "Medel")
+ON_REQUEST = set(FACTS.PA_BEGARAN)
 
 
 def rejection(o):
     """Why the flat is not in the ranking, as Swedish phrases; empty if it is."""
+    if o["slug"] in ON_REQUEST:
+        return []
     why = []
     g = FG.betyg(o["slug"])["betyg"]
     if g not in PASSING_GRADES:
@@ -1458,6 +1483,12 @@ def _viewing_text(slug):
     return ", ".join("%s %d/%d%s" % (days[t.weekday()], t.day, t.month,
                                      "" if (t.hour, t.minute) == (0, 0) else t.strftime(" %H:%M"))
                      for t in visning.in_period(slug, PERIOD))
+
+
+def _viewing_sentence(slug):
+    """'Visning tisdag 13/10 17:30.', or for a flat on request without one, that it has none."""
+    t = _viewing_text(slug)
+    return ("Visning %s." % t) if t else "Ingen visning i perioden."
 
 
 def _backtest_sentence():
@@ -3146,11 +3177,20 @@ RANK_COLUMNS = ["#", "Objekt", "Motiverat mittvärde, Mkr",
 RANK_WIDTHS = [0.040, 0.225, 0.110, 0.115, 0.115, 0.130, 0.115, 0.130]
 
 
+def request_mark(s_):
+    """'Tillagd på begäran', '... – inte på Booli', or '' for a flat in the run by its viewing."""
+    if s_ not in ON_REQUEST:
+        return ""
+    return "Tillagd på begäran" + ("" if visning.on_booli(BY_SLUG[s_]) else " – inte på Booli")
+
+
 def rank_row(s_):
     """The property's row in the ranking table: the name as markup, the rest as text."""
     o = BY_SLUG[s_]
     _name = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
         o["name"], o["district"].split(",")[0])
+    if request_mark(s_):
+        _name += "<br/><font size=7 color='#5A6560'><i>%s</i></font>" % request_mark(s_)
     if is_out_of_play(s_):
         _name += "<br/><font size=7 color='#5A6560'>%s</font>" % outcome_short(s_)
     return [str(FEATURED.index(s_) + 1), _name,
@@ -3162,14 +3202,29 @@ def summary_and_ranking(A):
     """Section 1, printed as "Sammanfattning och rangordning"."""
     A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
+    _viewed, _extra = BY_VIEWING, BY_REQUEST
+    _off_booli = [o for o in _extra if o in OFF_BOOLI]
+    _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s, och <b>%s av dem har "
-        "visning %s</b>. Rapporten gäller de %s: de är analyserade hela vägen, och <b>%s klarar "
+        "visning %s</b>.%s Rapporten gäller de %s: de är analyserade hela vägen, och <b>%s klarar "
         "urvalet</b> — en förening med betyget Medel eller bättre — och redovisas här, "
-        "rangordnade. De övriga står kort uppräknade under "
+        "rangordnade%s. De övriga står kort uppräknade under "
         "rangordningen, med skälet. "
         "%s%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
-        % (spell(len(ACTIVE) + len(FACTS.EJ_ANALYSERADE)).capitalize(), LIST_DATE_TEXT,
-           spell(len(OBJECTS)), PERIOD_TEXT, spell(len(OBJECTS)), spell(len(RANK_ALL)),
+        % (spell(len(IN_LIST) + len(FACTS.EJ_ANALYSERADE)).capitalize(), LIST_DATE_TEXT,
+           spell(len(_viewed)), PERIOD_TEXT,
+           ((" Därtill har ni bett om ytterligare en bostad, som analyseras oavsett visning "
+             "och plats i listan%s." % (" och inte finns på Booli" if _off_booli else ""))
+            if len(_extra) == 1 else
+            (" Därtill har ni bett om ytterligare %s bostäder, som analyseras oavsett visning "
+             "och plats i listan%s." % (spell(len(_extra)),
+                                        "; %s av dem finns inte på Booli"
+                                        % ("en" if len(_off_booli) == 1 else spell(len(_off_booli)))
+                                        if _off_booli else ""))
+            if _extra else ""),
+           spell(len(OBJECTS)), spell(len(RANK_ALL) - len(_asked)),
+           (", tillsammans med %s på er begäran, som redovisas oavsett föreningens betyg"
+            % ("den" if len(_asked) == 1 else "de %s" % spell(len(_asked)))) if _asked else "",
            ("Av de redovisade står %s <b>nedtonade</b>, med bilder, fakta och prisbedömning "
             "men utan budstrategi: de står kvar i listan men går inte att köpa, och ett råd om "
             "ett bud som inte kan läggas är ingen uppgift. " % spell(len(FEATURED_OUT)))
@@ -3196,8 +3251,10 @@ def summary_and_ranking(A):
         "det som inte är nedskrivet gör det inte, och de vägs i stället i föreningens betyg och i "
         "rangordningen. Betyget och vad det vilar på står per förening i avsnitt 5. %s saknar "
         "dessutom utgångspris helt."
+        # Every grade and not only the passing ones: a flat on request is
+        # printed whatever its association's grade.
         % (" ".join("Betyget %s har %s." % (g, _name_list(_grades[g]))
-                    for g in PASSING_GRADES if g in _grades),
+                    for g in FG.BETYG if g in _grades),
            NO_PRICE_SHARE.capitalize())))
     A(P("<b>Marknaden betalar inte för höjd, men för ljuset.</b> "
         "Medianpriset per kvadratmeter är i praktiken platt från plan två och uppåt i "
@@ -3318,8 +3375,8 @@ def method_and_sources(A):
     COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
     A(P("Objektslistan är hämtad ur den sparade listan på Booli den %s, och av den analyseras "
         "de bostäder vars mäklare har en visning %s, enligt annonsens "
-        "visningskalender på Booli: %s bostäder. "
-        "För varje objekt har både Booli-annonsen och byråns egen annonssida lästs, inklusive de "
+        "visningskalender på Booli: %s bostäder.%s "
+        "För varje objekt har %s byråns egen annonssida lästs, inklusive de "
         "strukturerade objektsdata som byråernas system publicerar (Vitec, Fasad, Kowboy och "
         "motsvarande). Där föreningens årsredovisning och energideklaration funnits tillgängliga "
         "som öppna PDF-filer har de laddats ned och lästs i sin helhet; ett par av dem har hämtats "
@@ -3331,18 +3388,31 @@ def method_and_sources(A):
         "planen lästs i stället. En ekonomisk plan är en prognos upprättad av styrelsen, inte ett "
         "utfall granskat av en revisor, och de bedömningarna ska läsas med den skillnaden i "
         "minnet."
-        % (LIST_DATE_TEXT, PERIOD_TEXT, spell(len(OBJECTS))), "p"))
+        % (LIST_DATE_TEXT, PERIOD_TEXT, spell(len(BY_VIEWING)),
+           (" Därtill analyseras %s som ni bett om, oavsett visning och plats i listan."
+            % ("en bostad" if len(BY_REQUEST) == 1 else "%s bostäder" % spell(len(BY_REQUEST))))
+           if BY_REQUEST else "",
+           # A flat known only from its agency has no Booli advert to have read.
+           "både Booli-annonsen och" if not OFF_BOOLI else
+           "Booli-annonsen, där det finns en, och"), "p"))
     # The selection, said once and in the one place a reader asks what decided
     # it. The figures are counted and never written down: a rule described by
     # hand goes on describing the old one after it moves.
+    _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     A(P("<b>Rapporten redovisar de %s av dem som klarar urvalet:</b> föreningens betyg ska vara "
         "Medel eller bättre. En förening vars "
         "ekonomi inte gått att läsa har betyget Okänd och klarar inte urvalet. De %s som faller "
         "bort är analyserade på samma sätt, med samma källor och samma kontroller, och står "
         "uppräknade med skälet under rangordningen i avsnitt 1 — men de har inget eget avsnitt, "
-        "och de avsnitt som handlar om vad ni ska göra räknas inte över dem. Bostäder i listan "
-        "utan visning i perioden är inte analyserade i den här rapporten."
-        % (spell(len(RANK_ALL)), spell(len(REJECTED))), "p"))
+        "och de avsnitt som handlar om vad ni ska göra räknas inte över dem.%s Bostäder i listan "
+        "utan visning i perioden är inte analyserade i den här rapporten%s."
+        % (spell(len(RANK_ALL) - len(_asked)), spell(len(REJECTED)),
+           # The selection is not applied to a flat on request: the point of
+           # asking is to see it. Said here because this is where the rule is.
+           (" En bostad ni bett om att få analyserad prövas inte mot urvalet: den redovisas "
+            "och rangordnas oavsett föreningens betyg, och är föreningen inte läst står det "
+            "en varning i dess avsnitt." if _asked else ""),
+           ", utom de ni bett om" if BY_REQUEST else ""), "p"))
     # Which years the accounts are from is read off the table and not written
     # down: the set of properties changes with every viewing period.
     _old_years = sorted({m_.group(0) for s_ in _COVERAGE
@@ -4513,6 +4583,14 @@ def property_sections(A):
         if not o["owns_land"]:
             flag = ("<font color='#9B2C2C'><b>Uppfyller inte kravet på att föreningen ska äga marken – "
                       "redovisas kortfattat.</b></font><br/>")
+        # Why the flat is here when it is not here by its viewing, and the one
+        # warning the selection used to give by leaving it out: an association
+        # nobody has read is not one to bid into.
+        if request_mark(o["slug"]):
+            flag += "<font color='#5A6560'><b>%s.</b></font><br/>" % request_mark(o["slug"])
+            if FG.betyg(o["slug"])["betyg"] == "Okänd":
+                flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
+                         "bud innan årsredovisningen är läst.</b></font><br/>")
         out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s" %
                              (flag, o["heading"], o["association"], o["agent"]), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
@@ -4662,7 +4740,8 @@ def property_sections(A):
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
         out.append(Spacer(1, 2 * mm))
         out.append(Paragraph("Booli: %s &nbsp;|&nbsp; %s: %s" %
-                             (o["url_booli"], o["agent"], o["url_agency"]), S["fot"]))
+                             (o["url_booli"] or "finns inte på Booli", o["agent"],
+                              o["url_agency"]), S["fot"]))
         return out
 
 
@@ -4773,7 +4852,8 @@ def property_sections(A):
         out.append(P("<b>Utsikt och närmiljö.</b> " + o["view"]))
         out.append(Spacer(1, 2 * mm))
         out.append(Paragraph("Booli: %s &nbsp;|&nbsp; %s: %s" %
-                             (o["url_booli"], o["agent"], o["url_agency"]), S["fot"]))
+                             (o["url_booli"] or "finns inte på Booli", o["agent"],
+                              o["url_agency"]), S["fot"]))
         return out
 
 
@@ -4883,9 +4963,9 @@ def recommendation(A):
 
     def _pitch(s_):
         o = BY_SLUG[s_]
-        return ("<b>%s</b> (plats %d) — %s Modellen landar på %s, %s. Visning %s."
+        return ("<b>%s</b> (plats %d) — %s Modellen landar på %s, %s. %s"
                 % (o["name"], RANK_ALL.index(s_) + 1, RANK_REASONS[s_],
-                   kr_model(o["pris_med"]), _ram(s_), _viewing_text(s_)))
+                   kr_model(o["pris_med"]), _ram(s_), _viewing_sentence(s_)))
 
     _buyable = [s_ for s_ in RANK if BY_SLUG[s_]["owns_land"]]
     if _buyable:
@@ -5200,8 +5280,8 @@ def recommendation(A):
                        _came.get(s_, ""))
         _note = re.sub(r";\s*([A-ZÅÄÖ])", lambda m_: ". " + m_.group(1), _note)
         _bs.append([o["name"], kr_model(start), kr_model(o["pris_med"]), kr_model(o["v_hog"]),
-                    Paragraph("Visning %s. %s" % (_viewing_text(s_),
-                                                  fill_placeholders(_note, o)), S["cell"])])
+                    Paragraph("%s %s" % (_viewing_sentence(s_),
+                                         fill_placeholders(_note, o)), S["cell"])])
     A(table(_bs, [W * 0.185, W * 0.115, W * 0.115, W * 0.115, W * 0.47],
              align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}))
     A(Paragraph("Startbud är det högre av utgångspriset och riktbudet minus 400 tkr; "
@@ -5757,7 +5837,7 @@ def sources_section(A):
     A(P("Annonser", "h3"))
     _ka = [["Objekt", "Booli", "Byråns annonssida"]]
     for o in OBJECTS:
-        _ka.append([o["name"], o["url_booli"], o["url_agency"]])
+        _ka.append([o["name"], o["url_booli"] or "–", o["url_agency"]])
     A(table(_ka, [W * 0.20, W * 0.24, W * 0.56], fontsize=7))
 
     A(P("Föreningsdokument som lästs i original", "h3"))

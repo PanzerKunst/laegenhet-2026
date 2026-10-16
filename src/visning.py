@@ -23,6 +23,13 @@ gets the full analysis the first time it has a viewing inside a chosen period,
 and until then the guard stops the build: a flat in the period is analysed
 whole or the report is not built.
 
+Since 2026-10-16 the period is not the only way in. A flat in
+facts.PA_BEGARAN is in every run until the request is withdrawn, viewing or
+not, in the saved list or not, on Booli or not (common/requested.py). One that
+is not on Booli has no snapshot in raw/obj/; its listing page is then the
+agency's, saved in raw/ like every broker page, and source_file() says which
+file that is, so that the guard and the vault ledger can date it.
+
 Run directly:
 
     python visning.py 2026-10-13 2026-10-19    set the period and show the selection
@@ -30,15 +37,17 @@ Run directly:
 """
 import os
 import sys
+import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import booli
-from common import viewing
+from common import viewing, requested
 
 PERIOD_FILE = os.path.join(HERE, "visningsperiod.json")
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
+_RAW = os.path.join(HERE, "raw")
 
 
 # The conversion lives in common/viewing.py; the name stays here for callers.
@@ -78,16 +87,49 @@ def in_period(slug, per=None):
     return viewing.inside(viewings(slug), per or period())
 
 
+def on_request():
+    """The slugs in facts.PA_BEGARAN."""
+    from facts import PA_BEGARAN
+    return set(PA_BEGARAN)
+
+
+def on_booli(o):
+    """False for a flat with no Booli page at all -- one known only from its agency."""
+    return bool(o.get("url_booli"))
+
+
 def selection(objects, per=None):
-    """`objects` in their own order, restricted to those with a viewing in the period."""
+    """`objects` in their own order: a viewing in the period, or on request."""
     per = per or period()
-    return [o for o in objects if in_period(o["slug"], per)]
+    return requested.selection(objects, lambda o: in_period(o["slug"], per), on_request(),
+                               key=lambda o: o["slug"])
 
 
 def unanalysed_in_period(per=None):
     """Listed flats with a viewing in the period that have no full analysis."""
     from facts import EJ_ANALYSERADE
     return selection(EJ_ANALYSERADE, per)
+
+
+def broker_pages(slug):
+    """The flat's saved broker pages in raw/, newest last."""
+    files = [p for p in glob.glob(os.path.join(_RAW, "%s_*.html" % slug))
+             if not p.endswith("_booli.html")]
+    return sorted(files, key=os.path.getmtime)
+
+
+def source_file(o):
+    """The file whose age is the age of the flat's listing page, or None.
+
+    The Booli snapshot in raw/obj/ for a flat on Booli. For one that is not,
+    the newest saved broker page: that is its listing page, and
+    broker_documents.py is what re-fetches it.
+    """
+    if on_booli(o):
+        p = os.path.join(_OBJ_DIR, "%s.html" % o["slug"])
+        return p if os.path.exists(p) else None
+    pages = broker_pages(o["slug"])
+    return pages[-1] if pages else None
 
 
 def file_label(per=None):
@@ -105,16 +147,22 @@ if __name__ == "__main__":
     else:
         raise SystemExit("usage: python visning.py [<från> <till>]")
     from facts import ACTIVE, EJ_ANALYSERADE
+    asked = on_request()
     print("Visningsperiod %s – %s\n" % per)
     for o in ACTIVE + EJ_ANALYSERADE:
         v = in_period(o["slug"], per)
-        if not v:
+        if not v and o["slug"] not in asked:
             continue
-        print("  %-26s %s%s" % (o["slug"], ", ".join(t.strftime("%a %d/%m %H:%M") for t in v),
-                                "   EJ ANALYSERAD" if o in EJ_ANALYSERADE else ""))
-    n = len(selection(ACTIVE, per))
+        print("  %-26s %s%s%s" % (o["slug"],
+                                  ", ".join(t.strftime("%a %d/%m %H:%M") for t in v)
+                                  or "ingen visning i perioden",
+                                  "   PÅ BEGÄRAN" if o["slug"] in asked else "",
+                                  "   EJ ANALYSERAD" if o in EJ_ANALYSERADE else ""))
+    n = len([o for o in ACTIVE if in_period(o["slug"], per)])
     todo = unanalysed_in_period(per)
     print("\n  %d analyserade bostäder har visning i perioden" % n)
+    if asked:
+        print("  %d på begäran ingår oavsett visning" % len(asked))
     if todo:
         print("  STOPP: %d har visning men ingen analys - flytta posten ur facts.EJ_ANALYSERADE "
               "till facts.ALL och analysera den hela vägen:" % len(todo))

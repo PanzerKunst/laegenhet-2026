@@ -113,7 +113,7 @@ def withdrawn(lst, objects):
             if b.get("skede") == WITHDRAWN_STAGE and b["id"] in ids}
 
 
-def deviations(lst, alla, build_date, unanalysed=()):
+def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
 
     `all_objects` is facts.ALL, that is both active and departed: a property
@@ -122,7 +122,9 @@ def deviations(lst, alla, build_date, unanalysed=()):
     facts.EJ_ANALYSERADE: listed flats that have had no viewing in an analysed
     period and carry only a minimal entry (see visning.py). They count as
     present in the fact base -- the list check is about whether we know the
-    flat, not whether we have analysed it.
+    flat, not whether we have analysed it. `requested` is facts.PA_BEGARAN:
+    active flats analysed on request, which need not stand in the list at all
+    (common/requested.py). Every other active flat still must.
 
     Note that the question is whether the object stands as ACTIVE in the fact
     base, not whether it is printed in the report: the report prints only the
@@ -163,7 +165,7 @@ def deviations(lst, alla, build_date, unanalysed=()):
                          "facts.EJ_ANALYSERADE; den är aldrig analyserad och har inget "
                          "underlag att bevara" % o["name"])
     for o in alla:
-        if o.get("active", True) and o["slug"] not in in_list:
+        if o.get("active", True) and o["slug"] not in in_list and o["slug"] not in requested:
             stopp.append("%s ingår i rapporten som aktiv men står inte längre i den "
                          "sparade listan — sätt active=False och left_list_on=<datum>. "
                          "Bostaden försvinner då ur rangordningen och rapporten och "
@@ -172,6 +174,12 @@ def deviations(lst, alla, build_date, unanalysed=()):
 
     varning.extend(saved_list.staleness(lst, build_date, READ_WARNING_DAYS, STALE_SENTENCE))
     return stopp, varning
+
+
+def listed(lst, objects):
+    """The slugs among `objects` that stand in the saved list."""
+    ids = by_id(objects)
+    return {ids[b["id"]]["slug"] for b in lst["bostader"] if b["id"] in ids}
 
 
 if __name__ == "__main__":
@@ -192,12 +200,21 @@ if __name__ == "__main__":
         elif not _o.get("active", True):
             _var = "UTGÅNGEN %s" % (_o.get("left_list_on") or "")
         else:
-            _var = _o["slug"] + (" (ej analyserad)" if _o["slug"] in _minimal else "")
+            _var = _o["slug"] + (" (ej analyserad)" if _o["slug"] in _minimal else
+                                 " (på begäran)" if _o["slug"] in facts.PA_BEGARAN else "")
         print("  %-22s %-13s %-10s %-16s %s"
               % (_b["adress"], _b["pris"], _b["yta"], _b["skede"], _var))
 
+    _outside = [o for o in facts.ACTIVE if o["slug"] in facts.PA_BEGARAN
+                and o["slug"] not in listed(_l, facts.ACTIVE)]
+    if _outside:
+        print("\n  På begäran, utanför listan:")
+        for _o in _outside:
+            print("  %-22s %s" % (_o["name"], _o["slug"]
+                                  + ("" if _o.get("url_booli") else " (inte på Booli)")))
+
     _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today(),
-                                  facts.EJ_ANALYSERADE)
+                                  facts.EJ_ANALYSERADE, facts.PA_BEGARAN)
     for _v in _varning:
         print("\n  VARNING  %s" % _v)
     for _s in _stopp:

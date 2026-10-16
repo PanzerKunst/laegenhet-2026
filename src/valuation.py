@@ -397,7 +397,11 @@ def _subjekt():
             floor=van, plan=plan,
             pool=pools.OBJECT_POOL[o["slug"]][0],
             grov=pools.OBJECT_POOL[o["slug"]][1],
-            amenities=f.get("amenities") or [],
+            # A flat on request that is not on Booli has no page to read its
+            # fittings off, and carries them by hand in Booli's own keys -- see
+            # facts.PA_BEGARAN. Without them it would be valued as a flat with
+            # neither lift nor balcony.
+            amenities=f.get("amenities") or o.get("amenities") or [],
             sald=f.get("sald", False), slutpris=f.get("slutpris"),
             asking_price=f.get("utgangspris") or o.get("asking_price"))
     return ut

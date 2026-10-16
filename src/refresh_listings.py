@@ -108,7 +108,10 @@ def uppdatera(slugar, dry_run=False):
     for i, s in enumerate(slugar):
         url = URL.get(s)
         if not url:
-            print("  %-24s no url_booli in facts.py - skipped" % s)
+            # A flat on request known only from its agency. Its listing page
+            # is the broker page, which broker_documents.py re-fetches -- and
+            # watches for a sale, since no Booli page will report one.
+            print("  %-24s inte på Booli - mäklarsidan hämtas av broker_documents.py" % s)
             continue
         if dry_run:
             print("  %-24s %s" % (s, url))

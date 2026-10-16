@@ -98,10 +98,20 @@ def source_dates(slugar):
     own trigger and an uncheckable vault would go quiet the moment it was
     fetched without being read.
     """
+    # A flat on request that is not on Booli has no snapshot, and is dated by
+    # its broker page instead, which is its listing page (visning.source_file).
+    # Undated it would be due for ever: vault.overdue() asks again about a
+    # vault it cannot place after the last look. The circularity above does
+    # not bite in this direction: the sweep re-dates the page without stamping
+    # an uncheckable vault, so a fetch makes the vault due rather than quiet.
+    import visning
+    from facts import ALL
+    by_slug = {o["slug"]: o for o in ALL}
     ut = {}
     for s in slugar:
-        p = os.path.join(OBJ, "%s.html" % s)
-        if os.path.exists(p):
+        p = (visning.source_file(by_slug[s]) if s in by_slug
+             else os.path.join(OBJ, "%s.html" % s))
+        if p and os.path.exists(p):
             ut[s] = datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
     return ut
 

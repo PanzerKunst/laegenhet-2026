@@ -64,6 +64,7 @@ import document_watch
 from refresh_listings import _fetch
 from common import pdf as pdf_tools
 from common import vault
+from common import requested
 
 # The sentences belong here and not in common/: they are read by whoever runs
 # the fetch.
@@ -74,7 +75,12 @@ PDF_MESSAGES = {
     "no_pdftotext":  "       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner",
 }
 
-from facts import ALL, ACTIVE
+from facts import ALL, ACTIVE, PA_BEGARAN
+
+# The flats on request that are not on Booli. Their broker page is the only
+# listing they have, so it is the only source that can say they have sold --
+# see common/requested.py, *sold*.
+OFF_BOOLI = {o["slug"] for o in ALL if o["slug"] in PA_BEGARAN and not o.get("url_booli")}
 
 RAW = os.path.join(HERE, "raw")
 DOCS = os.path.join(HERE, "docs")
@@ -195,12 +201,14 @@ def _spara(url, mal, ref):
 def sweep(slugs, dry_run=False, list_only=False):
     """Re-fetch the broker pages and download what is missing.
 
-    Returns (downloaded, uncheckable, failed):
-    {slug: [type, ...]}, [(slug, url), ...], [(slug, reason), ...].
+    Returns (downloaded, uncheckable, failed, sold_signs):
+    {slug: [type, ...]}, [(slug, url), ...], [(slug, reason), ...], [slug, ...].
+    The last is the flats on request not on Booli whose broker page now says
+    "såld" more often than the saved copy did.
     """
     kanda = pages(slugs)
     har = document_set.present(list(slugs))
-    nedladdat, okontrollerbara, fel = {}, [], []
+    nedladdat, okontrollerbara, fel, salda = {}, [], [], []
     forst = True
     # {slug: types the vault turned out to hold}, accumulated rather than
     # stamped as we go. A property can have two saved vaults -- two agencies,
@@ -237,6 +245,11 @@ def sweep(slugs, dry_run=False, list_only=False):
                 print("  %-26s FAILED - the answer is a different page (%s), raw/ untouched"
                       % (s, u))
                 continue
+            if s in OFF_BOOLI:
+                with open(os.path.join(RAW, row["fil"]), "rb") as f:
+                    if requested.sold_news(source_manifest.decode(f.read()), html):
+                        salda.append(s)
+                        print("  %-26s the page says 'såld' more often than before" % s)
             with open(os.path.join(RAW, row["fil"]), "wb") as f:
                 f.write(rb)
 
@@ -291,7 +304,7 @@ def sweep(slugs, dry_run=False, list_only=False):
 
     for s, funna in lasta_valv.items():
         document_watch.record(s, vault.FETCHER, sorted(funna))
-    return nedladdat, okontrollerbara, fel
+    return nedladdat, okontrollerbara, fel, salda
 
 
 if __name__ == "__main__":
@@ -317,7 +330,7 @@ if __name__ == "__main__":
           % ("Dry run over" if dry_run else "Re-fetching", len(slugs),
              datetime.date.today().isoformat()))
     _pages = pages(slugs)
-    new_docs, uncheckable, failed = sweep(slugs, dry_run, list_only)
+    new_docs, uncheckable, failed, sold_signs = sweep(slugs, dry_run, list_only)
     if dry_run:
         sys.exit(0)
     print()
@@ -352,3 +365,15 @@ if __name__ == "__main__":
         print('\n%d pages could not be read:' % len(failed))
         for s, reason in failed:
             print("  %-26s %s" % (s, reason))
+    # A flat on request known only from its agency leaves the run when it is
+    # sold, and nothing else will say that it has been: Booli never had it.
+    # Either sign is a question for the client, never a removal.
+    _gone = sorted({s for s, _ in failed if s in OFF_BOOLI} | set(sold_signs))
+    if _gone:
+        print("\nSTOPP: %d flats on request are not on Booli, and their broker page could"
+              " not be read or now says 'såld':" % len(_gone))
+        for s in _gone:
+            print("  %s" % s)
+        print("Ask the client whether it is sold. If it is, or if the request is withdrawn,"
+              " delete its row in facts.PA_BEGARAN and give it active=False and"
+              " left_list_on=<today>.")

@@ -36,12 +36,19 @@ def main():
     for o in OBJEKT:
         if o["slug"] in ut:
             continue
+        if not o.get("url_booli"):
+            # A flat on request known only from its agency: Booli has no
+            # page to read an area hierarchy off. Its pools are chosen by hand.
+            print("  %-24s inte på Booli - inga områden att läsa" % o["slug"])
+            continue
         html = booli.fetch(o["url_booli"], "obj/%s.html" % o["slug"])
         ut[o["slug"]] = booli.areas(html)
         print("  %-24s %d omraden" % (o["slug"], len(ut[o["slug"]])))
         json.dump(ut, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print()
     for o in OBJEKT:
+        if o["slug"] not in ut:
+            continue
         rows = intressanta(ut[o["slug"]])
         print("%-24s %s" % (o["slug"],
                             "  |  ".join("%s (%s)" % (n, i) for n, i in rows)))

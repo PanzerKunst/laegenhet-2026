@@ -216,10 +216,25 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   fingerprints och rapporten går bara över bostäderna med visning i perioden
   (`visning.selection(ACTIVE)`); `refresh_listings.py` går över hela listan, och annonssidornas
   ålder mäts över hela listan, eftersom det är de sidorna som avgör vem som har visning.
+- **Bostäder på begäran** (uppdragsgivarens beslut 2026-10-16). `facts.PA_BEGARAN` (slug →
+  dagen begäran gjordes) är bostäder som ingår i varje körning med eller utan visning i
+  perioden och med eller utan plats i listan, tills begäran dras tillbaka eller bostaden är
+  såld. Regeln som är gemensam med husanalysen står i `common/requested.py`. Posten är en full
+  post i `facts.ALL`; `facts.py` stoppar på en rad utan aktiv post. `visning.selection()` tar med
+  dem oavsett perioden, `booli_list.deviations()` kräver inte att de står i listan, och rapporten
+  märker dem "Tillagd på begäran" och räknar dem för sig (`build_report.BY_REQUEST`). En som
+  **inte finns på Booli** bär `url_booli=None` och sina bekvämligheter för hand i `amenities`
+  (Boolis nycklar, som `valuation._subjekt()` annars läser ur annonssidan); dess sparade
+  mäklarsida är dess annonssida (`visning.source_file()`), som vakten och valvliggaren daterar
+  den efter, och `broker_documents.py` säger STOPP när sidan inte går att läsa eller säger
+  "såld" oftare än förut (`requested.sold_news()`) — en fråga till uppdragsgivaren, aldrig en
+  borttagning. Ordningen för att lägga till och ta bort står i skillen.
 - **Urvalet: förening Medel eller bättre.**
   `build_report.REJECTED` är de analyserade som inte klarar `PASSING_GRADES` (Okänd klarar det
   inte); de nämns med skälet i en lista under rangordningen i
-  avsnitt 1 och får inget avsnitt. Ändras regeln ska Task.md (*Urval*) ändras i samma veva.
+  avsnitt 1 och får inget avsnitt. En bostad på begäran prövas inte mot urvalet: den får eget
+  avsnitt och plats i rangordningen oavsett betyg, och är föreningen Okänd trycks en varning i
+  avsnittet. Ändras regeln ska Task.md (*Urval*) ändras i samma veva.
   Ingen övre gräns för antalet redovisade — `common/shortlist.py` togs bort 2026-10-11, i båda
   repona. En utvald bostad behöver bilder, `CAPTIONS`, `_FEE_ROWS`, `RANK_REASONS` och
   `_GREEN_RATING`; `build_report.missing_per_property()` listar det som saknas innan bygget
@@ -400,6 +415,10 @@ Ordningen för att **uppdatera analysen** och bygga om rapporten står i skillen
 `.claude/skills/update-analysis/SKILL.md`.
 
 ## Att lägga till ett nytt objekt
+
+En bostad på begäran (`facts.PA_BEGARAN`) följer samma steg utom det första: den behöver ingen
+rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väljs för hand. Se
+*Bostäder på begäran* i skillen.
 
 1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
    inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar

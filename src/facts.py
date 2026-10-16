@@ -11872,6 +11872,29 @@ EJ_ANALYSERADE = [
       added_on="2026-10-11"),
 ]
 
+# Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
+# whether or not they have a viewing in the period and whether or not they
+# stand in the saved list -- see common/requested.py. slug -> the day the
+# client asked. The entry itself is a full entry in ALL like any other.
+#
+# A requested flat skips the selection on the association's grade: it gets a
+# section and a place in the ranking whatever the grade, Okänd included. One
+# that is not on Booli carries url_booli=None, and since there is then no
+# Booli page to read its fittings off, an `amenities` list in Booli's own keys
+# ("elevator", "balcony", "fireplace") read from the agency page by hand.
+#
+# Removing a request is deleting its row. A flat that stands in the saved list
+# then goes back to being an ordinary one; one that does not is reported by
+# booli_list.py as active but out of the list, and gets active=False and
+# left_list_on like any departed flat -- its evidence is kept.
+PA_BEGARAN = {
+}
+
+for _s in PA_BEGARAN:
+    if _s not in {o["slug"] for o in ACTIVE}:
+        raise SystemExit("facts.PA_BEGARAN: %s har ingen aktiv post i facts.ALL — en bostad "
+                         "på begäran analyseras hela vägen" % _s)
+
 
 # What documentary evidence each object rests on. The columns are the annual
 # accounts,
