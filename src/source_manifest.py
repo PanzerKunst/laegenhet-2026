@@ -84,6 +84,9 @@ TYPES = {
     # type)" in the manifest and as an empty document name in the report's source
     # list.
     "ekonomiskplan":      ("ekonomiskplan", "ekonomiskaplan", "ekonomiskplanen"),
+    # New production before its economic plan: the cost calculation is the
+    # association's first document, and the only one with its figures.
+    "kostnadskalkyl":     ("kostnadskalkyl", "kostnadskalkylen"),
 }
 
 

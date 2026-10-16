@@ -21,6 +21,18 @@ objects had arrived.
 Everything below that a reader sees -- names, risk wording, strengths, price
 reasoning, association prose -- is Swedish, because it is printed verbatim.
 The keys and the commentary are English.
+
+New production sold at a fixed price carries fast_pris=True, and asking_price
+is then that fixed price: everything the buyer pays the association, which is
+the insats plus the upplåtelseavgift where the price list splits the two.
+fast_pris keeps it out of J's asking-price reading (common/asking.py) and
+turns the maximum bid into a test of the price against the justified value.
+fee is the base monthly fee in the price list, without the TV, electricity
+and hot water some developers bill on top: that is what the comparables' fees
+on Booli are. Before the association has accounts, its figures come from the
+kostnadskalkyl (kalla="kostnadskalkyl") or the economic plan, and the loans
+behind them are usually not placed yet -- FORENINGSRISK says so with
+lan_ej_placerade, see forening._betygsmatt().
 """
 
 ALL = [
@@ -7116,7 +7128,8 @@ ALL = [
   agent="Diplomat Fastighetsmäkleri",
   url_booli="https://www.booli.se/annons/6281045",
   url_agency="https://www.diplomatmakleri.se/ekedalsterrassen",
-  asking_price=8150000, living_area=74, secondary_area=0, rooms="3", fee=4813, running_costs=None,
+  asking_price=8150000, fast_pris=True, living_area=74, secondary_area=0, rooms="3", fee=4813,
+  running_costs=None,
   fee_note=" – preliminär, ur byggherrens prislista 2026-08-18",
   floor="7 av 16", lift="Ja",
   balcony="Ja – indragen hörnbalkong om 6 kvm med glasräcke",
@@ -12947,6 +12960,17 @@ UNDERHALL = {
 #   hojning     aviserad eller planlagd avgiftshojning i procent som INTE ingar
 #               i annonsens avgift. En hojning som redan tratt i kraft ligger i
 #               avgiften och darmed i avgiftsfaktorn, och raknas inte har.
+#   lan_ej_placerade
+#               True nar foreningens lan annu inte ar placerade -- en
+#               nybildad forening fore fardigstallandet, dar avgiften vilar pa
+#               en antagen ranta. Hela skulden far da sin ranta vid
+#               placeringen, och andel_12m raknas som ett. Underforstatt for
+#               kalla="kostnadskalkyl"; en ekonomisk plan maste saga det
+#               uttryckligen, eftersom planen kan vara upprattad pa bada sidor
+#               om placeringen. Att placeringen inte ar redovisad ar inte
+#               samma sak: da ar andel_12m None, som for ett olast bokslut.
+#               rk tas ur kalkylens kanslighetsanalys: hojningen av
+#               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
 FORENINGSRISK = {
  "havsfruvagen4": dict(rk=2.28, andel_12m=1.0,
                       anm="ur bokslutet 2023: alla tre lanen villkorsandrades under 2024, dagens "

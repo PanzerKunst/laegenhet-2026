@@ -80,6 +80,7 @@ TYPE_NAMES = {
     "fragelista":         "frågelista",
     "besiktning":         "besiktningsprotokoll",
     "ekonomiskplan":      "ekonomisk plan",
+    "kostnadskalkyl":     "kostnadskalkyl",
 }
 
 # Kolumn i DOKUMENTLAGE per dokumenttyp, for motsagelser(). Bara de tva typer

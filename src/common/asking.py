@@ -66,6 +66,21 @@ Five rules carry it:
   for an association whose accounts have not been read: nothing is guessed in,
   and the gap is printed.
 
+- A fixed price is not an asking price. A developer selling new production at
+  a fixed price draws no bidding, and the price usually carries a premium for
+  newness that the resale market does not pay back. Read through the resale
+  comparables' overbids it would be counted as an underpriced asking price,
+  which is close to the opposite of what it is. Ekedalsgatan 10 showed it
+  (2026-10-16): 8 150 000 kr times a median overbid of 4.4 % lifted J's
+  median by 1.2 Mkr and put J_high above the price the flat cannot be bid
+  past. Reading the fixed price at a ratio of one instead would put half of J
+  on the very figure J is meant to judge. So J is the comparables' reading
+  alone -- what the property is likely to fetch on the resale market -- and
+  the caller prints the fixed price beside it as the figure it is tested
+  against. That also takes away the only channel through which the asking
+  price carried what the comparables cannot see; for a new building valued
+  against older ones the caller says so rather than corrects it.
+
 - Weak in one market is not a reason to drop it in the other. On the houses
   the reading neither helped nor hurt when it was first measured (11.8 % mean
   error either way, on eight sales): overbids there run from -2 to +48 %, and
@@ -84,6 +99,7 @@ MIN_RATIOS = 3
 # Swedish for the report.
 NO_ASKING_PRICE = "no_asking_price"
 TOO_FEW_RATIOS = "too_few_ratios"
+FIXED_PRICE = "fixed_price"
 
 
 def ratio(final_price, asking_price):
@@ -106,14 +122,16 @@ def balanced(comparable_values, asking_values):
             + list(asking_values) * len(comparable_values))
 
 
-def combine(comparable_values, asking_price, ratios, min_ratios=MIN_RATIOS, pooled_ratios=None):
+def combine(comparable_values, asking_price, ratios, min_ratios=MIN_RATIOS, pooled_ratios=None,
+            fixed_price=False):
     """The comparables' readings and the asking-price readings as one set.
 
     comparable_values are the restated amounts exactly as the caller would
     otherwise take the percentiles of them, weights and all. ratios are the
     final/asking ratios of the comparables that carry both prices.
     pooled_ratios are the same ratios over the caller's whole material in the
-    same window, read when the local ones are too few.
+    same window, read when the local ones are too few. fixed_price says that
+    asking_price is a developer's fixed price, which is never read.
 
     Returns a dict:
       values             the set J is taken over, each reading weighing half
@@ -121,7 +139,8 @@ def combine(comparable_values, asking_price, ratios, min_ratios=MIN_RATIOS, pool
       asking_values      the asking-price readings (empty when not used)
       used               whether the asking-price reading entered J
       pooled             whether it was read off pooled_ratios
-      reason             None when used, otherwise NO_ASKING_PRICE / TOO_FEW_RATIOS
+      reason             None when used, otherwise NO_ASKING_PRICE / FIXED_PRICE /
+                         TOO_FEW_RATIOS
       n_ratios           how many comparables carried both prices
       ratio_median       their median ratio, or None
       n_pooled           how many pooled ratios there were
@@ -140,6 +159,8 @@ def combine(comparable_values, asking_price, ratios, min_ratios=MIN_RATIOS, pool
                asking=None, asking_values=[], used=False, pooled=False, reason=None)
     if not asking_price:
         out["reason"] = NO_ASKING_PRICE
+    elif fixed_price:
+        out["reason"] = FIXED_PRICE
     elif len(ratios) >= min_ratios:
         out["asking_values"] = [asking_price * q for q in ratios]
         out["used"] = True

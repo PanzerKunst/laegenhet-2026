@@ -158,7 +158,13 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   `try_terms.py` visar samma fråga mot de sålda). Har färre än `asking.MIN_RATIOS`
   jämförelseobjekt båda priserna läses marginalen ur hela materialet
   (`valuation.pooled_ratios()`). Saknar bostaden utgångspris vilar J på jämförelserna
-  ensamma, och bandet säger "bara jämförelser".
+  ensamma, och bandet säger "bara jämförelser". Detsamma gäller **fast pris**
+  (`fast_pris=True` i faktabasen, `asking.FIXED_PRICE`): nyproduktion som byggherren säljer
+  till fast pris läses aldrig genom jämförelsernas överbud. J heter då *bedömt
+  andrahandsvärde*, och maxbudet ersätts av det fasta priset prövat mot det motiverade
+  värdets övre gräns — i bandet, i stegen till motiverat värde och i budtabellen.
+  `asking_price` är då hela priset till föreningen (insats + upplåtelseavgift) och `fee`
+  prislistans månadsavgift utan det som debiteras vid sidan av.
   `method_figures.backtest()` redovisar felet kombinerat, med jämförelserna ensamma och med
   utgångspriset ensamt; ändras regeln ska det ske i `common/` och synkas med `mirror.py`.
 - **Urvalsreglerna ligger i koden, inte i handen.** Stegarna `FONSTER_LADDER` / `BAND_LADDER`, taket
@@ -311,7 +317,11 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
 - **Föreningen vägs också i rangordningen, men bara det priset inte bär.** `forening.betyg()`
   ger Mycket stark / Stark / Medel / Svag / Mycket svag / Okänd ur fyra mått — skuld och ofinansierat underhåll per kvm,
   räntechock (`rk × andel_12m`) och aviserad avgiftshöjning som inte ligger i annonsens avgift —
-  mot materialets egna kvartiler. Riskmåtten står i `facts.FORENINGSRISK`, handavläst ur
+  mot materialets egna kvartiler. Lån som inte är placerade (`lan_ej_placerade` i
+  `facts.FORENINGSRISK`, underförstått för `kalla="kostnadskalkyl"`) räknas med
+  `andel_12m = 1`; en *oredovisad* placering är däremot `None`. Samma formel gäller ny och
+  gammal förening. Ett betyg som vilar på en kostnadskalkyl eller ekonomisk plan märks
+  *prognos* (`forening.PROGNOS`, `build_report.prognos_text()`). Riskmåtten står i `facts.FORENINGSRISK`, handavläst ur
   bokslutens lånenoter och händelser efter räkenskapsåret. Avdraget i kronor räknas **inte** in
   igen: det ligger redan i det motiverade värdet. Soliditeten är medvetet ute, ur både pris och betyg — den mäter
   när föreningen köpte sitt hus. Betyget är ett av rangordningens fem viktade kriterier.
@@ -428,7 +438,12 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
    lägg in posten i `facts.ALL` med `added_on=<listans läsdatum>` (fälten framgår av
    befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,
    `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad
-   uppgiften vilar på. Står den inte i ett läst underlag får bostaden ingen
+   uppgiften vilar på. Nyproduktion utan bokslut läses ur kostnadskalkylen
+   (`kalla="kostnadskalkyl"`, `docs/<slug>_kostnadskalkyl.pdf`): skulden är belåningen
+   genom bostadsrättsytan, `andel_skuld_kr` lägenhetens rad i kolumnen *Lån per lgh*, och
+   `rk` ur känslighetsanalysen; i `facts.DOCUMENT_COVERAGE` börjar första kolumnen då med
+   "Kostnadskalkyl", så att den varken räknas som en årsredovisning eller som en som saknas.
+   Säljs bostaden till fast pris sätts `fast_pris=True`. Står den inte i ett läst underlag får bostaden ingen
    föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
    `facts.FORENINGSRISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `active=False` och
    `left_list_on=<datum>`, och behåller allt annat; den försvinner då ur rangordningen och

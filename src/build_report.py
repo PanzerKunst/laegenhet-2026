@@ -535,9 +535,20 @@ def _value_steps(o):
     steps = ("dras %s för föreningen och %s för renoveringen" % (kr(round(d, -3)), r)
              if d >= 0 else
              "läggs %s till för föreningen och dras %s för renoveringen" % (kr(round(-d, -3)), r))
-    txt = ("Från det bedömda slutprisets övre gräns, %s, %s. <b>Maxbudet blir %s.</b>"
-           % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"])))
-    if o["v_hog"] < o["pris_med"]:
+    if o.get("fast_pris"):
+        # No bidding: the justified value is not a ceiling to bid up to but the
+        # figure the fixed price is tested against.
+        gap = o["asking_price"] - o["v_hog"]
+        txt = ("Från det bedömda andrahandsvärdets övre gräns, %s, %s. <b>Det motiverade värdets "
+               "övre gräns blir %s</b>, och bostaden säljs till fast pris utan budgivning: "
+               "det fasta priset, %s, ligger %s."
+               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"]), kr(o["asking_price"]),
+                  ("<b>%s över</b> den" % kr(round(gap, -3))) if gap > 0 else
+                  ("%s under den" % kr(round(-gap, -3)))))
+    else:
+        txt = ("Från det bedömda slutprisets övre gräns, %s, %s. <b>Maxbudet blir %s.</b>"
+               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"])))
+    if o["v_hog"] < o["pris_med"] and not o.get("fast_pris"):
         txt += (" Det ligger under det förväntade slutpriset, %s: <b>ni blir sannolikt "
                 "överbjudna</b>, och det är föreningen eller skicket och inte marknaden som "
                 "säger det." % kr_model(o["pris_med"]))
@@ -545,9 +556,10 @@ def _value_steps(o):
     # capped against each J on its own, so the amount drawn from the median is
     # stated and not taken for the one above.
     d_med = mv["d_forening_med"]
-    txt += (" Samma räkning från det förväntade slutpriset, %s, ger <b>motiverat mittvärde "
+    txt += (" Samma räkning från det förväntade %s, %s, ger <b>motiverat mittvärde "
             "%s</b>%s."
-            % (kr_model(o["pris_med"]), kr_model(o["v_med"]),
+            % ("andrahandsvärdet" if o.get("fast_pris") else "slutpriset",
+               kr_model(o["pris_med"]), kr_model(o["v_med"]),
                "" if abs(d_med - d) < 1 else
                " — där %s för föreningen, eftersom avdragets tak räknas mot medianen"
                % ("dras %s" % kr(round(d_med, -3)) if d_med >= 0
@@ -617,6 +629,11 @@ def conclusion(o):
     """Modellens egen avslutningsmening till objektets prisresonemang."""
     lo = o["pris_lag"] / o["living_area"]
     hi = o["pris_hog"] / o["living_area"]
+    if o.get("fast_pris"):
+        return ("<b>Modellen landar på %s–%s kr/kvm boarea, med %s som förväntat "
+                "andrahandsvärde, mot det fasta priset %s.</b>"
+                % (num(round(lo, -2)), num(round(hi, -2)), kr_model(o["pris_med"]),
+                   kr(o["asking_price"])))
     return ("<b>Modellen landar på %s–%s kr/kvm boarea, med %s som förväntat slutpris.</b>"
             % (num(round(lo, -2)), num(round(hi, -2)), kr_model(o["pris_med"])))
 
@@ -1575,11 +1592,12 @@ def _bright_sentence():
 
 
 def _without_asking(objects):
-    """(no asking price, too few ratios, pooled ratios) among the given properties."""
+    """(no asking price, too few ratios, pooled ratios, fixed price) among the given properties."""
     u = [o["meta"]["utg"] for o in objects]
     return (sum(1 for x in u if x["reason"] == VL.asking.NO_ASKING_PRICE),
             sum(1 for x in u if x["reason"] == VL.asking.TOO_FEW_RATIOS),
-            sum(1 for x in u if x["pooled"]))
+            sum(1 for x in u if x["pooled"]),
+            sum(1 for x in u if x["reason"] == VL.asking.FIXED_PRICE))
 
 
 _BACKTEST = {}
@@ -1635,6 +1653,15 @@ def _asking_reading_text(o):
     if u["reason"] == VL.asking.NO_ASKING_PRICE:
         return ("Bostaden har inget utgångspris, så prisbilden vilar på jämförelserna ensamma — "
                 "den andra läsningen, genom utgångspriset, finns inte här.")
+    if u["reason"] == VL.asking.FIXED_PRICE:
+        return ("Bostaden säljs till fast pris, %s, och ett fast pris läses inte genom "
+                "jämförelsernas budgivning: det drar ingen budgivning, och det bär ofta ett "
+                "påslag för nyskicket som andrahandsmarknaden inte betalar tillbaka. Prisbilden "
+                "vilar därför på jämförelserna ensamma och är ett <b>bedömt andrahandsvärde</b> — "
+                "vad bostaden sannolikt går för när den säljs vidare — och det fasta priset prövas "
+                "mot den. Det betyder också att nyskicket, ljuset och utsikten bara når "
+                "prisbilden genom jämförelserna, och står huset bland äldre hus kan den ligga lågt."
+                % kr(o["asking_price"]))
     return ("Bara %s av jämförelseobjekten har ett utgångspris, för få för en egen läsning, så "
             "prisbilden vilar på jämförelserna ensamma." % spell(u["n_ratios"]))
 
@@ -2677,6 +2704,18 @@ def betyg_text(slug):
     b = BETYG[slug]
     return b["betyg"] if b["poang"] is None else "%s %s" % (b["betyg"], num(b["poang"], 1))
 
+
+def prognos_text(slug):
+    """What a grade resting on a forecast rests on, said beside it.
+
+    A cost calculation or an economic plan is the board's forecast before
+    there are accounts: the debt is planned, the fee is calculated and the
+    interest assumed. The grade is computed on them as on a set of accounts,
+    and the reader is told so, the same way an unread association is.
+    """
+    return {"kostnadskalkyl": "prognos ur kostnadskalkylen",
+            "ekonomisk_plan": "prognos ur den ekonomiska planen"}[BETYG[slug]["kalla"]]
+
 # Uterum and fireplace are read by hand and not taken from Booli's list of
 # fittings; see facts.UTERUM for why. Where the two disagree without the entry
 # saying why, the guard says so -- over the whole ranking: a grade below the cut
@@ -3371,7 +3410,13 @@ def method_and_sources(A):
     # out of the list (see facts.py); it is the table's selection that is trimmed,
     # not the fact base.
     _COVERAGE = [s_ for s_ in RANK if s_ in _sources]
-    COUNT_ACCOUNTS = sum(1 for s_ in _COVERAGE if "läst" in _sources[s_][0])
+    # A new build has no accounts yet, and its first column names the cost
+    # calculation instead (facts.DOCUMENT_COVERAGE). It is read, but it is not
+    # a set of accounts, and counting it as one would say so.
+    _CALCULATIONS = [s_ for s_ in _COVERAGE if _sources[s_][0].lower().startswith("kostnadskalkyl")]
+    COUNT_ACCOUNTS = sum(1 for s_ in _COVERAGE
+                         if "läst" in _sources[s_][0] and s_ not in _CALCULATIONS)
+    COUNT_CALCULATIONS = sum(1 for s_ in _CALCULATIONS if "läst" in _sources[s_][0])
     COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
     A(P("Objektslistan är hämtad ur den sparade listan på Booli den %s, och av den analyseras "
         "de bostäder vars mäklare har en visning %s, enligt annonsens "
@@ -3385,9 +3430,10 @@ def method_and_sources(A):
         "och några är satta med teckensnitt utan teckentabell och har avkodats tecken för tecken; "
         "i båda fallen har talkolumnerna stämts av mot noterna. Där en förening saknar bokslut "
         "helt — nybildade föreningar och en bostad som ligger 'på förhand' — har den ekonomiska "
-        "planen lästs i stället. En ekonomisk plan är en prognos upprättad av styrelsen, inte ett "
-        "utfall granskat av en revisor, och de bedömningarna ska läsas med den skillnaden i "
-        "minnet."
+        "planen lästs i stället, och för nyproduktion som ännu inte har någon plan "
+        "kostnadskalkylen. Båda är prognoser upprättade av styrelsen, inte utfall granskade av "
+        "en revisor, och de bedömningarna ska läsas med den skillnaden i minnet; betyget säger "
+        "det där det vilar på en av dem."
         % (LIST_DATE_TEXT, PERIOD_TEXT, spell(len(BY_VIEWING)),
            (" Därtill analyseras %s som ni bett om, oavsett visning och plats i listan."
             % ("en bostad" if len(BY_REQUEST) == 1 else "%s bostäder" % spell(len(BY_REQUEST))))
@@ -3418,9 +3464,13 @@ def method_and_sources(A):
     _old_years = sorted({m_.group(0) for s_ in _COVERAGE
                          for m_ in [re.match(r"20\d\d", _sources[s_][0])]
                          if m_ and m_.group(0) < "2025"})
-    A(P("<b>%s årsredovisningar och %s energideklarationer har kunnat granskas direkt</b> för de "
+    A(P("<b>%s årsredovisningar%s och %s energideklarationer har kunnat granskas direkt</b> för de "
         "%s redovisade bostäder som går att köpa.%s"
-        % (num(COUNT_ACCOUNTS), num(COUNT_CERTIFICATES), spell(len(_COVERAGE)),
+        % (num(COUNT_ACCOUNTS),
+           (", %s %s" % (num(COUNT_CALCULATIONS),
+                         "kostnadskalkyl" if COUNT_CALCULATIONS == 1 else "kostnadskalkyler"))
+           if COUNT_CALCULATIONS else "",
+           num(COUNT_CERTIFICATES), spell(len(_COVERAGE)),
            (" Det som skiljer dem åt är årtalet: några av föreningarna har inte publicerat något "
             "nyare bokslut än %s, och det framgår av tabellen nedan." % _or_list(_old_years))
            if _old_years else " Samtliga bokslut avser 2025."), "p"))
@@ -3571,7 +3621,7 @@ def method_and_sources(A):
         % (num(100 * (_OB["median"] - 1), 1), num(100 * (_OB["p75"] - 1), 1), num(_OB["n"])),
         "pS"))
     _d = _B["delmangd"]
-    _no_ask, _few, _pooled = _without_asking(OBJECTS)
+    _no_ask, _few, _pooled, _fixed = _without_asking(OBJECTS)
     _bt = _backtest_figures()
     A(P("Läsningarna <b>väger hälften var</b>, hur många värden var och en än har, och vikten är "
         "<b>vald och inte skattad</b>. Det större provet — varje berikad försäljning i materialet "
@@ -3606,6 +3656,19 @@ def method_and_sources(A):
            if _few else "",
            spell(_pooled) if _pooled else "ingen"),
         "pS"))
+    if _fixed:
+        A(P("<b>Ett fast pris är inget utgångspris.</b> Nyproduktion som säljs till fast pris "
+            "drar ingen budgivning, och priset bär ofta ett påslag för nyskicket som "
+            "andrahandsmarknaden inte betalar tillbaka. Läst genom jämförelsernas marginal över "
+            "utgångspriset skulle det räknas som ett lågt satt utgångspris, och läst till sitt "
+            "eget värde skulle halva prisbilden vila på just det tal den ska pröva. %s av "
+            "bostäderna säljs till fast pris, och för %s vilar prisbilden på jämförelserna "
+            "ensamma: den är ett <b>bedömt andrahandsvärde</b>, vad bostaden sannolikt går för "
+            "när den säljs vidare, och i stället för ett maxbud prövas det fasta priset mot det "
+            "motiverade värdets övre gräns. Därmed når nyskicket, ljuset och utsikten prisbilden "
+            "bara genom jämförelserna, och för ett nytt hus bland äldre kan den ligga lågt — det "
+            "står här och rättas inte till."
+            % (spell(_fixed).capitalize(), "den" if _fixed == 1 else "dem"), "pS"))
     _FG = FG.underlag()
     A(P("<b>Föreningens ekonomi.</b> I en bostadsrätt sitter de tunga posterna i föreningen, och "
         "avgiften visar bara vad skulden kostar i månaden i dag, inte hur stor den är. Två bostäder "
@@ -3613,7 +3676,8 @@ def method_and_sources(A):
         "föreningen är skuldfri och den andra ligger på %s kr/kvm. Modellen justerar därför för "
         "skillnaden mot materialets egen median, "
         "<b>%s kr/kvm</b>, räknad över de %s föreningar vars underlag faktiskt är läst — "
-        "årsredovisning, ekonomisk plan eller styrelsens eget svar. %s av dem är skuldfria. "
+        "årsredovisning, ekonomisk plan, kostnadskalkyl eller styrelsens eget svar. %s av dem "
+        "är skuldfria. "
         "Genomslaget är satt till %d %% av skillnaden och kapat till %d %% av det bedömda "
         "slutpriset."
         % (num(_FG["max"]), num(_FG["referens"]), spell(_FG["n"]), spell(_FG["skuldfria"]).capitalize(),
@@ -3680,7 +3744,9 @@ def method_and_sources(A):
         "kr/kvm, svaghet över %s), <b>det ofinansierade underhållet</b> (styrka vid noll, svaghet "
         "över %s kr/kvm) och <b>räntechocken</b> — räntekänsligheten gånger den andel av lånen som "
         "får ny ränta inom tolv månader från bokslutet, alltså hur mycket avgiften måste höjas "
-        "redan nästa år om räntan stiger en procentenhet (svaghet från %s %%). Det fjärde är en "
+        "redan nästa år om räntan stiger en procentenhet (svaghet från %s %%). Är lånen ännu "
+        "inte placerade, som i en nybildad förening före inflyttningen, får hela skulden sin "
+        "ränta vid placeringen och räknas som ny. Det fjärde är en "
         "<b>aviserad avgiftshöjning</b> om minst %s %% som ännu inte ligger i annonsens avgift; en "
         "höjning som redan trätt i kraft ligger i avgiften och därmed i priset. Betyget har fem "
         "steg: Stark eller Svag när fler mått pekar åt det ena hållet än åt det andra, "
@@ -4417,7 +4483,9 @@ def compare_associations(A):
         b = BETYG[o["slug"]]
         _bt.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>"
                               % (o["association"], o["name"]), S["cell"]),
-                    b["betyg"],
+                    Paragraph(b["betyg"] + ("<br/><font size=6.5 color='#5A6560'>%s</font>"
+                                            % prognos_text(o["slug"]) if b["prognos"] else ""),
+                              S["cell"]),
                     num(b["poang"], 1) if b["poang"] is not None else "–",
                     Paragraph(_points(b["styrkor"]) or "–", S["cell"]),
                     Paragraph(_points(b["svagheter"])
@@ -4521,7 +4589,8 @@ def verdict_band(o):
 
     grades = cells([("Ljus", o["light_rating"]), ("Natur", _GREEN_RATING[s_]),
                     ("Uterum", FACTS.UTERUM[s_][0]), ("Eldstad", FACTS.ELDSTAD[s_][0]),
-                    ("Förening", betyg_text(s_))])
+                    ("Förening", betyg_text(s_)
+                     + (small % prognos_text(s_) if BETYG[s_]["prognos"] else ""))])
 
     v_notes = []
     if not mv["forening"]["last"]:
@@ -4530,6 +4599,12 @@ def verdict_band(o):
         v_notes.append("skicket delvis okänt" if mv["renovering"]["poster"] else "skicket okänt")
     if is_out_of_play(s_):
         last = ("Utfall", outcome_short(s_))
+    elif o.get("fast_pris"):
+        # No bid to place: the cell tests the fixed price against the value.
+        gap = o["asking_price"] - o["v_hog"]
+        last = ("Fast pris mot värdet",
+                ("<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>")
+                + small % "mot motiverat värdes övre gräns · ingen budgivning")
     else:
         b_notes = ["= övre gränsen för motiverat värde"]
         if o["v_hog"] < o["pris_med"]:
@@ -4539,8 +4614,10 @@ def verdict_band(o):
         last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["v_hog"]) + small % " · ".join(b_notes))
     prices = cells([
         # The seller's own figure, to the krona: it is not a model amount.
-        ("Utgångspris", kr(o["asking_price"]) if o["asking_price"] else "Ej angivet"),
-        ("Bedömt slutpris", "%s–%s Mkr" % (mkr(o["pris_lag"]), mkr(o["pris_hog"]))
+        ("Fast pris" if o.get("fast_pris") else "Utgångspris",
+         kr(o["asking_price"]) if o["asking_price"] else "Ej angivet"),
+        ("Bedömt andrahandsvärde" if o.get("fast_pris") else "Bedömt slutpris",
+         "%s–%s Mkr" % (mkr(o["pris_lag"]), mkr(o["pris_hog"]))
          + small % ("förväntat %s Mkr" % mkr(o["pris_med"])
                     + ("" if o["meta"]["utg"]["used"] else " · bara jämförelser"))),
         ("Motiverat värde", "%s–%s Mkr" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
@@ -4681,7 +4758,7 @@ def property_sections(A):
                 '<font color="%s"><b>%s</b></font>  <b>%s.</b> %s'
                 % (colour, level.upper(), fill_placeholders(heading, o), fill_placeholders(txt, o)), S["li"], bulletText="▸"))
 
-        out.append(P("Prisbild och maxbud", "h2"))
+        out.append(P("Prisbild och fast pris" if o.get("fast_pris") else "Prisbild och maxbud", "h2"))
         m = o["meta"]
         out.append(P("Jämförelseobjekten är hämtade ur %s, inom %s och ±%d %% av "
                      "bostadens boarea samt ±1 rum. %s Varje objekt är därefter räknat om "
@@ -4733,7 +4810,8 @@ def property_sections(A):
                     "styra prisbilden ovan – den redovisas så att avvikelsen syns."]))
             out.append(Spacer(1, 2.5 * mm))
         out.append(P(fill_placeholders(o["price_reason"], o) + " " + conclusion(o)))
-        out.append(P("Från bedömt slutpris till motiverat värde", "h3"))
+        out.append(P("Från bedömt %s till motiverat värde"
+                     % ("andrahandsvärde" if o.get("fast_pris") else "slutpris"), "h3"))
         out.append(P(_association_sentence(o), "pS"))
         out.append(P(_renovation_sentence(o), "pS"))
         out.append(P(_value_steps(o), "pS"))
@@ -5272,6 +5350,17 @@ def recommendation(A):
     }
     for s_ in RANK:
         o = BY_SLUG[s_]
+        if o.get("fast_pris"):
+            # Nothing to bid: the row says the price and how it stands to the value.
+            gap = o["asking_price"] - o["v_hog"]
+            _bs.append([o["name"], "–", "–", "–",
+                        Paragraph("%s <b>Fast pris %s – ingen budgivning</b>, %s motiverat värdes "
+                                  "övre gräns. %s"
+                                  % (_viewing_sentence(s_), kr(o["asking_price"]),
+                                     ("%s över" % kr(round(gap, -3))) if gap > 0
+                                     else ("%s under" % kr(round(-gap, -3))),
+                                     fill_placeholders(_came.get(s_, ""), o)), S["cell"])])
+            continue
         start = o["pris_lag"] - 400000
         if o["asking_price"]:
             start = max(o["asking_price"], start)
@@ -5851,7 +5940,8 @@ def sources_section(A):
     _DOKTYP = {"arsredovisning": "Årsredovisning", "energideklaration": "Energideklaration",
                "stadgar": "Stadgar", "matbevis": "Mätbevis", "underhallsplan": "Underhållsplan",
                "objektsbeskrivning": "Objektsbeskrivning", "fragelista": "Frågelista",
-               "besiktning": "Besiktningsprotokoll", "ekonomiskplan": "Ekonomisk plan"}
+               "besiktning": "Besiktningsprotokoll", "ekonomiskplan": "Ekonomisk plan",
+               "kostnadskalkyl": "Kostnadskalkyl"}
     _MANIFEST = _KALLOR.read_manifest() or _KALLOR.build()[0]
     _ASSOCIATION_OF = {o["slug"]: (o["association"], o["name"]) for o in OBJECTS}
     _source_rows = []

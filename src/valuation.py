@@ -403,7 +403,10 @@ def _subjekt():
             # neither lift nor balcony.
             amenities=f.get("amenities") or o.get("amenities") or [],
             sald=f.get("sald", False), slutpris=f.get("slutpris"),
-            asking_price=f.get("utgangspris") or o.get("asking_price"))
+            asking_price=f.get("utgangspris") or o.get("asking_price"),
+            # Booli shows a developer's fixed price as utgangspris like any
+            # other; only the fact base knows it is not one.
+            fast_pris=bool(o.get("fast_pris")))
     return ut
 
 
@@ -592,11 +595,13 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     # price reads the property a second time, as our asking price times what that
     # comparable went for over its own -- see common/asking.py. It takes no
     # adjustment, OBJECT_FACTOR included: the broker has priced the leasehold and
-    # the sloping ceilings into the asking price already.
+    # the sloping ceilings into the asking price already. A developer's fixed
+    # price (fast_pris in the fact base) is never read this way; see
+    # common/asking.py for why.
     for r in rows:
         r["kvot"] = asking.ratio(r["pris"], r.get("utgangspris"))
     utg = asking.combine(just, o.get("asking_price"), [r["kvot"] for r in rows],
-                         pooled_ratios=pooled_ratios)
+                         pooled_ratios=pooled_ratios, fixed_price=bool(o.get("fast_pris")))
     for r in rows:
         r["via_utg"] = (o["asking_price"] * r["kvot"]
                         if utg["used"] and not utg["pooled"] and r["kvot"] else None)
@@ -735,8 +740,9 @@ if __name__ == "__main__":
         if u["pooled"]:
             flags.append("poolad kvot (%d lokala)" % u["n_ratios"])
         elif not u["used"]:
-            flags.append("utan utgangspris" if u["reason"] == asking.NO_ASKING_PRICE
-                         else "%d kvoter" % u["n_ratios"])
+            flags.append({asking.NO_ASKING_PRICE: "utan utgangspris",
+                          asking.FIXED_PRICE: "fast pris"}.get(u["reason"],
+                                                               "%d kvoter" % u["n_ratios"]))
         print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s / %s / %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),

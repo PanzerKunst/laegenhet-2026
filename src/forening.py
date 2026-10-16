@@ -31,7 +31,8 @@ poolens.
 **Referensen ar materialets egen median** och inget avskrivet tal. Samma skal
 som i method_figures: ett tal som skattas en gang och sedan skrivs av aldras
 utan att nagot gar sonder. Medianen raknas over de foreningar vars underlag
-faktiskt ar last -- arsredovisning, ekonomisk plan eller styrelsens eget svar.
+faktiskt ar last -- arsredovisning, ekonomisk plan, kostnadskalkyl eller
+styrelsens eget svar.
 En uppgift ur en saljtext ar inte ett last underlag och far varken paverka
 medianen eller sin egen bostad; den bostaden far noll och en flagga, alltsa
 behandlas som typisk, vilket ar det enda arliga svaret nar vi inte vet.
@@ -127,6 +128,7 @@ Kor direkt:  python forening.py
 """
 import os
 import sys
+import re
 import statistics
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -137,7 +139,19 @@ import method_figures
 # Kallor vi raknar som lasta. Styrelsens eget skriftliga svar ar en primarkalla
 # -- svagare an ett reviderat bokslut, men det ar foreningen sjalv som svarar,
 # och det ar nagot helt annat an en saljtext.
-LASTA = ("arsredovisning", "ekonomisk_plan", "styrelsesvar")
+#
+# Kostnadskalkylen ar nyproduktionens forsta handling (5 kap. 6 § BRL), upprattad
+# fore forhandsavtalen och granskad av tva intygsgivare, och den bar allt termen
+# behover: belaningen, lanen per lagenhet, sparandet och rantekansligheten. Den
+# ar en kalkyl och inget utfall -- lanen ar inte placerade, rantan ar antagen och
+# anskaffningskostnaden kan annu rora sig -- och darfor en egen kalla och inte en
+# ekonomisk plan: betyget marks som prognos (PROGNOS nedan), och nar planen eller
+# det forsta bokslutet kommer syns det som ett nytt dokument i document_set.py.
+LASTA = ("arsredovisning", "ekonomisk_plan", "kostnadskalkyl", "styrelsesvar")
+
+# Kallor som ar en prognos och inte ett utfall. Betyget raknas pa dem som pa
+# ett bokslut, men rapporten sager vad det vilar pa.
+PROGNOS = ("ekonomisk_plan", "kostnadskalkyl")
 
 # Hur stor del av skuldskillnaden som slar igenom i priset. Antagen, se
 # modulens inledning, och provad mot backtestet. Under 1,0 for att marknaden
@@ -442,7 +456,16 @@ def mening(slug):
 #   rantechock  rantekansligheten ganger andelen av lanen som far ny ranta
 #               inom ett ar: den avgiftshojning en procentenhet hogre ranta
 #               kraver redan nasta ar. Ger bara svagheter -- att vara skuldfri
-#               raknas redan under skulden.
+#               raknas redan under skulden. Lan som annu inte ar placerade
+#               (lan_ej_placerade i FORENINGSRISK, och alltid for en
+#               kostnadskalkyl) far ny ranta i sin helhet, och andelen ar da ett.
+#               Fram till 2026-10-16 raknades de som okanda, och da avgjorde
+#               lasbarheten betyget: alla fjorton foreningar fran 2012 och senare
+#               har hog skuld och underhallet langt fram, och de vars lanevillkor
+#               var lasta blev Mycket svag medan de utan blev Medel --
+#               Tegelviksgatan 14 pa 15 841 kr/kvm tre steg over Siloplatsen 2
+#               pa 13 969. En kalkyl vars avgift vilar pa en antagen ranta har
+#               ingen ranta last an, och det ar hela skulden som far sin forsta.
 #   hojning     en aviserad hojning som inte ligger i annonsens avgift.
 #
 # Soliditeten ar inte med. Den provades och gav Mjolnarvagen 26 -- sju
@@ -485,14 +508,44 @@ def _betygsmatt(o):
     v = _effektiv_skuld(o)
     skuld = v if (f.get("kalla") in LASTA and v is not None) else None
     rk = r.get("rk")
+    ej_placerade = _ej_placerade(o)
+    andel = 1.0 if ej_placerade else r.get("andel_12m")
     if rk == 0:
         chock = 0.0
-    elif rk is not None and r.get("andel_12m") is not None:
-        chock = rk * r["andel_12m"] * r.get("netto_kvot", 1.0)
+    elif rk is not None and andel is not None:
+        chock = rk * andel * r.get("netto_kvot", 1.0)
     else:
         chock = None
     return dict(skuld=skuld, underhall=underlag()["u_per_kvm"].get(o["slug"]),
-                rantechock=chock, hojning=r.get("hojning"))
+                rantechock=chock, hojning=r.get("hojning"), ej_placerade=ej_placerade)
+
+
+def _ej_placerade(o):
+    """Ar foreningens lan annu inte placerade? Se rantechock ovan.
+
+    En kostnadskalkyl upprattas fore byggstarten, och lanen placeras forst nar
+    huset star fardigt -- for den ar svaret alltid ja. En ekonomisk plan kan
+    ligga pa bada sidor om placeringen, och dar maste FORENINGSRISK saga det.
+    """
+    f = o.get("forening") or {}
+    r = FORENINGSRISK.get(o["slug"]) or {}
+    return bool(r.get("lan_ej_placerade", f.get("kalla") == "kostnadskalkyl"))
+
+
+def _nybyggt(o):
+    """Byggaret, om husets tunga poster ar de ursprungliga och huset yngre an HORISONT ar.
+
+    Da ligger underhallet framfor foreningen och inte bakom den, och styrkan ska
+    saga det. Mattet ar detsamma -- ingenting faller inom HORISONT -- men
+    "underhallet bakom sig" ar fel om ett hus som annu inte ar byggt.
+    """
+    u = UNDERHALL.get(o["slug"]) or {}
+    ar = [u[t] for t in TYPER if u.get(t)]
+    m = re.search(r"(1[6-9]\d\d|20\d\d)", str(o.get("build_year") or ""))
+    if not ar or not m:
+        return None
+    byggar = int(m.group(1))
+    return byggar if all(a == byggar for a in ar) and _ankarar() - byggar < HORISONT else None
 
 
 def betyg_underlag():
@@ -529,13 +582,16 @@ def _betyg(slug):
             svagheter.append("hög skuld (%s kr/kvm)" % kr(m["skuld"]))
     if m["underhall"] is not None:
         if m["underhall"] <= kv["underhall"]["q1"]:
-            styrkor.append("det tunga underhållet bakom sig")
+            ny = _nybyggt(_objekt()[slug])
+            styrkor.append("hus från %d – inget tungt underhåll inom %d år" % (ny, HORISONT)
+                           if ny else "det tunga underhållet bakom sig")
         elif m["underhall"] >= kv["underhall"]["q3"]:
             svagheter.append("tungt underhåll framför sig som sparandet inte täcker")
     if m["rantechock"] is not None and m["rantechock"] > 0 \
             and m["rantechock"] >= kv["rantechock"]["q3"]:
-        svagheter.append("räntechock: en procentenhet kräver %s %% högre avgift inom ett år"
-                         % ("%.1f" % m["rantechock"]).replace(".", ","))
+        svagheter.append("räntechock: en procentenhet kräver %s %% högre avgift %s"
+                         % (("%.1f" % m["rantechock"]).replace(".", ","),
+                            "när lånen placeras" if m["ej_placerade"] else "inom ett år"))
     if m["hojning"] is not None and m["hojning"] >= GRANS_HOJNING:
         svagheter.append("aviserad avgiftshöjning om %s %% som inte syns i annonsen"
                          % ("%g" % m["hojning"]).replace(".", ","))
@@ -559,7 +615,9 @@ def _betyg(slug):
         b = "Svag"
     else:
         b = "Medel"
-    return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m)
+    kalla = (_objekt()[slug].get("forening") or {}).get("kalla")
+    return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m,
+                prognos=kalla in PROGNOS and m["skuld"] is not None, kalla=kalla)
 
 
 # ------------------------------------------------------------------ poangen
