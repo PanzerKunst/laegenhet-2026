@@ -1,4 +1,13 @@
 {
+ "alkemisten1904": {
+  "analyserad": "2026-10-16",
+  "dokument": [
+   "kostnadskalkyl",
+   "stadgar"
+  ],
+  "fp_kalla": null,
+  "fp_underlag": "4845598d434b78b44b33d49fef97c5271d6868dc99918b1cb5009d1d46d7bcc7"
+ },
  "alstromergatan35": {
   "analyserad": "2026-09-28",
   "dokument": [
@@ -878,6 +887,7 @@
   "analyserad": "2026-10-08",
   "dokument": [
    "arsredovisning",
+   "ekonomiskplan",
    "energideklaration",
    "stadgar"
   ],

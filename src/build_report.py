@@ -978,6 +978,11 @@ def image_row(slug, captions):
 
 CAPTIONS = {
  # --- tillkommen med listlasningen 12 oktober 2026, med visning 13-19 oktober
+ # --- på begäran 16 oktober 2026; alla tre ar byggherrens visualiseringar
+ "alkemisten1904": ["Takvåningarna och deras terrasser, med den inglasade pergolan "
+                    "– visualisering",
+                    "En takvåning i huset med kamin och glasparti mot terrassen – visualisering",
+                    "Huset mot Solnavägen – visualisering"],
  "havsfruvagen4": ["Vardagsrummet med matplatsen och den öppna spisen",
                    "Utsikten från balkongen över radhustaken mot Mälaren",
                    "Det renoverade köket"],
@@ -1209,6 +1214,7 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ "alkemisten1904": "Måttlig",
  "havsfruvagen4": "Mycket god",
  "kvarnholmsvagen104a": "Utmärkt",
  # --- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
@@ -1677,6 +1683,12 @@ OUTLIER_SENTENCE = _outlier_sentence()
 # strategy and the checklist: the dicts cover the ranking, the loops cover
 # what is printed.
 RANK_REASONS = {
+ # --- på begäran 16 oktober 2026
+ "alkemisten1904": "<b>Takvåning i nyproduktion med en terrass om 59 kvm och fönster åt tre "
+                   "håll.</b> Nionde våningen under eget tak i ett hus som ännu inte är byggt, "
+                   "med tillträde hösten 2028. Brf Alkemisten äger marken och har en låg "
+                   "belåningsgrad, men betyget vilar på en kostnadskalkyl och lånen är inte "
+                   "placerade. Eldstaden är en etanolkamin och räknas inte.",
  # --- tillkommen med listlasningen 12 oktober 2026, med visning 13-19 oktober
  "havsfruvagen4": "<b>Gavellägenhet vid Mälaren med fönster åt tre håll, sjöglimt och öppen "
                   "spis.</b> Andra våningen av tre i ett funkishus från 1940, renoverad och "
@@ -2729,6 +2741,9 @@ for _s, _what, _grade in rank_check.utrustning_motsagelser(
 # section 5, because the interest range in section 3 reads from them.
 _FEE_ROWS = {
  # --- tillkommen med listlasningen 12 oktober 2026; bokslutet ar fran 2023
+ # --- på begäran 16 oktober 2026; kostnadskalkylen, inget bokslut
+ "alkemisten1904": ("2026‡", "14 900 kr‡", "13 %‡‡‡", "160 kr‡", "16,0 %‡", "795 kr‡",
+                    "4,00 %‡", "92,2 Mkr‡"),
  "havsfruvagen4": ("2023", "1 057 kr (netto)", "69 %", "−45 kr", "2,28 %", "574 kr", "5,35 %", "1,31 Mkr"),
  "kvarnholmsvagen104a": ("2024‡", "12 741 kr‡", "14 %‡‡‡", "107 kr‡", "13,7 %‡", "754 kr‡",
                          "3,30 %‡", "87,9 Mkr‡"),
@@ -4015,6 +4030,10 @@ def compare_properties(A):
     A(P("Natur i utsikten", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Natur i utsikten"]]
     _green = {
+     "alkemisten1904": ("Kvarterets lägre tak, spårområdet och Karolinska, med Hagalunds höghus "
+                        "och grannkvarter som ännu inte är byggda; grönskan är gårdens och "
+                        "terrassens egen, och Hagaparken ligger bortom E4 och spåren",
+                        "Måttlig – bedömt ur visualiseringar"),
      "havsfruvagen4": ("Radhustaken, trädkronorna och lekparken nedanför balkongen, med en glimt "
                        "av Mälaren och Mälarhöjdens stränder bortom",
                        "Mycket god – grönska och vatten i vyn"),
@@ -4443,8 +4462,8 @@ def compare_associations(A):
       "bokföringen och inte styrkan; läs skulden per kvadratmeter i stället."),
      ("‡",
       "Föreningen har ännu inte redovisat något räkenskapsår i drift; talen är den "
-      "ekonomiska planens, räntan är planens kalkylränta, och räntekänsligheten är läst "
-      "eller räknad ur planens känslighetsanalys."),
+      "ekonomiska planens eller kostnadskalkylens, räntan är kalkylräntan, och "
+      "räntekänsligheten är läst eller räknad ur känslighetsanalysen."),
      ("‡‡",
       "Brf Montebello 1:s snittränta på 1,72 % är urvalets lägsta men en ögonblicksbild: "
       "hela skulden om 9,0 Mkr var bunden till 2026-01-23 respektive 2026-01-28 och "
@@ -4452,8 +4471,8 @@ def compare_associations(A):
       "men också med att räntekänsligheten på 6,1 % och 2025 års överskott på 1,03 Mkr gör "
       "höjningen hanterbar utan avgiftshöjning."),
      ("‡‡‡",
-      "Den ekonomiska planen redovisar ingen soliditet; talet är belåningsgraden mot "
-      "anskaffningskostnaden, som mäter något annat."),
+      "Den ekonomiska planen eller kostnadskalkylen redovisar ingen soliditet; talet är "
+      "belåningsgraden mot anskaffningskostnaden, som mäter något annat."),
     ]
     _used = set()
     for _row in _f[1:]:
@@ -5064,6 +5083,9 @@ def recommendation(A):
     A(P("Budstrategi i praktiken", "h2"))
     _bs = [["Objekt", "Startbud", "Riktbud", "Maxbud", "Kommentar"]]
     _came = {
+     "alkemisten1904": "Fast pris – ingen budgivning. Begär lägenhetsbeskrivningen för C-1904 "
+                       "av mäklaren, och fråga när byggstartsbeslutet väntas och hur stor "
+                       "del av bostäderna som är sålda mot anbudets krav på hälften.",
      "havsfruvagen4": "Begär årsredovisningen 2025 av mäklaren – den ligger bakom inloggning – "
                       "och se vad belåningen och resultatet blev efter fönsterrenoveringen. "
                       "Fråga hur lånen är bundna i dag.",
@@ -5423,6 +5445,12 @@ def pre_bid_checklist(A):
     A(P("Objektsspecifikt", "h2"))
     _c = [["Objekt", "Kontrollera särskilt"]]
     _check = {
+     "alkemisten1904": "<b>Den ekonomiska planen</b> när den upprättas: lånens placering och "
+                       "räntor mot kalkylens 4,00 %, och om avgiften står sig. "
+                       "<b>Förhandsavtalet</b>: vad som händer med förskottet om projektet inte "
+                       "blir av eller tillträdet skjuts. Lägenhetsbeskrivningen för C-1904, "
+                       "solavskärmningen av takfönstren och glaspartierna, och vad som ska "
+                       "byggas på grannkvarteren framför fönstren.",
      "havsfruvagen4": "<b>Årsredovisningen 2025</b>: belåningen, som mäklaren anger till 1 837 "
                       "kr/kvm, och om förlusterna vänt efter avgiftshöjningarna. Underhållsplanen "
                       "från 2024. Sotarens intyg för den öppna spisen. Tätningen av burspråken – "

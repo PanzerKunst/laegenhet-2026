@@ -3151,7 +3151,7 @@ ALL = [
              "behöver ingenting. En återinstallerad kakelugn är en möjlig uppsida.",
  ),
  dict(
-  slug="alstromergatan35", added_on="2026-09-17",
+  slug="alstromergatan35", added_on="2026-09-17", active=False, left_list_on="2026-10-16",
   name="Alströmergatan 35",
   district="Kungsholmen, Stockholm",
   heading="2 rok, 55 + 26 kvm, etage 5–6 av 6",
@@ -3512,7 +3512,7 @@ ALL = [
              "föreningens godkännande. Föreningens post är hissen 2029.",
  ),
  dict(
-  slug="danderydsgatan28b", added_on="2026-09-17",
+  slug="danderydsgatan28b", added_on="2026-09-17", active=False, left_list_on="2026-10-16",
   name="Danderydsgatan 28B",
   district="Östermalm, Stockholm",
   heading="2 rok, 62 kvm, våning 0,5 av 4",
@@ -4464,7 +4464,7 @@ ALL = [
  ),
 
  dict(
-  slug="kvarnholmsvagen126", added_on="2026-09-18",
+  slug="kvarnholmsvagen126", added_on="2026-09-18", active=False, left_list_on="2026-10-16",
   name="Kvarnholmsvägen 126",
   district="Kvarnholmen, Nacka",
   heading="4 rok, 108 kvm, högst upp med söderbalkong över Svindersviken",
@@ -4622,7 +4622,7 @@ ALL = [
  ),
 
  dict(
-  slug="hornsbergsstrand21", added_on="2026-09-18",
+  slug="hornsbergsstrand21", added_on="2026-09-18", active=False, left_list_on="2026-10-16",
   name="Hornsbergs Strand 21",
   district="Västra Kungsholmen (Hornsberg), Stockholm",
   heading="4 rok, 106 kvm, våning 2 – nyombildad förening på tomträtt",
@@ -5165,7 +5165,7 @@ ALL = [
  ),
 
  dict(
-  slug="nybodaringen89", added_on="2026-09-19",
+  slug="nybodaringen89", added_on="2026-09-19", active=False, left_list_on="2026-10-16",
   name="Nybodaringen 89",
   district="Nybodahöjden (Liljeholmen), Stockholm",
   heading="5 rok, 124 kvm, våning 4 av 4 – etage med terrass, på tomträtt",
@@ -7444,7 +7444,7 @@ ALL = [
  ),
 
  dict(
-  slug="skoldgatan5", added_on="2026-09-25",
+  slug="skoldgatan5", added_on="2026-09-25", active=False, left_list_on="2026-10-16",
   name="Sköldgatan 5",
   district="Södermalm (Zinkensdamm), Stockholm",
   heading="3 rok, 78 kvm, våning 5 av 7 – inglasad söderbalkong, nära Tantolunden",
@@ -9578,7 +9578,7 @@ ALL = [
  ),
 
  dict(
-  slug="mjolnarvagen4b", added_on="2026-10-01",
+  slug="mjolnarvagen4b", added_on="2026-10-01", active=False, left_list_on="2026-10-16",
   name="Mjölnarvägen 4B",
   district="Kvarnholmen, Nacka",
   heading="4 rok, 104 kvm, våning 10 av 11 – takterrass om 40 kvm över Saltsjön och "
@@ -9759,7 +9759,7 @@ ALL = [
   district="Östermalm (vid Roslagsgatan), Stockholm",
   heading="3 rok, 72 kvm, våning 4 av 5 – två balkonger och två kakelugnar i ett hus från 1905",
   agent="Erik Olsson Fastighetsförmedling (Gabriella Löves)",
-  url_booli="https://www.booli.se/bostad/82634",
+  url_booli="https://www.booli.se/annons/6292986",
   url_agency="https://www.erikolsson.se/homes/Lagenhet-3rum-Valhallavagen-38-Ostermalm-Stockholm-kommun-5997312",
   asking_price=9750000, living_area=72, secondary_area=0, rooms="3", fee=4206,
   running_costs=800,
@@ -9926,7 +9926,7 @@ ALL = [
  ),
 
  dict(
-  slug="birkagatan28a", added_on="2026-10-02",
+  slug="birkagatan28a", added_on="2026-10-02", active=False, left_list_on="2026-10-16",
   name="Birkagatan 28A",
   district="Vasastan (Birkastan), Stockholm",
   heading="3 rok, 77 kvm, våning 2,5 av 4 – två kakelugnar och burspråk i en skuldfri "
@@ -10007,7 +10007,7 @@ ALL = [
 
  # -- tillkomna med listlasningen 8 oktober 2026
  dict(
-  slug="sigtunagatan5", added_on="2026-10-08",
+  slug="sigtunagatan5", added_on="2026-10-08", active=False, left_list_on="2026-10-16",
   name="Sigtunagatan 5",
   district="Vasastan (vid Vasaparken), Stockholm",
   heading="3 rok, 62 + 13 kvm, vindsvåning 6 av 6 – terrass i sydväst och fungerande eldstad "
@@ -10750,7 +10750,7 @@ ALL = [
  ),
 
  dict(
-  slug="ormbergsvagen20", added_on="2026-10-08",
+  slug="ormbergsvagen20", added_on="2026-10-08", active=False, left_list_on="2026-10-16",
   name="Ormbergsvägen 20",
   district="Hägersten-Liljeholmen (Gröndal), Stockholm",
   heading="2 rok, 75 kvm, våning 7 av 7 – högst upp med stor terrass mot Mälaren",
@@ -11196,7 +11196,7 @@ ALL = [
   district="Kungsholmen (vid Fridhemsplan), Stockholm",
   heading="3 rok, 80 kvm, våning 4 av 4 – sekelskiftestrea högst upp med takåsar och gård",
   agent="Historiska Hem",
-  url_booli="https://www.booli.se/bostad/144202",
+  url_booli="https://www.booli.se/annons/6302681",
   url_agency="https://historiskahem.se/objekt/tillsalu-stockholm-kungsholmen-sankt-goransgatan-78-OBJ5PX7CD92TJL6JJTGB1/",
   asking_price=9900000, living_area=80, secondary_area=0, rooms="3", fee=1715,
   running_costs=651,
@@ -11650,7 +11650,7 @@ ALL = [
  ),
 
  dict(
-  slug="karlbergsvagen33b", added_on="2026-10-11",
+  slug="karlbergsvagen33b", added_on="2026-10-11", active=False, left_list_on="2026-10-16",
   name="Karlbergsvägen 33B",
   district="Vasastan (Sankt Eriksplan), Stockholm",
   heading="3 rok, 84 kvm, våning 1 av 5 – gårdslägenhet från 1902 med balkong",
@@ -11859,6 +11859,121 @@ ALL = [
              "skick att flytta in i.",
  ),
 
+ # -- på begäran 16 oktober 2026; inte på Booli, säljs av Widerlöv Nyproduktion för Nordr
+ dict(
+  slug="alkemisten1904", added_on="2026-10-16",
+  name="Alkemisten C-1904",
+  district="Solna (Södra Hagalund)",
+  heading="3,5 rok, 94 kvm, våning 9 av 10 – takvåning i nyproduktion med terrass om 59 kvm, "
+          "tillträde hösten 2028",
+  agent="Widerlöv Nyproduktion för Nordr",
+  url_booli=None,
+  url_agency="https://www.nordr.com/se/hitta-din-bostad/alkemisten/till-salu",
+  # Booli's own keys, read off Nordr's page by hand (facts.PA_BEGARAN): every flat
+  # is reached by lift, the terrace is what Booli tags as balcony, and Booli tags
+  # a chimneyless ethanol stove as a fireplace -- see ELDSTAD for why the ranking
+  # does not.
+  amenities=["elevator", "balcony", "fireplace"],
+  asking_price=12650000, fast_pris=True, living_area=94, secondary_area=0, rooms="3,5",
+  fee=6136, running_costs=None,
+  fee_note=" – preliminär, ur kostnadskalkylen; tv och bredband (192 kr/mån) samt uppmätt "
+           "hushållsel och varmvatten (omkring 775 kr/mån) debiteras vid sidan av",
+  floor="9 av 10", lift="Ja",
+  balcony="Ja – terrass om cirka 59 kvm åt västsydväst, delvis under en inglasad pergola",
+  build_year="2028 (nyproduktion; bygglov 2026-06-17, tillträde för trapphus C beräknat till "
+             "september–november 2028)",
+  energy="Ingen energideklaration – huset är inte byggt.",
+  association="Brf Alkemisten", org_number="769643-3544",
+  land="Äganderätt – föreningen förvärvar fastigheten (del av Solna Jorden 2, under avstyckning) "
+       "genom ett markbolag och får lagfart, enligt kostnadskalkylen.", owns_land=True,
+  association_size="97 bostadsrätter om 6 190 kvm och fem lokaler om 440 kvm i ett lamellhus "
+                   "om tre trapphus och 8–10 våningar vid Solnavägen, med 39 garageplatser i en "
+                   "gemensamhetsanläggning. Byggherre och totalentreprenör är Nordr.",
+  accounts_year="— (nyproduktion; kostnadskalkyl upprättad juli 2026, signerad 2026-08-31)",
+  forening=dict(sparande_kvm=160, skuld_kvm=14900, namnare="bostadsrattsyta",
+                andel_skuld_kr=1380145, kalla="kostnadskalkyl",
+                anm="kostnadskalkylen: lan 92 231 001 kr i tre lika delar pa 90 dagar, 2 och "
+                    "5 ar till kalkylrantan 4,00 %, genom 6 190 kvm bostadsrattsyta. Bostadens "
+                    "andel enligt kolumnen Lan per lgh. Webbpriset ligger omkring 9 % under "
+                    "kalkylens insats och upplatelseavgift; enligt kalkylens avsnitt C justeras "
+                    "en andrad upplatelseavgift mot priset pa aktierna i markbolaget och inte "
+                    "mot lanen. Sparandet ar kalkylens nyckeltal 7 (resultat fore avskrivningar "
+                    "per kvm BOA + LOA)"),
+  key_figures=[
+    ("Pris (fast)", "12 650 000 kr enligt Nordrs webbpris – 134 574 kr/kvm. Kostnadskalkylen "
+     "anger 13 915 000 kr (insats 9 045 000 kr och upplåtelseavgift 4 870 000 kr)"),
+    ("Föreningens lån / kvm bostadsrättsyta", "14 900 kr – 92,2 Mkr i tre lån om 30,7 Mkr på "
+     "90 dagar, två och fem år, till kalkylräntan 4,00 %"),
+    ("Bostadens andel av lånen", "1 380 145 kr enligt kostnadskalkylen, 14 682 kr/kvm"),
+    ("Belåningsgrad", "13,2 % av anskaffningsvärdet 696,4 Mkr"),
+    ("Årsavgift / kvm BOA", "795 kr; 930 kr med det som debiteras vid sidan av"),
+    ("Sparande / kvm BOA + LOA", "160 kr år 1 (resultat före avskrivningar); avsättning till "
+     "yttre underhåll 60 kr/kvm"),
+    ("Räntekänslighet", "+16,0 % på årsavgiften vid en procentenhet högre ränta, enligt "
+     "kalkylens känslighetsanalys, från 930 till 1 079 kr/kvm"),
+    ("Uppskjuten skatteskuld", "25,2 Mkr – realiseras bara om föreningen säljer fastigheten"),
+    ("Hyresintäkter", "lokaler 1,01 Mkr och garage 0,84 Mkr om året; Nordr garanterar "
+     "lokalhyran i 36 månader"),
+  ],
+  maintenance_done="Huset är inte byggt; bygglov beviljades 2026-06-17.",
+  maintenance_plan="Ingen underhållsplan är publicerad. Kalkylen avsätter cirka 60 kr/kvm om "
+                   "året till yttre underhåll enligt föreningens underhållsplan, och fem års "
+                   "entreprenadgaranti gäller från slutbesiktningen.",
+  view="Takvåning under eget tak i trapphus C, där bara en del av huset har en tionde våning, i ett nytt kvarter vid den kommande tunnelbanestationen "
+       "Södra Hagalund. Fönstren vetter åt nordnordväst och sydsydost och terrassen åt "
+       "västsydväst enligt planritningens nordpil. Byggherrens visualiseringar visar utsikt över "
+       "kvarterets lägre tak, spårområdet, Karolinska och Hagalunds höghus; grannkvarteren i "
+       "samma detaljplan är inte byggda. Alla bilder är visualiseringar – ingen är tagen ur "
+       "bostaden.",
+  light="<b>Takvåning med fönster åt tre håll och takfönster</b>: sovrummet och köket mot "
+        "sydsydost, vardagsrummet, arbetsrummet och det mindre sovrummet mot nordnordväst, och "
+        "vardagsrummets fönsterparti från golv till tak ut mot terrassen i västsydväst. Snedtak "
+        "med takfönster. Grannkvarteren i samma detaljplan är inte byggda och kan stänga en del "
+        "av utblicken. Bedömningen vilar på planritningen och visualiseringar, eftersom huset "
+        "inte är byggt.",
+  light_rating="Mycket god",
+  light_short="Våning 9 av 10 under eget tak, fönster åt tre håll och takfönster – bedömt ur ritning och "
+              "visualiseringar",
+  condition="Nyproduktion. Ekparkett, kök med laminatbänkskiva, induktionshäll, inbyggnadsugn "
+            "och mikrovågsugn, helkaklat badrum med tvättmaskin och torktumlare, och en "
+            "gästtoalett. Snedtak med takhöjd ned till 1,9 m längs fasaderna, etanolkamin i "
+            "vardagsrummet och förråd i garageplanet. Tre kostnadsfria inredningsstilar; Nordr "
+            "har en egen lägenhetsbeskrivning för C-1904 som mäklaren lämnar på begäran.",
+  risks=[
+    ("Projektet är inte beslutat", "Hög", "Nordrs anbud till föreningen är villkorat av "
+     "byggstartsbeslut i Nordrs styrelse, myndighetstillstånd och att minst hälften av "
+     "bostäderna räknat i värde är sålda, och det gäller till och med 2027-03-31. Förskotten "
+     "är garanterade och återbetalas om projektet inte blir av."),
+    ("Föreningens lån är inte placerade", "Medel", "Kalkylen räknar med 4,00 % på hela "
+     "skulden. En procentenhet högre ränta höjer årsavgiften med 16 % enligt kalkylens "
+     "känslighetsanalys, och en tredjedel av lånen är tänkt på 90 dagar."),
+    ("Nyproduktionspåslaget", "Medel", "Priset är 134 574 kr/kvm. Nyproduktion säljs ofta "
+     "med ett påslag som andrahandsmarknaden inte betalar tillbaka, och modellen värderar "
+     "bostaden just som ett andrahandsköp."),
+    ("Tillträdet ligger två år bort", "Medel", "Tillträde beräknas till september–november "
+     "2028. Fram till dess bär ni marknadsrisken utan att kunna sälja, och kostnaden för ert "
+     "nuvarande boende."),
+    ("Ett kvarter som inte finns än", "Medel", "Tunnelbanan, grannkvarteren, sopsugen och "
+     "gårdarna byggs i etapper. Hur utsikten och närmiljön blir avgörs av hus som ännu inte är "
+     "byggda."),
+    ("Nybildad förening", "Låg", "Nordr utser den första styrelsen och bär avgifterna för "
+     "osålda bostäder tills de köps in sex månader efter färdigställandet. Garantibesiktningen "
+     "är tillfället att få byggfel åtgärdade."),
+  ],
+  strengths=[
+    "<b>Terrass om cirka 59 kvm</b>, delvis under en inglasad pergola.",
+    "Takvåning under eget tak med fönster åt tre håll och takfönster.",
+    "En förening som äger sin mark, med 13,2 % belåningsgrad och fem års entreprenadgaranti.",
+    "Tunnelbanan vid porten när gröna linjen förlängts till Arenastaden.",
+  ],
+  price_reason="Priset 12 650 000 kr är byggherrens och motsvarar 134 574 kr/kvm. Modellen "
+             "värderar bostaden mot slutpriser i sitt område, som ett andrahandsköp, och det är "
+             "den jämförelsen som behövs: vad bostaden sannolikt är värd när den står färdig. "
+             "Det som talar upp är terrassen, takvåningen och nyskicket. Det som talar ned "
+             "är att kvarteret ännu inte är byggt och att tillträdet ligger två år bort.",
+  renovation="Ingenting – nyproduktion med tillträde 2028.",
+ ),
+
 ]
 
 # Active objects: those that still stand in the saved list on Booli. The
@@ -11878,11 +11993,9 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # moves into ALL with the full analysis. One that leaves the list before then is
 # simply deleted: there is no evidence to keep.
 EJ_ANALYSERADE = [
- # -- tillkomna med listlasningen 11 oktober 2026
- dict(slug="krukmakargatan48a", name="Krukmakargatan 48A", url_booli="https://www.booli.se/annons/6290552",
-      added_on="2026-10-11"),
- dict(slug="ekedalsgatan10b", name="Ekedalsgatan 10", url_booli="https://www.booli.se/annons/6303740",
-      added_on="2026-10-11"),
+ # -- tillkommen med listlasningen 16 oktober 2026
+ dict(slug="orvaroddsvag10", name="Orvar Odds väg 10", url_booli="https://www.booli.se/annons/6151223",
+      added_on="2026-10-16"),
 ]
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
@@ -11901,6 +12014,7 @@ EJ_ANALYSERADE = [
 # booli_list.py as active but out of the list, and gets active=False and
 # left_list_on like any departed flat -- its evidence is kept.
 PA_BEGARAN = {
+ "alkemisten1904": "2026-10-16",
 }
 
 for _s in PA_BEGARAN:
@@ -11929,6 +12043,12 @@ for _s in PA_BEGARAN:
 # over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
+ "alkemisten1904": ("Kostnadskalkyl 2026, läst – nyproduktion, föreningen har inget bokslut",
+                    "Saknas – huset är inte byggt",
+                    "Föreningens kostnadskalkyl och bofaktablad (via uppdragsgivaren), stadgar "
+                    "(inskannade) och bostadsfakta ur Nordrs dokumentsida",
+                    "Skulden vilar på kalkylens belåning före placeringen; lägenhetsbeskrivningen "
+                    "för C-1904 finns hos mäklaren"),
  "havsfruvagen4": ("2023, läst – mäklarens bokslut 2025 ligger bakom inloggning", "2020, läst",
                    "Föreningens årsredovisning 2023, energideklaration och stadgar ur Boolis föreningssida + annons",
                    "Bokslutet är två år gammalt; skulden i dag finns bara som mäklarens och förvaltarens uppgift"),
@@ -12559,6 +12679,8 @@ DOCUMENT_COVERAGE = {
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
 UNDERHALL = {
+ "alkemisten1904": dict(stam=2028, fasad=2028, fonster=2028, tak=2028,
+                       anm="nyproduktion, tilltrade beraknat 2028"),
  "havsfruvagen4": dict(stam=2021, fasad=None, fonster=2025, tak=None,
                       anm="relining kompletterad 2021; fonstren utvandigt 2025. Fasaden bara "
                           "battringsmalad 2019 och taket inte namnt"),
@@ -12972,6 +13094,12 @@ UNDERHALL = {
 #               rk tas ur kalkylens kanslighetsanalys: hojningen av
 #               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
 FORENINGSRISK = {
+ "alkemisten1904": dict(rk=16.0, hojning=None,
+                       anm="rk ur kostnadskalkylens kanslighetsanalys: 930 -> 1 079 kr/kvm ar 1 "
+                           "vid en procentenhet hogre ranta. Lanen ar inte placerade (kalla="
+                           "kostnadskalkyl), sa andelen som far ny ranta ar ett. Prognosens "
+                           "hojning om 2 % om aret ar kalkylens inflationsantagande och ingen "
+                           "aviserad hojning"),
  "havsfruvagen4": dict(rk=2.28, andel_12m=1.0,
                       anm="ur bokslutet 2023: alla tre lanen villkorsandrades under 2024, dagens "
                           "bindning ar inte last. Avgiften har sedan stigit fran 549 till omkring "
@@ -13264,6 +13392,8 @@ FORENINGSRISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 UTERUM = {
+ "alkemisten1904": ("Stor terrass", 59, "terrass om cirka 59 kvm i västsydväst, delvis under en "
+                    "inglasad pergola", None),
  "havsfruvagen4": ("Balkong", None, "balkong från vardagsrummet med en glimt av Mälaren", None),
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "torsgatan25": ("Stor balkong", 26.5, "tre balkonger om 16, 6,5 och 4 kvm", None),
@@ -13395,6 +13525,8 @@ UTERUM = {
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 ELDSTAD = {
+ "alkemisten1904": ("Ingen", "etanolkamin utan skorsten",
+                    "Booli listar eldstad om en skorstensfri etanolkamin; amenities följer Booli"),
  "havsfruvagen4": ("Fungerande", "öppen spis i vardagsrummet",
                    "Boolis utrustningslista saknar eldstad, men annonsen beskriver en fungerande "
                    "öppen spis och bilderna visar den i bruk"),
@@ -13555,6 +13687,7 @@ ELDSTAD = {
 # *genomgangen, inget att rakna*, och ett objekt som saknas ar ett som ingen
 # last. Det sager renovering_kontroll() till om.
 RENOVERING = {
+ "alkemisten1904": [],
  "havsfruvagen4": [],
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "torsgatan25": [("vardehojande", "Kök", 350_000), ("vardehojande", "Badrum", 275_000)],

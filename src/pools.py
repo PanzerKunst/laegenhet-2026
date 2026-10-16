@@ -371,6 +371,14 @@ OBJECT_POOL = {
  "marviksvagen5":          ("arstaberg", "hagersten_liljeholmen"),
  "gronviksvagen191":       ("nockeby", "bromma"),
  "havsfruvagen4":          ("smedslatten", "bromma"),
+ # Pa begaran 2026-10-16, inte pa Booli -- poolen ar vald for hand. Boolis
+ # omrade for adressen ar Hagalund (753), vars bestand ar 1960-talets hoghus
+ # till omkring en tredjedel av bostadens pris per kvm: en annan sorts bostad
+ # och ingen jamforelse. Sodra Hagalund har inga affarer an; kvarteret byggs.
+ # Hagastaden ar narmaste nyproduktion, en dryg kilometer soderut langs samma
+ # gron linje, och innanfor tullarna -- det generosa valet, med flit: ligger
+ # det fasta priset over ocksa den jamforelsen ar slutsatsen robust.
+ "alkemisten1904":         ("hagastaden", "vasastan"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

@@ -1,4 +1,9 @@
 {
+ "alkemisten1904": {
+  "dag": "2026-10-16",
+  "fynd": [],
+  "satt": "chrome"
+ },
  "alstromergatan35": {
   "dag": "2026-10-12",
   "fynd": [
@@ -124,7 +129,7 @@
   "satt": "hamtare"
  },
  "ekhagsvagen12b": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -150,7 +155,7 @@
   "satt": "hamtare"
  },
  "fleminggatan45": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -159,7 +164,7 @@
   "satt": "hamtare"
  },
  "folkskolegatan20": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -264,7 +269,7 @@
   "satt": "hamtare"
  },
  "hornsgatan178": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -318,7 +323,7 @@
   "satt": "chrome"
  },
  "katarinabangata37": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -400,7 +405,7 @@
   "satt": "hamtare"
  },
  "ninaeinhornsgata1": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -453,7 +458,7 @@
   "satt": "hamtare"
  },
  "pipersvag165": {
-  "dag": "2026-10-08",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -462,7 +467,7 @@
   "satt": "hamtare"
  },
  "pontonjargatan33": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -524,9 +529,19 @@
   "satt": "hamtare"
  },
  "sanktgoransgatan78": {
-  "dag": "2026-10-12",
+  "dag": "2026-10-16",
   "fynd": [
    "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "siloplatsen2": {
+  "dag": "2026-10-16",
+  "fynd": [
+   "arsredovisning",
+   "ekonomiskplan",
    "energideklaration",
    "stadgar"
   ],
