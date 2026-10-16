@@ -119,8 +119,8 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     `all_objects` is facts.ALL, that is both active and departed: a property
     that has come back into the list is a different thing from one we have
     never seen, and the two require different action. `unanalysed` is
-    facts.EJ_ANALYSERADE: listed flats that have had no viewing in an analysed
-    period and carry only a minimal entry (see visning.py). They count as
+    facts.EJ_ANALYSERADE: listed flats that no run has selected yet and that
+    carry only a minimal entry (see visning.py). They count as
     present in the fact base -- the list check is about whether we know the
     flat, not whether we have analysed it. `requested` is facts.PA_BEGARAN:
     active flats analysed on request, which need not stand in the list at all
@@ -150,7 +150,7 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
         if o is None:
             stopp.append("%s står i den sparade listan men finns inte i faktabasen — "
                          "lägg in booli.se%s i facts.EJ_ANALYSERADE, eller i facts.ALL "
-                         "om den har visning i perioden"
+                         "om startdatumet väljer den"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
         in_list.add(o["slug"])

@@ -37,8 +37,8 @@ from common.fetching import get
 # The objects in the saved list only. One that has left the list is out of the
 # analysis: its snapshot in raw/obj/ is its preserved evidence -- the final price
 # the backtest reads -- and is never fetched again. The unanalysed ones are
-# fetched too: their listing page is where visning.py reads whether they have a
-# viewing in the period, and so whether they must be analysed now.
+# fetched too: their listing page is where visning.py reads whether they have
+# been shown before the start, and so whether they must be analysed now.
 from facts import ACTIVE, EJ_ANALYSERADE
 OBJEKT = ACTIVE + EJ_ANALYSERADE
 
@@ -172,7 +172,13 @@ if __name__ == "__main__":
     rorda = uppdatera(slugar, dry_run)
     if dry_run:
         sys.exit(0)
+    # Booli drops a viewing from the page once it has been held, so every
+    # fetch is logged before the next one can lose it (common/viewing.py).
+    import visning
+    nya = visning.record_all()
     print()
+    if nya:
+        print("%d nya visningar i visningsloggen" % sum(map(len, nya.values())))
     if rorda:
         print("%d objects have moved at the source and need re-reading:" % len(rorda))
         for s in sorted(rorda):

@@ -1,7 +1,7 @@
 ---
 name: update-analysis
-description: Uppdatera lägenhetsanalysen för en visningsperiod och bygg rapporten (`Analys Lägenheter <från> – <till>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, dokumentvalv och faktabas till bygget, plus de bostäder uppdragsgivaren bett om oavsett visning. Kräver ett start- och ett slutdatum; tar också emot bostäder att lägga till eller ta bort på begäran. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
-argument-hint: <från YYYY-MM-DD> <till YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
+description: Uppdatera lägenhetsanalysen från ett startdatum och bygg rapporten (`Analys Lägenheter från <datum>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, visningslogg, dokumentvalv och faktabas till bygget — alla bostäder i listan som inte visats före startdatumet, med eller utan planerad visning, plus de bostäder uppdragsgivaren bett om. Kräver ett startdatum; tar också emot bostäder att lägga till eller ta bort på begäran. Avslutas med de bostäder som legat 30 dagar eller mer på Booli, som förslag att ta bort ur listan. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+argument-hint: <från YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
 disable-model-invocation: true
 ---
 
@@ -14,25 +14,33 @@ ställas för hand.
 
 Allt körs ur `src/`.
 
-**Skillen kräver två datum**, start och slut, båda inräknade (uppdragsgivarens beslut
-2026-10-11). Analysen gäller bara de bostäder i den sparade listan vars mäklare har en visning
-inom perioden; rapporten heter `Analys Lägenheter <från> – <till>.pdf`. Saknas datumen, fråga
-efter dem innan något annat görs — det är den enda frågan som ska ställas före steg 1. Ett datum
-utan år gäller innevarande år; "tisdag 13 till måndag 19" är den närmaste sådana veckan framåt.
+**Skillen kräver ett startdatum** — ett obligatoriskt argument, inget slutdatum
+(uppdragsgivarens beslut 2026-10-16; från 2026-10-11 gällde en visningsperiod med två datum).
+Analysen gäller varje bostad i den sparade listan som inte har visats före startdatumet: med
+visning från dagen, eller utan planerad visning, snart till salu eller till salu. En bostad vars
+första visning ligger före startdatumet är utanför. Rapporten heter
+`Analys Lägenheter från <datum>.pdf`. Saknas datumet, fråga efter det innan något annat görs —
+det är den enda frågan som ska ställas före steg 1; anta inte dagens datum. Ett datum utan år
+gäller innevarande år; "tisdag 13" är den närmaste sådana dagen framåt.
+
+Booli tar bort en visning ur annonsen när den är hållen, så "visad före startdatumet" läses ur
+**visningsloggen** `src/visningslogg.json`, som `refresh_listings.py` och `visning.py` fyller på
+vid varje körning. Den ska checkas in med resten.
 
 Därtill gäller analysen **bostäderna på begäran** i `facts.PA_BEGARAN` (uppdragsgivarens beslut
-2026-10-16), med eller utan visning och med eller utan plats i listan — se *Bostäder på
+2026-10-16), visade eller inte och med eller utan plats i listan — se *Bostäder på
 begäran* nedan. Följer det med en `add <URL>` eller `remove <bostad>` görs det först,
-före steg 1; en borttagning går också att be om utan datum, och gäller då den sparade perioden.
+före steg 1; en borttagning går också att be om utan datum, och gäller då det sparade
+startdatumet.
 
 ## Hållning under körningen
 
 - **Fråga inte om nya bostäder ska analyseras.** En bostad som står i den sparade listan men
   saknas i faktabasen får en minimal rad i `facts.EJ_ANALYSERADE` (slug, namn, `url_booli`,
-  `added_on`). Har den visning i perioden — `python visning.py` säger det, och vakten stoppar på
-  det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt* i
+  `added_on`). Har den inte visats före startdatumet — `python visning.py` säger det, och vakten
+  stoppar på det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt* i
   `../../../AGENTS.md`: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
-  föreningsdokument och faktabastext. Bostäder utan visning i perioden analyseras inte. En bostad som fallit ur listan får `active=False` och
+  föreningsdokument och faktabastext. Bostäder som visats före startdatumet analyseras inte. En bostad som fallit ur listan får `active=False` och
   `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
   `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
   bostäder tillkommit, valde uppdragsgivaren "analysera alla fem nu" framför att bygga utan
@@ -58,13 +66,16 @@ före steg 1; en borttagning går också att be om utan datum, och gäller då d
    från faktabasen.
 2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` för hela listan, också
    de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
-   visningarna.
-   Kör sedan **`python visning.py <från> <till>`**: den sparar perioden och listar bostäderna med
-   visning i den, och bostäderna på begäran märkta PÅ BEGÄRAN. Varje rad märkt EJ ANALYSERAD är en
-   arbetsuppgift (se ovan). Allt nedan gäller bara de bostäder den listar. Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
+   visningarna, och skriptet för in dem i visningsloggen.
+   Kör sedan **`python visning.py <från>`**: den sparar startdatumet, loggar visningarna och
+   listar bostäderna i urvalet med deras visningar från dagen ("ingen visning planerad" när de
+   saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som visats före dagen och därför är
+   utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
+   de bostäder i urvalet. Skriptet skriver sist ut bostäderna som legat 30 dagar eller mer på
+   Booli — spara listan till slutet (steg 8). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
    liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
    *När Booli blockerar skripten* nedan.
-3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i perioden, laddar
+3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i urvalet, laddar
    ned det som saknas i `docs/` och stämplar de valv den faktiskt kunde läsa. För en bostad på
    begäran som inte finns på Booli är mäklarsidan den enda annonssidan: säger skriptet STOPP om
    den, se *Bostäder på begäran* nedan.
@@ -92,14 +103,23 @@ före steg 1; en borttagning går också att be om utan datum, och gäller då d
    bygget listar dem innan det börjar. Hämta bilderna (de ingår i nedladdningsfråga två) och
    skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--forbiga-vakt` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
+   Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
+   som bygget fyller ur annonssidan; den skrivs inte för hand.
+8. **Avsluta svaret till uppdragsgivaren med bostäderna som legat 30 dagar eller mer på Booli**
+   (uppdragsgivarens beslut 2026-10-16), som `python visning.py` skriver ut sist: adress och hur
+   länge, och för de som redan är utanför när de visades. Föreslå att de tas bort ur den
+   sparade listan. Skälet: visningsloggen ser inte en visning som annonserats och hållits
+   mellan två körningar, så en bostad som legat länge kan ha visats utan att loggen vet det. Ta
+   inte bort något ur listan själv, och gör det inte till en fråga som pausar arbetet — det är
+   ett förslag i slutet.
 
 Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras
 underlag är fryst med flit.
 
 ## Bostäder på begäran
 
-Uppdragsgivaren kan be om en bostad som perioden inte väljer (beslut 2026-10-16): en som står i
-listan utan visning i perioden, eller en som inte står i listan alls — ofta en som bara finns
+Uppdragsgivaren kan be om en bostad som startdatumet inte väljer (beslut 2026-10-16): en som står
+i listan men visades före startdatumet, eller en som inte står i listan alls — ofta en som bara finns
 på byråns egen sida, eftersom Booli inte har fått den än. Den står i `facts.PA_BEGARAN` och
 analyseras och trycks i varje körning tills uppdragsgivaren ber om att få den borttagen eller
 den är såld. Regeln som är gemensam med husanalysen står i `src/common/requested.py`.
@@ -128,8 +148,8 @@ om den ska analyseras — det är vad begäran betyder.
 den inte där säger `booli_list.py` STOPP, och den får `active=False` och
 `left_list_on=<dagens datum>` som vilken utgången bostad som helst — underlaget behålls.
 
-**Såld.** En såld bostad på begäran tas bort enligt ovan; står den kvar i listan gäller sedan
-listans vanliga regel för en såld bostad. En som finns på Booli syns såld där. En som inte
+**Såld.** En såld bostad trycks inte, varken i listan eller på begäran — `visning.py` släpper
+den. En såld bostad på begäran tas dessutom bort enligt ovan. En som finns på Booli syns såld där. En som inte
 finns på Booli har ingen sådan källa: `broker_documents.py` säger STOPP när dess mäklarsida inte
 går att läsa eller säger "såld" oftare än den sparade kopian. Det är en fråga till
 uppdragsgivaren, inte ett besked — blir svaret ja, ta bort den enligt ovan.

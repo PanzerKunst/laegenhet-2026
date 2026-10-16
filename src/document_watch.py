@@ -161,9 +161,9 @@ if __name__ == "__main__":
     from facts import ALL, ACTIVE
     import visning
 
-    # The flats with a viewing in the period only, as in build_report.py. A
+    # The flats the start date selects only, as in build_report.py. A
     # departed property's vault is shut and its evidence deliberately frozen;
-    # one without a viewing in the period is outside this analysis altogether.
+    # one shown before the start is outside this analysis altogether.
     slugar = [o["slug"] for o in visning.selection(ACTIVE)]
     if "--chrome" in sys.argv:
         _rest = sys.argv[sys.argv.index("--chrome") + 1:]
@@ -182,7 +182,7 @@ if __name__ == "__main__":
         kanda = set(slugar)
         for s in onskade:
             if s not in kanda:
-                print("  %s: %s" % ("Departed from the list or no viewing in the period, not recorded"
+                print("  %s: %s" % ("Departed from the list or shown before the start, not recorded"
                                     if s in {o["slug"] for o in ALL} else "Unknown object", s))
                 continue
             dag = record(s, vault.BROWSER, fynd)
@@ -216,7 +216,7 @@ if __name__ == "__main__":
         print("    3. A document that actually arrived then stops the build again,")
         print("       this time as \"nya dokument\" — read it into facts.py.")
     if not saknas:
-        print("  Every flat in the period holds every watched document.")
+        print("  Every flat in the run holds every watched document.")
     else:
         print("\n  %d of %d flats lack a watched document; %d vaults are due a look."
               % (len(saknas), len(slugar), len(due)))

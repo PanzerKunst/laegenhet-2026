@@ -11997,14 +11997,16 @@ ALL = [
 ACTIVE = [o for o in ALL if o.get("active", True)]
 DEPARTED = [o for o in ALL if not o.get("active", True)]
 
-# Flats in the saved list that have never had a viewing in an analysed period,
-# and so have never been analysed (uppdragsgivarens beslut 2026-10-11). Only
-# what is needed to recognise the list row and fetch the listing page:
+# Flats in the saved list that no run has selected yet, and so have never been
+# analysed (uppdragsgivarens beslut 2026-10-11). Only what is needed to
+# recognise the list row and fetch the listing page:
 #   dict(slug=..., name=..., url_booli=..., added_on=<listans läsdatum>)
 # They are not in ALL, because everything that reads ALL -- the model, the
-# backtest, the association reference -- expects a full entry. When one gets a
-# viewing inside a chosen period, visning.py and the guard say so, and the entry
-# moves into ALL with the full analysis. One that leaves the list before then is
+# backtest, the association reference -- expects a full entry. Since
+# 2026-10-16 a run selects every listed flat not shown before its start date,
+# so an entry here is normally a flat added to the list since the last run:
+# visning.py and the guard say so, and the entry moves into ALL with the full
+# analysis. One that leaves the list before then is
 # simply deleted: there is no evidence to keep.
 EJ_ANALYSERADE = [
  # -- tillkommen med listlasningen 16 oktober 2026
@@ -12013,7 +12015,7 @@ EJ_ANALYSERADE = [
 ]
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
-# whether or not they have a viewing in the period and whether or not they
+# whether or not they were shown before the start date and whether or not they
 # stand in the saved list -- see common/requested.py. slug -> the day the
 # client asked. The entry itself is a full entry in ALL like any other.
 #

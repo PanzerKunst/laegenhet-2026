@@ -2,14 +2,15 @@
 """Properties analysed on request: in the run whether or not they have a viewing.
 
 Since 2026-10-16 a run covers two kinds of property (uppdragsgivarens beslut,
-the same day in both analyses): those in the saved list whose agent has a
-viewing in the period (viewing.py), and those the client has asked for by
-name. The second kind exists for two cases the period rule cannot see:
+the same day in both analyses): those in the saved list that the start date
+selects (viewing.py), and those the client has asked for by name. The second
+kind exists for two cases the start rule cannot see:
 
-    no viewing    a property in the saved list with no viewing planned in the
-                  period, which the client wants written up all the same.
-                  Hammerstavagen 138 in the house analysis was one, and got a
-                  Markdown file of its own outside the report.
+    shown         a property in the saved list whose first viewing lies before
+                  the start, which the client wants written up all the same.
+                  Hammerstavagen 138 in the house analysis was asked for when
+                  the runs still covered a period, and got a Markdown file of
+                  its own outside the report.
     not on Booli  a property the client has found before Booli has -- an
                   agency page and nothing else. There is no card to save in
                   the list and no Booli page to read a viewing off. A house at
@@ -20,11 +21,11 @@ The rules that are the same in both analyses are set down here:
 
     kept        A request stands until the client withdraws it or the
                 property is sold. It is a register in facts.py and not an
-                argument to the run: the period changes every week, and a
+                argument to the run: the start changes every week, and a
                 request that had to be repeated every week would be lost the
                 second week.
-    selection   A requested property is in the run whatever the period says,
-                and the period is still what selects everything else.
+    selection   A requested property is in the run whatever the start says,
+                and the start is still what selects everything else.
     the list    A requested property need not stand in the saved list. Every
                 other analysed property still must, and the list check still
                 stops on it.
@@ -48,15 +49,15 @@ print a property that is not on Booli, are each repository's own.
 import re
 
 
-def selection(items, in_period, requested, key=lambda item: item):
+def selection(items, selected, requested, key=lambda item: item):
     """`items` in their own order, restricted to those in this run.
 
-    `in_period(item)` is the repository's own answer to whether the item has
-    a viewing in the period; `requested` is its register, and `key` what an
-    item is looked up in it by -- the houses pass keys, the flats their dicts.
-    A requested item is in the run without being asked about the period.
+    `selected(item)` is the repository's own answer to whether the start
+    selects the item; `requested` is its register, and `key` what an item is
+    looked up in it by -- the houses pass keys, the flats their dicts. A
+    requested item is in the run without being asked about the start.
     """
-    return [i for i in items if key(i) in requested or in_period(i)]
+    return [i for i in items if key(i) in requested or selected(i)]
 
 
 # Swedish for "sold", as an agency page puts it on a listing that has closed:

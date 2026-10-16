@@ -173,9 +173,9 @@ if __name__ == "__main__":
                 print("  %-26s acknowledged%s"
                       % (_o, " — " + describe(_ut[_o]) if _ut[_o] else ", nothing new to acknowledge"))
         sys.exit(0)
-    # The flats with a viewing in the period only: a departed object's documents
+    # The flats the start date selects only: a departed object's documents
     # are kept in docs/, but nobody is asked to read anything new into it, and
-    # one without a viewing in the period is outside this analysis.
+    # one shown before the start is outside this analysis.
     import visning
     _slugar = [o["slug"] for o in visning.selection(ACTIVE)]
     dok = present(_slugar)

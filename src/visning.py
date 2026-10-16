@@ -1,51 +1,59 @@
 # -*- coding: utf-8 -*-
-"""Which flats in the saved list have a viewing in the period the analysis covers?
+"""Which flats in the saved list does the analysis cover from the start date?
 
-Since 2026-10-11 the analysis is not of the whole saved list but of the flats
-whose agent has planned a viewing between two dates, both included
-(uppdragsgivarens beslut). The list kept growing faster than anyone could go and
-look at it, and a report about flats nobody will see that week is an archive and
-not a decision. So the period is the first question every run asks, and
-everything downstream -- the document round, the fact base, the guard, the
-ranking -- is asked only of the flats it selects.
+From 2026-10-11 the analysis covered the flats whose agent had planned a
+viewing between two dates. Since 2026-10-16 it is given one date, the start,
+and covers every flat in the saved list that has not been shown before it:
+with a viewing on or after the start, with none planned yet, snart till salu
+or for sale alike (uppdragsgivarens beslut). A flat whose first viewing lies
+before the start is out. So the start is the first question every run asks,
+and everything downstream -- the document round, the fact base, the guard,
+the ranking -- is asked only of the flats it selects.
 
-The rules that are the same in the house analysis, which took the period on
-2026-10-13, live in common/viewing.py: the period is stored in
-visningsperiod.json and not passed to every script, a viewing counts only with
-a start time, and times are compared in Stockholm time. What is here is this
-repository's own: the viewings are read from the listing page itself
-(`showingsV2` in the Booli blob, through booli.py), which refresh_listings.py
-has just fetched, and the flats are this repository's flats.
+The rules that are the same in the house analysis live in common/viewing.py:
+the start is stored in visningsstart.json and not passed to every script, a
+viewing counts only with a start time, times are compared in Stockholm time,
+and every viewing a listing page has shown is kept in visningslogg.json,
+because Booli drops a viewing from the page once it has been held. What is
+here is this repository's own: the viewings are read from the listing page
+itself (`showingsV2` in the Booli blob, through booli.py), which
+refresh_listings.py has just fetched, and the flats are this repository's
+flats.
 
-A flat in the saved list that has never been analysed is not in facts.ALL but in
-facts.EJ_ANALYSERADE, with only what is needed to find its listing page. It
-gets the full analysis the first time it has a viewing inside a chosen period,
-and until then the guard stops the build: a flat in the period is analysed
-whole or the report is not built.
+A flat in the saved list that has never been analysed is not in facts.ALL but
+in facts.EJ_ANALYSERADE, with only what is needed to find its listing page.
+When the start selects it the guard stops the build: a flat in the run is
+analysed whole or the report is not built.
 
-Since 2026-10-16 the period is not the only way in. A flat in
-facts.PA_BEGARAN is in every run until the request is withdrawn, viewing or
-not, in the saved list or not, on Booli or not (common/requested.py). One that
-is not on Booli has no snapshot in raw/obj/; its listing page is then the
-agency's, saved in raw/ like every broker page, and source_file() says which
-file that is, so that the guard and the vault ledger can date it.
+Since 2026-10-16 the list is not the only way in. A flat in facts.PA_BEGARAN
+is in every run until the request is withdrawn, shown or not, in the saved
+list or not, on Booli or not (common/requested.py). One that is not on Booli
+has no snapshot in raw/obj/; its listing page is then the agency's, saved in
+raw/ like every broker page, and source_file() says which file that is, so
+that the guard and the vault ledger can date it.
 
 Run directly:
 
-    python visning.py 2026-10-13 2026-10-19    set the period and show the selection
-    python visning.py                          show the selection for the stored period
+    python visning.py 2026-10-17     set the start, log the viewings and show the selection
+    python visning.py                show the selection for the stored start
+    python visning.py --fran-git     add the viewings in the git history of raw/obj/ to the log
 """
 import os
 import sys
 import glob
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import booli
-from common import viewing, requested
+import sold
+from common import viewing, requested, saved_list
+from common.text import booli_id
 
-PERIOD_FILE = os.path.join(HERE, "visningsperiod.json")
+START_FILE = os.path.join(HERE, "visningsstart.json")
+LOG_FILE = os.path.join(HERE, "visningslogg.json")
+LIST_FILE = os.path.join(HERE, "lista.json")
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
 _RAW = os.path.join(HERE, "raw")
 
@@ -54,37 +62,56 @@ _RAW = os.path.join(HERE, "raw")
 stockholm = viewing.stockholm
 
 
-def period():
-    """(from, to) as dates, both included. Stops with instructions if unset."""
-    p = viewing.read_period(PERIOD_FILE)
-    if p is None:
-        raise SystemExit("Ingen visningsperiod satt. Kör: python visning.py <från> <till>")
-    return p
+def start():
+    """The start date. Stops with instructions if unset."""
+    s = viewing.read_start(START_FILE)
+    if s is None:
+        raise SystemExit("Inget startdatum satt. Kör: python visning.py <från>")
+    return s
 
 
-def set_period(fran, till):
+def set_start(fran):
     try:
-        return viewing.write_period(PERIOD_FILE, fran, till)
+        return viewing.write_start(START_FILE, fran)
     except ValueError:
-        raise SystemExit("Periodens slut %s ligger före dess början %s" % (till, fran))
+        raise SystemExit("Ogiltigt startdatum: %s (väntade YYYY-MM-DD)" % fran)
+
+
+def _showings(html):
+    """The raw `showingsV2` entries of a listing page's own property."""
+    post = next((v for v in booli.poster(html)
+                 if v.get("__typename") in ("SoldProperty", "Listing", "Property")
+                 and v.get("streetAddress")), None)
+    return (post or {}).get("showingsV2") or []
+
+
+def _page(slug):
+    path = os.path.join(_OBJ_DIR, "%s.html" % slug)
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
 
 
 def viewings(slug):
     """Every dated viewing on the flat's cached listing page, in Stockholm time."""
-    path = os.path.join(_OBJ_DIR, "%s.html" % slug)
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding="utf-8", errors="replace") as f:
-        html = f.read()
-    post = next((v for v in booli.poster(html)
-                 if v.get("__typename") in ("SoldProperty", "Listing", "Property")
-                 and v.get("streetAddress")), None)
-    return viewing.times((post or {}).get("showingsV2"))
+    return viewing.times(_showings(_page(slug)))
 
 
-def in_period(slug, per=None):
-    """The flat's viewings that fall inside the period."""
-    return viewing.inside(viewings(slug), per or period())
+def by_appointment(slug):
+    """True when the agent offers viewings, but none with a date."""
+    return viewing.by_appointment(_showings(_page(slug)))
+
+
+def upcoming(slug, s=None):
+    """The flat's viewings on or after the start."""
+    return viewing.from_start(viewings(slug), s or start())
+
+
+def shown_before(slug, s=None, log=None):
+    """The viewings before the start that the log or the page has seen."""
+    log = viewing.read_log(LOG_FILE) if log is None else log
+    return viewing.before_start(viewing.history(log, slug, viewings(slug)), s or start())
 
 
 def on_request():
@@ -98,17 +125,69 @@ def on_booli(o):
     return bool(o.get("url_booli"))
 
 
-def selection(objects, per=None):
-    """`objects` in their own order: a viewing in the period, or on request."""
-    per = per or period()
-    return requested.selection(objects, lambda o: in_period(o["slug"], per), on_request(),
-                               key=lambda o: o["slug"])
+def is_sold(o):
+    """True when the flat's own Booli page says it has sold."""
+    f = sold.facts_of(o["slug"])
+    return bool(f and f.get("sald"))
 
 
-def unanalysed_in_period(per=None):
-    """Listed flats with a viewing in the period that have no full analysis."""
+def selection(objects, s=None):
+    """`objects` in their own order: not shown before the start, or on request -- never sold.
+
+    A sold flat is out of the run even while it stands in the saved list, and
+    even on request (uppdragsgivarens beslut 2026-10-16): there is nothing left
+    to decide about it. Its final price still counts where the model is tested
+    against the sold, which reads facts.ALL and not the run.
+    """
+    s = s or start()
+    log = viewing.read_log(LOG_FILE)
+    return [o for o in requested.selection(objects, lambda o: not shown_before(o["slug"], s, log),
+                                           on_request(), key=lambda o: o["slug"])
+            if not is_sold(o)]
+
+
+def unanalysed_in_run(s=None):
+    """Listed flats the start selects that have no full analysis."""
     from facts import EJ_ANALYSERADE
-    return selection(EJ_ANALYSERADE, per)
+    return selection(EJ_ANALYSERADE, s)
+
+
+def record_all():
+    """Log every dated viewing on the cached pages of the flats in the list.
+
+    Called by refresh_listings.py after a fetch and by this script, so that a
+    viewing is in the log before Booli drops it. Returns {slug: [new times]}.
+    """
+    from facts import ACTIVE, EJ_ANALYSERADE
+    return viewing.record(LOG_FILE, {o["slug"]: viewings(o["slug"])
+                                     for o in ACTIVE + EJ_ANALYSERADE})
+
+
+def record_from_git():
+    """Log the viewings on every version of raw/obj/ that git holds.
+
+    The log was started on 2026-10-16, and Booli had by then dropped every
+    viewing already held. The pages are committed, so the earlier versions
+    still carry them. Returns {slug: [new times]}.
+    """
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
+                          capture_output=True, text=True, check=True).stdout.strip()
+    rel = os.path.relpath(_OBJ_DIR, root).replace(os.sep, "/")
+    out = subprocess.run(["git", "log", "--format=@%H", "--name-only", "--", rel], cwd=root,
+                         capture_output=True, text=True, check=True, encoding="utf-8").stdout
+    seen, commit = {}, None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            commit = line[1:]
+        elif line.endswith(".html") and commit:
+            blob = subprocess.run(["git", "show", "%s:%s" % (commit, line)], cwd=root,
+                                  capture_output=True)
+            if blob.returncode:
+                continue
+            slug = os.path.basename(line)[:-5]
+            seen.setdefault(slug, set()).update(
+                viewing.times(_showings(blob.stdout.decode("utf-8", "replace"))))
+    return viewing.record(LOG_FILE, {k: sorted(v) for k, v in seen.items()})
 
 
 def broker_pages(slug):
@@ -132,39 +211,71 @@ def source_file(o):
     return pages[-1] if pages else None
 
 
-def file_label(per=None):
-    """'2026-10-13 – 2026-10-19', for the report's file name and cover."""
-    return viewing.file_label(per or period())
+def file_label(s=None):
+    """'från 2026-10-17', for the report's file name and metadata."""
+    return viewing.file_label(s or start())
+
+
+def long_on_booli(days=30):
+    """The rows of the saved list that have been on Booli `days` or more."""
+    return saved_list.long_on_booli(saved_list.read(LIST_FILE), days)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--fran-git" in sys.argv:
+        new = record_from_git()
+        print("%d nya visningar i loggen ur git, för %d bostäder"
+              % (sum(map(len, new.values())), len(new)))
+        raise SystemExit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if len(args) == 2:
-        per = set_period(*args)
+    if len(args) == 1:
+        s = set_start(args[0])
     elif not args:
-        per = period()
+        s = start()
     else:
-        raise SystemExit("usage: python visning.py [<från> <till>]")
+        raise SystemExit("usage: python visning.py [<från>]")
+    new = record_all()
+    if new:
+        print("%d nya visningar i loggen" % sum(map(len, new.values())))
     from facts import ACTIVE, EJ_ANALYSERADE
     asked = on_request()
-    print("Visningsperiod %s – %s\n" % per)
+    log = viewing.read_log(LOG_FILE)
+    print("Från %s\n" % s)
+    out = []
     for o in ACTIVE + EJ_ANALYSERADE:
-        v = in_period(o["slug"], per)
-        if not v and o["slug"] not in asked:
+        if is_sold(o):
+            print("  %-26s såld - utanför" % o["slug"])
             continue
+        before = shown_before(o["slug"], s, log)
+        if before and o["slug"] not in asked:
+            out.append((o, before))
+            continue
+        v = upcoming(o["slug"], s)
         print("  %-26s %s%s%s" % (o["slug"],
                                   ", ".join(t.strftime("%a %d/%m %H:%M") for t in v)
-                                  or "ingen visning i perioden",
+                                  or ("visning enligt överenskommelse" if by_appointment(o["slug"])
+                                      else "ingen visning planerad"),
                                   "   PÅ BEGÄRAN" if o["slug"] in asked else "",
                                   "   EJ ANALYSERAD" if o in EJ_ANALYSERADE else ""))
-    n = len([o for o in ACTIVE if in_period(o["slug"], per)])
-    todo = unanalysed_in_period(per)
-    print("\n  %d analyserade bostäder har visning i perioden" % n)
+    todo = unanalysed_in_run(s)
+    print("\n  %d analyserade bostäder ingår" % len(selection(ACTIVE, s)))
     if asked:
-        print("  %d på begäran ingår oavsett visning" % len(asked))
+        print("  varav %d på begäran, som ingår oavsett visning" % len(asked))
+    if out:
+        print("  %d utanför, visade före %s: %s"
+              % (len(out), s, ", ".join("%s (%s)" % (o["slug"], b[0].strftime("%d/%m"))
+                                        for o, b in out)))
     if todo:
-        print("  STOPP: %d har visning men ingen analys - flytta posten ur facts.EJ_ANALYSERADE "
+        print("  STOPP: %d ingår men saknar analys - flytta posten ur facts.EJ_ANALYSERADE "
               "till facts.ALL och analysera den hela vägen:" % len(todo))
         for o in todo:
             print("    %s" % o["slug"])
+    old = long_on_booli()
+    if old:
+        shown = {booli_id(o["url_booli"]): b for o, b in out if o.get("url_booli")}
+        print("\n  30 dagar eller mer på Booli - föreslå uppdragsgivaren att ta bort dem ur listan:")
+        for r in old:
+            print("    %-28s %s%s" % (r["adress"], r["skede"],
+                                     "   (utanför, visad %s)" % shown[r["id"]][0].strftime("%d/%m")
+                                     if r["id"] in shown else ""))

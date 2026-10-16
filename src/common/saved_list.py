@@ -47,6 +47,7 @@ gap in the assignment rather than in the evidence.
 Rows are tied to objects by Booli id and never by street address -- see
 common.text.booli_id for why.
 """
+import re
 import json
 import datetime
 
@@ -83,3 +84,46 @@ def staleness(transcript, build_date, warn_days, sentence):
     if age >= warn_days:
         return [sentence % (age, transcript["last"])]
     return []
+
+
+# The card's own count of how long the advert has been up: "4 dagar på Booli",
+# "En månad på Booli", "2 månader på Booli, snart till salu". Months and years
+# are counted at their shortest, so that "En månad" is 30 days -- and is in,
+# since the card says "En månad" only once the days have run out.
+_UNITS = {"dag": 1, "dagar": 1, "vecka": 7, "veckor": 7, "månad": 30, "månader": 30,
+          "år": 365}
+_WORDS = {"en": 1, "ett": 1}
+_AGE = re.compile(r"^\s*(\d+|en|ett)\s+(dagar|dag|veckor|vecka|månader|månad|år)\s+på booli",
+                  re.I)
+
+
+def days_on_booli(stage):
+    """Days the advert has been on Booli by the card's stage, or None when it does not say.
+
+    "Inkommet idag"/"Inkommet igår" read as 0 and 1; a sold or withdrawn card
+    ("Slutpris ...", "Borttagen") has no such count.
+    """
+    s = (stage or "").replace("\u00a0", " ").strip()
+    low = s.lower()
+    if low.startswith("inkommet idag"):
+        return 0
+    if low.startswith("inkommet igår"):
+        return 1
+    m = _AGE.match(s)
+    if not m:
+        return None
+    n = m.group(1).lower()
+    return int(_WORDS.get(n, n)) * _UNITS[m.group(2).lower()]
+
+
+def long_on_booli(transcript, days=30):
+    """The rows of the list that have been on Booli `days` or more, longest first.
+
+    The viewing log cannot see a viewing held between two fetches, so a
+    property that has been for sale a long time may have been shown already
+    without the log knowing (uppdragsgivarens beslut 2026-10-16). The update
+    ends by naming these, as candidates to remove from the saved list.
+    """
+    rows = [(days_on_booli(r.get("skede")), r) for r in transcript["bostader"]]
+    rows = [(d, r) for d, r in rows if d is not None and d >= days]
+    return [r for d, r in sorted(rows, key=lambda x: -x[0])]

@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Builds Analys Lägenheter <från> – <till>.pdf.
+"""Builds Analys Lägenheter från <datum>.pdf.
 
-The report covers the flats in the saved list whose agent has a viewing in
-the period stored by visning.py, both dates included, and nothing else
-(uppdragsgivarens beslut 2026-10-11). Of those, the ones that pass SELECTION
+The report covers the flats in the saved list that have not been shown before
+the start date stored by visning.py -- with a viewing on or after it, or with
+none planned yet -- and the flats asked for by name, and nothing else
+(uppdragsgivarens beslut 2026-10-11, the start without an end since
+2026-10-16). Of those, the ones that pass SELECTION
 below are ranked and get a section each; the rest are named in a short list
 saying they were analysed and why they did not make it.
 
@@ -60,10 +62,10 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-# The period is the report's identity: two periods are two reports, and the
+# The start date is the report's identity: two starts are two reports, and the
 # file name says which one this is.
-PERIOD = visning.period()
-OUT = os.path.join(ROOT, "Analys Lägenheter %s.pdf" % visning.file_label(PERIOD))
+START = visning.start()
+OUT = os.path.join(ROOT, "Analys Lägenheter %s.pdf" % visning.file_label(START))
 IMAGE_DIR = os.path.join(HERE, "images")
 
 BUDGET = 12_000_000
@@ -322,18 +324,18 @@ def check_prose(objects):
             "motiverat värde och maxbudet:" + "".join(chr(10) + "  " + f for f in error))
 
 
-# The flats with a viewing in the period. Everything below -- the guard, the
+# The flats the start date selects. Everything below -- the guard, the
 # fingerprints, the ranking, the sections -- is asked of these and no others.
 # The listing pages' age is still measured over the whole list (_LISTING_FILES):
-# those pages are what decides who has a viewing, so a stale one can hide a
-# flat from the period without anything else noticing.
-IN_PERIOD = visning.selection(ACTIVE, PERIOD)
-if not IN_PERIOD:
-    raise SystemExit("Ingen analyserad bostad har visning %s – %s. Har refresh_listings.py "
-                     "körts?" % PERIOD)
-check_prose(IN_PERIOD)
+# those pages are what feeds the viewing log, so a stale one can let a flat
+# through that has in fact been shown.
+IN_RUN = visning.selection(ACTIVE, START)
+if not IN_RUN:
+    raise SystemExit("Ingen analyserad bostad är ovisad före %s. Har refresh_listings.py "
+                     "körts?" % START)
+check_prose(IN_RUN)
 
-OBJECTS = [enrich(o) for o in IN_PERIOD]
+OBJECTS = [enrich(o) for o in IN_RUN]
 
 # ------------------------------------------------------- the method's figures
 # Everything describing the material is taken from method_figures and not
@@ -795,19 +797,19 @@ LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
 # Which of the flats in the run stand in the saved list. The ones on request
 # need not, and the cover counts them apart.
 IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
-# The flats in the run by the list and the period, and the ones in it only by
+# The flats in the run by the list and the start, and the ones in it only by
 # being asked for. Counted apart wherever the report says why a flat is here:
-# folded together, the sentence would claim a viewing or a place in the list
-# the second kind does not have.
-BY_VIEWING = [o for o in OBJECTS
-              if o["slug"] in IN_LIST and visning.in_period(o["slug"], PERIOD)]
-BY_REQUEST = [o for o in OBJECTS if o not in BY_VIEWING]
+# folded together, the sentence would claim a place in the list, or that the
+# flat has not been shown, which the second kind need not have.
+BY_LIST = [o for o in OBJECTS
+           if o["slug"] in IN_LIST and not visning.shown_before(o["slug"], START)]
+BY_REQUEST = [o for o in OBJECTS if o not in BY_LIST]
 OFF_BOOLI = [o for o in OBJECTS if not visning.on_booli(o)]
-# A flat with a viewing in the period that has only a minimal entry. The report
-# would otherwise leave it out without a word, as if it had no viewing.
-LIST_STOPS += ["%s har visning i perioden men är inte analyserad — flytta posten ur "
-               "facts.EJ_ANALYSERADE till facts.ALL och analysera den" % o["name"]
-               for o in visning.unanalysed_in_period(PERIOD)]
+# A flat the start selects that has only a minimal entry. The report would
+# otherwise leave it out without a word.
+LIST_STOPS += ["%s ingår från %s men är inte analyserad — flytta posten ur "
+               "facts.EJ_ANALYSERADE till facts.ALL och analysera den" % (o["name"], START)
+               for o in visning.unanalysed_in_run(START)]
 # Still saved in the list, but with no advert left to bid through. Such a
 # property stays ACTIVE -- the list is the list -- and is out of play all the
 # same (decided 2026-09-29): advice to bid on it would be as false as advice
@@ -886,7 +888,7 @@ frame_cover = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="oms",
 
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=18 * mm,
-                      title="Analys Lägenheter – visningar %s" % visning.file_label(PERIOD),
+                      title="Analys Lägenheter – %s" % visning.file_label(START),
                       author="Claude (Opus 5)",
                       subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJECTS))
 doc.addPageTemplates([
@@ -1387,7 +1389,7 @@ UNEVEN_TEXT = " ".join(
 
 
 # ------------------------------------------------------------- the selection
-# Of the flats with a viewing in the period, only those whose association is
+# Of the flats the start date selects, only those whose association is
 # graded Medel or better are ranked and get a section (uppdragsgivarens beslut
 # 2026-10-11, Task.md). Okänd does not pass: an association nobody has read is
 # not one to bid into, however good the flat. A second rule -- motiverat
@@ -1452,11 +1454,15 @@ RANK_ALL = (rank_check.ordna({s_: RANK_GRADES[s_] for s_ in _OWNS if s_ in RANK_
 #
 # RANK_ALL     the selected flats in order: every one of them is printed with a
 #              section of its own. The top-fifteen cap was removed 2026-10-11 --
-#              the period and the selection already keep the report short.
-# OUT_OF_PLAY  what is selected but cannot be bought -- sold, or with its
-#              advert withdrawn (WITHDRAWN). Rare now, since a flat with a
-#              viewing is normally for sale, but a viewing can outlive the
-#              advert. Toned down in the tables, with a short section.
+#              the start date and the selection keep the report to what can
+#              still be acted on.
+# OUT_OF_PLAY  what is selected but cannot be bought: its advert withdrawn
+#              (WITHDRAWN). A sold flat never gets this far -- visning.selection()
+#              drops it (uppdragsgivarens beslut 2026-10-16) -- so the sold test
+#              below stays only as a guard against a page read since. Rare, since a flat that has not
+#              been shown is normally still for sale, but a sale can come
+#              before the first viewing. Toned down in the tables, with a
+#              short section.
 # RANK         what remains to take a position on. Every section about what
 #              you should DO -- comparisons, economics, bid strategy,
 #              recommendation -- is counted over this set. Advice about a
@@ -1488,30 +1494,34 @@ def _date_text(iso):
     return "den %d %s %d" % (d, _MONTHS[m - 1], y)
 
 
-def _period_text(a, b):
-    """'13–19 oktober 2026', or '28 september – 4 oktober 2026' across a month."""
-    if (a.year, a.month) == (b.year, b.month):
-        return "%d–%d %s %d" % (a.day, b.day, _MONTHS[b.month - 1], b.year)
-    return "%d %s – %d %s %d" % (a.day, _MONTHS[a.month - 1], b.day, _MONTHS[b.month - 1], b.year)
+START_TEXT = "%d %s %d" % (START.day, _MONTHS[START.month - 1], START.year)
 
 
-PERIOD_TEXT = _period_text(*PERIOD)
+def _viewing_text(slug, short=False):
+    """'tisdag 13/10 17:30, söndag 18/10 11:30' -- the flat's viewings from the start.
 
-
-def _viewing_text(slug):
-    """'tisdag 13/10 17:30, söndag 18/10 11:30' -- the flat's viewings in the period."""
+    short=True gives 'tis 13/10 17:30', one viewing per line, for the ranking
+    table's narrow column.
+    """
     days = ("måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag")
     # A viewing announced by date only comes through as midnight, and "00:00"
     # would read as a time the agent never gave.
-    return ", ".join("%s %d/%d%s" % (days[t.weekday()], t.day, t.month,
-                                     "" if (t.hour, t.minute) == (0, 0) else t.strftime(" %H:%M"))
-                     for t in visning.in_period(slug, PERIOD))
+    return ("<br/>" if short else ", ").join(
+        "%s %d/%d%s" % (days[t.weekday()][:3 if short else None], t.day, t.month,
+                        "" if (t.hour, t.minute) == (0, 0) else t.strftime(" %H:%M"))
+        for t in visning.upcoming(slug, START))
+
+
+def _no_viewing_text(slug):
+    """What the report says of a flat with no dated viewing from the start."""
+    return ("Visning enligt överenskommelse" if visning.by_appointment(slug)
+            else "Ingen visning planerad")
 
 
 def _viewing_sentence(slug):
-    """'Visning tisdag 13/10 17:30.', or for a flat on request without one, that it has none."""
+    """'Visning tisdag 13/10 17:30.', or that none is planned."""
     t = _viewing_text(slug)
-    return ("Visning %s." % t) if t else "Ingen visning i perioden."
+    return ("Visning %s." % t) if t else _no_viewing_text(slug) + "."
 
 
 def _backtest_sentence():
@@ -2920,9 +2930,9 @@ def cover(A):
     A(Paragraph("Lägenhetsanalys", ParagraphStyle("t1", parent=S["titel"], textColor=colors.white)))
     A(Paragraph("Stockholm 2026", ParagraphStyle("t2", parent=S["titel"], textColor=ACCENT)))
     A(Spacer(1, 7 * mm))
-    A(Paragraph("Visningar %s: %s bostadsrätter granskade, %s redovisade – risker, "
+    A(Paragraph("Från %s: %s bostadsrätter granskade, %s redovisade – risker, "
                 "föreningsekonomi, bedömt slutpris och motiverat värde"
-                % (PERIOD_TEXT, spell(len(OBJECTS)), spell(len(RANK_ALL))),
+                % (START_TEXT, spell(len(OBJECTS)), spell(len(RANK_ALL))),
                 ParagraphStyle("t3", parent=S["undertit"], textColor=colors.HexColor("#BFD8CB"), fontSize=12.5)))
     A(Spacer(1, 4 * mm))
     _GUARD_COVER_TEXT = ""
@@ -3188,15 +3198,17 @@ def concepts(A):
       % (spell(_B["n"]).capitalize(), num(_B["medelfel"], 1), spell(_B["inom"]),
          num(_B["medelfel_jmf"], 1))),
      ("Nedtonade objekt",
-      "Bostäder i den sparade listan som inte går att köpa — sålda, eller med annonsen "
-      "borttagen. De redovisas med bilder, fakta och prisbedömning men <b>utan budstrategi</b>, "
-      "och avsnitt som handlar om vad ni ska göra räknar inte över dem."),
+      "Bostäder i den sparade listan vars annons är borttagen. De redovisas med bilder, fakta "
+      "och prisbedömning men <b>utan budstrategi</b>, och avsnitt som handlar om vad ni ska "
+      "göra räknar inte över dem. En såld bostad redovisas inte alls; dess slutpris prövas "
+      "mot modellen med de andra sålda."),
      ("Urval",
-      "De bostäder i listan som har visning %s analyseras. Av dem rangordnas och redovisas de "
+      "De bostäder i listan som inte har visats före %s analyseras, med eller utan planerad "
+      "visning, snart till salu eller till salu. Av dem rangordnas och redovisas de "
       "vars förening har betyget Medel eller bättre – Okänd räcker inte; de övriga nämns med "
       "skälet. Källförteckningen omfattar alla analyserade, och provet mot de sålda hela "
       "materialet."
-      % PERIOD_TEXT),
+      % START_TEXT),
      ("Grundkrav och ram",
       "Föreningen ska äga marken: tomträtt placerar bostaden sist i rangordningen, med "
       "motiveringen utskriven där den redovisas. Ramen är %s Mkr för bud plus kritisk och "
@@ -3226,9 +3238,13 @@ def concepts(A):
 # out-of-play have no maximum bid. It prints the middle figure and not the
 # range, as the house analysis does: one number per row reads down the
 # column, and the range stands under each property's pictures.
-RANK_COLUMNS = ["#", "Objekt", "Motiverat mittvärde, Mkr",
+#
+# The viewings stand next to the name (uppdragsgivarens beslut 2026-10-16):
+# since the run has no end date, the table is also the calendar, and a flat
+# with no date yet says so rather than leaving the cell blank.
+RANK_COLUMNS = ["#", "Objekt", "Visning", "Motiverat mittvärde, Mkr",
                 "Ljus", "Natur", "Uterum", "Eldstad", "Förening"]
-RANK_WIDTHS = [0.040, 0.225, 0.110, 0.115, 0.115, 0.130, 0.115, 0.130]
+RANK_WIDTHS = [0.040, 0.185, 0.140, 0.090, 0.100, 0.100, 0.110, 0.095, 0.120]
 
 
 def request_mark(s_):
@@ -3239,7 +3255,7 @@ def request_mark(s_):
 
 
 def rank_row(s_):
-    """The property's row in the ranking table: the name as markup, the rest as text."""
+    """The property's row in the ranking table: the name and viewings as markup, the rest as text."""
     o = BY_SLUG[s_]
     _name = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
         o["name"], o["district"].split(",")[0])
@@ -3248,6 +3264,7 @@ def rank_row(s_):
     if is_out_of_play(s_):
         _name += "<br/><font size=7 color='#5A6560'>%s</font>" % outcome_short(s_)
     return [str(FEATURED.index(s_) + 1), _name,
+            _viewing_text(s_, short=True) or _no_viewing_text(s_),
             mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
             FACTS.UTERUM[s_][0], FACTS.ELDSTAD[s_][0], betyg_text(s_)]
 
@@ -3256,17 +3273,18 @@ def summary_and_ranking(A):
     """Section 1, printed as "Sammanfattning och rangordning"."""
     A(band_heading("Sammanfattning och rangordning", "1"))
     A(Spacer(1, 5 * mm))
-    _viewed, _extra = BY_VIEWING, BY_REQUEST
+    _viewed, _extra = BY_LIST, BY_REQUEST
     _off_booli = [o for o in _extra if o in OFF_BOOLI]
     _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s, och <b>%s av dem har "
-        "visning %s</b>.%s Rapporten gäller de %s: de är analyserade hela vägen, och <b>%s klarar "
+        "inte visats före %s</b>, med eller utan planerad visning.%s Rapporten gäller de %s: "
+        "de är analyserade hela vägen, och <b>%s klarar "
         "urvalet</b> — en förening med betyget Medel eller bättre — och redovisas här, "
         "rangordnade%s. De övriga står kort uppräknade under "
         "rangordningen, med skälet. "
         "%s%s <b>%s av de %s redovisade återstår att ta ställning till</b>."
         % (spell(len(IN_LIST) + len(FACTS.EJ_ANALYSERADE)).capitalize(), LIST_DATE_TEXT,
-           spell(len(_viewed)), PERIOD_TEXT,
+           spell(len(_viewed)), START_TEXT,
            ((" Därtill har ni bett om ytterligare en bostad, som analyseras oavsett visning "
              "och plats i listan%s." % (" och inte finns på Booli" if _off_booli else ""))
             if len(_extra) == 1 else
@@ -3346,9 +3364,13 @@ def summary_and_ranking(A):
     for s_ in FEATURED:
         _row = rank_row(s_)
         _row[1] = Paragraph(_row[1], cell_style(s_))
+        # One viewing per line, at the table's own 7 pt: the cell has to be
+        # markup for the line breaks, and a Paragraph keeps its style's size.
+        _row[2] = Paragraph(_row[2], ParagraphStyle(
+            "visning", parent=cell_style(s_), fontSize=7.0, leading=7.0 * tables.LEADING))
         _r.append(_row)
     A(table(_r, [W * w for w in RANK_WIDTHS],
-             align={0: "CENTER", 2: "RIGHT"}, fontsize=7.0,
+             align={0: "CENTER", 3: "RIGHT"}, fontsize=7.0,
              damp=damped_rows(FEATURED),
              links={i: anchor(s_) for i, s_ in enumerate(FEATURED)}))
     A(Spacer(1, 3 * mm))
@@ -3383,21 +3405,20 @@ def summary_and_ranking(A):
                        _land, RANK_REASONS[s_]),
                     S["li_d"] if is_out_of_play(s_) else S["li"], bulletText="\u25aa"))
 
-    # The flats with a viewing in the period that did not make the selection.
-    # Named, with the reason, because they are on the viewing schedule: a flat
-    # the reader knows is being shown and cannot find in the report reads as
-    # an oversight.
+    # The flats the start selects that did not make the selection. Named,
+    # with the reason, because they are in the saved list: a flat the reader
+    # knows is for sale and cannot find in the report reads as an oversight.
     if REJECTED:
         A(Spacer(1, 3 * mm))
         A(P("Analyserade men utanför urvalet", "h3"))
-        A(P("De här bostäderna har visning %s och är analyserade på samma sätt som de "
-            "redovisade, men klarar inte urvalet och har därför inget eget avsnitt." % PERIOD_TEXT,
-            "pS"))
+        A(P("De här bostäderna har inte visats före %s och är analyserade på samma sätt som "
+            "de redovisade, men klarar inte urvalet och har därför inget eget avsnitt."
+            % START_TEXT, "pS"))
         for o in OBJECTS:
             if o["slug"] in REJECTED:
-                A(Paragraph("<b>%s, %s</b> — %s; visning %s."
+                A(Paragraph("<b>%s, %s</b> — %s. %s"
                             % (o["name"], o["district"].split(",")[0],
-                               " och ".join(REJECTED[o["slug"]]), _viewing_text(o["slug"])),
+                               " och ".join(REJECTED[o["slug"]]), _viewing_sentence(o["slug"])),
                             S["li_d"], bulletText="\u25aa"))
 
     A(PageBreak())
@@ -3434,8 +3455,8 @@ def method_and_sources(A):
     COUNT_CALCULATIONS = sum(1 for s_ in _CALCULATIONS if "läst" in _sources[s_][0])
     COUNT_CERTIFICATES = sum(1 for s_ in _COVERAGE if "äst" in _sources[s_][1])
     A(P("Objektslistan är hämtad ur den sparade listan på Booli den %s, och av den analyseras "
-        "de bostäder vars mäklare har en visning %s, enligt annonsens "
-        "visningskalender på Booli: %s bostäder.%s "
+        "de bostäder som inte har visats före %s, enligt annonsens visningskalender på "
+        "Booli och de visningar som setts där tidigare: %s bostäder.%s "
         "För varje objekt har %s byråns egen annonssida lästs, inklusive de "
         "strukturerade objektsdata som byråernas system publicerar (Vitec, Fasad, Kowboy och "
         "motsvarande). Där föreningens årsredovisning och energideklaration funnits tillgängliga "
@@ -3449,7 +3470,7 @@ def method_and_sources(A):
         "kostnadskalkylen. Båda är prognoser upprättade av styrelsen, inte utfall granskade av "
         "en revisor, och de bedömningarna ska läsas med den skillnaden i minnet; betyget säger "
         "det där det vilar på en av dem."
-        % (LIST_DATE_TEXT, PERIOD_TEXT, spell(len(BY_VIEWING)),
+        % (LIST_DATE_TEXT, START_TEXT, spell(len(BY_LIST)),
            (" Därtill analyseras %s som ni bett om, oavsett visning och plats i listan."
             % ("en bostad" if len(BY_REQUEST) == 1 else "%s bostäder" % spell(len(BY_REQUEST))))
            if BY_REQUEST else "",
@@ -3466,14 +3487,14 @@ def method_and_sources(A):
         "bort är analyserade på samma sätt, med samma källor och samma kontroller, och står "
         "uppräknade med skälet under rangordningen i avsnitt 1 — men de har inget eget avsnitt, "
         "och de avsnitt som handlar om vad ni ska göra räknas inte över dem.%s Bostäder i listan "
-        "utan visning i perioden är inte analyserade i den här rapporten%s."
+        "som visats före %s är inte analyserade i den här rapporten%s."
         % (spell(len(RANK_ALL) - len(_asked)), spell(len(REJECTED)),
            # The selection is not applied to a flat on request: the point of
            # asking is to see it. Said here because this is where the rule is.
            (" En bostad ni bett om att få analyserad prövas inte mot urvalet: den redovisas "
             "och rangordnas oavsett föreningens betyg, och är föreningen inte läst står det "
             "en varning i dess avsnitt." if _asked else ""),
-           ", utom de ni bett om" if BY_REQUEST else ""), "p"))
+           START_TEXT, ", utom de ni bett om" if BY_REQUEST else ""), "p"))
     # Which years the accounts are from is read off the table and not written
     # down: the set of properties changes with every viewing period.
     _old_years = sorted({m_.group(0) for s_ in _COVERAGE

@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Vad projektet är
 
-Ett engångsverktyg som producerar `Analys Lägenheter <från> – <till>.pdf` – en svensk köpanalys av
-bostadsrätter i Stockholm med visning inom en given period. `Task.md` i roten är kravspecifikationen: den definierar värderingsmodellen (steg 1–6),
+Ett engångsverktyg som producerar `Analys Lägenheter från <datum>.pdf` – en svensk köpanalys av
+bostadsrätter i Stockholm som inte har visats före ett givet startdatum. `Task.md` i roten är kravspecifikationen: den definierar värderingsmodellen (steg 1–6),
 maxbudet och rapportens innehåll. Läs den innan något ändras i modellen.
 
 **Den har däremot inte automatiskt företräde framför koden.** Ibland ligger sanningen i Task.md –
@@ -31,8 +31,9 @@ paketfil, inget testramverk, ingen linter.
 Allt körs ur `src/`.
 
 ```
-python visning.py 2026-10-13 2026-10-19   # sätter visningsperioden (båda dagarna inräknade) och visar urvalet
-python build_report.py            # bygger ../Analys Lägenheter <från> – <till>.pdf (huvudkommandot)
+python visning.py 2026-10-17      # sätter startdatumet, loggar visningarna och visar urvalet
+python visning.py --fran-git      # för in visningarna i git-historikens raw/obj/ i loggen
+python build_report.py            # bygger ../Analys Lägenheter från <datum>.pdf (huvudkommandot)
 python build_report.py --forbiga-vakt   # bygger trots att vakten säger stopp; förbigåendet trycks i rapporten
 
 python refresh_listings.py               # hämtar om annonssidorna för objekten i listan (aldrig de utgångna), säger vad som rört sig hos källan
@@ -84,8 +85,9 @@ pools.py       (objekt -> fin/grov pool)
   method_figures.py + pool_regression.py  ──► modellens konstanter
   valuation.py                      ──► J_låg / median / J_hög / motiverat värde per objekt
                                    ▼
-  visning.py ──► src/visningsperiod.json   (perioden; urvalet läses ur raw/obj/:s showingsV2)
-  build_report.py ──► ../Analys Lägenheter <från> – <till>.pdf
+  visning.py ──► src/visningsstart.json    (startdatumet)
+             ──► src/visningslogg.json    (varje visning raw/obj/:s showingsV2 visat)
+  build_report.py ──► ../Analys Lägenheter från <datum>.pdf
 ```
 
 De två hämtskripten delar inte uppgift. `refresh_listings.py` hämtar **Booli-sidorna**, som bär skede,
@@ -191,18 +193,18 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
 - **`ALL` vs `ACTIVE` vs `EJ_ANALYSERADE` i `facts.py`.** `ACTIVE` är de analyserade som står i
   den sparade listan; `ALL` inklusive utgångna driver modell, backtest och källförteckning.
   Utgångna objekt raderas aldrig – de bär `active=False` och `left_list_on=<datum>`, tillkomna
-  bär `added_on=<datum>`. `EJ_ANALYSERADE` är bostäder i listan som aldrig haft visning i en
-  analyserad period: en minimal rad (slug, namn, `url_booli`, `added_on`) som räcker för att
+  bär `added_on=<datum>`. `EJ_ANALYSERADE` är bostäder i listan som ingen körning valt
+  än: en minimal rad (slug, namn, `url_booli`, `added_on`) som räcker för att
   `booli_list.py` ska känna igen dem och `refresh_listings.py` hämta deras annonssida. De står
-  utanför `ALL`, eftersom allt som läser `ALL` väntar sig en full post. Får en sådan visning i
-  perioden stoppar vakten tills den flyttats till `ALL` och analyserats; lämnar den listan
+  utanför `ALL`, eftersom allt som läser `ALL` väntar sig en full post. Väljer startdatumet en
+  sådan stoppar vakten tills den flyttats till `ALL` och analyserats; lämnar den listan
   raderas raden.
   Motsvarande rader i `pools.OBJEKT_POOL` och `pool_regression.INNERSTAD`/`EGNA` måste stå kvar.
 - **En utgången bostad finns inte i rapporten och analyseras inte om** (uppdragsgivarens beslut
   2026-10-01). Den rangordnas inte, får ingen rad och inget avsnitt, och inget skript hämtar eller
   läser om den: `refresh_listings.py`, `areas.py`, `broker_documents.py`, `document_set.py` och
-  `document_watch.py` går bara över `ACTIVE` (de tre sista dessutom bara över dem med visning i
-  perioden), och `incremental.classify()` får bara de analyserade i perioden —
+  `document_watch.py` går bara över `ACTIVE` (de tre sista dessutom bara över dem startdatumet
+  väljer), och `incremental.classify()` får bara de analyserade i urvalet —
   de utgångnas cacheposter förs vidare orörda, så att en bostad som kommer tillbaka inte räknas
   som ny. Underlaget ligger kvar i `facts.ALL`, `raw/`, `docs/` och `images/`, och de kvarstående
   nycklarna i `CAPTIONS`, `RANK_REASONS` och de andra tabellerna per bostad trycks inte. Det
@@ -210,24 +212,35 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   `method_figures.backtest()` och källförteckningen räknar över `ALL` och namnger den där — och
   bara där. Handskriven prosa om en bostad i listan ska inte jämföra den med en utgången; ett
   slutpris i samma hus kan nämnas som en affär, utan bostadens namn.
-- **Analysen gäller en visningsperiod** (uppdragsgivarens beslut 2026-10-11). `visning.py`
-  sparar perioden i `src/visningsperiod.json` och läser visningarna ur annonssidornas
-  `showingsV2`, i Stockholmstid; en visning utan datum räknas inte. Perioden ligger i en fil och
-  inte på kommandoraden, för att fem skript och bygget ska analysera samma mängd.
-  Det som är gemensamt med husanalysen, som fick samma regel 2026-10-13 — var perioden
-  sparas, att en visning räknas först med en starttid, Stockholmstiden — ligger i
-  `common/viewing.py`; `visning.py` står för det som är det här repots eget: var
-  annonssidorna ligger och hur de läses.
+- **Analysen gäller bostäderna från ett startdatum** (uppdragsgivarens beslut 2026-10-16; från
+  2026-10-11 en visningsperiod med två datum). Varje bostad i listan som inte har visats före
+  startdatumet ingår — med visning från dagen eller utan planerad visning, snart till salu eller
+  till salu — och en vars första visning ligger före dagen gör det inte. `visning.py` sparar
+  startdatumet i `src/visningsstart.json` och läser visningarna ur annonssidornas
+  `showingsV2`, i Stockholmstid; en visning utan datum räknas inte. Startdatumet ligger i en
+  fil och inte på kommandoraden, för att fem skript och bygget ska analysera samma mängd.
+  **Booli tar bort en visning ur annonsen när den är hållen**, så "visad före startdatumet" går
+  inte att läsa ur en nyhämtad sida: `refresh_listings.py` och `visning.py` för in varje daterad
+  visning i `src/visningslogg.json`, som aldrig rensas, och `python visning.py --fran-git` läser
+  in dem som git-historikens sparade sidor bär. Loggen ser inte en visning som annonserats och
+  hållits mellan två hämtningar, och en inställd visning står kvar som hållen; därför avslutas
+  varje uppdatering med listan över bostäder som legat 30 dagar eller mer på Booli
+  (`common/saved_list.long_on_booli()`), som förslag att ta bort ur listan.
+  Det som är gemensamt med husanalysen — var startdatumet och loggen sparas, att en visning
+  räknas först med en starttid, Stockholmstiden — ligger i `common/viewing.py`; `visning.py`
+  står för det som är det här repots eget: var annonssidorna ligger och hur de läses.
   `broker_documents.py`, `document_set.py`, `document_watch.py`, vaktens dokumentspärrar,
-  fingerprints och rapporten går bara över bostäderna med visning i perioden
+  fingerprints och rapporten går bara över bostäderna startdatumet väljer
   (`visning.selection(ACTIVE)`); `refresh_listings.py` går över hela listan, och annonssidornas
-  ålder mäts över hela listan, eftersom det är de sidorna som avgör vem som har visning.
+  ålder mäts över hela listan, eftersom det är de sidorna som matar visningsloggen.
+  Rangordningstabellen i avsnitt 1 har en kolumn **Visning** med bostadens visningar från
+  startdatumet, eller "Ingen visning planerad" / "Visning enligt överenskommelse".
 - **Bostäder på begäran** (uppdragsgivarens beslut 2026-10-16). `facts.PA_BEGARAN` (slug →
-  dagen begäran gjordes) är bostäder som ingår i varje körning med eller utan visning i
-  perioden och med eller utan plats i listan, tills begäran dras tillbaka eller bostaden är
+  dagen begäran gjordes) är bostäder som ingår i varje körning, visade före startdatumet eller
+  inte och med eller utan plats i listan, tills begäran dras tillbaka eller bostaden är
   såld. Regeln som är gemensam med husanalysen står i `common/requested.py`. Posten är en full
   post i `facts.ALL`; `facts.py` stoppar på en rad utan aktiv post. `visning.selection()` tar med
-  dem oavsett perioden, `booli_list.deviations()` kräver inte att de står i listan, och rapporten
+  dem oavsett startdatumet, `booli_list.deviations()` kräver inte att de står i listan, och rapporten
   märker dem "Tillagd på begäran" och räknar dem för sig (`build_report.BY_REQUEST`). En som
   **inte finns på Booli** bär `url_booli=None` och sina bekvämligheter för hand i `amenities`
   (Boolis nycklar, som `valuation._subjekt()` annars läser ur annonssidan); dess sparade
@@ -247,24 +260,27 @@ motiveringen står i respektive moduls inledning. Bryt dem inte "tillfälligt".
   börjar. En bortvald behöver bara det urvalet läser: föreningen och modellen.
 - **Handskriven prosa namnger inga bostäder i de avsnitt som spänner över flera.**
   Sammanfattning, jämförelser, föreningsekonomi och rekommendation räknas fram ur tabellerna per
-  bostad (`RANK_REASONS`, `_GREEN_RATING`, betyget), eftersom mängden byts varje period och en
+  bostad (`RANK_REASONS`, `_GREEN_RATING`, betyget), eftersom mängden byts varje körning och en
   mening som namnger bostäder för hand namnger fel bostäder veckan efter. Text per bostad står i
   tabeller med slug som nyckel; budtabellens visningsdatum läses ur annonsen och inte ur texten.
-- **Listan, perioden, rangordningen och rapportens innehåll är fyra frågor.**
-  `build_report.OBJECTS` är de aktiva med visning i perioden, och `RANK_ALL` är rangordningen
+- **Listan, startdatumet, rangordningen och rapportens innehåll är fyra frågor.**
+  `build_report.OBJECTS` är de aktiva som startdatumet väljer, och `RANK_ALL` är rangordningen
   över dem som klarar urvalet — numret löper över hela rangordningen, så "plats 6" betyder samma
   sak i varje tabell. Mängderna: `RANK_ALL` (rangordningen, och allt som trycks med eget
   avsnitt; `FEATURED` är samma lista), `REJECTED` (analyserade men utanför urvalet),
-  `OUT_OF_PLAY` (kvar i listan men sålda eller med annonsen borttagen —
+  `OUT_OF_PLAY` (kvar i listan men med annonsen borttagen —
   `booli_list.withdrawn()`, läst ur kortets skede `Borttagen`; nedtonade, kort avsnitt via
   `out_of_play_section()`, inget maxbud) och `RANK` (det bland de redovisade som återstår att
-  buda på). **Allt som handlar om vad man ska
+  buda på). **En såld bostad trycks inte alls** (uppdragsgivarens beslut 2026-10-16), inte
+  heller i listan eller på begäran: `visning.selection()` släpper den när annonssidan säger
+  såld (`visning.is_sold()`), så också dokumentrundan hoppar över den. Dess slutpris räknas
+  ändå i provet mot de sålda, som läser `facts.ALL`. **Allt som handlar om vad man ska
   göra räknas över `RANK`**: jämförelser, föreningsekonomi, budstrategi, rekommendation,
   täckningstabellen i avsnitt 2. Ett råd om en bostad som redan gått till någon annan är inte
   försiktigt, det är falskt — och ett råd om en bostad rapporten aldrig visar är värre, eftersom
   det inte finns något att läsa.
 - **Källförteckningen och provet mot de sålda är bredare än rapporten**, med flit:
-  källförteckningen omfattar alla analyserade i perioden, också de bortvalda (det som är läst ska
+  källförteckningen omfattar alla analyserade i urvalet, också de bortvalda (det som är läst ska
   bokföras), och provet mot de sålda mäts på hela den mängd `method_figures.backtest()` räknar på,
   annars säger tabellen och meningen bredvid den olika saker. `booli_list.py` mäter listan mot
   `facts.ALL` och `facts.EJ_ANALYSERADE`, inte mot de redovisade.
@@ -433,8 +449,8 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
 1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
    inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
    vad som skiljer listan från faktabasen.
-2. Har bostaden ingen visning i perioden räcker en minimal rad i `facts.EJ_ANALYSERADE`
-   (slug, namn, `url_booli`, `added_on`), och stegen nedan väntar tills den får en. Annars:
+2. Är bostaden visad före startdatumet räcker en minimal rad i `facts.EJ_ANALYSERADE`
+   (slug, namn, `url_booli`, `added_on`); den analyseras inte. Annars:
    lägg in posten i `facts.ALL` med `added_on=<listans läsdatum>` (fälten framgår av
    befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,
    `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad

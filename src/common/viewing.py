@@ -1,43 +1,52 @@
 # -*- coding: utf-8 -*-
-"""The viewing period: which properties in the saved list does a run cover?
+"""The start date: which properties in the saved list does a run cover?
 
-Since 2026-10-11 neither analysis covers the whole saved list. Each run is
-given two dates, both included, and covers only the properties whose agent has
-planned a viewing between them (uppdragsgivarens beslut, first for the flats
-and two days later for the houses). The list grew faster than anyone could go
-and look at it, and a report about properties nobody will see that week is an
-archive and not a decision.
+From 2026-10-11 each run was given two dates and covered only the properties
+whose agent had planned a viewing between them. Since 2026-10-16 it is given
+one date, the start, and covers every property in the saved list that has not
+already been shown before it -- with a viewing after the start, with none
+planned yet, snart till salu or for sale alike (uppdragsgivarens beslut, the
+same day in both analyses). A property whose first viewing lies before the
+start has been seen, or could have been, and is out; one that has not is a
+decision still to make, whether its agent has set a date or not.
 
 What is shared here is the part that does not care what kind of property it
-is: where the period is kept, how a viewing's time is read, and whether it
-falls inside. What is not shared is where a repository keeps its listing pages
-and how it parses them -- the flats read their cached pages through booli.py,
-the houses through listing_pages.py -- so each repository has its own
-visning.py that hands this module a property's viewings and gets an answer
-back.
+is: where the start is kept, the log of viewings seen, how a viewing's time is
+read, and which side of the start it falls on. What is not shared is where a
+repository keeps its listing pages and how it parses them -- the flats read
+their cached pages through booli.py, the houses through listing_pages.py -- so
+each repository has its own visning.py that hands this module a property's
+viewings and gets an answer back.
 
-**The period lives in a file and not on the command line.** Several scripts
-and the build have to agree on it: a period given to one of them and
-forgotten on the next would be two analyses of two different sets that look
-like one. The file is written once, by `python visning.py <från> <till>`, and
-read by everything after.
+**The start lives in a file and not on the command line.** Several scripts
+and the build have to agree on it: a start given to one of them and forgotten
+on the next would be two analyses of two different sets that look like one.
+The file is written once, by `python visning.py <från>`, and read by
+everything after.
 
-**A viewing counts only with a start time.** Booli publishes the agent's
-calendar as `showingsV2`, and an entry "by appointment" with no date carries no
-startTime. Such an entry is a promise of a viewing and not a viewing, and
-counting it would let the period depend on how an agent phrased the advert. A
-viewing announced by date only -- "18 oktober, Kontakta mäklaren för tid", as
-on Grycksbovagen 52 -- does carry one, at midnight Stockholm time, and counts:
-the day is the agent's own. A viewing the agent adds after the pages were
-fetched is not seen until they are fetched again; that is the listing pages'
-age, which each repository's guard already measures.
+**Viewings are logged, because Booli forgets them.** The listing page carries
+the agent's calendar as `showingsV2`, and a viewing drops off it once it has
+been held: of 45 cached flat pages with viewings on 2026-10-16, not one still
+showed a viewing that had passed when it was fetched. "First viewing before the
+start" cannot be read off a fresh page, so every dated viewing a page has shown
+is kept in a log (visningslogg.json) and never removed. The log has two
+blind spots, both accepted: a viewing announced and held between two fetches
+is never seen, and a viewing cancelled or moved after it was seen stays in the
+log as if it had been held.
+
+**A viewing counts only with a start time.** An entry "by appointment" with no
+date carries no startTime. Such an entry is a promise of a viewing and not a
+viewing, and counting it would let the selection depend on how an agent
+phrased the advert. A viewing announced by date only -- "18 oktober, Kontakta
+mäklaren för tid", as on Grycksbovagen 52 -- does carry one, at midnight
+Stockholm time, and counts: the day is the agent's own.
 
 **Times are compared in Stockholm time.** Booli gives them in UTC, and a
-viewing at 00:30 on the first day of the period would otherwise belong to the
-day before. The conversion is done by the EU rule and not by zoneinfo: Windows
-ships no tz database, and the Python here has no tzdata package to fall back
-on.
+viewing at 00:30 on the start day would otherwise belong to the day before.
+The conversion is done by the EU rule and not by zoneinfo: Windows ships no tz
+database, and the Python here has no tzdata package to fall back on.
 """
+import os
 import json
 import datetime
 
@@ -67,37 +76,79 @@ def times(showings):
     return sorted(out)
 
 
-def read_period(path):
-    """(from, to) as dates, both included, or None when no period is set."""
+def by_appointment(showings):
+    """True when the calendar has an entry but no dated one: "enligt överenskommelse"."""
+    return bool(showings) and not times(showings)
+
+
+def read_start(path):
+    """The start date, or None when none is set."""
     try:
         with open(path, encoding="utf-8") as f:
-            d = json.load(f)
-        return (datetime.date.fromisoformat(d["fran"]), datetime.date.fromisoformat(d["till"]))
+            return datetime.date.fromisoformat(json.load(f)["fran"])
     except (OSError, ValueError, KeyError):
         return None
 
 
-def write_period(path, fran, till):
-    """Store the period. Returns it as dates; raises ValueError if it runs backwards."""
-    a, b = datetime.date.fromisoformat(fran), datetime.date.fromisoformat(till)
-    if b < a:
-        raise ValueError("%s before %s" % (b, a))
+def write_start(path, fran):
+    """Store the start. Returns it as a date; raises ValueError on a malformed date."""
+    a = datetime.date.fromisoformat(fran)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(dict(fran=a.isoformat(), till=b.isoformat()), f, indent=1)
+        json.dump(dict(fran=a.isoformat()), f, indent=1)
         f.write("\n")
-    return a, b
+    return a
 
 
-def inside(when, period):
-    """The viewings in `when` that fall inside `period`, both days included."""
-    a, b = period
-    return [t for t in when if a <= t.date() <= b]
+def from_start(when, start):
+    """The viewings in `when` on or after the start day."""
+    return [t for t in when if t.date() >= start]
 
 
-def file_label(period):
-    """'2026-10-13 – 2026-10-19', for the report's file name.
+def before_start(when, start):
+    """The viewings in `when` before the start day."""
+    return [t for t in when if t.date() < start]
 
-    ISO dates and an en dash, and nothing a reader has to parse: the label
-    names the file, the report's own pages spell the period out in words.
+
+# ------------------------------------------------------------------ the log
+# {key: ["2026-10-18T12:00", ...]} in Stockholm time, sorted, never pruned.
+
+def read_log(path):
+    """The log as {key: [datetime, ...]}. A missing file is an empty log."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except OSError:
+        return {}
+    return {k: [datetime.datetime.fromisoformat(t) for t in v] for k, v in raw.items()}
+
+
+def record(path, seen):
+    """Add `seen` ({key: [datetime, ...]}) to the log. Returns {key: [new datetimes]}."""
+    log = read_log(path)
+    new = {}
+    for k, when in seen.items():
+        have = set(log.get(k, []))
+        add = sorted(t for t in set(when) if t not in have)
+        if add:
+            log[k] = sorted(have | set(add))
+            new[k] = add
+    if new or not os.path.exists(path):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({k: [t.isoformat(timespec="minutes") for t in log[k]] for k in sorted(log)},
+                      f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    return new
+
+
+def history(log, key, current=()):
+    """Every viewing ever seen for `key`: the log and the page now, sorted."""
+    return sorted(set(log.get(key, [])) | set(current))
+
+
+def file_label(start):
+    """'från 2026-10-17', for the report's file name.
+
+    An ISO date and nothing a reader has to parse: the label names the file,
+    the report's own pages spell the date out in words.
     """
-    return "%s – %s" % (period[0].isoformat(), period[1].isoformat())
+    return "från %s" % start.isoformat()
