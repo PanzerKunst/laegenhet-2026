@@ -11879,7 +11879,7 @@ ALL = [
   fee_note=" – preliminär, ur kostnadskalkylen; tv och bredband (192 kr/mån) samt uppmätt "
            "hushållsel och varmvatten (omkring 775 kr/mån) debiteras vid sidan av",
   floor="9 av 10", lift="Ja",
-  balcony="Ja – terrass om cirka 59 kvm åt västsydväst, delvis under en inglasad pergola",
+  balcony="Ja – terrass om cirka 59 kvm åt sydväst, delvis under en inglasad pergola",
   build_year="2028 (nyproduktion; bygglov 2026-06-17, tillträde för trapphus C beräknat till "
              "september–november 2028)",
   energy="Ingen energideklaration – huset är inte byggt.",
@@ -11919,21 +11919,35 @@ ALL = [
   maintenance_plan="Ingen underhållsplan är publicerad. Kalkylen avsätter cirka 60 kr/kvm om "
                    "året till yttre underhåll enligt föreningens underhållsplan, och fem års "
                    "entreprenadgaranti gäller från slutbesiktningen.",
+  # images/alkemisten1904/kvarteret.jpg ar Nordrs flygvisualisering over hela
+  # detaljplanen (res.cloudinary.com/plyo/image/upload/c_scale,w_2048/f_auto,q_auto/
+  # v1744277122/nordr/orrktlzrkubaimcmzrwf.jpg, versionsstampel 2025-04-10): Alkemisten
+  # ar mittenkvarteret, med T-uppgangen pa torget at sydost och de obyggda
+  # grannkvarteren pa var sida. omgivning_plyo.png ar en senare bild ur Nordrs
+  # 3D-visare med grannkvarteren som vita volymer, och google_maps.png ar tomten
+  # med norr uppat, for vaderstrecken. Ingen av dem trycks -- de ar underlag for
+  # view och light.
   view="Takvåning under eget tak i trapphus C, där bara en del av huset har en tionde våning, i ett nytt kvarter vid den kommande tunnelbanestationen "
-       "Södra Hagalund. Fönstren vetter åt nordnordväst och sydsydost och terrassen åt "
-       "västsydväst enligt planritningens nordpil. Byggherrens visualiseringar visar utsikt över "
-       "kvarterets lägre tak, spårområdet, Karolinska och Hagalunds höghus; grannkvarteren i "
-       "samma detaljplan är inte byggda. Alla bilder är visualiseringar – ingen är tagen ur "
-       "bostaden.",
-  light="<b>Takvåning med fönster åt tre håll och takfönster</b>: sovrummet och köket mot "
-        "sydsydost, vardagsrummet, arbetsrummet och det mindre sovrummet mot nordnordväst, och "
-        "vardagsrummets fönsterparti från golv till tak ut mot terrassen i västsydväst. Snedtak "
-        "med takfönster. Grannkvarteren i samma detaljplan är inte byggda och kan stänga en del "
-        "av utblicken. Bedömningen vilar på planritningen och visualiseringar, eftersom huset "
-        "inte är byggt.",
+       "Södra Hagalund. Fönstren vetter åt nordväst mot gården och åt sydost mot torget vid "
+       "tunnelbaneuppgången, och terrassen åt sydväst mot Solnavägen, enligt planritningens "
+       "nordpil och kartan. Åt sydväst ligger kvarterets egna, lägre tak, och åt nordväst "
+       "gårdshuset, som inte är högre, med grannkvarteret bortom Gata B. Grannkvarteren i samma "
+       "detaljplan är inte byggda; i byggherrens 3D-visare reser sig huset på torgets andra "
+       "sida flera våningar över bostadens tak där det möter spåren, och trappar ned mot "
+       "Solnavägen. Alla bilder är visualiseringar – ingen är tagen ur bostaden.",
+  light="<b>Takvåning med fönster åt tre håll, men öppet bara åt ett</b>: vardagsrummets "
+        "fönsterparti från golv till tak vetter mot terrassen i sydväst, ut över kvarterets egna, "
+        "lägre tak mot Solnavägen, och tar emot eftermiddagssolen. Vardagsrummet, arbetsrummet "
+        "och det mindre sovrummet har fönster åt nordväst över gården, mot tak som inte är "
+        "högre. Köket och sovrummet har fönster åt sydost mot torget, och på torgets andra sida "
+        "visar byggherrens 3D-visare ett grannhus som reser sig flera våningar över bostadens "
+        "tak – det är en husfasad och inget öppet landskap, och den skymmer den låga solen från "
+        "sydost, mest under vinterhalvåret. Fönstren längs långsidorna sitter lutande i "
+        "snedtaket, med bröstningshöjd omkring 1 m. Bedömningen vilar på planritningen, kartan "
+        "och visualiseringar, eftersom varken huset eller grannhuset är byggt.",
   light_rating="Mycket god",
-  light_short="Våning 9 av 10 under eget tak, fönster åt tre håll och takfönster – bedömt ur ritning och "
-              "visualiseringar",
+  light_short="Våning 9 av 10 under eget tak, fönster åt tre håll; öppet åt sydväst, grannhus över "
+              "torget i sydost – bedömt ur ritning och visualiseringar",
   condition="Nyproduktion. Ekparkett, kök med laminatbänkskiva, induktionshäll, inbyggnadsugn "
             "och mikrovågsugn, helkaklat badrum med tvättmaskin och torktumlare, och en "
             "gästtoalett. Snedtak med takhöjd ned till 1,9 m längs fasaderna, etanolkamin i "
@@ -13392,7 +13406,7 @@ FORENINGSRISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 UTERUM = {
- "alkemisten1904": ("Stor terrass", 59, "terrass om cirka 59 kvm i västsydväst, delvis under en "
+ "alkemisten1904": ("Stor terrass", 59, "terrass om cirka 59 kvm i sydväst, delvis under en "
                     "inglasad pergola", None),
  "havsfruvagen4": ("Balkong", None, "balkong från vardagsrummet med en glimt av Mälaren", None),
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober

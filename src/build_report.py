@@ -4030,9 +4030,11 @@ def compare_properties(A):
     A(P("Natur i utsikten", "h3"))
     _g = [["Objekt", "Vad man ser genom fönstren", "Natur i utsikten"]]
     _green = {
-     "alkemisten1904": ("Kvarterets lägre tak, spårområdet och Karolinska, med Hagalunds höghus "
-                        "och grannkvarter som ännu inte är byggda; grönskan är gårdens och "
-                        "terrassens egen, och Hagaparken ligger bortom E4 och spåren",
+     "alkemisten1904": ("Åt sydväst kvarterets egna gröna tak och Solnavägens trädrader, med "
+                        "kontorshusen på andra sidan; åt nordväst den planterade gården och "
+                        "gårdshusets tak, åt sydost torget och grannhusets fasad. Grönskan är "
+                        "kvarterets och terrassens egen; spåren och Hagaparken bortom dem ligger "
+                        "åt nordost, där bostaden saknar fönster",
                         "Måttlig – bedömt ur visualiseringar"),
      "havsfruvagen4": ("Radhustaken, trädkronorna och lekparken nedanför balkongen, med en glimt "
                        "av Mälaren och Mälarhöjdens stränder bortom",
