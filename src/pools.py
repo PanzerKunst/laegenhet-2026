@@ -174,6 +174,12 @@ FINE = {
  # kvartersnamn pa adressen; Sodra Bromma (982091) ar hela stadsdelsomradet och
  # Vasterled (9033) samma forsamlingsnamn som for Nockeby.
  "smedslatten":      ("Smedslätten", 71747),
+ # Tillkommen 2026-10-16 med Tjurbergsgatan 34. Helgalunden ar det enda namn Booli
+ # hanger pa adressen mellan gatan och Sodermalm, och bestandet ar kvarterets egna
+ # 1920- och 30-talshus. Poolen ar tunn -- 35 affarer pa 502 dagar -- och det ar
+ # tidsfonstret och inte bandet som far ge efter; tullgarden ligger tvars over
+ # Ringvagen och ar inte ett av objektets egna namn.
+ "helgalunden":      ("Helgalunden", 351791),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -379,6 +385,23 @@ OBJECT_POOL = {
  # gron linje, och innanfor tullarna -- det generosa valet, med flit: ligger
  # det fasta priset over ocksa den jamforelsen ar slutsatsen robust.
  "alkemisten1904":         ("hagastaden", "vasastan"),
+ # -- tillkomna med listlasningen 16 oktober 2026, med visning fran 17 oktober
+ "orvaroddsvag10":         ("fredhall", "kungsholmen"),
+ "lignagatan4":            ("hornstull", "sodermalm"),
+ "essingeringen22a":       ("stora_essingen", "essingeoarna"),
+ # Booli hanger Skanstull, Tullgarden och SoFo pa bada Ostgotagatan-adresserna.
+ # Tullgarden ar valt: det ar katarinabangata37:s pool, ett kvarter bort pa samma
+ # korsning, och Skanstull vore en ny pool for samma bestand.
+ "ostgotagatan75":         ("tullgarden", "sodermalm"),
+ "ostgotagatan85":         ("tullgarden", "sodermalm"),
+ "klevgrand1b":            ("katarina_mosebacke", "sodermalm"),
+ "tjurbergsgatan34":       ("helgalunden", "sodermalm"),
+ # -- tillkommen med listlasningen 17 oktober 2026, med visning 25-26 oktober.
+ # Booli hanger Marieberg (8413) och Fredhall pa adressen. Fredhall ar valt: det
+ # ar orvaroddsvag10:s och lillavasterbron10:s pool, den bar redan sjutton affarer
+ # pa Wennerbergsgatan, en av dem i samma hus, och Marieberg vore en ny pool for
+ # samma lamellhus. Befintlig pool, inget nytt beslut i pool_regression.
+ "wennerbergsgatan2":      ("fredhall", "kungsholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

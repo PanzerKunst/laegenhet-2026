@@ -71,7 +71,10 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # Bada ligger innanfor tullarna, i Kungsholmens och Sodermalms
              # bestand, och skulle na innerstadens lutning via GRUPP anda --
              # samma skal som ovan: placeringen ska vara ett beslut.
-             "fredhall", "sodra_station"]
+             "fredhall", "sodra_station",
+             # Tillkommen 2026-10-16 med Tjurbergsgatan 34: Sodermalm innanfor
+             # tullarna, samma bestand och samma lutning som tullgarden intill.
+             "helgalunden"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is

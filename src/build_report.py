@@ -874,6 +874,33 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkommen med listlasningen 17 oktober 2026, med visning 25-26 oktober
+ "wennerbergsgatan2": ["Vardagsrummet med den öppna spisen och matplatsen mot balkongen",
+                       "Utsikten från balkongen över gården, med en glimt av Mälaren",
+                       "Balkongen i söder, sjätte våningen"],
+ # --- tillkomna med listlasningen 16 oktober 2026, med visning fran 17 oktober
+ "lignagatan4": ["Vardagsrummet med den gröna kakelugnen, som går att elda i",
+                 "Balkongen mot den lugna gården",
+                 "Köket mot Lignagatan"],
+ "tjurbergsgatan34": ["Vardagsrummet och köket i öppen plan, med balkongdörren mot gården",
+                      "Balkongen i sydväst",
+                      "Utsikten över gårdens trädkronor"],
+ "ostgotagatan75": ["Vardagsrummet med kakelugnen",
+                    "Matplatsen i burspråket mot Östgötagatan",
+                    "Utsikten från balkongen över den lummiga gården"],
+ # --- i urvalet sedan analysen gäller bostäderna från ett startdatum
+ "marviksvagen5": ["Utsikten över Årstaskogen och Årstaviken mot Södermalm",
+                   "Vardagsrummet med balkongdörren",
+                   "Köket med matplatsen"],
+ "folkungagatan81": ["Vardagsrummet mot Folkungagatan",
+                     "Fönstren mot gatans träd och Folkungakyrkan",
+                     "Köket med matplatsen mot gården"],
+ "surbrunnsgatan4": ["Kungsbalkongen längs Surbrunnsgatan",
+                     "Sovrummet med balkongdörren",
+                     "Vardagsrummet med köket bortom"],
+ "bjurholmsplan17": ["Vardagsrummet med de stora fönstren",
+                     "Utsikten över Bjurholmsplan",
+                     "Matplatsen i hörnet mot parken"],
  # --- tillkommen med listlasningen 12 oktober 2026, med visning 13-19 oktober
  # --- på begäran 16 oktober 2026; alla tre ar byggherrens visualiseringar
  "alkemisten1904": ["Takvåningarna och deras terrasser, med den inglasade pergolan "
@@ -1111,6 +1138,14 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkommen med listlasningen 17 oktober 2026, satt mot annonsens bilder.
+ # Wennerbergsgatan 2 ser en gron gard med stora lovtrad och, mellan lamellhusen,
+ # en glimt av Malaren: God, som Smedsbacksgatans vatten bortom husen.
+ "wennerbergsgatan2": "God",
+ # --- tillkomna med listlasningen 16 oktober 2026, satta mot annonsernas bilder.
+ # Tjurbergsgatan 34 och Ostgotagatan 75 ser stora lovtrad pa en lummig gard fran
+ # balkongen: God. Lignagatan 4 ser gardens fasader och nagra rabatter: Svag.
+ "tjurbergsgatan34": "God", "ostgotagatan75": "God", "lignagatan4": "Svag",
  "alkemisten1904": "Måttlig",
  "havsfruvagen4": "Mycket god",
  "kvarnholmsvagen104a": "Utmärkt",
@@ -1460,6 +1495,25 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkommen med listlasningen 17 oktober 2026, med visning 25-26 oktober
+ "wennerbergsgatan2": "<b>Funkistrea högt upp i gavelläge, med söderbalkong och fungerande "
+                      "öppen spis.</b> Fönster åt söder och väster, men grannhusen står i samma "
+                      "höjd på båda sidor om gården. Brf Signalpatrullen 12 äger marken och har "
+                      "stammar, fasad, tak och fönster gjorda; skulden är hög men bunden till "
+                      "2027–2029, och en avgiftshöjning från januari 2027 är inte utesluten.",
+ # --- tillkomna med listlasningen 16 oktober 2026, med visning fran 17 oktober
+ "ostgotagatan75": "<b>Sekelskiftestrea i en skuldfri förening, med kakelugn och balkong mot en "
+                   "lummig gård.</b> Andra våningen, genomgående med burspråk mot gatan. Brf "
+                   "Harvpinnen 75–79 äger marken och har amorterat bort sitt sista lån; den låga "
+                   "avgiften bärs av lokalhyrorna. Ytan är liten och det tredje rummet nås genom "
+                   "sovrummet.",
+ "tjurbergsgatan34": "<b>20-talstrea högst upp med balkong i sydväst över en lummig gård.</b> "
+                     "Alla rum vetter mot gården, men fönstren åt ett enda håll och huset saknar "
+                     "hiss. HSB Brf Vågskivan äger marken och har låg skuld; stambytet ligger "
+                     "omkring tio år bort.",
+ "lignagatan4": "<b>Genomgående sekelskiftestrea med fungerande kakelugn och balkong mot "
+                "gården.</b> Tredje våningen av fem, med fasader åt båda håll. Brf Släggan 11 "
+                "äger marken, har låg skuld och sparar väl, men byter taket 2026–2027.",
  # --- på begäran 16 oktober 2026
  "alkemisten1904": "<b>Takvåning i nyproduktion med en terrass om 59 kvm och fönster åt tre "
                    "håll.</b> Nionde våningen under eget tak i ett hus som ännu inte är byggt, "
@@ -1526,7 +1580,7 @@ RANK_REASONS = {
                       "Föreningen väger Mycket svag: 7 244 kr/kvm i skuld som villkorsändras nu, "
                       "och ett hus från 1993 där inget av de tunga arbetena är gjort.",
  "bjurholmsplan17": "<b>Hörnläge med burspråk över Bjurholmsplan, men ingen balkong.</b> "
-                    "Föreningen väger Medel och ljuset God. Bostaden är inte till salu ännu.",
+                    "Föreningen väger Medel och ljuset God.",
  "volundsgatan3": "<b>Öppen spis och nytt kök i en Stark förening, men lågt i huset.</b> "
                   "Andra våningen av fem med balkong mot gården; stammar från 2010 och fasad "
                   "från 2021. Ljuset är Måttligt och naturen Måttlig – ett stort träd på gården.",
@@ -1546,7 +1600,7 @@ RANK_REASONS = {
                      "Medel, men på ett bokslut från 2020: sju lägenheter och 4 477 kr/kvm i "
                      "skuld. Bostaden är inte till salu ännu.",
  "marviksvagen5": "<b>Fem rum med två inglasade balkonger över Årstaviken.</b> Föreningen "
-                  "väger Medel på 2024 års bokslut: 7 674 kr/kvm i skuld, men ett sparande om "
+                  "väger Stark på 2024 års bokslut: 7 674 kr/kvm i skuld, men ett sparande om "
                   "247 kr/kvm. Bostaden är inte till salu ännu.",
  # --- tillkomna med listlasningen 2 oktober 2026
  "storskarsgatan6": "<b>Hörnläge högt över Tessinparken, med öppen spis och balkong runt "
@@ -1736,7 +1790,7 @@ RANK_REASONS = {
                     "Föreningen väger Stark: Brf Roslagsbanan 11 har 5 374 kr/kvm i skuld, "
                     "amorterar, och stammar, tak, fasad och fönster är gjorda 2004–2019. "
                     "Avgiften 3 986 kr inkluderar värme, vatten, tv och bredband. Det som "
-                    "håller den efter Förmansvägen 21 är ljuset – fönster åt ett håll mot en "
+                    "håller den nere är ljuset – fönster åt ett håll mot en "
                     "bred infartsgata – och energiklassen, 130 kWh/kvm mot kravets 51.",
  "tulegatan32a": "En välhållen sekelskiftestvåa med kakelugn, rymlig hörnbalkong och hiss i "
                  "ett hus från 1903, i en förening som äger sin fastighet sedan 1906 och bär "
