@@ -402,6 +402,19 @@ OBJECT_POOL = {
  # pa Wennerbergsgatan, en av dem i samma hus, och Marieberg vore en ny pool for
  # samma lamellhus. Befintlig pool, inget nytt beslut i pool_regression.
  "wennerbergsgatan2":      ("fredhall", "kungsholmen"),
+ # -- tillkomna med listlasningen 18 oktober 2026, med visning 25-26 oktober. Booli
+ # hanger Mariatorget (874678) pa bada adresserna; poolen bar redan nio affarer pa
+ # Krukmakargatan. Befintlig pool, inget nytt beslut i pool_regression.
+ "krukmakargatan5":        ("mariatorget", "sodermalm"),
+ "bellmansgatan32":        ("mariatorget", "sodermalm"),
+ # -- tillkommen med listlasningen 19 oktober 2026, med visning 22-25 oktober. Booli
+ # hanger Tullgarden (874680) och SoFo pa adressen, som Ostgotagatan 75 och 85 ett
+ # kvarter bort. Befintlig pool, inget nytt beslut i pool_regression.
+ "sodermannagatan45":      ("tullgarden", "sodermalm"),
+ # -- tillkommen med listlasningen 19 oktober 2026, snart till salu utan visning.
+ # Huset star vid Tora Dahls park i Fredhall, samma pool som Orvar Odds vag 10 och
+ # Wennerbergsgatan 2. Befintlig pool, inget nytt beslut i pool_regression.
+ "fredhallsgatan3":        ("fredhall", "kungsholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

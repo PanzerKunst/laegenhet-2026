@@ -1,6 +1,6 @@
 {
  "alkemisten1904": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [],
   "satt": "chrome"
  },
@@ -40,7 +40,7 @@
   "satt": "hamtare"
  },
  "assessorsgatan14": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -59,7 +59,7 @@
   "satt": "hamtare"
  },
  "badstrandsvagen26": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -76,6 +76,16 @@
   ],
   "satt": "hamtare"
  },
+ "bellmansgatan32": {
+  "dag": "2026-10-19",
+  "fynd": [
+   "arsredovisning",
+   "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "birkagatan28a": {
   "dag": "2026-10-08",
   "fynd": [
@@ -86,7 +96,7 @@
   "satt": "hamtare"
  },
  "bjurholmsplan17": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -129,7 +139,7 @@
   "satt": "hamtare"
  },
  "ekhagsvagen12b": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -155,7 +165,7 @@
   "satt": "hamtare"
  },
  "fleminggatan105": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -164,7 +174,7 @@
   "satt": "hamtare"
  },
  "fleminggatan45": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -173,7 +183,7 @@
   "satt": "hamtare"
  },
  "folkskolegatan20": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -191,7 +201,7 @@
   "satt": "hamtare"
  },
  "folkungagatan81": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -207,6 +217,15 @@
    "stadgar"
   ],
   "satt": "hamtare"
+ },
+ "fredhallsgatan3": {
+  "dag": "2026-10-19",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "chrome"
  },
  "gotgatan69": {
   "dag": "2026-09-28",
@@ -278,7 +297,7 @@
   "satt": "hamtare"
  },
  "hornsgatan178": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -349,6 +368,16 @@
   ],
   "satt": "chrome"
  },
+ "krukmakargatan5": {
+  "dag": "2026-10-19",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "matbevis",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "kungsgatan86": {
   "dag": "2026-09-20",
   "fynd": [
@@ -381,7 +410,7 @@
   "satt": "chrome"
  },
  "lignagatan4": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -432,7 +461,7 @@
   "satt": "hamtare"
  },
  "ninaeinhornsgata1": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -450,7 +479,7 @@
   "satt": "chrome"
  },
  "norrastationsgatan62b": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "stadgar"
@@ -467,13 +496,12 @@
   "satt": "hamtare"
  },
  "orvaroddsvag10": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
-   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
-  "satt": "chrome"
+  "satt": "hamtare"
  },
  "ostgotagatan19": {
   "dag": "2026-10-08",
@@ -484,7 +512,7 @@
   "satt": "hamtare"
  },
  "ostgotagatan75": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -521,7 +549,7 @@
   "satt": "hamtare"
  },
  "pontonjargatan33": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-17",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -530,7 +558,7 @@
   "satt": "hamtare"
  },
  "renstiernasgata28": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -621,6 +649,15 @@
   ],
   "satt": "hamtare"
  },
+ "sodermannagatan45": {
+  "dag": "2026-10-19",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "surbrunnsgatan16": {
   "dag": "2026-09-28",
   "fynd": [
@@ -659,7 +696,7 @@
   "satt": "hamtare"
  },
  "tjurbergsgatan34": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -713,7 +750,7 @@
   "satt": "chrome"
  },
  "tulegatan32a": {
-  "dag": "2026-10-16",
+  "dag": "2026-10-19",
   "fynd": [
    "arsredovisning",
    "energideklaration",

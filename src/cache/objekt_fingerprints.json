@@ -137,6 +137,17 @@
   "fp_kalla": "dcc7834cd25e86398ff7f47cdcda9e0d5cfc5cc3e73cdf493fc4eaeb62b4a843",
   "fp_underlag": "ae9acfab6c46f1c5ece6afa5721048b20432ec4eaf131dce9424a7ddfe700d44"
  },
+ "bellmansgatan32": {
+  "analyserad": "2026-10-19",
+  "dokument": [
+   "arsredovisning",
+   "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "07037414227995d2b0c44598782be33d3bfad455b8a7659463afe4751e72914d",
+  "fp_underlag": "b86ce5922a0dba2d7727dd548857ae4614f21f6c95ae6a5c4ed38f865e3e5790"
+ },
  "bergsgatan26": {
   "analyserad": "2026-10-17",
   "dokument": [
@@ -343,6 +354,16 @@
   ],
   "fp_kalla": "d5dd284886ac9988cebc9444f9de54c8700ad76b3f60ee30efe29f529876cc17",
   "fp_underlag": "00dd32ef15d97a53095f506df1b00a0fcab0b9665300f40a6fb7654e5e268824"
+ },
+ "fredhallsgatan3": {
+  "analyserad": "2026-10-19",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "64d31a551817af2bc2bf8ddd6637436f7db270b537902c0bf98fc5646d2341d4",
+  "fp_underlag": "9db2b7b3defd1436700e1557a225eba73d0d4e7a536e58eb6cbb0e5bd6ff6035"
  },
  "frejgatan37": {
   "analyserad": "2026-09-01",
@@ -551,6 +572,17 @@
   ],
   "fp_kalla": "3e555f60658438e3a8bb2a57e2a144f7476c97c798482ca74702309a5bd7e0af",
   "fp_underlag": "43b4faed147eed80651e6283f4a3e51990e69211b30c096c5fae63fef6ac44aa"
+ },
+ "krukmakargatan5": {
+  "analyserad": "2026-10-18",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "matbevis",
+   "stadgar"
+  ],
+  "fp_kalla": "2cdbddf2d898cae051bce5a562497e9060e757f3baf6bd55bbdca5fa62c2421c",
+  "fp_underlag": "d8b79ae28757cc13af0c21111e3783f67c32c88e73d9ebe0952b61b79c727f83"
  },
  "kungsgatan86": {
   "analyserad": "2026-09-20",
@@ -996,6 +1028,16 @@
   "fp_kalla": "7c5b6864b4a69af2be8c69c8fc067b147f9e93dd3ec2acaa60e87688ce4eed6e",
   "fp_underlag": "fb2435bb40d7123d8f8ac067a8f6c8337e4aca9b32df3f038c8cff09ef4f9bdd"
  },
+ "sodermannagatan45": {
+  "analyserad": "2026-10-19",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "0df8e97c4f1c946659e92f039ae4d809703a8c00a855022ab7ae12f89c73eb28",
+  "fp_underlag": "e59f6380418e4fb599412ce2b54f363afafeec0540a4a9b17bfb88464b707fb2"
+ },
  "storskarsgatan6": {
   "analyserad": "2026-10-02",
   "dokument": [
@@ -1217,5 +1259,15 @@
   ],
   "fp_kalla": "d7de60cf440206cf01de8dbb7db6e33a1d939ce0ceabb131a7ccae00f185dab0",
   "fp_underlag": "81e5e10c3cfa5e57d4bc80e5fd768bcb5ed6eab3546376827481c1ea858ff0a4"
+ },
+ "wennerbergsgatan2": {
+  "analyserad": "2026-10-17",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "2144cc4fd6d404d21261d19f51a0e22955dc8efe0267750e7b3bba64415f4080",
+  "fp_underlag": "b7595c39f764451cc1f0252e383b430469ca470a81c6160c6e17c3e6b0851925"
  }
 }

@@ -874,6 +874,21 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkommen med listlasningen 19 oktober 2026, snart till salu utan visning
+ "fredhallsgatan3": ["Vardagsrummet med matplatsen vid fönstren mot parken",
+                     "Köket, delvis öppet mot vardagsrummet",
+                     "Utsikten från balkongen över Tora Dahls park"],
+ # --- tillkommen med listlasningen 19 oktober 2026, med visning 22-25 oktober
+ "sodermannagatan45": ["Sällskapsrummet med den öppna spisen, takbjälkarna och takfönstren",
+                       "Balkongen över Södermalms takåsar",
+                       "Utsikten mot Sofia kyrka och Vita bergen"],
+ # --- tillkomna med listlasningen 18 oktober 2026, med visning 25-26 oktober
+ "krukmakargatan5": ["Vardagsrummet med kakelugnen, eldad",
+                     "Balkongen mot den större gården",
+                     "Köket i öppen planlösning mot vardagsrummet"],
+ "bellmansgatan32": ["Takterrassen i sydväst över Södermalms takåsar",
+                     "Vardagsrummet på entréplanet, med fönster över taken",
+                     "Kakelugnen i vardagsrummet, eldad"],
  # --- tillkommen med listlasningen 17 oktober 2026, med visning 25-26 oktober
  "wennerbergsgatan2": ["Vardagsrummet med den öppna spisen och matplatsen mot balkongen",
                        "Utsikten från balkongen över gården, med en glimt av Mälaren",
@@ -1138,6 +1153,19 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkommen med listlasningen 19 oktober 2026, satt mot annonsens bilder.
+ # Fredhallsgatan 3 ser rakt in i Tora Dahls parks stora lovtrad fran vardagsrum
+ # och balkong, med Fredhallsklipporna ett par kvarter bort men inget vatten i
+ # utsikten: Mycket god.
+ "fredhallsgatan3": "Mycket god",
+ # Sodermannagatan 45 ser takasar och, bortom dem, Vita bergens lovtrad kring
+ # Sofia kyrka: Mattlig, ett steg over Bellmansgatan 32:s tak utan nagot gront.
+ "sodermannagatan45": "Måttlig",
+ # --- tillkomna med listlasningen 18 oktober 2026, satta mot annonsernas bilder.
+ # Krukmakargatan 5 ser en gron gard med odlingar och nagra trad mellan gula
+ # gardsfasader: Mattlig, som Bergsgatan 26. Bellmansgatan 32 ser takasar och
+ # ingenting gront: Svag, som Folkskolegatan 20.
+ "krukmakargatan5": "Måttlig", "bellmansgatan32": "Svag",
  # --- tillkommen med listlasningen 17 oktober 2026, satt mot annonsens bilder.
  # Wennerbergsgatan 2 ser en gron gard med stora lovtrad och, mellan lamellhusen,
  # en glimt av Malaren: God, som Smedsbacksgatans vatten bortom husen.
@@ -1399,11 +1427,12 @@ def _date_text(iso):
 START_TEXT = "%d %s %d" % (START.day, _MONTHS[START.month - 1], START.year)
 
 
-def _viewing_text(slug, short=False):
+def _viewing_text(slug, short=False, first=False):
     """'tisdag 13/10 17:30, söndag 18/10 11:30' -- the flat's viewings from the start.
 
     short=True gives 'tis 13/10 17:30', one viewing per line, for the ranking
-    table's narrow column.
+    table's narrow column. first=True gives only the next one, for the line
+    under the flat's heading.
     """
     days = ("måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag")
     # A viewing announced by date only comes through as midnight, and "00:00"
@@ -1411,7 +1440,7 @@ def _viewing_text(slug, short=False):
     return ("<br/>" if short else ", ").join(
         "%s %d/%d%s" % (days[t.weekday()][:3 if short else None], t.day, t.month,
                         "" if (t.hour, t.minute) == (0, 0) else t.strftime(" %H:%M"))
-        for t in visning.upcoming(slug, START))
+        for t in visning.upcoming(slug, START)[:1 if first else None])
 
 
 def _no_viewing_text(slug):
@@ -1495,6 +1524,30 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkommen med listlasningen 19 oktober 2026, snart till salu utan visning
+ "fredhallsgatan3": "<b>Genomgående fyra med vardagsrum och balkong mot Tora Dahls park.</b> "
+                    "Fjärde våningen med hiss, trädkronorna utanför fönstren och sol från lunch "
+                    "till kväll, men köket saknar eget fönster och det finns ingen eldstad. Brf "
+                    "Fredhällen 3 äger marken och har låg skuld, men har gått med förlust och "
+                    "höjt avgiften två gånger, och en ny hiss är planerad utan tidpunkt.",
+ # --- tillkommen med listlasningen 19 oktober 2026, med visning 22-25 oktober
+ "sodermannagatan45": "<b>Vindsvåning högst upp med hiss, fungerande öppen spis och stor balkong "
+                      "över takåsarna mot Sofia kyrka.</b> Takfönster och fönster i två väggar; "
+                      "det som håller den nere är naturen, som är tak med Vita bergens träd "
+                      "bortom. Brf Räfsan 10 äger marken och har låg skuld, men gick med förlust "
+                      "2025 och höjde avgiften 10 % i mars.",
+ # --- tillkomna med listlasningen 18 oktober 2026, med visning 25-26 oktober
+ "krukmakargatan5": "<b>Sekelskiftestvåa med kakelugn och balkong mot en grön gård, vid "
+                    "Mariatorget.</b> Genomgående två och en halv trappor upp, men med "
+                    "gårdsfasader på båda sidor, och det är ljuset som håller den nere. Brf "
+                    "Hagblomman äger marken och har låg skuld, men byter alla stammar från 2027 "
+                    "med nya lån och en avgiftshöjning som ännu inte är bestämd.",
+ "bellmansgatan32": "<b>Etagevåning högst upp med takterrass i sydväst och kakelugn.</b> "
+                    "Entréplanet från 1880-talet och en inredd vind med takfönster, båda med "
+                    "fönster över takåsarna. Det som håller den nere är naturen: utsikten är tak "
+                    "och ingenting grönt. Brf Småland 4 och 5 äger marken och har stammar, fasad "
+                    "och fönster gjorda, men bär 6 669 kr/kvm i skuld med alla lån på ny ränta "
+                    "samma dag.",
  # --- tillkommen med listlasningen 17 oktober 2026, med visning 25-26 oktober
  "wennerbergsgatan2": "<b>Funkistrea högt upp i gavelläge, med söderbalkong och fungerande "
                       "öppen spis.</b> Fönster åt söder och väster, men grannhusen står i samma "
@@ -2747,8 +2800,11 @@ def property_sections(A):
             if FG.betyg(o["slug"])["betyg"] == "Okänd":
                 flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
                          "bud innan årsredovisningen är läst.</b></font><br/>")
-        out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s" %
-                             (flag, o["heading"], o["association"], o["agent"]), S["pS"]))
+        nxt = _viewing_text(o["slug"], first=True)
+        out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s &nbsp;·&nbsp; %s" %
+                             (flag, o["heading"], o["association"], o["agent"],
+                              "Nästa visning: %s" % nxt if nxt
+                              else _no_viewing_text(o["slug"])), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 3.5 * mm))

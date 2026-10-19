@@ -300,6 +300,34 @@
   "typ": "stadgar",
   "url": "https://tradition.maklarobjekt.se/vitec/document/M17629/_F_ORG_T1067_10155.pdf"
  },
+ "bellmansgatan32_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "bellmansgatan32",
+  "typ": "arsredovisning",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_9988_20260727084919.pdf"
+ },
+ "bellmansgatan32_ekonomiskplan.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "bellmansgatan32",
+  "typ": "ekonomiskplan",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_9987_20260727084907.pdf"
+ },
+ "bellmansgatan32_energideklaration.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "bellmansgatan32",
+  "typ": "energideklaration",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_4600_20230605143421.pdf"
+ },
+ "bellmansgatan32_stadgar.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "bellmansgatan32",
+  "typ": "stadgar",
+  "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_4598_20230605143458.pdf"
+ },
  "bergsgatan26_arsredovisning2025.pdf": {
   "hamtad": "2026-10-08",
   "kalla": "hand",
@@ -762,6 +790,27 @@
   "typ": "stadgar",
   "url": "https://tradition.maklarobjekt.se/vitec/document/M10120/_F_ORG_T1067_12757.pdf"
  },
+ "fredhallsgatan3_arsredovisning2024.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "hand",
+  "objekt": "fredhallsgatan3",
+  "typ": "arsredovisning",
+  "url": "https://widerlov.se/wp-json/widerlov/getDocument/pdf/S13989-_F_ORG_T554_18804"
+ },
+ "fredhallsgatan3_energideklaration.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "hand",
+  "objekt": "fredhallsgatan3",
+  "typ": "energideklaration",
+  "url": "https://widerlov.se/wp-json/widerlov/getDocument/pdf/S13989-_F_ORG_T554_18638"
+ },
+ "fredhallsgatan3_stadgar.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "hand",
+  "objekt": "fredhallsgatan3",
+  "typ": "stadgar",
+  "url": "https://widerlov.se/wp-json/widerlov/getDocument/pdf/S13989-_F_ORG_T554_15402"
+ },
  "gotgatan69_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -1209,6 +1258,34 @@
   "objekt": "klevgrand1b",
   "typ": "stadgar",
   "url": "https://documents.bcdn.se/f7/23/8370ae013905/8745440.pdf"
+ },
+ "krukmakargatan5_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "krukmakargatan5",
+  "typ": "arsredovisning",
+  "url": "https://www.bjurfors.se/contentassets/3038734ed17c4848b85e747932e5e466/arsredovisning-2025.pdf"
+ },
+ "krukmakargatan5_energideklaration.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "krukmakargatan5",
+  "typ": "energideklaration",
+  "url": "https://www.bjurfors.se/contentassets/3038734ed17c4848b85e747932e5e466/energideklaration.pdf"
+ },
+ "krukmakargatan5_matbevis.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "skördad ur krukmakargatan5_bjurfors.html",
+  "objekt": "krukmakargatan5",
+  "typ": "matbevis",
+  "url": "https://www.bjurfors.se/contentassets/3038734ed17c4848b85e747932e5e466/matbevis.pdf"
+ },
+ "krukmakargatan5_stadgar.pdf": {
+  "hamtad": "2026-10-18",
+  "kalla": "hand",
+  "objekt": "krukmakargatan5",
+  "typ": "stadgar",
+  "url": "https://www.bjurfors.se/contentassets/3038734ed17c4848b85e747932e5e466/stadgar.pdf"
  },
  "kungsgatan86_arsredovisning2023.pdf": {
   "hamtad": "2026-09-20",
@@ -2161,6 +2238,27 @@
   "objekt": "smedsbacksgatan32",
   "typ": "stadgar",
   "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5hik0v9knmokfmv0&intake=false&documentId=_F_ORG_T572_139266"
+ },
+ "sodermannagatan45_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "skördad ur sodermannagatan45_aliciaedelman.html",
+  "objekt": "sodermannagatan45",
+  "typ": "arsredovisning",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7560.pdf"
+ },
+ "sodermannagatan45_energideklaration.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "skördad ur sodermannagatan45_aliciaedelman.html",
+  "objekt": "sodermannagatan45",
+  "typ": "energideklaration",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7561.pdf"
+ },
+ "sodermannagatan45_stadgar.pdf": {
+  "hamtad": "2026-10-19",
+  "kalla": "skördad ur sodermannagatan45_aliciaedelman.html",
+  "objekt": "sodermannagatan45",
+  "typ": "stadgar",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_7562.pdf"
  },
  "storskarsgatan6_arsredovisning2025.pdf": {
   "hamtad": "2026-10-02",

@@ -564,9 +564,11 @@ och en post på översta nivån i PDF:ens bokmärken (`common/tables.Anchor` med
    **Visning** med bostadens visningar från startdatumet, eller "Ingen visning planerad" /
    "Visning enligt överenskommelse". Varje rad, och varje mening, är en länk till bostadens
    avsnitt.
-2. **Ett avsnitt per rangordnad bostad** (`property_sections()`), i rangordningens ordning, med tre
-   bilder från byråns annonssida, bandet med graderna och priset i tre lager, fakta,
-   föreningens nyckeltal, risker och prisbilden med stegen till motiverat värde.
+2. **Ett avsnitt per rangordnad bostad** (`property_sections()`), i rangordningens ordning. Under
+   rubriken står en rad med föreningen och mäklaren och, om bostaden har en visning från
+   startdatumet, den närmaste ("Nästa visning: söndag 18/10 13:00"); utan daterad visning står
+   där "Ingen visning planerad" eller "Visning enligt överenskommelse". Därefter tre bilder från byråns annonssida, bandet med graderna och priset i tre
+   lager, fakta, föreningens nyckeltal, risker och prisbilden med stegen till motiverat värde.
 3. **Övriga bostäder** (`others_section()`) – en tabell över de analyserade bostäder som inte
    klarar urvalet, med skälet, och en tabell över de bostäder som är sålda eller vars annons är
    borttagen, med utgångspris och slutpris där det finns. Avsnittet utgår när båda är tomma.
