@@ -1,6 +1,6 @@
 ---
 name: update-analysis
-description: Uppdatera lägenhetsanalysen från ett startdatum och bygg rapporten (`Analys Lägenheter från <datum>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, visningslogg, dokumentvalv och faktabas till bygget — alla bostäder i listan som inte visats före startdatumet, med eller utan planerad visning, plus de bostäder uppdragsgivaren bett om. Kräver ett startdatum; tar också emot bostäder att lägga till eller ta bort på begäran. Avslutas med de bostäder som legat 30 dagar eller mer på Booli, som förslag att ta bort ur listan. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+description: Uppdatera lägenhetsanalysen från ett startdatum och bygg rapporten (`Analys Lägenheter från <datum>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, visningslogg, dokumentvalv och faktabas till bygget — alla bostäder i listan med en visning från startdatumet eller som aldrig visats, plus de bostäder uppdragsgivaren bett om. Kräver ett startdatum, i dag eller senare; tar också emot bostäder att lägga till eller ta bort på begäran. Avslutas med de bostäder som legat 30 dagar eller mer på Booli, som förslag att ta bort ur listan. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
 argument-hint: <från YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
 disable-model-invocation: true
 ---
@@ -16,14 +16,21 @@ Allt körs ur `src/`.
 
 **Skillen kräver ett startdatum** — ett obligatoriskt argument, inget slutdatum
 (uppdragsgivarens beslut 2026-10-16; från 2026-10-11 gällde en visningsperiod med två datum).
-Analysen gäller varje bostad i den sparade listan som inte har visats före startdatumet: med
-visning från dagen, eller utan planerad visning, snart till salu eller till salu. En bostad vars
-första visning ligger före startdatumet är utanför. Rapporten heter
-`Analys Lägenheter från <datum>.pdf`. Saknas datumet, fråga efter det innan något annat görs —
-det är den enda frågan som ska ställas före steg 1; anta inte dagens datum. Ett datum utan år
-gäller innevarande år; "tisdag 13" är den närmaste sådana dagen framåt.
+Analysen gäller varje bostad i den sparade listan som har en visning från startdatumet, eller som
+aldrig har visats: utan planerad visning, snart till salu eller till salu. En bostad är utanför
+bara när alla dess visningar ligger före startdatumet; en visning från dagen räcker för att den
+ska ingå, vad som än hölls före (uppdragsgivarens beslut 2026-10-20 — till dess avgjorde den
+första visningen). Rapporten heter `Analys Lägenheter från <datum>.pdf`. Saknas datumet, fråga
+efter det innan något annat görs — det är den enda frågan som ska ställas före steg 1; anta inte
+dagens datum. Ett datum utan år gäller innevarande år; "tisdag 13" är den närmaste sådana dagen
+framåt.
 
-Booli tar bort en visning ur annonsen när den är hållen, så "visad före startdatumet" läses ur
+**Startdatumet är i dag eller senare** (uppdragsgivarens beslut 2026-10-20); `python visning.py`
+vägrar ett passerat datum. Fråga då efter ett nytt, som när datumet saknas. Kravet gäller datumet
+som anges, inte det sparade: en körning som passerar midnatt behåller sitt, och en borttagning
+utan datum ger ut samma rapport under det sparade startdatumet, också när det har passerat.
+
+Booli tar bort en visning ur annonsen när den är hållen, så vilka visningar en bostad haft läses ur
 **visningsloggen** `src/visningslogg.json`, som `refresh_listings.py` och `visning.py` fyller på
 vid varje körning. Den ska checkas in med resten.
 
@@ -37,10 +44,10 @@ startdatumet.
 
 - **Fråga inte om nya bostäder ska analyseras.** En bostad som står i den sparade listan men
   saknas i faktabasen får en minimal rad i `facts.EJ_ANALYSERADE` (slug, namn, `url_booli`,
-  `added_on`). Har den inte visats före startdatumet — `python visning.py` säger det, och vakten
+  `added_on`). Ingår den från startdatumet — `python visning.py` säger det, och vakten
   stoppar på det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt* i
   `../../../AGENTS.md`: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
-  föreningsdokument och faktabastext. Bostäder som visats före startdatumet analyseras inte. En bostad som fallit ur listan får `active=False` och
+  föreningsdokument och faktabastext. Bostäder som bara visats före startdatumet analyseras inte. En bostad som fallit ur listan får `active=False` och
   `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
   `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
   bostäder tillkommit, valde uppdragsgivaren "analysera alla fem nu" framför att bygga utan
@@ -69,7 +76,7 @@ startdatumet.
    visningarna, och skriptet för in dem i visningsloggen.
    Kör sedan **`python visning.py <från>`**: den sparar startdatumet, loggar visningarna och
    listar bostäderna i urvalet med deras visningar från dagen ("ingen visning planerad" när de
-   saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som visats före dagen och därför är
+   saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som bara visats före dagen och därför är
    utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
    de bostäder i urvalet. Skriptet skriver sist ut bostäderna som legat 30 dagar eller mer på
    Booli — spara listan till slutet (steg 8). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:

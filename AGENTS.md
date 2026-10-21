@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Vad projektet är
 
 Ett engångsverktyg som producerar `Analys Lägenheter från <datum>.pdf` – en svensk köpanalys av
-bostadsrätter i Stockholm som inte har visats före ett givet startdatum. Analysen körs med
+bostadsrätter i Stockholm som har en visning från ett givet startdatum eller aldrig har visats. Analysen körs med
 skillen `.claude/skills/update-analysis/SKILL.md`, som säger i vilken ordning; den här filen är
 **uppdraget och reglerna** – vad uppdragsgivarna vill ha (*Uppdraget*), hur priset räknas
 (*Värderingsmodellen*), hur bostäderna ordnas (*Rangordningen*), vilka som tas med (*Urvalet*) och
@@ -142,7 +142,7 @@ inte *inget*. Hur väl varje term är underbyggd ska gå att se – en egenskap 
 objekt har identifieras ur ett fåtal motexempel och är därmed instabil.
 
 Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i det här materialet
-är ett avdrag för gatuplan och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar
+är ett avdrag för gatuplan och första våningen och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar
 skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en
 dokumenterad procentsats för bestående egenskaper och karaktär som inte ligger i någon annan
 term. Skicket ligger inte här utan i renoveringsavdraget i steg 5.
@@ -341,7 +341,19 @@ funktion används av `method_figures.backtest()`, så modellens median och backt
 ### Steg 6 – Högt läge: inget påslag, varken i J eller vid sidan av det
 
 Medianpriset per kvadratmeter är platt från plan två och uppåt, och det enda som syns är ett
-avdrag för gatuplan, så jämförelserna lägger ingenting på för höjd. Det betyder inte att höjden är
+avdrag för gatuplan och första våningen, så jämförelserna lägger ingenting på för höjd.
+
+**Avdragen för gatuplan och första våningen är ett tal var för alla kvarter, och alltid
+avdrag** (uppdragsgivarens beslut 2026-10-21; `method_figures.floors()`). Båda mäts inom varje
+kvarter – våningens median mot plan två och uppåt i samma kvarter – och medianen över kvarteren
+är avdraget. Mätt över alla kvarter på en gång blev gatuplanet ett påslag, eftersom
+gatuplansaffärerna ligger tätare i de dyra kvarteren, fast nästan varje kvarter för sig visade
+ett avdrag; första våningen rörde sig åt samma håll när förortskvarteren kom in. Två spärrar
+gäller: ett tal över noll kapas till noll, och gatuplanet är aldrig värt mer än första våningen
+– dess avdrag är minst lika stort. Mer precision än så – ett avdrag per kvarter, eller en
+regression som också håller storleken fast – är inte beställt.
+
+Det betyder inte att höjden är
 gratis. En median per våning säger ingenting om vad som syns från fönstren, och provet mot de
 sålda säger att ljuset betalas: de bostäder jämförelserna underskattade mest var nästan alla
 ljusa översta våningar, och de gick långt mer över utgångspriset än materialet i övrigt. Vi
@@ -465,16 +477,19 @@ redovisas – `common/shortlist.py` togs bort 2026-10-11, i båda repona.
 **Analysen gäller bostäderna från ett startdatum** (uppdragsgivarens beslut 2026-10-16; från
 2026-10-11 en visningsperiod med två datum). Varje körning anges med ett startdatum. Analysen –
 dokumentrundan, faktabasen, kontrollerna före bygget och rapporten – omfattar de bostäder i den
-sparade listan som inte har visats före startdatumet: med visning från dagen, eller utan planerad
-visning, snart till salu eller till salu. En bostad vars första visning ligger före startdatumet
-analyseras inte. Samma regel gäller i husanalysen.
+sparade listan som har en visning från startdatumet, eller som aldrig har visats: utan planerad
+visning, snart till salu eller till salu. En bostad vars alla visningar ligger före startdatumet
+analyseras inte; en visning från dagen räcker, vad som än hölls före (uppdragsgivarens beslut
+2026-10-20 — till dess avgjorde den första visningen). Startdatumet är i dag eller senare när det
+anges; det sparade får passera under en körning, eller när en bostad tas bort utan nytt datum.
+Samma regel gäller i husanalysen.
 
 - `visning.py` sparar startdatumet i `src/visningsstart.json` och läser visningarna ur
   annonssidornas `showingsV2`, i Stockholmstid. En visning "enligt överenskommelse" utan datum
   räknas inte; en visning med datum men utan klockslag räknas. Startdatumet ligger i en fil och
   inte på kommandoraden, för att fem skript och bygget ska analysera samma mängd.
-- **Booli tar bort en visning ur annonsen när den är hållen**, så "visad före startdatumet" går
-  inte att läsa ur en nyhämtad sida: `refresh_listings.py` och `visning.py` för in varje daterad
+- **Booli tar bort en visning ur annonsen när den är hållen**, så en bostad som visats förra
+  veckan ser i en nyhämtad sida ut som en som aldrig visats: `refresh_listings.py` och `visning.py` för in varje daterad
   visning i `src/visningslogg.json`, som aldrig rensas, och `python visning.py --fran-git` läser in
   dem som git-historikens sparade sidor bär. Loggen ser inte en visning som annonserats och
   hållits mellan två hämtningar, och en inställd visning står kvar som hållen; därför avslutas
@@ -522,7 +537,9 @@ rangordningstabellen och i ramens mening.
   tabell under *Övriga bostäder* sist i rapporten – bostaden, dess visningar och skälet – och får
   inget avsnitt. En bortvald behöver bara det urvalet läser: föreningen och modellen.
 - En utvald bostad behöver bilder, `CAPTIONS`, `RANK_REASONS` och `_GREEN_RATING`;
-  `build_report.missing_per_property()` listar det som saknas innan bygget börjar.
+  `build_report.missing_per_property()` listar det som saknas innan bygget börjar. Bilderna är
+  tre, eller så många som annonsen har när den har färre – en bostad som är snart till salu
+  kan ha bara planritningen, och den trycks då med den (uppdragsgivarens beslut 2026-10-21).
 
 **Sålda och borttagna.** En bostad som startdatumet väljer men som är såld, eller som står kvar i
 listan med annonsen borttagen, rangordnas inte och får inget avsnitt, inte heller när den är
@@ -776,7 +793,7 @@ underlaget och vakten.
   i `sys.path`; modulerna importeras platt (`import pooler`), inte som paket.
 - **Objektets slug** (`folkungagatan118`) är nyckeln överallt: `raw/obj/<slug>.html`,
   `images/<slug>/sel{1,2,3}.jpg`, `docs/<slug>_<typ>.pdf`, `pools.OBJECT_POOL`, cachen.
-- Bilder: tre per objekt i `images/<slug>/sel1..3.jpg`, hämtade för hand från byråns annonssida via
+- Bilder: tre per objekt (färre bara när annonsen har färre) i `images/<slug>/sel1..3.jpg`, hämtade för hand från byråns annonssida via
   Claude-in-chrome. `build_report.image_row()` genererar `sel*_c.jpg` (beskuren 3:2) automatiskt –
   radera dem om originalen byts. Bildtexter står i `CAPTIONS` i `build_report.py`.
 - Handskriven prosa i `facts.py` får innehålla platshållare som `{dagar}`, `{ram_kvar}`,
@@ -808,7 +825,7 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
 1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
    inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
    vad som skiljer listan från faktabasen.
-2. Är bostaden visad före startdatumet räcker en minimal rad i `facts.EJ_ANALYSERADE`
+2. Är bostaden bara visad före startdatumet räcker en minimal rad i `facts.EJ_ANALYSERADE`
    (slug, namn, `url_booli`, `added_on`); den analyseras inte. Annars:
    lägg in posten i `facts.ALL` med `added_on=<listans läsdatum>` (fälten framgår av
    befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,

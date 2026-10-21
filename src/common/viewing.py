@@ -6,9 +6,22 @@ whose agent had planned a viewing between them. Since 2026-10-16 it is given
 one date, the start, and covers every property in the saved list that has not
 already been shown before it -- with a viewing after the start, with none
 planned yet, snart till salu or for sale alike (uppdragsgivarens beslut, the
-same day in both analyses). A property whose first viewing lies before the
-start has been seen, or could have been, and is out; one that has not is a
-decision still to make, whether its agent has set a date or not.
+same day in both analyses).
+
+Since 2026-10-20 a property is in when any of its viewings falls on or after
+the start, or when it has never had one; it is out only when every viewing it
+has had lies before the start (uppdragsgivarens beslut, both analyses). Until
+then the first viewing decided, so a property shown on the Sunday and again on
+the Monday was out of a run starting on the Monday. A property whose viewings
+all lie before the start has been seen, or could have been; one with a viewing
+still to come from the start is a decision still to make.
+
+**The start is today or later.** A start in the past would select by viewings
+that are already over, which Booli no longer shows and only the log
+remembers. The rule is checked where the start is given, in write_start(), and
+not where it is read: a run that crosses midnight, or a report re-issued under
+its own start with one property removed (uppdragsgivarens beslut 2026-10-20),
+keeps the start it was given.
 
 What is shared here is the part that does not care what kind of property it
 is: where the start is kept, the log of viewings seen, how a viewing's time is
@@ -27,12 +40,15 @@ everything after.
 **Viewings are logged, because Booli forgets them.** The listing page carries
 the agent's calendar as `showingsV2`, and a viewing drops off it once it has
 been held: of 45 cached flat pages with viewings on 2026-10-16, not one still
-showed a viewing that had passed when it was fetched. "First viewing before the
-start" cannot be read off a fresh page, so every dated viewing a page has shown
-is kept in a log (visningslogg.json) and never removed. The log has two
-blind spots, both accepted: a viewing announced and held between two fetches
-is never seen, and a viewing cancelled or moved after it was seen stays in the
-log as if it had been held.
+showed a viewing that had passed when it was fetched. A property shown last
+week with nothing planned since looks on a fresh page exactly like one never
+shown, so every dated viewing a page has shown is kept in a log
+(visningslogg.json) and never removed. The log also keeps a viewing on or
+after the start once it has been held: the run that started on that day still
+covers the property. The log has two blind spots, both accepted: a viewing
+announced and held between two fetches is never seen, and a viewing cancelled
+or moved after it was seen stays in the log as if it had been held -- though a
+viewing moved past the start brings the property back in by its new date.
 
 **A viewing counts only with a start time.** An entry "by appointment" with no
 date carries no startTime. Such an entry is a promise of a viewing and not a
@@ -90,9 +106,18 @@ def read_start(path):
         return None
 
 
-def write_start(path, fran):
-    """Store the start. Returns it as a date; raises ValueError on a malformed date."""
+class PastStart(ValueError):
+    """A start before today -- see the module docstring."""
+
+
+def write_start(path, fran, today=None):
+    """Store the start. Returns it as a date.
+
+    Raises PastStart on a date before today, ValueError on a malformed one.
+    """
     a = datetime.date.fromisoformat(fran)
+    if a < (today or datetime.date.today()):
+        raise PastStart(fran)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(dict(fran=a.isoformat()), f, indent=1)
         f.write("\n")
@@ -107,6 +132,15 @@ def from_start(when, start):
 def before_start(when, start):
     """The viewings in `when` before the start day."""
     return [t for t in when if t.date() < start]
+
+
+def only_before(when, start):
+    """The viewings in `when`, if every one of them lies before the start day.
+
+    Non-empty means the property is out of the run; empty means it is in, by a
+    viewing on or after the start or by never having had one.
+    """
+    return [] if from_start(when, start) else before_start(when, start)
 
 
 # ------------------------------------------------------------------ the log

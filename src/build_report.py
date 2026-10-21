@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """Builds Analys Lägenheter från <datum>.pdf.
 
-The report covers the flats in the saved list that have not been shown before
-the start date stored by visning.py -- with a viewing on or after it, or with
-none planned yet -- and the flats asked for by name, and nothing else
+The report covers the flats in the saved list that have a viewing on or after
+the start date stored by visning.py, or have never been shown -- with none
+planned yet -- and the flats asked for by name, and nothing else
 (uppdragsgivarens beslut 2026-10-11, the start without an end since
-2026-10-16). Of those, the ones that pass SELECTION
+2026-10-16, any viewing from the start and not only the first since
+2026-10-20). Of those, the ones that pass SELECTION
 below are ranked and get a section each; the rest are named in a short list
 saying they were analysed and why they did not make it.
 
@@ -315,8 +316,8 @@ def check_prose(objects):
 # through that has in fact been shown.
 IN_RUN = visning.selection(ACTIVE, START)
 if not IN_RUN:
-    raise SystemExit("Ingen analyserad bostad är ovisad före %s. Har refresh_listings.py "
-                     "körts?" % START)
+    raise SystemExit("Ingen analyserad bostad visas från %s eller är ovisad. Har "
+                     "refresh_listings.py körts?" % START)
 check_prose(IN_RUN)
 
 OBJECTS = [enrich(o) for o in IN_RUN]
@@ -698,7 +699,7 @@ IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
 # folded together, the sentence would claim a place in the list, or that the
 # flat has not been shown, which the second kind need not have.
 BY_LIST = [o for o in OBJECTS
-           if o["slug"] in IN_LIST and not visning.shown_before(o["slug"], START)]
+           if o["slug"] in IN_LIST and not visning.shown_only_before(o["slug"], START)]
 BY_REQUEST = [o for o in OBJECTS if o not in BY_LIST]
 OFF_BOOLI = [o for o in OBJECTS if not visning.on_booli(o)]
 # A flat the start selects that has only a minimal entry. The report would
@@ -874,6 +875,21 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med listlasningen 21 oktober 2026
+ "radiusbacken23": ["Allrummet i hörnet, med de höga fönstren och takbalkarna",
+                    "Köket med marmorstänkskydd i den semiöppna delen",
+                    "Balkongen över gårdens trädkronor"],
+ "lillavasterbron6": ["Utsikten från balkongen över taken mot Rålambshovsparken",
+                      "Vardagsrummet med det breda fönsterpartiet",
+                      "Planritningen – genomgående med balkong och fransk balkong"],
+ "asvagen2": ["Den öppna spisen vid den friade tegelväggen",
+              "Den stora balkongen över Råsundas trädkronor",
+              "Planritningen – genomgående på översta våningen"],
+ "surbrunnsgatan9": ["Planritningen – annonsen har ännu inga bilder"],
+ # --- tillkommen med listlasningen 20 oktober 2026; budgivning pagar
+ "heleneborgsgatan50": ["Kök och vardagsrum i öppen planlösning under snedtaken",
+                        "Utsikten från vardagsrummet över Långholmen och Pålsundet",
+                        "Sovrummet mot gården, med fönsterpartiet över takåsarna"],
  # --- tillkommen med listlasningen 19 oktober 2026, snart till salu utan visning
  "fredhallsgatan3": ["Vardagsrummet med matplatsen vid fönstren mot parken",
                      "Köket, delvis öppet mot vardagsrummet",
@@ -1153,6 +1169,20 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med listlasningen 21 oktober 2026, satta mot annonsens bilder.
+ # Radiusbacken 23 ser fran allrum och balkong ut over gardens och kvarterets
+ # lovtrad: God. Lilla Vasterbron 6 har parkens tradkronor pa avstand fran
+ # balkongen men fasad fran vardagsrummet: Mattlig. Asvagen 2 ser fran balkongen
+ # rakt ut over ett tak av lovtrad: Mycket god. Surbrunnsgatan 9 har inga bilder,
+ # och natur som inte gatt att bedoma raknas som Svag.
+ "radiusbacken23": "God", "lillavasterbron6": "Måttlig", "asvagen2": "Mycket god",
+ "surbrunnsgatan9": "Svag",
+ # --- tillkommen med listlasningen 20 oktober 2026, satt mot annonsens bilder.
+ # Heleneborgsgatan 50 ser Langholmens och Palsundsparkens lovtrad over hela
+ # utsikten fran vardagsrummet, med en glimt av Palsundet bakom tradkronorna
+ # och Vasterbrons pafart i kanten: Mycket god, som Fredhallsgatan 3:s park --
+ # vattnet ar for litet i bilden for att bara Utmarkt.
+ "heleneborgsgatan50": "Mycket god",
  # --- tillkommen med listlasningen 19 oktober 2026, satt mot annonsens bilder.
  # Fredhallsgatan 3 ser rakt in i Tora Dahls parks stora lovtrad fran vardagsrum
  # och balkong, med Fredhallsklipporna ett par kvarter bort men inget vatten i
@@ -1524,6 +1554,29 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med listlasningen 21 oktober 2026
+ "radiusbacken23": "<b>Hörnvåning i den k-märkta Radiusfabriken med takhöjd 3,30 m och två "
+                   "meter höga fönster åt två håll.</b> Balkong över gårdens trädkronor men "
+                   "ingen eldstad. Brf Radiusfabriken äger marken och har amorterat, men går "
+                   "med underskott och har just höjt avgiften.",
+ "lillavasterbron6": "<b>Tionde våningen, genomgående, med balkong över taken mot "
+                     "Rålambshovsparken.</b> Vardagsrummet ser en fasad och grönskan är "
+                     "avlägsen, och det finns ingen eldstad. Brf Snöflingan 2 äger marken i ett "
+                     "hus från 2009 men bär en hög skuld.",
+ "asvagen2": "<b>Översta våningen med öppen spis och stor balkong över Råsundas "
+             "trädkronor.</b> Genomgående, men vardagsrummets utsikt syns inte i annonsen. "
+             "Brf Husberget äger marken; stambytet i ett hus från 1950-talet är inte "
+             "redovisat.",
+ "surbrunnsgatan9": "<b>Genomgående trea på fjärde våningen i en nästan skuldfri förening.</b> "
+                    "Annonsen har bara en planritning, så ljuset vilar på planen och "
+                    "solangivelsen och grönskan räknas som okänd. Brf Trasten 7 & 8 äger "
+                    "marken men har stambytet framför sig utan plan.",
+ # --- tillkommen med listlasningen 20 oktober 2026; budgivning pagar
+ "heleneborgsgatan50": "<b>Vindsvåning högst upp med hiss och fönsterkupor över Långholmens "
+                       "trädkronor och Pålsundet.</b> Fönster åt två håll och takfönster, men "
+                       "gatusidan vetter mot norr, och utan balkong och eldstad är det uterummet "
+                       "som håller den nere. Brf Huggjärnet 18-19 äger marken och är skuldfri, "
+                       "men byter stammarna 2027–30 utan att ha finansierat det.",
  # --- tillkommen med listlasningen 19 oktober 2026, snart till salu utan visning
  "fredhallsgatan3": "<b>Genomgående fyra med vardagsrum och balkong mot Tora Dahls park.</b> "
                     "Fjärde våningen med hiss, trädkronorna utanför fönstren och sol från lunch "
@@ -2601,7 +2654,7 @@ def summary_and_ranking(A):
     _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     _sold_listed = [o for o in SOLD_IN_RUN if o["slug"] in IN_LIST]
     A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s, och <b>%s av dem har "
-        "inte visats före %s</b>, med eller utan planerad visning.%s <b>%s klarar "
+        "visning från %s eller har inte visats</b>, med eller utan planerad visning.%s <b>%s klarar "
         "urvalet</b> — föreningen äger marken och har betyget Medel eller bättre — och "
         "redovisas här, rangordnade%s. De övriga står sist i rapporten med skälet, liksom "
         "de som är sålda eller vars annons är borttagen."
@@ -2644,8 +2697,9 @@ def summary_and_ranking(A):
     A(P("<b>Marknaden betalar inte för höjd, men för ljuset.</b> "
         "Medianpriset per kvadratmeter är i praktiken platt från plan två och uppåt i "
         + num(_V["n_tot"]) + " undersökta försäljningar, och det enda som syns är ett avdrag på "
-        + num(abs(100 * _V["niva"][0]), 1) + " % för "
-        "gatuplan. De sålda bostäderna säger ändå något annat om just det ni letar efter: "
+        + num(abs(100 * _V["niva"][0]), 1) + " % för gatuplan och "
+        + num(abs(100 * _V["niva"][1]), 1) + " % för första våningen, mot plan två och uppåt i "
+        "samma kvarter. De sålda bostäderna säger ändå något annat om just det ni letar efter: "
         + _bright_sentence() + ". Ni konkurrerar alltså med en budgivarskara som jagar samma "
         "egenskap. Prisbilden tar in en del av det genom utgångspriset, som mäklaren satt med "
         "bostaden framför sig, men inte genom ett påslag för höjd — det finns ingen våningsterm, "
@@ -3043,6 +3097,30 @@ def story():
     others_section(A)
     return ut
 
+def _listing_images(slug):
+    """How many pictures a selected flat must have: three, or fewer when the listing has fewer.
+
+    A flat that is snart till salu can carry nothing but its floor plan, and
+    Surbrunnsgatan 9 did on 2026-10-21 -- with no photos at the agency either.
+    Its section is printed with what the listing has (uppdragsgivarens beslut
+    2026-10-21) rather than held back until the photographer has been. The
+    count is read off the Booli snapshot; a flat without one, or whose
+    snapshot cannot be read, still needs three.
+    """
+    o = next((x for x in ALLA_OBJ if x["slug"] == slug), None)
+    p = visning.source_file(o) if o and visning.on_booli(o) else None
+    if not p:
+        return 3
+    try:
+        import booli
+        html = open(p, encoding="utf-8", errors="replace").read()
+        n = max(len(x.get("images") or []) for x in booli.poster(html)
+                if x.get("__typename") == "Listing")
+    except ValueError:
+        return 3
+    return max(1, min(3, n))
+
+
 def missing_per_property():
     """What a selected flat still lacks before its section can be printed.
 
@@ -3057,7 +3135,7 @@ def missing_per_property():
                                           ("RANK_REASONS", RANK_REASONS),
                                           ("_GREEN_RATING", _GREEN_RATING))
                 if s_ not in table_]
-        lack += ["images/%s/sel%d.jpg" % (s_, i) for i in (1, 2, 3)
+        lack += ["images/%s/sel%d.jpg" % (s_, i) for i in range(1, _listing_images(s_) + 1)
                  if not os.path.exists(os.path.join(IMAGE_DIR, s_, "sel%d.jpg" % i))]
         if lack:
             out.append("%s: %s" % (s_, ", ".join(lack)))

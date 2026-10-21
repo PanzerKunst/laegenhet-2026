@@ -105,8 +105,8 @@ THIN_SPREAD = 0.05
 # at run time rather than once: see method_figures. The levels therefore do not
 # sit here as numbers but are taken from the material every time the model runs.
 #
-# What that material shows is a ground-floor deduction, not a premium for going
-# higher: above floor one the curve is flat within the noise. That contradicts
+# What that material shows is a deduction for the ground and first floors, not a
+# premium for going higher: above floor one the curve is flat within the noise. That contradicts
 # both the previous model's linear step and the report's recurring argument that
 # the top floor commands extra -- the market in this material pays to avoid the
 # ground floor, not to get closer to the roof.

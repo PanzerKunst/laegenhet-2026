@@ -74,7 +74,9 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              "fredhall", "sodra_station",
              # Tillkommen 2026-10-16 med Tjurbergsgatan 34: Sodermalm innanfor
              # tullarna, samma bestand och samma lutning som tullgarden intill.
-             "helgalunden"]
+             "helgalunden",
+             # Tillkommen 2026-10-21 med Olof Dalins vag 16, grannkvarteret till stadshagen.
+             "kristineberg"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is
@@ -112,7 +114,10 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-10-12 med Havsfruvagen 4. Smedslatten ar
         # funkis och villor vid Malaren intill Nockeby, med samma slags
         # prisbildning; samma skal som nockeby.
-        "smedslatten"]
+        "smedslatten",
+        # Tillkomna 2026-10-21: Solna, Aspudden, Midsommarkransen och Enskede ligger
+        # utanfor tullarna med egna bestand och prisnivaer.
+        "rasunda", "aspudden", "midsommarkransen", "enskede"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

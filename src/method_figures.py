@@ -34,7 +34,8 @@ ERA_BOUNDS = (1900, 1930, 1960, 1990, 9999)
 ERA_BASE = 1
 ERA_MIN_N = 20         # a thinner bucket than this simply takes the neighbouring bucket's level
 
-FLOOR_MIN_N = 30
+FLOOR_POOL_MIN_N = 3     # sales on floor 0 or 1 a pool needs to take part in that floor's median
+FLOOR_POOL_BASE_N = 10   # ... and sales on floor 2 and up to compare them with
 FITTING_KEYS = ("elevator", "balcony", "fireplace")
 
 _cache = {}
@@ -150,24 +151,46 @@ def eras():
 def floors():
     """Median price per m2 by floor, and the deductions relative to floor 2 and up.
 
-    The material shows a ground-floor deduction and then a flat curve. There is
-    no premium for height, so the model does not price height -- it deducts for
-    the ground floor and leaves the rest flat.
+    The material shows a deduction for the ground floor and the first floor and
+    then a flat curve. There is no premium for height, so the model does not
+    price height -- it deducts for the two lowest floors and leaves the rest flat.
+
+    Both floors are measured inside each pool and not across them: one number
+    per floor for every pool, the median of each pool's floor against its own
+    floor 2 and up. Read across all pools at once the ground floor turned into a
+    premium (+3.0 %, then +7.6 % when the suburban pools came in), because
+    ground-floor sales sit thicker in the dear pools -- while nearly every pool
+    on its own showed a deduction. The first floor moved the same way, if less.
+
+    Two guards, both the client's decision 2026-10-21: a level is a deduction and
+    never a premium, so an estimate above zero is cut to zero; and the ground
+    floor is never worth more than the first, so its deduction is at least the
+    first floor's. Neither binds on today's material; they keep a thin batch of
+    sales from turning the term upside down.
     """
     def gor():
         per = {}
-        for r in _all_rows():
-            v, boa = r.get("vaning"), r.get("boa")
-            if v is None or not boa:
+        kvot = {0: [], 1: []}
+        for pool in rows().values():
+            egen = {}
+            for r in pool["rader"]:
+                v, boa = r.get("vaning"), r.get("boa")
+                if v is None or not boa:
+                    continue
+                per.setdefault(int(v), []).append(r["pris"] / boa)
+                egen.setdefault(int(v) if v < 2 else 2, []).append(r["pris"] / boa)
+            if len(egen.get(2, [])) < FLOOR_POOL_BASE_N:
                 continue
-            per.setdefault(int(v), []).append(r["pris"] / boa)
+            for plan in kvot:
+                if len(egen.get(plan, [])) >= FLOOR_POOL_MIN_N:
+                    kvot[plan].append(statistics.median(egen[plan])
+                                      / statistics.median(egen[2]) - 1)
+        level = {plan: min(statistics.median(k), 0.0) if k else 0.0
+                 for plan, k in kvot.items()}
+        level[0] = min(level[0], level[1])
         ovan = [x for k, v in per.items() if k >= 2 for x in v]
-        bas = statistics.median(ovan)
-        level = {}
-        for plan in (0, 1):
-            v = per.get(plan) or []
-            level[plan] = (statistics.median(v) / bas - 1) if len(v) >= FLOOR_MIN_N else 0.0
-        return dict(niva=level, bas=bas,
+        return dict(niva=level, bas=statistics.median(ovan),
+                    pooler={plan: len(k) for plan, k in kvot.items()},
                     median={k: statistics.median(v) for k, v in per.items()},
                     n={k: len(v) for k, v in per.items()},
                     n_tot=sum(len(v) for v in per.values()))
@@ -358,7 +381,8 @@ if __name__ == "__main__":
         print("  thin buckets (carry neighbour): %s" % e["tunna"])
 
     v = floors()
-    print('\nFLOOR      (base: floor 2 and up, %.0f kr/m2)' % v["bas"])
+    print('\nFLOOR      (base: floor 2 and up, %.0f kr/m2; floor 0 within %d pools, floor 1 within %d)'
+          % (v["bas"], v["pooler"][0], v["pooler"][1]))
     for plan in sorted(v["median"]):
         if plan > 6:
             continue

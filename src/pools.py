@@ -40,6 +40,11 @@ COARSE = {
  "hammarby_sjostad": ("Hammarby Sjöstad", 2476),
  # Tillkommen 2026-10-08 med Gronviksvagen 191, urvalets forsta bostad i Bromma.
  "bromma":      ("Bromma", 115355),
+ # Tillkomna 2026-10-21 med Asvagen 2, Vasavagen 26 och Tottvagen 12, urvalets forsta
+ # bostader i Solna, och med Stockholmsvagen 22, den forsta i Enskede. Bada ar Boolis
+ # kommun- respektive stadsdelsomrade pa adresserna.
+ "solna":       ("Solna", 35),
+ "enskede_arsta_vantor": ("Enskede-Årsta-Vantör", 931059),
 }
 
 FINE = {
@@ -180,6 +185,24 @@ FINE = {
  # tidsfonstret och inte bandet som far ge efter; tullgarden ligger tvars over
  # Ringvagen och ar inte ett av objektets egna namn.
  "helgalunden":      ("Helgalunden", 351791),
+ # Tillkomna 2026-10-21 med listlasningen. Samma regel som ovan: Boolis mest granulara
+ # kvartersnamn pa adressen utover gatan.
+ #
+ # rasunda for Asvagen 2, Vasavagen 26 och Tottvagen 12 -- alla tre bar Rasunda
+ # (874689) som enda namn mellan gatan och kommunen; Gamla Rasunda och Solna-Rasunda
+ # ar anvandardefinierade omraden.
+ "rasunda":          ("Råsunda", 874689),
+ # aspudden for Sigurd Rings gata 6 och midsommarkransen for Radiusbacken 23: de enda
+ # kvartersnamnen Booli hanger pa adresserna mellan gatan och Hagersten-Liljeholmen.
+ "aspudden":         ("Aspudden", 874661),
+ "midsommarkransen": ("Midsommarkransen", 874697),
+ # enskede for Stockholmsvagen 22. Gamla Enskede (1454) ar ett anvandardefinierat omrade;
+ # Enskede ar Boolis lokalitet.
+ "enskede":          ("Enskede", 874647),
+ # kristineberg (977443) for Olof Dalins vag 16, av samma skal som stadshagen (977444):
+ # det senare av de tva id Booli hanger pa adressen under namnet, som bar kvarteret
+ # och inte hela vastra Kungsholmen.
+ "kristineberg":     ("Kristineberg", 977443),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -415,6 +438,34 @@ OBJECT_POOL = {
  # Huset star vid Tora Dahls park i Fredhall, samma pool som Orvar Odds vag 10 och
  # Wennerbergsgatan 2. Befintlig pool, inget nytt beslut i pool_regression.
  "fredhallsgatan3":        ("fredhall", "kungsholmen"),
+ # -- tillkommen med listlasningen 19 oktober 2026, med visning 25 oktober. Ett
+ # avsteg av samma slag som surbrunnsgatan4: Booli hanger bara Ostermalm och
+ # Vasastan/Norrmalm pa adressen, ingen kvartersniva. Huset ar Brf Beckasinen 18
+ # och star i samma kvarter som Ingemarsgatan 5, som har sibirien. Sibirien bar
+ # trettiofyra affarer pa Birger Jarlsgatan, nastan alla pa nummer 99-131 runt
+ # huset, och Ingemarsgatan; larkstaden bar bara gatans nummer 38-82, en
+ # kilometer soderut. Grov pool blir vasastan av samma skal.
+ "birgerjarlsgatan122":    ("sibirien", "vasastan"),
+ # Tillkommen 2026-10-20. Booli hanger Hornstull, Hogalid och Zinkensdamm/Rosenlund
+ # pa adressen; Hornstull ar den som Hornsgatan 178 och Folkskolegatan 20 redan
+ # har, och huset star vid Palsundsbacken i samma kvarter.
+ "heleneborgsgatan50":     ("hornstull", "sodermalm"),
+ # -- tillkomna med listlasningen 21 oktober 2026
+ "surbrunnsgatan9":        ("sibirien", "vasastan"),
+ "hornsbruksgatan11":      ("hornstull", "sodermalm"),
+ "tegelviksgatan81":       ("katarina_sofia", "sodermalm"),
+ "lindhagensgatan106":     ("stadshagen", "kungsholmen"),
+ "sigurdringsgata6":       ("aspudden", "hagersten_liljeholmen"),
+ "asvagen2":               ("rasunda", "solna"),
+ "vasavagen26":            ("rasunda", "solna"),
+ "tottvagen12":            ("rasunda", "solna"),
+ "lillavasterbron6":       ("fredhall", "kungsholmen"),
+ "radiusbacken23":         ("midsommarkransen", "hagersten_liljeholmen"),
+ "ninaeinhornsgata6":      ("hagastaden", "vasastan"),
+ "ringvagen9f":            ("mariatorget", "sodermalm"),
+ "lindhagensgatan59":      ("stadshagen", "kungsholmen"),
+ "stockholmsvagen22":      ("enskede", "enskede_arsta_vantor"),
+ "olofdalinsvag16":        ("kristineberg", "kungsholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

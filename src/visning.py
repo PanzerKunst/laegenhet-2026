@@ -5,8 +5,10 @@ From 2026-10-11 the analysis covered the flats whose agent had planned a
 viewing between two dates. Since 2026-10-16 it is given one date, the start,
 and covers every flat in the saved list that has not been shown before it:
 with a viewing on or after the start, with none planned yet, snart till salu
-or for sale alike (uppdragsgivarens beslut). A flat whose first viewing lies
-before the start is out. So the start is the first question every run asks,
+or for sale alike (uppdragsgivarens beslut). Since 2026-10-20 a flat is out
+only when every viewing it has had lies before the start: one viewing on or
+after it keeps the flat in, whatever came before. The start is given as today
+or later. So the start is the first question every run asks,
 and everything downstream -- the document round, the fact base, the guard,
 the ranking -- is asked only of the flats it selects.
 
@@ -73,6 +75,8 @@ def start():
 def set_start(fran):
     try:
         return viewing.write_start(START_FILE, fran)
+    except viewing.PastStart:
+        raise SystemExit("Startdatumet %s har passerat - det ska vara i dag eller senare" % fran)
     except ValueError:
         raise SystemExit("Ogiltigt startdatum: %s (väntade YYYY-MM-DD)" % fran)
 
@@ -108,10 +112,14 @@ def upcoming(slug, s=None):
     return viewing.from_start(viewings(slug), s or start())
 
 
-def shown_before(slug, s=None, log=None):
-    """The viewings before the start that the log or the page has seen."""
+def shown_only_before(slug, s=None, log=None):
+    """The viewings the log or the page has seen, if all of them lie before the start.
+
+    Non-empty puts the flat out of the run; one viewing on or after the start
+    keeps it in, whatever came before.
+    """
     log = viewing.read_log(LOG_FILE) if log is None else log
-    return viewing.before_start(viewing.history(log, slug, viewings(slug)), s or start())
+    return viewing.only_before(viewing.history(log, slug, viewings(slug)), s or start())
 
 
 def on_request():
@@ -141,7 +149,7 @@ def selection(objects, s=None):
     """
     s = s or start()
     log = viewing.read_log(LOG_FILE)
-    return [o for o in requested.selection(objects, lambda o: not shown_before(o["slug"], s, log),
+    return [o for o in requested.selection(objects, lambda o: not shown_only_before(o["slug"], s, log),
                                            on_request(), key=lambda o: o["slug"])
             if not is_sold(o)]
 
@@ -155,7 +163,7 @@ def sold_in_run(objects, s=None):
     """
     s = s or start()
     log = viewing.read_log(LOG_FILE)
-    return [o for o in requested.selection(objects, lambda o: not shown_before(o["slug"], s, log),
+    return [o for o in requested.selection(objects, lambda o: not shown_only_before(o["slug"], s, log),
                                            on_request(), key=lambda o: o["slug"])
             if is_sold(o)]
 
@@ -261,7 +269,7 @@ if __name__ == "__main__":
         if is_sold(o):
             print("  %-26s såld - utanför" % o["slug"])
             continue
-        before = shown_before(o["slug"], s, log)
+        before = shown_only_before(o["slug"], s, log)
         if before and o["slug"] not in asked:
             out.append((o, before))
             continue
@@ -277,8 +285,8 @@ if __name__ == "__main__":
     if asked:
         print("  varav %d på begäran, som ingår oavsett visning" % len(asked))
     if out:
-        print("  %d utanför, visade före %s: %s"
-              % (len(out), s, ", ".join("%s (%s)" % (o["slug"], b[0].strftime("%d/%m"))
+        print("  %d utanför, visade bara före %s: %s"
+              % (len(out), s, ", ".join("%s (%s)" % (o["slug"], b[-1].strftime("%d/%m"))
                                         for o, b in out)))
     if todo:
         print("  STOPP: %d ingår men saknar analys - flytta posten ur facts.EJ_ANALYSERADE "
@@ -291,5 +299,5 @@ if __name__ == "__main__":
         print("\n  30 dagar eller mer på Booli - föreslå uppdragsgivaren att ta bort dem ur listan:")
         for r in old:
             print("    %-28s %s%s" % (r["adress"], r["skede"],
-                                     "   (utanför, visad %s)" % shown[r["id"]][0].strftime("%d/%m")
+                                     "   (utanför, visad %s)" % shown[r["id"]][-1].strftime("%d/%m")
                                      if r["id"] in shown else ""))
