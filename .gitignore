@@ -6,3 +6,8 @@
 
 __pycache__/
 *.pyc
+
+# Listing photographs, kept on this machine only (decision 2026-10-22). The
+# build reads them from disk, so it runs the same whether git tracks them or
+# not; a fresh clone has none and the build lists the missing ones.
+/src/images/
