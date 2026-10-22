@@ -452,6 +452,12 @@ OBJECT_POOL = {
  "heleneborgsgatan50":     ("hornstull", "sodermalm"),
  # -- tillkomna med listlasningen 21 oktober 2026
  "surbrunnsgatan9":        ("sibirien", "vasastan"),
+ # -- tillkomna med listlasningen 21 oktober 2026
+ "lumaparksvagen1":        ("hammarby_sjostad", "hammarby_sjostad"),
+ "barnangsgrand4":         ("katarina_sofia", "sodermalm"),
+ "bergsundsgatan4":        ("hornstull", "sodermalm"),
+ "sankteriksgatan25a":     ("nedre_kungsholmen", "kungsholmen"),
+ "disponentgatan6b":       ("lilla_essingen", "essingeoarna"),
  "hornsbruksgatan11":      ("hornstull", "sodermalm"),
  "tegelviksgatan81":       ("katarina_sofia", "sodermalm"),
  "lindhagensgatan106":     ("stadshagen", "kungsholmen"),

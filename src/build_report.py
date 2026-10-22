@@ -875,6 +875,22 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen)
+ "lumaparksvagen1": ["Balkongen i hörnet, med kvällsljus över Sjöstadens takåsar",
+                     "Vardagsrummet med fönster åt två håll",
+                     "Matplatsen vid köket, under de stora fönsterpartierna"],
+ "barnangsgrand4": ["Utsikten från terrassen över Barnängens trädkronor och takåsar",
+                    "Terrassen om cirka 14 kvm i söderläge, med markis",
+                    "Vardagsrummet med glasdörrar mot terrassen"],
+ "bergsundsgatan4": ["Utsikten från balkongen över trädkronorna mot Kungsholmen",
+                     "Vardagsrummet med fönster och balkongdörr i väster",
+                     "Köket med matplats vid fönstret"],
+ "sankteriksgatan25a": ["Vardagsrummet mot Sankt Eriksgatan, med takrosett och stuckatur",
+                        "Matsalen, som också kan bli ett tredje sovrum",
+                        "Balkongen från köket mot innergården"],
+ "disponentgatan6b": ["Balkongen mot trädkronorna och takåsarna",
+                      "Vardagsrummet med matplats vid de stora fönstren",
+                      "Köket med köksö"],
  # --- tillkomna med listlasningen 21 oktober 2026
  "radiusbacken23": ["Allrummet i hörnet, med de höga fönstren och takbalkarna",
                     "Köket med marmorstänkskydd i den semiöppna delen",
@@ -1169,6 +1185,14 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen), satta mot annonsens
+ # bilder. Barnangsgrand 4 ser fran terrassen ut over Barnangens tradkronor mot Hammarby
+ # kanal: God. Bergsundsgatan 4 har ett tak av tradkronor framfor balkongen: God.
+ # Disponentgatan 6 (4 tr) ser tradkronor och en glimt av Malaren: God. Lumaparksvagen 1
+ # har takasar och nagra trad men inte parken i bild: Mattlig. Sankt Eriksgatan 25A ser
+ # fasader at bada hall: Svag.
+ "barnangsgrand4": "God", "bergsundsgatan4": "God", "disponentgatan6b": "God",
+ "lumaparksvagen1": "Måttlig", "sankteriksgatan25a": "Svag",
  # --- tillkomna med listlasningen 21 oktober 2026, satta mot annonsens bilder.
  # Radiusbacken 23 ser fran allrum och balkong ut over gardens och kvarterets
  # lovtrad: God. Lilla Vasterbron 6 har parkens tradkronor pa avstand fran
@@ -1554,6 +1578,22 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen)
+ "barnangsgrand4": "<b>Högst upp med en terrass om 14 kvm i söderläge och fri utblick över "
+                   "trädkronorna mot Hammarby kanal.</b> Ingen eldstad. Brf Barnängshusen äger "
+                   "marken men har hissarna och garaget framför sig och en hög skuld.",
+ "bergsundsgatan4": "<b>Västbalkong på fjärde våningen över ett tak av trädkronor.</b> HSB Brf "
+                    "Kölhalningen äger marken och är lågt belånad, men kök och sovrum ligger åt "
+                    "gatan och huset saknar eldstad.",
+ "disponentgatan6b": "<b>Balkong mot trädkronorna med en glimt av Mälaren.</b> Brf Montebello 1 "
+                     "äger marken, har låg nettoskuld och högt sparande men en hög avgift. "
+                     "Ingen eldstad.",
+ "lumaparksvagen1": "<b>Hörnfyra på fjärde våningen i ett hus från 2016, med balkong i "
+                    "kvällssol.</b> Utblicken går över grannhusens takåsar. Brf Lumaparken äger "
+                    "marken men är högt belånad och sparar lite.",
+ "sankteriksgatan25a": "<b>Genomgående sekelskiftestrea på andra våningen, fasader åt båda "
+                       "håll.</b> Balkong mot gården men ingen eldstad och ingen hiss. Brf "
+                       "Kulsprutan 4 äger marken och har stora hyresintäkter.",
  # --- tillkomna med listlasningen 21 oktober 2026
  "radiusbacken23": "<b>Hörnvåning i den k-märkta Radiusfabriken med takhöjd 3,30 m och två "
                    "meter höga fönster åt två håll.</b> Balkong över gårdens trädkronor men "

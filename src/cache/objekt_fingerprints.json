@@ -104,7 +104,7 @@
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "1ce962ca39a692fec9235719664774440cc588b99aaea8cd812ad3e762d9fdca",
+  "fp_kalla": "cbacad8eb2220de8854fe97ed03d69537f08a6e3a794dd83df2fea55e4f4036a",
   "fp_underlag": "4414f447636dfd75164241693a6bbdb7e5522d02e9ff4c41936191df07ba6dfb"
  },
  "banergatan55": {
@@ -116,6 +116,16 @@
   ],
   "fp_kalla": "df212ea9de8ee552aad67dbbd2790754627749a41cfc1bdd17b76e3b24734ab4",
   "fp_underlag": "0c2915c85ed2cbab497aa1996a76d4d72a0cfa954de19a882cb23f68b8b8ac5b"
+ },
+ "barnangsgrand4": {
+  "analyserad": "2026-10-22",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "fef070d1884ca6a63aa9ee62abfcff64725571de0a2ea4db937b4f0682a0d0b3",
+  "fp_underlag": "dbebff4357f2d5b4a2a18fddb12bb1bbc1a60af5564d8e0a5e2fed28e1266bcf"
  },
  "bastugatan55": {
   "analyserad": "2026-09-01",
@@ -167,6 +177,16 @@
   ],
   "fp_kalla": "b3ac6b9f7b62ab6b53b6e45566c6caf94ea1336ac24a27100c2be41f788eed96",
   "fp_underlag": "a59e01a7d5948f079ab570bde2a4064b1f824051f67902c66f7014bc0c378874"
+ },
+ "bergsundsgatan4": {
+  "analyserad": "2026-10-22",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "6d49a7a2293605785e2da9a51adea8c594990e995355fb3cddce177fd9c72236",
+  "fp_underlag": "bcae41c1bf35bc4156f9a444c2fbebd1aa8e093ef638590ec7924fd74c6f6546"
  },
  "birgerjarlsgatan122": {
   "analyserad": "2026-10-19",
@@ -227,6 +247,16 @@
   ],
   "fp_kalla": "34f4db5775c549393f39c4e751e8f6196900137e5d138131cf1853692b47070d",
   "fp_underlag": "9de8344101c1319d3e52c458678510eea43487d5a5d015b6f68b46f4294e38c1"
+ },
+ "disponentgatan6b": {
+  "analyserad": "2026-10-22",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "a30fe7b78765c66ed2582bcbc35fc9cb424b407fe01eda17adb041274e9b9dc4",
+  "fp_underlag": "c62e2e1218083088f5ded0c471d40dd1c8ccc39cf0f8bd6f2ef9ee3ae7cc0b84"
  },
  "dobelnsgatan87": {
   "analyserad": "2026-09-19",
@@ -356,14 +386,14 @@
   "fp_underlag": "8997ea9b2da4f0ee10319155e4c64444909695c51b19cd59728bd72bdb99ed0b"
  },
  "folkungagatan81": {
-  "analyserad": "2026-09-28",
+  "analyserad": "2026-10-22",
   "dokument": [
    "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "2515fdbcf7d22b084c8005353df2560ad6f7f0fb852b1d98a6f2467a78d58617",
-  "fp_underlag": "c14d8fd6d4a7ed1a00471bdef16d200e989506987bfdcdffe7628f2eefb62ec8"
+  "fp_kalla": "bd3d11251d47113e7d231c7e88f888fcfe269fa76560779f7684de65b8dd00f3",
+  "fp_underlag": "e10889f173e7f0198de57971748b127ae4397a8a578c2097a0341372bda116a3"
  },
  "formansvagen21": {
   "analyserad": "2026-09-23",
@@ -735,6 +765,16 @@
   "fp_kalla": "33dd2dd9864225d81f4b1dd21989a49de1ca8b4fba8a66cfbfc91e64d7bd5b45",
   "fp_underlag": "dd6e406716b60967adb120a3963203503d9257b932bbdd5ca55a867e0142ae2c"
  },
+ "lumaparksvagen1": {
+  "analyserad": "2026-10-22",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "5abdafcbc6f287af79e9609cb1fc480602a345d6c398147d0a56fe718f2ec6bd",
+  "fp_underlag": "1d635f5cb55f1fce1d932ff70dc4323e72b645dc8058397577403770ad4e77c8"
+ },
  "marviksvagen5": {
   "analyserad": "2026-10-17",
   "dokument": [
@@ -1049,6 +1089,17 @@
   ],
   "fp_kalla": "fab7977491c64e8c65f1d7e8b597e516b71d946eedd68578301402cf0851540f",
   "fp_underlag": "bd964e65df15a3a2c04d39d05f0298bab0860bcaeef306819cb819de2ec908c2"
+ },
+ "sankteriksgatan25a": {
+  "analyserad": "2026-10-22",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "matbevis",
+   "stadgar"
+  ],
+  "fp_kalla": "72acbcac0e217ea61e1e1c2bd7887d6eada19ab21d8b8d7792a0b43debeff19c",
+  "fp_underlag": "b6604a1232bd15c608f73d3ebaa93e41ec7fd636441b1145f07b4dfc6ae094d9"
  },
  "sankteriksplan15": {
   "analyserad": "2026-10-02",
