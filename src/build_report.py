@@ -35,7 +35,7 @@ import os, re, sys, json, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from common import tables
+from common import gallery, tables
 from common.fingerprint import sha
 from common.text import normalise
 
@@ -3161,6 +3161,21 @@ def _listing_images(slug):
     return max(1, min(3, n))
 
 
+def save_galleries():
+    """Every listing photograph of every flat that gets a section, in images/<slug>/gallery/.
+
+    Before the check for the three printed pictures, so that a flat printed
+    for the first time already has its whole gallery on disk to choose them
+    from. See common/gallery.py; nothing here can stop the build.
+    """
+    entries = []
+    for s_ in RANK_ALL:
+        o = next(x for x in ALL_OBJECTS if x["slug"] == s_)
+        snapshot = showings.source_file(o) if showings.on_booli(o) else None
+        entries.append((s_, os.path.join(IMAGE_DIR, s_, "gallery"), snapshot, o.get("url_booli")))
+    gallery.save_all(entries, datetime.date.today().isoformat())
+
+
 def missing_per_property():
     """What a selected flat still lacks before its section can be printed.
 
@@ -3198,6 +3213,7 @@ def main():
     """
     if prebuild_check.report(GUARD_STOPS, GUARD_WARNINGS, OVERRIDE_GUARD):
         return 1
+    save_galleries()
     _missing = missing_per_property()
     if _missing:
         print("Bostäder i urvalet saknar det deras avsnitt trycks ur:")

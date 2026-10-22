@@ -210,7 +210,10 @@ dem inte "tillfälligt".
   importerar platt (`import pools`).
 - **Sluggen** (`folkungagatan118`) är nyckeln överallt: `raw/obj/<slug>.html`,
   `images/<slug>/sel{1,2,3}.jpg` (bilderna hämtas för hand; `sel*_c.jpg` genereras – radera dem
-  om originalen byts), `docs/<slug>_<typ>.pdf`, `pools.OBJECT_POOL`, cachen.
+  om originalen byts), `images/<slug>/gallery/` (annonsens alla bilder, som bygget sparar för
+  varje bostad med eget avsnitt – `common/gallery.py`), `docs/<slug>_<typ>.pdf`,
+  `pools.OBJECT_POOL`, cachen. `images/` är git-ignorerad och finns bara på den här datorn
+  (uppdragsgivarens beslut 2026-10-22).
 - Föreningsdokument i `src/docs/`, utdrag i `src/text/`, härkomst i `src/docs/kallor.json`
   (`source_manifest.py`; en lucka är `url: null`).
 - `src/common/` speglas byte för byte med husanalysen (`common/mirror.py`): ändra båda.

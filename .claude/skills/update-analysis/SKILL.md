@@ -108,8 +108,10 @@ startdatumet.
    betyget Medel eller bättre (inte Okänd) — räknas fram i bygget; betygskravet gäller inte
    bostäderna på begäran. Bostäder som klarar det och trycks för första gången saknar ofta
    bilder och `CAPTIONS`;
-   bygget listar dem innan det börjar. Hämta bilderna (de ingår i nedladdningsfråga två) och
-   skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--override-guard` för att komma
+   bygget listar dem innan det börjar. Dessförinnan sparar bygget annonsens alla bilder till
+   `images/<slug>/gallery/` för varje bostad med eget avsnitt, så de tre bilderna väljs därur och
+   kopieras till `sel1..3.jpg`. Galleriet hämtas utan att fråga (uppdragsgivarens beslut
+   2026-10-22) och stoppar aldrig bygget. Skriv sedan raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--override-guard` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
    som bygget fyller ur annonssidan; den skrivs inte för hand.
