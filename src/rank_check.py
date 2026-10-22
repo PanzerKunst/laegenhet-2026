@@ -35,7 +35,7 @@ och inte ett forbiseende: uppdragsgivarna satte 2026-09-24 en mojlig eldstad
 till 1,0 och en fungerande till 1,5, sa att det mesta av vardet ligger i att
 det finns en eldstad alls och resten i att den gar att elda i. Skalan skrivs
 darfor 0, 2, 3 och inte 0, 1, 2 -- ett hopp over steget 1 -- sa att
-per_steg() och utslagsregeln fungerar som for de ovriga. jamn() sager vilka
+points_per_step() och utslagsregeln fungerar som for de ovriga. even_steps() sager vilka
 skalor som har jamna steg, sa att rapporten inte beskriver eldstaden i steg.
 
 Svansen -- de som inte uppfyller grundkravet att foreningen ager marken -- star
@@ -46,47 +46,47 @@ bedomd raknas daremot som Svag, pa samma satt som en forening vars skuld inte
 ar last far Okänd och vager som Svag: for valet av bostad ar ovisshet en
 nackdel i sig.
 """
-LJUS = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0}
-NATUR = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Svag": 0, "Ej bedömd": 0}
-FORENING = {"Mycket stark": 4, "Stark": 3, "Medel": 2, "Svag": 1, "Okänd": 1, "Mycket svag": 0}
-UTERUM = {"Stor terrass": 3, "Stor balkong": 2, "Balkong": 1, "Ingen": 0}
-ELDSTAD = {"Fungerande": 3, "Möjlig": 2, "Ingen": 0}  # ojamn med flit, se ovan
-SKALA = dict(ljus=LJUS, natur=NATUR, forening=FORENING, uterum=UTERUM, eldstad=ELDSTAD)
+LIGHT = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0}
+NATURE = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Svag": 0, "Ej bedömd": 0}
+ASSOCIATION = {"Mycket stark": 4, "Stark": 3, "Medel": 2, "Svag": 1, "Okänd": 1, "Mycket svag": 0}
+OUTDOOR_SPACE = {"Stor terrass": 3, "Stor balkong": 2, "Balkong": 1, "Ingen": 0}
+FIREPLACE = {"Fungerande": 3, "Möjlig": 2, "Ingen": 0}  # ojamn med flit, se ovan
+SCALE = dict(ljus=LIGHT, natur=NATURE, forening=ASSOCIATION, uterum=OUTDOOR_SPACE, eldstad=FIREPLACE)
 
 # Poang for hela skalan, samst till bast. Ordningen ar viktordningen, och det
 # ar ocksa den ordning lika poang skiljs at i.
-VIKT = {"ljus": 6, "natur": 4, "forening": 4, "uterum": 3, "eldstad": 1.5}
-KRITERIER = tuple(VIKT)
+WEIGHT = {"ljus": 6, "natur": 4, "forening": 4, "uterum": 3, "eldstad": 1.5}
+CRITERIA = tuple(WEIGHT)
 
 
-def per_steg(k):
+def points_per_step(k):
     """Poang for ett steg pa kriteriet k."""
-    return VIKT[k] / max(SKALA[k].values())
+    return WEIGHT[k] / max(SCALE[k].values())
 
 
-def jamn(k):
+def even_steps(k):
     """Har kriteriet k jamna steg, alltsa varje steg fran 0 till det basta?"""
-    return set(SKALA[k].values()) == set(range(max(SKALA[k].values()) + 1))
+    return set(SCALE[k].values()) == set(range(max(SCALE[k].values()) + 1))
 
 
-def grad_poang(k, grad):
+def grade_points(k, grad):
     """Poang for graden `grad` pa kriteriet k."""
-    return per_steg(k) * SKALA[k][grad]
+    return points_per_step(k) * SCALE[k][grad]
 
 
-def poang(grader):
+def points(grader):
     """Summan for en bostad; `grader` mappar kriterium -> grad i klartext."""
-    return sum(per_steg(k) * SKALA[k][grader[k]] for k in KRITERIER)
+    return sum(points_per_step(k) * SCALE[k][grader[k]] for k in CRITERIA)
 
 
-def ordna(grader, inom_ram, finare=None):
+def rank(grader, inom_ram, finare=None):
     """Slugs i rangordning: poang, sedan kriterierna i viktordning, sist ramen.
 
     `grader` mappar slug -> {kriterium: grad}, `inom_ram` slug -> bool. Sluggen
     sist gor ordningen bestamd aven for tva bostader som ar lika i allt.
 
     `finare` mappar slug -> {kriterium: tal} for de kriterier som har ett
-    finare matt an sin grad -- foreningens poang, forening.poang(). Det skiljer
+    finare matt an sin grad -- foreningens poang, association.score(). Det skiljer
     bara bostader at som star lika pa graden; summan raknas pa graden ensam,
     sa att poangen inte blir en sjatte vikt. Saknas talet (Okänd) star
     bostaden efter dem som har ett: Okänd vager som Svag men ar osakrare.
@@ -95,18 +95,18 @@ def ordna(grader, inom_ram, finare=None):
 
     def steg(s, k):
         f = finare.get(s, {})
-        return (-SKALA[k][grader[s][k]],
+        return (-SCALE[k][grader[s][k]],
                 -(f[k] if f.get(k) is not None else float("-inf")) if k in f else 0)
 
-    return sorted(grader, key=lambda s: (-round(poang(grader[s]), 9),
-                                         *(steg(s, k) for k in KRITERIER),
+    return sorted(grader, key=lambda s: (-round(points(grader[s]), 9),
+                                         *(steg(s, k) for k in CRITERIA),
                                          -inom_ram[s], s))
 
 
-def utrustning_motsagelser(uterum, eldstad, amenities):
+def amenity_contradictions(uterum, eldstad, amenities):
     """(slug, vad, handens grad) dar handavlasningen gar emot Booli utan skal.
 
-    Boolis utrustningslista ar inte kallan till facts.UTERUM och facts.ELDSTAD
+    Boolis utrustningslista ar inte kallan till facts.OUTDOOR_SPACE och facts.FIREPLACE
     -- den sager `balcony` om en fransk balkong -- men den ar det enda andra
     stallet dar samma sak ar sagd, och ett tyst avsteg fran den ar oftare ett
     forbiseende an ett beslut. Ett avsteg ar tillatet nar posten sager varfor.

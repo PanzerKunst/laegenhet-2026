@@ -488,7 +488,7 @@ OBJECT_POOL = {
 # A generous search band. The objects lie at 54-112 m2 and 2-3 rooms; the band
 # covers all of them with margin so that one fetch serves every object in the
 # pool.
-SOK = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
+SEARCH = dict(minLivingArea=45, maxLivingArea=125, minRooms=1, maxRooms=5)
 
 
 
@@ -501,7 +501,7 @@ def url(area_id, page=1):
     it steps as it should (page=2 gives offset 35).
     """
     q = ["areaIds=%d" % area_id, "objectType=L%C3%A4genhet"]
-    q += ["%s=%s" % (k, v) for k, v in sorted(SOK.items())]
+    q += ["%s=%s" % (k, v) for k, v in sorted(SEARCH.items())]
     if page > 1:
         q.append("page=%d" % page)
     return "https://www.booli.se/sok/slutpriser?" + "&".join(q)

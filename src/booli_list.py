@@ -59,7 +59,7 @@ from common.text import booli_id
 from common import saved_list
 
 # The sentences belong here and not in common/: they reach the reader, printed
-# on the cover when a stop is overridden with --forbiga-vakt.
+# on the cover when a stop is overridden with --override-guard.
 TRUNCATED_SENTENCE = ("den sparade listan uppger %d bostäder men avskriften i lista.json "
             "har %d rader — läs om listan, avskriften är avbruten")
 STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
@@ -70,7 +70,7 @@ STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan de
 # fetch's address and not a fact about any property.
 LIST_URL = "https://www.booli.se/sparade/bostader/836796"
 
-FIL = os.path.join(HERE, "lista.json")
+FILE = os.path.join(HERE, "lista.json")
 
 # When the transcription starts to get old. The listing pages warn at two days,
 # but the list moves more slowly than they do -- a property is added or removed
@@ -80,7 +80,7 @@ FIL = os.path.join(HERE, "lista.json")
 READ_WARNING_DAYS = 7
 
 
-def read(fil=FIL):
+def read(fil=FILE):
     """The transcription as a dict. A missing file is worth seeing, not hiding."""
     return saved_list.read(fil)
 
@@ -119,10 +119,10 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     `all_objects` is facts.ALL, that is both active and departed: a property
     that has come back into the list is a different thing from one we have
     never seen, and the two require different action. `unanalysed` is
-    facts.EJ_ANALYSERADE: listed flats that no run has selected yet and that
-    carry only a minimal entry (see visning.py). They count as
+    facts.NOT_ANALYSED: listed flats that no run has selected yet and that
+    carry only a minimal entry (see showings.py). They count as
     present in the fact base -- the list check is about whether we know the
-    flat, not whether we have analysed it. `requested` is facts.PA_BEGARAN:
+    flat, not whether we have analysed it. `requested` is facts.ON_REQUEST:
     active flats analysed on request, which need not stand in the list at all
     (common/requested.py). Every other active flat still must.
 
@@ -149,7 +149,7 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
         o = objects.get(b["id"])
         if o is None:
             stopp.append("%s står i den sparade listan men finns inte i faktabasen — "
-                         "lägg in booli.se%s i facts.EJ_ANALYSERADE, eller i facts.ALL "
+                         "lägg in booli.se%s i facts.NOT_ANALYSED, eller i facts.ALL "
                          "om startdatumet väljer den"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
@@ -162,7 +162,7 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     for o in unanalysed:
         if o["slug"] not in in_list:
             stopp.append("%s står inte längre i den sparade listan — ta bort raden ur "
-                         "facts.EJ_ANALYSERADE; den är aldrig analyserad och har inget "
+                         "facts.NOT_ANALYSED; den är aldrig analyserad och har inget "
                          "underlag att bevara" % o["name"])
     for o in alla:
         if o.get("active", True) and o["slug"] not in in_list and o["slug"] not in requested:
@@ -191,8 +191,8 @@ if __name__ == "__main__":
     print("  %s — %s" % (_l["namn"], _l["url"]))
     print("  read %s, %d properties\n" % (_l["last"], _l["antal"]))
 
-    _obj = by_id(facts.ALL + facts.EJ_ANALYSERADE)
-    _minimal = {o["slug"] for o in facts.EJ_ANALYSERADE}
+    _obj = by_id(facts.ALL + facts.NOT_ANALYSED)
+    _minimal = {o["slug"] for o in facts.NOT_ANALYSED}
     for _b in _l["bostader"]:
         _o = _obj.get(_b["id"])
         if _o is None:
@@ -201,11 +201,11 @@ if __name__ == "__main__":
             _var = "UTGÅNGEN %s" % (_o.get("left_list_on") or "")
         else:
             _var = _o["slug"] + (" (ej analyserad)" if _o["slug"] in _minimal else
-                                 " (på begäran)" if _o["slug"] in facts.PA_BEGARAN else "")
+                                 " (på begäran)" if _o["slug"] in facts.ON_REQUEST else "")
         print("  %-22s %-13s %-10s %-16s %s"
               % (_b["adress"], _b["pris"], _b["yta"], _b["skede"], _var))
 
-    _outside = [o for o in facts.ACTIVE if o["slug"] in facts.PA_BEGARAN
+    _outside = [o for o in facts.ACTIVE if o["slug"] in facts.ON_REQUEST
                 and o["slug"] not in listed(_l, facts.ACTIVE)]
     if _outside:
         print("\n  På begäran, utanför listan:")
@@ -214,7 +214,7 @@ if __name__ == "__main__":
                                   + ("" if _o.get("url_booli") else " (inte på Booli)")))
 
     _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today(),
-                                  facts.EJ_ANALYSERADE, facts.PA_BEGARAN)
+                                  facts.NOT_ANALYSED, facts.ON_REQUEST)
     for _v in _varning:
         print("\n  VARNING  %s" % _v)
     for _s in _stopp:

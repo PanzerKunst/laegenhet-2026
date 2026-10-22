@@ -28,8 +28,8 @@ Handwritten addresses are never overwritten by a machine guess.
 Run directly:
 
     python source_manifest.py                     rebuild the manifest, show coverage
-    python source_manifest.py --luckor            list only what lacks an address
-    python source_manifest.py --satt <file> <url> write an address by hand
+    python source_manifest.py --gaps            list only what lacks an address
+    python source_manifest.py --set <file> <url> write an address by hand
 
 The harvesting, the manifest IO and the collision rule live in
 common/sources.py and are shared with hus-2026. What stays here is this
@@ -44,7 +44,7 @@ from common.text import normalise, decode_html, document_type, canonical_url
 from common import sources
 
 
-def _handskriven(post):
+def _handwritten(post):
     """Equality rather than prefix.
 
     The entries here only ever say "hand". hus-2026 tests a prefix, because its
@@ -109,8 +109,8 @@ def type_of(text):
 
 
 def _slugs():
-    from facts import ALL as OBJEKT
-    return {o["slug"] for o in OBJEKT}
+    from facts import ALL as OBJECTS
+    return {o["slug"] for o in OBJECTS}
 
 
 def _object_of(filename, slugs):
@@ -128,8 +128,8 @@ def _base_url(html, slug):
     same host name -- but when they diverge it is the handwritten one that has
     been checked.
     """
-    from facts import ALL as OBJEKT
-    byra = {o["slug"]: o.get("url_agency") for o in OBJEKT}
+    from facts import ALL as OBJECTS
+    byra = {o["slug"]: o.get("url_agency") for o in OBJECTS}
     return byra.get(slug) or canonical(html)
 
 
@@ -186,7 +186,7 @@ def build():
 
     # Giving two different documents the same address would assert that they are
     # the same document, which we do not know -- see common/sources.py.
-    sources.resolve_collisions(ut, _handskriven, COLLISION_SENTENCE)
+    sources.resolve_collisions(ut, _handwritten, COLLISION_SENTENCE)
 
     gaps = [f for f in sorted(ut) if not ut[f]["url"]]
     return ut, gaps
@@ -203,7 +203,7 @@ def set_by_hand(fil, url):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) > 3 and sys.argv[1] == "--satt":
+    if len(sys.argv) > 3 and sys.argv[1] == "--set":
         if set_by_hand(sys.argv[2], sys.argv[3]):
             print("Wrote an address for %s" % sys.argv[2])
         else:
@@ -211,7 +211,7 @@ if __name__ == "__main__":
         sys.exit(0)
     m, gaps = build()
     write(m)
-    if "--luckor" in sys.argv:
+    if "--gaps" in sys.argv:
         print("%d av %d dokument saknar nedtecknad adress:\n" % (len(gaps), len(m)))
         for f in gaps:
             print("  %-52s %s" % (f, m[f].get("kalla") or ""))

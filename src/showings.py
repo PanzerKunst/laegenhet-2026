@@ -23,11 +23,11 @@ refresh_listings.py has just fetched, and the flats are this repository's
 flats.
 
 A flat in the saved list that has never been analysed is not in facts.ALL but
-in facts.EJ_ANALYSERADE, with only what is needed to find its listing page.
+in facts.NOT_ANALYSED, with only what is needed to find its listing page.
 When the start selects it the guard stops the build: a flat in the run is
 analysed whole or the report is not built.
 
-Since 2026-10-16 the list is not the only way in. A flat in facts.PA_BEGARAN
+Since 2026-10-16 the list is not the only way in. A flat in facts.ON_REQUEST
 is in every run until the request is withdrawn, shown or not, in the saved
 list or not, on Booli or not (common/requested.py). One that is not on Booli
 has no snapshot in raw/obj/; its listing page is then the agency's, saved in
@@ -36,9 +36,9 @@ that the guard and the vault ledger can date it.
 
 Run directly:
 
-    python visning.py 2026-10-17     set the start, log the viewings and show the selection
-    python visning.py                show the selection for the stored start
-    python visning.py --fran-git     add the viewings in the git history of raw/obj/ to the log
+    python showings.py 2026-10-17     set the start, log the viewings and show the selection
+    python showings.py                show the selection for the stored start
+    python showings.py --from-git     add the viewings in the git history of raw/obj/ to the log
 """
 import os
 import sys
@@ -68,7 +68,7 @@ def start():
     """The start date. Stops with instructions if unset."""
     s = viewing.read_start(START_FILE)
     if s is None:
-        raise SystemExit("Inget startdatum satt. Kör: python visning.py <från>")
+        raise SystemExit("Inget startdatum satt. Kör: python showings.py <från>")
     return s
 
 
@@ -123,9 +123,9 @@ def shown_only_before(slug, s=None, log=None):
 
 
 def on_request():
-    """The slugs in facts.PA_BEGARAN."""
-    from facts import PA_BEGARAN
-    return set(PA_BEGARAN)
+    """The slugs in facts.ON_REQUEST."""
+    from facts import ON_REQUEST
+    return set(ON_REQUEST)
 
 
 def on_booli(o):
@@ -170,8 +170,8 @@ def sold_in_run(objects, s=None):
 
 def unanalysed_in_run(s=None):
     """Listed flats the start selects that have no full analysis."""
-    from facts import EJ_ANALYSERADE
-    return selection(EJ_ANALYSERADE, s)
+    from facts import NOT_ANALYSED
+    return selection(NOT_ANALYSED, s)
 
 
 def record_all():
@@ -180,9 +180,9 @@ def record_all():
     Called by refresh_listings.py after a fetch and by this script, so that a
     viewing is in the log before Booli drops it. Returns {slug: [new times]}.
     """
-    from facts import ACTIVE, EJ_ANALYSERADE
+    from facts import ACTIVE, NOT_ANALYSED
     return viewing.record(LOG_FILE, {o["slug"]: viewings(o["slug"])
-                                     for o in ACTIVE + EJ_ANALYSERADE})
+                                     for o in ACTIVE + NOT_ANALYSED})
 
 
 def record_from_git():
@@ -245,7 +245,7 @@ def long_on_booli(days=30):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if "--fran-git" in sys.argv:
+    if "--from-git" in sys.argv:
         new = record_from_git()
         print("%d nya visningar i loggen ur git, för %d bostäder"
               % (sum(map(len, new.values())), len(new)))
@@ -256,16 +256,16 @@ if __name__ == "__main__":
     elif not args:
         s = start()
     else:
-        raise SystemExit("usage: python visning.py [<från>]")
+        raise SystemExit("usage: python showings.py [<från>]")
     new = record_all()
     if new:
         print("%d nya visningar i loggen" % sum(map(len, new.values())))
-    from facts import ACTIVE, EJ_ANALYSERADE
+    from facts import ACTIVE, NOT_ANALYSED
     asked = on_request()
     log = viewing.read_log(LOG_FILE)
     print("Från %s\n" % s)
     out = []
-    for o in ACTIVE + EJ_ANALYSERADE:
+    for o in ACTIVE + NOT_ANALYSED:
         if is_sold(o):
             print("  %-26s såld - utanför" % o["slug"])
             continue
@@ -279,7 +279,7 @@ if __name__ == "__main__":
                                   or ("visning enligt överenskommelse" if by_appointment(o["slug"])
                                       else "ingen visning planerad"),
                                   "   PÅ BEGÄRAN" if o["slug"] in asked else "",
-                                  "   EJ ANALYSERAD" if o in EJ_ANALYSERADE else ""))
+                                  "   EJ ANALYSERAD" if o in NOT_ANALYSED else ""))
     todo = unanalysed_in_run(s)
     print("\n  %d analyserade bostäder ingår" % len(selection(ACTIVE, s)))
     if asked:
@@ -289,7 +289,7 @@ if __name__ == "__main__":
               % (len(out), s, ", ".join("%s (%s)" % (o["slug"], b[-1].strftime("%d/%m"))
                                         for o, b in out)))
     if todo:
-        print("  STOPP: %d ingår men saknar analys - flytta posten ur facts.EJ_ANALYSERADE "
+        print("  STOPP: %d ingår men saknar analys - flytta posten ur facts.NOT_ANALYSED "
               "till facts.ALL och analysera den hela vägen:" % len(todo))
         for o in todo:
             print("    %s" % o["slug"])

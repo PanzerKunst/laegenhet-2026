@@ -17,7 +17,7 @@ import re
 _NBSP = " "
 
 
-def _tal(s):
+def _number(s):
     if s is None:
         return None
     s = str(s).replace(_NBSP, " ").replace(" ", "").replace(",", ".")
@@ -33,23 +33,23 @@ def area(s):
     delar = re.findall(r"\d+(?:[.,]\d+)?", t)
     if not delar:
         return None, None
-    boa = _tal(delar[0])
-    bia = _tal(delar[1]) if len(delar) > 1 and "+" in t else None
+    boa = _number(delar[0])
+    bia = _number(delar[1]) if len(delar) > 1 and "+" in t else None
     return boa, bia
 
 
-def rum(s):
+def rooms(s):
     """'2,5 rum' -> 2.5"""
-    return _tal(s)
+    return _number(s)
 
 
 def price(s):
     """'8 525 000 kr' -> 8525000. 'Pris ej angivet' -> None."""
-    v = _tal(s)
+    v = _number(s)
     return int(v) if v and v > 10000 else None
 
 
-_GATUPLAN = re.compile(r"gatuplan|bottenv[åa]ning|entr[ée]plan|souterr[äa]ng", re.I)
+_STREET_LEVEL = re.compile(r"gatuplan|bottenv[åa]ning|entr[ée]plan|souterr[äa]ng", re.I)
 
 
 def floor(s):
@@ -64,7 +64,7 @@ def floor(s):
     if not s:
         return None, None
     t = str(s).replace(_NBSP, " ")
-    if _GATUPLAN.search(t):
+    if _STREET_LEVEL.search(t):
         return 0.0, None
     # total number of floors: 'av 5', but not 'av okänt' or 'av minst 5'
     plan = None
@@ -77,7 +77,7 @@ def floor(s):
     m = re.search(r"v[åa]n\s*(-?\d+(?:[.,]\d+)?)", t, re.I)         or re.search(r"^\s*(-?\d+(?:[.,]\d+)?)", t)
     if not m:
         return None, plan
-    return _tal(m.group(1)), plan
+    return _number(m.group(1)), plan
 
 
 def date_of(s):
@@ -97,6 +97,6 @@ def row(r):
     if not (boa and p and d):
         return None
     return dict(adress=(r.get("titel") or "").strip(), datum=d, pris=p,
-                boa=boa, bia=bia, rum=rum(r.get("rooms")),
+                boa=boa, bia=bia, rum=rooms(r.get("rooms")),
                 vaning=van, plan=plan, url=r.get("url"),
                 kvm=p / boa if boa else None)

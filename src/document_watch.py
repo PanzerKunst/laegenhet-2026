@@ -30,9 +30,9 @@ Run directly:
 
     python document_watch.py                            what is missing, and which vaults are due
     python document_watch.py --chrome kungsgatan86      the vault was read in Claude-in-Chrome
-    python document_watch.py --chrome kungsgatan86 --fynd arsredovisning
+    python document_watch.py --chrome kungsgatan86 --found arsredovisning
 
-The --fynd list is what the vault turned out to hold and is recorded for the
+The --found list is what the vault turned out to hold and is recorded for the
 reader, not for the machine: a stamp saying the broker has published nothing is
 worth telling apart from one saying he has published two documents we have yet
 to download, when the same object comes round again next week.
@@ -99,17 +99,17 @@ def source_dates(slugar):
     fetched without being read.
     """
     # A flat on request that is not on Booli has no snapshot, and is dated by
-    # its broker page instead, which is its listing page (visning.source_file).
+    # its broker page instead, which is its listing page (showings.source_file).
     # Undated it would be due for ever: vault.overdue() asks again about a
     # vault it cannot place after the last look. The circularity above does
     # not bite in this direction: the sweep re-dates the page without stamping
     # an uncheckable vault, so a fetch makes the vault due rather than quiet.
-    import visning
+    import showings
     from facts import ALL
     by_slug = {o["slug"]: o for o in ALL}
     ut = {}
     for s in slugar:
-        p = (visning.source_file(by_slug[s]) if s in by_slug
+        p = (showings.source_file(by_slug[s]) if s in by_slug
              else os.path.join(OBJ, "%s.html" % s))
         if p and os.path.exists(p):
             ut[s] = datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
@@ -159,12 +159,12 @@ def record(slug, how, found=None, day=None):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     from facts import ALL, ACTIVE
-    import visning
+    import showings
 
     # The flats the start date selects only, as in build_report.py. A
     # departed property's vault is shut and its evidence deliberately frozen;
     # one shown before the start is outside this analysis altogether.
-    slugar = [o["slug"] for o in visning.selection(ACTIVE)]
+    slugar = [o["slug"] for o in showings.selection(ACTIVE)]
     if "--chrome" in sys.argv:
         _rest = sys.argv[sys.argv.index("--chrome") + 1:]
         onskade = []
@@ -173,12 +173,12 @@ if __name__ == "__main__":
                 break
             onskade.append(a)
         fynd = []
-        if "--fynd" in sys.argv:
-            fynd = [a for a in sys.argv[sys.argv.index("--fynd") + 1:]
+        if "--found" in sys.argv:
+            fynd = [a for a in sys.argv[sys.argv.index("--found") + 1:]
                     if not a.startswith("--")]
         if not onskade:
             raise SystemExit("usage: python document_watch.py --chrome <slug> "
-                             "[<slug> ...] [--fynd <type> ...]")
+                             "[<slug> ...] [--found <type> ...]")
         kanda = set(slugar)
         for s in onskade:
             if s not in kanda:
@@ -212,7 +212,7 @@ if __name__ == "__main__":
         print("       JavaScript or keeps it on the agency's own document server. Open")
         print("       those broker pages in Claude-in-Chrome, look for the documents")
         print("       listed above, download what is there into docs/, then record it:")
-        print("         python document_watch.py --chrome <slug> [--fynd <typ> ...]")
+        print("         python document_watch.py --chrome <slug> [--found <typ> ...]")
         print("    3. A document that actually arrived then stops the build again,")
         print("       this time as \"nya dokument\" — read it into facts.py.")
     if not saknas:

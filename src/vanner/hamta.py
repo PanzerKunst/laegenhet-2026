@@ -40,7 +40,7 @@ def skriv(p, d):
 
 
 def main():
-    o = O.OBJEKT
+    o = O.OBJECTS
     booli.fetch(o["url_booli"], "obj/%s.html" % o["slug"])
 
     # Hela stegen hamtas pa en gang: urvalet far vidga tiden till

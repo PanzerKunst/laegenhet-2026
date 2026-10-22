@@ -2,7 +2,7 @@
 """Foreningens ekonomi som en term i det motiverade vardet.
 
 **Sedan 2026-09-24 dras termen i motiverat varde och inte i J** (se
-valuation.motiverat_varde). Den lag fram till dess pa varje jamforelserad, och
+valuation.justified_value). Den lag fram till dess pa varje jamforelserad, och
 provningen nedan gjordes medan den lag dar. Den flyttades darfor att provet inte
 markte den: medelfelet mot de salda var detsamma med och utan termen.
 Marknaden i materialet betalar alltsa inte synbart for foreningens skuld, och
@@ -115,7 +115,7 @@ med -20 %. Bellmansgatan ar dessutom den mest talande: originalstammar i ett hus
 fran 1929, och marknaden betalade tjugo procent over modellen. Det ar samma slags
 besked som redan star i valuation.OBJECT_FACTOR om Nybrogatan 73A -- att lagga ett
 avdrag dar den enda affar vi har pekar at andra hallet vore att overprova
-utfallet -- och det ar skalet till FORFALLEN_UTAN_PLAN ovan.
+utfallet -- och det ar skalet till OVERDUE_WITHOUT_PLAN ovan.
 
 Termen star kvar anda, och gransen for vad vetot stoppar ar darmed vard att vara
 tydlig med: **det stoppar en vasentlig forsamring med en pavisbar orsak i mattet**,
@@ -124,7 +124,7 @@ mycket i kassan som i lan). Sju hundradelar pa tio objekt ar inte det. Skulle
 antalet salda objekt vaxa och forsamringen sta kvar, ar det underhallssidan som
 ska omprovas forst.
 
-Kor direkt:  python forening.py
+Kor direkt:  python association.py
 """
 import os
 import sys
@@ -133,7 +133,7 @@ import statistics
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from facts import ALL as ALLA_OBJEKT, UNDERHALL, FORENINGSRISK
+from facts import ALL as ALL_OBJECTS, MAINTENANCE, ASSOCIATION_RISK
 import method_figures
 
 # Kallor vi raknar som lasta. Styrelsens eget skriftliga svar ar en primarkalla
@@ -145,26 +145,26 @@ import method_figures
 # behover: belaningen, lanen per lagenhet, sparandet och rantekansligheten. Den
 # ar en kalkyl och inget utfall -- lanen ar inte placerade, rantan ar antagen och
 # anskaffningskostnaden kan annu rora sig -- och darfor en egen kalla och inte en
-# ekonomisk plan: betyget marks som prognos (PROGNOS nedan), och nar planen eller
+# ekonomisk plan: betyget marks som prognos (FORECAST nedan), och nar planen eller
 # det forsta bokslutet kommer syns det som ett nytt dokument i document_set.py.
-LASTA = ("arsredovisning", "ekonomisk_plan", "kostnadskalkyl", "styrelsesvar")
+READ_SOURCES = ("arsredovisning", "ekonomisk_plan", "kostnadskalkyl", "styrelsesvar")
 
 # Kallor som ar en prognos och inte ett utfall. Betyget raknas pa dem som pa
 # ett bokslut, men rapporten sager vad det vilar pa.
-PROGNOS = ("ekonomisk_plan", "kostnadskalkyl")
+FORECAST = ("ekonomisk_plan", "kostnadskalkyl")
 
 # Hur stor del av skuldskillnaden som slar igenom i priset. Antagen, se
 # modulens inledning, och provad mot backtestet. Under 1,0 for att marknaden
 # bevisligen inte prissatter foreningsskuld fullt ut: gjorde den det skulle
 # avgiften och skulden tillsammans forklara mer av spridningen an de gor.
-KAPITALISERING = 0.6
+CAPITALISATION = 0.6
 
 # Tak pa termen, som andel av det belopp den dras ifran. Tillampas i
-# valuation.motiverat_varde() mot J_lag och J_hog var for sig (fram till
+# valuation.justified_value() mot J_lag och J_hog var for sig (fram till
 # 2026-09-24 mot varje jamforelserad i valuation.adjust()), och
 # finns for att en ytterlighet som Norra Stationsgatan 62B (16 946 kr/kvm mot
 # medianens dryga tretusen) annars ensam skulle bestamma bostadens prisbild.
-TAK = 0.08
+CAP = 0.08
 
 # ------------------------------------------------------------- underhallet
 # De fyra tunga posterna, deras andel av en hel underhallsrunda och hur ofta de
@@ -172,25 +172,25 @@ TAK = 0.08
 # material -- det innehaller inga underhallsplaner att skatta ur. Andelarna
 # summerar till ett och fordelar EN kostnad; se modulens inledning for varfor
 # det ar en schablon och inte fyra.
-TYPER = ("stam", "fasad", "fonster", "tak")
-ANDEL = {"stam": 0.45, "fasad": 0.20, "fonster": 0.20, "tak": 0.15}
-CYKEL = {"stam": 50, "fasad": 35, "fonster": 40, "tak": 40}
+ITEMS = ("stam", "fasad", "fonster", "tak")
+SHARE = {"stam": 0.45, "fasad": 0.20, "fonster": 0.20, "tak": 0.15}
+CYCLE = {"stam": 50, "fasad": 35, "fonster": 40, "tak": 40}
 
 # En hel runda, kr per kvm. Antagen och dokumenterad, som kapitaliseringsgraden:
 # ett stambyte med badrum ligger i Stockholm pa fem siffror per kvadratmeter och
 # utgor knappt halften av rundan. Talet bestammer termens skala och provas mot
 # backtestet.
-RUNDA_KVM = 12000
+ROUND_PER_SQM = 12000
 
 # Tidsvikten. Full vikt pa det som ligger inom NARA ar, linjart avtagande till
-# noll vid HORISONT. En taper och inte en diskonteringsranta: rantan hade kravt
+# noll vid MAINTENANCE_HORIZON. En taper och inte en diskonteringsranta: rantan hade kravt
 # annu ett antaget tal utan att saga nagot mer an "langre bort vager mindre".
-NARA = 5
-HORISONT = 20
+NEAR = 5
+MAINTENANCE_HORIZON = 20
 
 # Hur manga ars sparande som far raknas som finansiering. Langre fram an sa ar
 # bade sparandet och projektet gissningar.
-SPARAR_AR = 15
+SAVING_YEARS = 15
 
 # En planerad post ar ett bevis; en post som cykeln kallar forfallen utan att
 # nagon plan namner den ar ett antagande, och de tva ska inte vaga lika.
@@ -200,7 +200,7 @@ SPARAR_AR = 15
 # darfor att den inte behovt det i den takt schablonen forutsatter. Backtestet
 # pekar at samma hall -- Bellmansgatan 15 har originalstammar i ett hus fran
 # 1929, och marknaden betalade nastan 20 % mer an modellen sager, inte mindre.
-FORFALLEN_UTAN_PLAN = 0.5
+OVERDUE_WITHOUT_PLAN = 0.5
 
 # Hur stor del av rundan som maste vara kand for att termen ska raknas alls.
 # Ett objekt dar bara en lattare post ar daterad ger annars ytterligheter at
@@ -208,12 +208,12 @@ FORFALLEN_UTAN_PLAN = 0.5
 # nyrenoverad ut, och kanner vi bara att fonstren ar gamla ser den forfallen ut.
 # Gransen ar satt sa att stammen ensam racker -- den ar posten som avgor -- eller
 # tva av de tre ovriga.
-MIN_KAND = 0.45
+MIN_KNOWN = 0.45
 
 _cache = {}
 
 
-def _effektiv_skuld(o):
+def _effective_debt(o):
     """Foreningens skuld per kvm, sedd fran bostaden.
 
     Arsredovisningen anger ibland bostadens egen andel i kronor -- raknad pa
@@ -230,7 +230,7 @@ def _effektiv_skuld(o):
     return None
 
 
-def _ankarar():
+def _anchors():
     """Aret allt matas mot: underlagets datahorisont, aldrig klockan.
 
     Samma ankare som urvalsfonstret och tidsfaktorn anvander, av samma skal
@@ -241,40 +241,40 @@ def _ankarar():
     return method_figures.evidence()["horisont"].year
 
 
-def _underhallsbehov(o):
+def _maintenance_need(o):
     """Ofinansierat underhallsbehov i kronor for ett objekt.
 
     None nar ingen enda post ar kand. Se modulens inledning for hur posterna
     vags och varfor okanda poster utesluts i stallet for att antas vara i nyskick.
     """
-    u = UNDERHALL.get(o["slug"]) or {}
+    u = MAINTENANCE.get(o["slug"]) or {}
     boa = float(o["living_area"])
-    nu = _ankarar()
+    nu = _anchors()
     planerat = u.get("planerat") or {}
     vagt = 0.0
     kand = 0.0
     ar_kvar = []
-    for typ in TYPER:
+    for typ in ITEMS:
         if typ in planerat:
             forfaller, bevisad = planerat[typ], True
         elif u.get(typ):
-            forfaller, bevisad = u[typ] + CYKEL[typ], False
+            forfaller, bevisad = u[typ] + CYCLE[typ], False
         else:
             continue
         kvar = forfaller - nu
-        if kvar <= NARA:
+        if kvar <= NEAR:
             vikt = 1.0
-        elif kvar >= HORISONT:
+        elif kvar >= MAINTENANCE_HORIZON:
             vikt = 0.0
         else:
-            vikt = (HORISONT - kvar) / float(HORISONT - NARA)
+            vikt = (MAINTENANCE_HORIZON - kvar) / float(MAINTENANCE_HORIZON - NEAR)
         if not bevisad and kvar <= 0:
-            vikt *= FORFALLEN_UTAN_PLAN
-        vagt += vikt * ANDEL[typ]
-        kand += ANDEL[typ]
+            vikt *= OVERDUE_WITHOUT_PLAN
+        vagt += vikt * SHARE[typ]
+        kand += SHARE[typ]
         if vikt > 0:
             ar_kvar.append(max(0, kvar))
-    if kand < MIN_KAND - 1e-9:
+    if kand < MIN_KNOWN - 1e-9:
         return None
     # Skalas upp till en hel runda over de poster vi kanner: annars vore ett
     # okant fonsterar samma sak som ett nyrenoverat fonster.
@@ -284,19 +284,19 @@ def _underhallsbehov(o):
     if u.get("kostnad_kr"):
         # En kand projektkostnad avser hela foreningen; var del ar var yta. Den
         # gar fore schablonen: foreningens egen offert vet vad arbetet kostar.
-        brutto = u["kostnad_kr"] * boa / _foreningens_yta(o)
+        brutto = u["kostnad_kr"] * boa / _association_area(o)
     else:
-        brutto = andel_kvar * RUNDA_KVM * boa
+        brutto = andel_kvar * ROUND_PER_SQM * boa
     spar = (o.get("forening") or {}).get("sparande_kvm")
     hinner = 0.0
     if spar:
-        ar = min(SPARAR_AR, max(ar_kvar) if ar_kvar else 0)
+        ar = min(SAVING_YEARS, max(ar_kvar) if ar_kvar else 0)
         hinner = max(0.0, spar) * boa * ar
     return dict(kr=max(0.0, brutto - hinner), andel=andel_kvar, kand=kand,
                 brutto=brutto, sparat=hinner, fonderat=False, anm=u.get("anm"))
 
 
-def _foreningens_yta(o):
+def _association_area(o):
     """Foreningens upplatna yta, avlast ur association_size dar den star.
 
     Bara den kanda projektkostnaden behover den, och saknas den faller vi
@@ -309,15 +309,15 @@ def _foreningens_yta(o):
     return 2000.0
 
 
-def underlag():
+def reference():
     """Referensnivan och vad den vilar pa."""
     def gor():
         rader = []
         utan = []
-        for o in ALLA_OBJEKT:
+        for o in ALL_OBJECTS:
             f = o.get("forening") or {}
-            v = _effektiv_skuld(o)
-            if f.get("kalla") in LASTA and v is not None:
+            v = _effective_debt(o)
+            if f.get("kalla") in READ_SOURCES and v is not None:
                 rader.append((o["slug"], v, f.get("kalla"), f.get("namnare")))
             else:
                 utan.append((o["slug"], f.get("kalla") or "saknas"))
@@ -328,14 +328,14 @@ def underlag():
         # bar bade yta och intakter -- och nagon omrakning mellan dem finns inte
         # att gora utan att hitta pa en. De raknas med, och vilka de ar star har.
         avvikande = [r[0] for r in rader if r[3] and r[3] != "bostadsrattsyta"]
-        netto = [o["slug"] for o in ALLA_OBJEKT
+        netto = [o["slug"] for o in ALL_OBJECTS
                  if (o.get("forening") or {}).get("matt") == "netto"]
         # Underhallssidans referens raknas pa samma satt och over de objekt dar
         # den gar att rakna: medianens behov blir noll, och avvikelsen at bada
         # hallen blir avdrag respektive papslag.
         beh = {}
-        for o in ALLA_OBJEKT:
-            b = _underhallsbehov(o)
+        for o in ALL_OBJECTS:
+            b = _maintenance_need(o)
             if b is not None:
                 beh[o["slug"]] = b["kr"] / float(o["living_area"])
         u_varden = sorted(beh.values())
@@ -345,13 +345,13 @@ def underlag():
                     skuldfria=sum(1 for v in varden if v == 0),
                     u_referens=statistics.median(u_varden), u_n=len(u_varden),
                     u_min=u_varden[0], u_max=u_varden[-1], u_per_kvm=beh,
-                    u_utan=[o["slug"] for o in ALLA_OBJEKT if o["slug"] not in beh])
+                    u_utan=[o["slug"] for o in ALL_OBJECTS if o["slug"] not in beh])
     if "underlag" not in _cache:
         _cache["underlag"] = gor()
     return _cache["underlag"]
 
 
-def avdrag(slug):
+def deduction(slug):
     """Foreningsavdraget i kronor for ett objekt: skuld plus kommande underhall.
 
     Positivt tal = avdrag, negativt = papslag. De tva halvorna raknas var for
@@ -363,17 +363,17 @@ def avdrag(slug):
     skuldjustering, en utan kand underhallshistorik ingen underhallsjustering,
     och bada behandlas da som typiska -- det enda arliga svaret nar vi inte vet.
     """
-    o = _objekt()[slug]
+    o = _objects()[slug]
     f = o.get("forening") or {}
     boa = float(o["living_area"])
-    u = underlag()
+    u = reference()
 
-    v = _effektiv_skuld(o)
-    skuld_last = f.get("kalla") in LASTA and v is not None
-    d_skuld = (v - u["referens"]) * boa * KAPITALISERING if skuld_last else 0.0
+    v = _effective_debt(o)
+    skuld_last = f.get("kalla") in READ_SOURCES and v is not None
+    d_skuld = (v - u["referens"]) * boa * CAPITALISATION if skuld_last else 0.0
 
-    b = _underhallsbehov(o)
-    d_underhall = (b["kr"] - u["u_referens"] * boa) * KAPITALISERING if b else 0.0
+    b = _maintenance_need(o)
+    d_underhall = (b["kr"] - u["u_referens"] * boa) * CAPITALISATION if b else 0.0
 
     return dict(kr=d_skuld + d_underhall,
                 d_skuld=d_skuld, d_underhall=d_underhall,
@@ -381,19 +381,19 @@ def avdrag(slug):
                 u_kr=(b["kr"] if b else None), u_referens=u["u_referens"],
                 u_andel=(b["andel"] if b else None),
                 u_fonderat=bool(b and b.get("fonderat")),
-                u_last=bool(b), u_anm=(b["anm"] if b else (UNDERHALL.get(slug) or {}).get("anm")),
+                u_last=bool(b), u_anm=(b["anm"] if b else (MAINTENANCE.get(slug) or {}).get("anm")),
                 flagga=None if skuld_last else (f.get("kalla") or "saknas"),
                 last=skuld_last, anm=f.get("anm"),
                 namnare=f.get("namnare"), kalla=f.get("kalla"))
 
 
-def _objekt():
+def _objects():
     if "byslug" not in _cache:
-        _cache["byslug"] = {o["slug"]: o for o in ALLA_OBJEKT}
+        _cache["byslug"] = {o["slug"]: o for o in ALL_OBJECTS}
     return _cache["byslug"]
 
 
-def kontroll():
+def check():
     """Typade faltet mot nyckeltalstabellen i samma post.
 
     Skulden star nu pa tva stallen i faktabasen: i `forening` som modellen
@@ -408,7 +408,7 @@ def kontroll():
     """
     import re
     fel = []
-    for o in ALLA_OBJEKT:
+    for o in ALL_OBJECTS:
         f = o.get("forening") or {}
         if f.get("harledd") or f.get("skuld_kvm") is None:
             continue
@@ -422,15 +422,15 @@ def kontroll():
         if not tal:
             continue
         if not any(abs(t - f["skuld_kvm"]) <= max(1.0, 0.01 * max(t, 1)) for t in tal):
-            fel.append("%s: forening.skuld_kvm = %s, men nyckeltalen sager %s"
+            fel.append("%s: association.skuld_kvm = %s, men nyckeltalen sager %s"
                        % (o["slug"], f["skuld_kvm"],
                           " / ".join("%.0f" % t for t in tal)))
     return fel
 
 
-def mening(slug):
+def sentence(slug):
     """En rad till rapporten om vad termen gor med bostaden."""
-    a = avdrag(slug)
+    a = deduction(slug)
     if not a["last"]:
         return ("Foreningens skuld ar inte last ur ett bokslut, sa bostaden racknas som "
                 "genomsnittlig i sin pool och far ingen foreningsjustering.")
@@ -457,7 +457,7 @@ def mening(slug):
 #               inom ett ar: den avgiftshojning en procentenhet hogre ranta
 #               kraver redan nasta ar. Ger bara svagheter -- att vara skuldfri
 #               raknas redan under skulden. Lan som annu inte ar placerade
-#               (lan_ej_placerade i FORENINGSRISK, och alltid for en
+#               (lan_ej_placerade i ASSOCIATION_RISK, och alltid for en
 #               kostnadskalkyl) far ny ranta i sin helhet, och andelen ar da ett.
 #               Fram till 2026-10-16 raknades de som okanda, och da avgjorde
 #               lasbarheten betyget: alla fjorton foreningar fran 2012 och senare
@@ -487,7 +487,7 @@ def mening(slug):
 # mellan de ledande bostaderna fanns i underlaget men inte i betyget. Stegen
 # ar nu:
 #
-#   Mycket stark / Mycket svag   minst TROSKEL matt pa samma sida, och fler an
+#   Mycket stark / Mycket svag   minst THRESHOLD matt pa samma sida, och fler an
 #                                pa den andra
 #   Stark / Svag                 fler pa den ena sidan an pa den andra
 #   Medel                        lika manga, ofta inga alls
@@ -496,19 +496,19 @@ def mening(slug):
 # Avdraget ger den noll och behandlar den som typisk, vilket ar det enda
 # arliga svaret i ett pris; i en rangordning ar ovisshet daremot en nackdel
 # i sig, och den ska synas som en.
-GRANS_HOJNING = 5.0
-TROSKEL = 2          # antal styrkor eller svagheter ett "Mycket"-betyg kraver
-BETYG = ("Mycket stark", "Stark", "Medel", "Svag", "Okänd", "Mycket svag")
+FEE_RISE_LIMIT = 5.0
+THRESHOLD = 2          # antal styrkor eller svagheter ett "Mycket"-betyg kraver
+GRADES = ("Mycket stark", "Stark", "Medel", "Svag", "Okänd", "Mycket svag")
 
 
-def _betygsmatt(o):
+def _grade_measures(o):
     """De fem matten for ett objekt; None dar underlaget inte bar ett."""
     f = o.get("forening") or {}
-    r = FORENINGSRISK.get(o["slug"]) or {}
-    v = _effektiv_skuld(o)
-    skuld = v if (f.get("kalla") in LASTA and v is not None) else None
+    r = ASSOCIATION_RISK.get(o["slug"]) or {}
+    v = _effective_debt(o)
+    skuld = v if (f.get("kalla") in READ_SOURCES and v is not None) else None
     rk = r.get("rk")
-    ej_placerade = _ej_placerade(o)
+    ej_placerade = _loans_unplaced(o)
     andel = 1.0 if ej_placerade else r.get("andel_12m")
     if rk == 0:
         chock = 0.0
@@ -516,42 +516,42 @@ def _betygsmatt(o):
         chock = rk * andel * r.get("netto_kvot", 1.0)
     else:
         chock = None
-    return dict(skuld=skuld, underhall=underlag()["u_per_kvm"].get(o["slug"]),
+    return dict(skuld=skuld, underhall=reference()["u_per_kvm"].get(o["slug"]),
                 rantechock=chock, hojning=r.get("hojning"), ej_placerade=ej_placerade)
 
 
-def _ej_placerade(o):
+def _loans_unplaced(o):
     """Ar foreningens lan annu inte placerade? Se rantechock ovan.
 
     En kostnadskalkyl upprattas fore byggstarten, och lanen placeras forst nar
     huset star fardigt -- for den ar svaret alltid ja. En ekonomisk plan kan
-    ligga pa bada sidor om placeringen, och dar maste FORENINGSRISK saga det.
+    ligga pa bada sidor om placeringen, och dar maste ASSOCIATION_RISK saga det.
     """
     f = o.get("forening") or {}
-    r = FORENINGSRISK.get(o["slug"]) or {}
+    r = ASSOCIATION_RISK.get(o["slug"]) or {}
     return bool(r.get("lan_ej_placerade", f.get("kalla") == "kostnadskalkyl"))
 
 
-def _nybyggt(o):
-    """Byggaret, om husets tunga poster ar de ursprungliga och huset yngre an HORISONT ar.
+def _newly_built(o):
+    """Byggaret, om husets tunga poster ar de ursprungliga och huset yngre an MAINTENANCE_HORIZON ar.
 
     Da ligger underhallet framfor foreningen och inte bakom den, och styrkan ska
-    saga det. Mattet ar detsamma -- ingenting faller inom HORISONT -- men
+    saga det. Mattet ar detsamma -- ingenting faller inom MAINTENANCE_HORIZON -- men
     "underhallet bakom sig" ar fel om ett hus som annu inte ar byggt.
     """
-    u = UNDERHALL.get(o["slug"]) or {}
-    ar = [u[t] for t in TYPER if u.get(t)]
+    u = MAINTENANCE.get(o["slug"]) or {}
+    ar = [u[t] for t in ITEMS if u.get(t)]
     m = re.search(r"(1[6-9]\d\d|20\d\d)", str(o.get("build_year") or ""))
     if not ar or not m:
         return None
     byggar = int(m.group(1))
-    return byggar if all(a == byggar for a in ar) and _ankarar() - byggar < HORISONT else None
+    return byggar if all(a == byggar for a in ar) and _anchors() - byggar < MAINTENANCE_HORIZON else None
 
 
-def betyg_underlag():
+def grade_basis():
     """Kvartilerna for varje matt, raknade over hela materialet vid korning."""
     if "betyg" not in _cache:
-        matt = {o["slug"]: _betygsmatt(o) for o in ALLA_OBJEKT}
+        matt = {o["slug"]: _grade_measures(o) for o in ALL_OBJECTS}
         kv = {}
         for namn in ("skuld", "underhall", "rantechock"):
             varden = sorted(m[namn] for m in matt.values() if m[namn] is not None)
@@ -561,14 +561,14 @@ def betyg_underlag():
     return _cache["betyg"]
 
 
-def betyg(slug):
+def grade(slug):
     """Foreningens betyg i rangordningen, med de styrkor och svagheter det vilar pa
     och poangen inom betyget."""
-    return dict(_betyg(slug), poang=poang(slug), sammanvagt=sammanvagt(slug))
+    return dict(_grade(slug), poang=score(slug), sammanvagt=combined(slug))
 
 
-def _betyg(slug):
-    u = betyg_underlag()
+def _grade(slug):
+    u = grade_basis()
     m, kv = u["matt"][slug], u["kvartil"]
     styrkor, svagheter = [], []
 
@@ -582,8 +582,8 @@ def _betyg(slug):
             svagheter.append("hög skuld (%s kr/kvm)" % kr(m["skuld"]))
     if m["underhall"] is not None:
         if m["underhall"] <= kv["underhall"]["q1"]:
-            ny = _nybyggt(_objekt()[slug])
-            styrkor.append("hus från %d – inget tungt underhåll inom %d år" % (ny, HORISONT)
+            ny = _newly_built(_objects()[slug])
+            styrkor.append("hus från %d – inget tungt underhåll inom %d år" % (ny, MAINTENANCE_HORIZON)
                            if ny else "det tunga underhållet bakom sig")
         elif m["underhall"] >= kv["underhall"]["q3"]:
             svagheter.append("tungt underhåll framför sig som sparandet inte täcker")
@@ -592,11 +592,11 @@ def _betyg(slug):
         svagheter.append("räntechock: en procentenhet kräver %s %% högre avgift %s"
                          % (("%.1f" % m["rantechock"]).replace(".", ","),
                             "när lånen placeras" if m["ej_placerade"] else "inom ett år"))
-    if m["hojning"] is not None and m["hojning"] >= GRANS_HOJNING:
+    if m["hojning"] is not None and m["hojning"] >= FEE_RISE_LIMIT:
         svagheter.append("aviserad avgiftshöjning om %s %% som inte syns i annonsen"
                          % ("%g" % m["hojning"]).replace(".", ","))
 
-    # Ytterstegen kraver minst TROSKEL pa den vinnande sidan. En ren nettoregel
+    # Ytterstegen kraver minst THRESHOLD pa den vinnande sidan. En ren nettoregel
     # (styrkor minus svagheter) provades forst och gav Sandhamnsgatan 75C --
     # urvalets hogsta skuld och storsta rantechock -- samma betyg som en
     # forening med en enda svaghet, eftersom ett nybyggt hus har underhallet
@@ -605,9 +605,9 @@ def _betyg(slug):
     st, sv = len(styrkor), len(svagheter)
     if m["skuld"] is None:
         b = "Okänd"
-    elif st >= TROSKEL and st > sv:
+    elif st >= THRESHOLD and st > sv:
         b = "Mycket stark"
-    elif sv >= TROSKEL and sv > st:
+    elif sv >= THRESHOLD and sv > st:
         b = "Mycket svag"
     elif st > sv:
         b = "Stark"
@@ -615,9 +615,9 @@ def _betyg(slug):
         b = "Svag"
     else:
         b = "Medel"
-    kalla = (_objekt()[slug].get("forening") or {}).get("kalla")
+    kalla = (_objects()[slug].get("forening") or {}).get("kalla")
     return dict(betyg=b, styrkor=styrkor, svagheter=svagheter, matt=m,
-                prognos=kalla in PROGNOS and m["skuld"] is not None, kalla=kalla)
+                prognos=kalla in FORECAST and m["skuld"] is not None, kalla=kalla)
 
 
 # ------------------------------------------------------------------ poangen
@@ -636,7 +636,7 @@ def _betyg(slug):
 # 4,4 av 10, over flera Svag: medelvardet lat den laga skulden spada ut
 # underhallet. Rantechocken kan bara dra ned, som i betyget, eftersom en lag
 # chock mest ar lag skuld en gang till; och en aviserad hojning over
-# GRANS_HOJNING drar lika mycket som det svagaste tankbara mattet, eftersom den
+# FEE_RISE_LIMIT drar lika mycket som det svagaste tankbara mattet, eftersom den
 # i betyget ar en hel svaghet. Ett matt som inte ar last bidrar med noll.
 #
 # Sammanvagningen bestammer bara ordningen *inom* betyget. Poangen ligger i
@@ -650,46 +650,46 @@ def _betyg(slug):
 # ingen poang.
 #
 # Dar sammanvagningen och betyget anda gar isar ska det synas och inte jamnas
-# ut i tysthet. poang_motsagelser() later sammanvagningen dela ut betygen i
+# ut i tysthet. score_contradictions() later sammanvagningen dela ut betygen i
 # samma antal som betyget gor och listar de foreningar som da hamnar minst
-# AVSTAND steg fran sitt betyg. Det ar ingen felsignal i koden utan en fraga om
+# DISTANCE steg fran sitt betyg. Det ar ingen felsignal i koden utan en fraga om
 # betygets regel -- en aviserad hojning om 28 % vager i betyget som en om 5 %.
 BAND = {"Mycket svag": 0.0, "Svag": 2.0, "Medel": 4.0, "Stark": 6.0, "Mycket stark": 8.0}
-BREDD = 2.0
-KANT = 0.2
-AVSTAND = 2
+WIDTH = 2.0
+EDGE = 0.2
+DISTANCE = 2
 
 
-def _percentil(namn, x):
+def _percentile(namn, x):
     """Andelen av materialet under x, lika varden till halften (mittrang)."""
-    varden = [m[namn] for m in betyg_underlag()["matt"].values() if m[namn] is not None]
+    varden = [m[namn] for m in grade_basis()["matt"].values() if m[namn] is not None]
     under = sum(1 for v in varden if v < x)
     lika = sum(1 for v in varden if v == x)
     return (under + 0.5 * lika) / len(varden)
 
 
-def sammanvagt(slug):
+def combined(slug):
     """Betygets matt sammanvagda till ett tal; over noll ar starkare an materialets mitt."""
-    m = betyg_underlag()["matt"][slug]
+    m = grade_basis()["matt"][slug]
     if m["skuld"] is None:
         return None
-    s = 0.5 - _percentil("skuld", m["skuld"])
+    s = 0.5 - _percentile("skuld", m["skuld"])
     if m["underhall"] is not None:
-        s += 0.5 - _percentil("underhall", m["underhall"])
+        s += 0.5 - _percentile("underhall", m["underhall"])
     if m["rantechock"] is not None:
-        s += min(0.0, 0.5 - _percentil("rantechock", m["rantechock"]))
-    if m["hojning"] is not None and m["hojning"] >= GRANS_HOJNING:
+        s += min(0.0, 0.5 - _percentile("rantechock", m["rantechock"]))
+    if m["hojning"] is not None and m["hojning"] >= FEE_RISE_LIMIT:
         s -= 0.5
     return s
 
 
-def _poang_alla():
+def _all_scores():
     if "poang" not in _cache:
         grupper = {}
-        for o in ALLA_OBJEKT:
-            b = _betyg(o["slug"])["betyg"]
+        for o in ALL_OBJECTS:
+            b = _grade(o["slug"])["betyg"]
             if b in BAND:
-                grupper.setdefault(b, []).append((sammanvagt(o["slug"]), o["slug"]))
+                grupper.setdefault(b, []).append((combined(o["slug"]), o["slug"]))
         ut = {}
         for b, rader in grupper.items():
             n = len(rader)
@@ -700,38 +700,38 @@ def _poang_alla():
                     under = sum(1 for t, _ in rader if t < s)
                     lika = sum(1 for t, _ in rader if t == s) - 1
                     plats = (under + 0.5 * lika) / (n - 1)
-                ut[slug] = round(BAND[b] + KANT + (BREDD - 2 * KANT) * plats, 1)
+                ut[slug] = round(BAND[b] + EDGE + (WIDTH - 2 * EDGE) * plats, 1)
         _cache["poang"] = ut
     return _cache["poang"]
 
 
-def poang(slug):
+def score(slug):
     """Poangen 0-10 inom betygets band, None for Okänd."""
-    return _poang_alla().get(slug)
+    return _all_scores().get(slug)
 
 
-def poang_motsagelser():
-    """(slug, betyg, betyget sammanvagningen ger) dar de skiljer AVSTAND steg eller mer."""
+def score_contradictions():
+    """(slug, betyg, betyget sammanvagningen ger) dar de skiljer DISTANCE steg eller mer."""
     steg = ("Mycket svag", "Svag", "Medel", "Stark", "Mycket stark")
-    satta = [(_betyg(o["slug"])["betyg"], o["slug"]) for o in ALLA_OBJEKT]
+    satta = [(_grade(o["slug"])["betyg"], o["slug"]) for o in ALL_OBJECTS]
     satta = [(b, s) for b, s in satta if b in BAND]
     antal = [sum(1 for b, _ in satta if b == g) for g in steg]
-    ordning = sorted((s for _, s in satta), key=sammanvagt)
+    ordning = sorted((s for _, s in satta), key=combined)
     tilldelat, i = {}, 0
     for g, n in zip(steg, antal):
         for s in ordning[i:i + n]:
             tilldelat[s] = g
         i += n
     return [(s, b, tilldelat[s]) for b, s in satta
-            if abs(steg.index(b) - steg.index(tilldelat[s])) >= AVSTAND]
+            if abs(steg.index(b) - steg.index(tilldelat[s])) >= DISTANCE]
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    u = underlag()
+    u = reference()
     print("REFERENS   %.0f kr/kvm  (median over %d lasta foreningar, %.0f - %.0f, "
           "%d skuldfria)" % (u["referens"], u["n"], u["min"], u["max"], u["skuldfria"]))
-    print("           kapitalisering %.2f, tak %.0f %%" % (KAPITALISERING, 100 * TAK))
+    print("           kapitalisering %.2f, tak %.0f %%" % (CAPITALISATION, 100 * CAP))
     if u["avvikande_namnare"]:
         print("           annan namnare an bostadsrattsyta: %s"
               % ", ".join(u["avvikande_namnare"]))
@@ -741,7 +741,7 @@ if __name__ == "__main__":
     if u["utan"]:
         print("           utan last underlag (far noll): %s"
               % ", ".join("%s (%s)" % t for t in u["utan"]))
-    fel = kontroll()
+    fel = check()
     if fel:
         print("\nMOTSAGELSER mot nyckeltalstabellen:")
         for f in fel:
@@ -750,7 +750,7 @@ if __name__ == "__main__":
     print("UNDERHALL  referens %.0f kr/kvm ofinansierat behov (median over %d objekt, "
           "%.0f - %.0f)" % (u["u_referens"], u["u_n"], u["u_min"], u["u_max"]))
     print("           runda %s kr/kvm, full vikt inom %d ar, noll vid %d"
-          % ("{:,}".format(RUNDA_KVM).replace(",", " "), NARA, HORISONT))
+          % ("{:,}".format(ROUND_PER_SQM).replace(",", " "), NEAR, MAINTENANCE_HORIZON))
     if u["u_utan"]:
         print("           utan kand underhallshistorik (far noll): %s"
               % ", ".join(u["u_utan"]))
@@ -761,7 +761,7 @@ if __name__ == "__main__":
     print()
     print("  %-24s %9s %10s %10s %10s"
           % ("objekt", "skuld/kvm", "skuld", "underhall", "summa"))
-    rader = sorted(((avdrag(o["slug"]), o) for o in ALLA_OBJEKT),
+    rader = sorted(((deduction(o["slug"]), o) for o in ALL_OBJECTS),
                    key=lambda t: -(t[0]["kr"]))
     for a, o in rader:
         print("  %-24s %9s %10s %10s %10s  %s"
@@ -773,22 +773,22 @@ if __name__ == "__main__":
                  " ".join(x for x in (a["flagga"], "" if a["u_last"] else "underhall okant",
                                       "fonderat" if a["u_fonderat"] else "") if x)))
 
-    kv = betyg_underlag()["kvartil"]
+    kv = grade_basis()["kvartil"]
     print()
     print("BETYG      skuld %.0f / %.0f kr/kvm, underhall %.0f / %.0f kr/kvm, rantechock "
           "svaghet fran %.1f %%, hojning fran %.0f %%, troskel %d"
           % (kv["skuld"]["q1"], kv["skuld"]["q3"], kv["underhall"]["q1"],
-             kv["underhall"]["q3"], kv["rantechock"]["q3"], GRANS_HOJNING, TROSKEL))
-    for o in sorted(ALLA_OBJEKT, key=lambda o: (BETYG.index(betyg(o["slug"])["betyg"]),
-                                                -(betyg(o["slug"])["poang"] or 0))):
-        b = betyg(o["slug"])
+             kv["underhall"]["q3"], kv["rantechock"]["q3"], FEE_RISE_LIMIT, THRESHOLD))
+    for o in sorted(ALL_OBJECTS, key=lambda o: (GRADES.index(grade(o["slug"])["betyg"]),
+                                                -(grade(o["slug"])["poang"] or 0))):
+        b = grade(o["slug"])
         print("  %-24s %-12s %4s  %s" % (o["slug"], b["betyg"],
                                          "%.1f" % b["poang"] if b["poang"] is not None else "-",
                                          " | ".join(["+ " + s for s in b["styrkor"]]
                                                     + ["- " + s for s in b["svagheter"]])))
-    mots = poang_motsagelser()
+    mots = score_contradictions()
     print()
     print("BETYG MOT SAMMANVAGNING  minst %d steg isar: %s"
-          % (AVSTAND, "%d (en fraga om betygets regel)" % len(mots) if mots else "inga"))
+          % (DISTANCE, "%d (en fraga om betygets regel)" % len(mots) if mots else "inga"))
     for s, b, g in mots:
         print("  %-24s betyg %-12s sammanvagningen %s" % (s, b, g))

@@ -5,8 +5,8 @@ Written for friends of the main report's clients. Unlike Sannadalsvagen 12
 (rapport.py next to this file), the flat *is* on the clients' saved list, so
 nothing has to be fetched or re-estimated on the side: every figure is read
 from the main model exactly as build_report.py reads it -- valuation.value_of()
-for the estimated final price, valuation.motiverat_varde() for the justified
-value, forening.avdrag() for the association term, method_figures for the
+for the estimated final price, valuation.justified_value() for the justified
+value, association.deduction() for the association term, method_figures for the
 constants and the backtest. Nothing here prices anything by hand, and the prose
 carries no price of its own.
 
@@ -42,12 +42,12 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 import valuation as V
-import forening as FO
+import association as FO
 import method_figures as MF
 import pool_regression as PR
 import pools as POOLS
 import sold
-from facts import ALL as ALL_OBJECTS, UNDERHALL
+from facts import ALL as ALL_OBJECTS, MAINTENANCE
 
 SLUG = "sjobjornsvagen12"
 ROOT = os.path.dirname(SRC)
@@ -62,7 +62,7 @@ LISTING = sold.all_of([SLUG]).get(SLUG) or {}
 assert not LISTING.get("sald"), "the flat has sold -- model() would clear its own sale first"
 PD = V.read_pools()
 ROWS, LO, MED, HI, META = V.value_of(SLUG, PD)
-MV = V.motiverat_varde(SLUG, LO, HI, MED)
+MV = V.justified_value(SLUG, LO, HI, MED)
 FA = MV["forening"]
 RN = MV["renovering"]
 SUBJ = V.SUBJECTS[SLUG]
@@ -71,9 +71,9 @@ K_BOA = META["k_boa"]
 EV = MF.evidence()
 BACK = MF.backtest()
 OVERBID = MF.overbid()
-UNDERLAG = FO.underlag()
-GRADE = FO.betyg(SLUG)
-GRADE_Q = FO.betyg_underlag()["kvartil"]
+UNDERLAG = FO.reference()
+GRADE = FO.grade(SLUG)
+GRADE_Q = FO.grade_basis()["kvartil"]
 POOL_KEY = SUBJ["pool"]
 POOL = PD[POOL_KEY]
 ASK = SUBJ["asking_price"]
@@ -371,23 +371,23 @@ NAMED_EXAMPLE = next(r for r in ROWS if r["adress"] == "Ormbergsvägen 9")
 N_VALUES = len(UTG["values"])
 DEBT_Q1, DEBT_Q3 = GRADE_Q["skuld"]["q1"], GRADE_Q["skuld"]["q3"]
 
-# The maintenance half, item by item, as forening._underhallsbehov() weighs it.
-_U = UNDERHALL[SLUG]
+# The maintenance half, item by item, as association._maintenance_need() weighs it.
+_U = MAINTENANCE[SLUG]
 _YEAR = EV["horisont"].year
 MAINT = []
 for typ, label in (("stam", "Pipes (stammar)"), ("fasad", "Façade"),
                    ("fonster", "Windows"), ("tak", "Roof")):
     done = _U.get(typ)
-    due = done + FO.CYKEL[typ]
+    due = done + FO.CYCLE[typ]
     left = due - _YEAR
-    w = 1.0 if left <= FO.NARA else 0.0 if left >= FO.HORISONT else \
-        (FO.HORISONT - left) / float(FO.HORISONT - FO.NARA)
-    MAINT.append((label, done, FO.CYKEL[typ], due, left, w, FO.ANDEL[typ]))
+    w = 1.0 if left <= FO.NEAR else 0.0 if left >= FO.MAINTENANCE_HORIZON else \
+        (FO.MAINTENANCE_HORIZON - left) / float(FO.MAINTENANCE_HORIZON - FO.NEAR)
+    MAINT.append((label, done, FO.CYCLE[typ], due, left, w, FO.SHARE[typ]))
 SHARE_LEFT = sum(w * a for *_x, w, a in MAINT)
-YEARS_SAVED = min(FO.SPARAR_AR, max(m[4] for m in MAINT if m[5] > 0))
-GROSS = SHARE_LEFT * FO.RUNDA_KVM * BOA
+YEARS_SAVED = min(FO.SAVING_YEARS, max(m[4] for m in MAINT if m[5] > 0))
+GROSS = SHARE_LEFT * FO.ROUND_PER_SQM * BOA
 SAVED = O["forening"]["sparande_kvm"] * BOA * YEARS_SAVED
-assert abs(max(0, GROSS - SAVED) - FA["u_kr"]) < 1, "the maintenance arithmetic no longer matches forening.py"
+assert abs(max(0, GROSS - SAVED) - FA["u_kr"]) < 1, "the maintenance arithmetic no longer matches association.py"
 
 
 # ------------------------------------------------------------------ sections
@@ -794,14 +794,14 @@ def justified(A):
         "the main analysis. Both halves pass through at %d %% (an assumed rate: the market does not "
         "price association debt krona for krona), and the total is capped at ±%d %% of the "
         "estimated final price."
-        % (UNDERLAG["n"], round(100 * FO.KAPITALISERING), round(100 * FO.TAK))))
+        % (UNDERLAG["n"], round(100 * FO.CAPITALISATION), round(100 * FO.CAP))))
     A(P("The debt half", "h2"))
     A(table([["", "Amount"],
              ["Interest-bearing debt per m² of tenant-owned area (annual report %s, gross)"
               % O["accounts_year"], kr(FA["skuld_kvm"])],
              ["Median of the %d read associations" % UNDERLAG["n"], kr(FA["referens"])],
-             ["Difference × %d m² × %.1f" % (BOA, FO.KAPITALISERING),
-              "(%s − %s) × %d × %.1f" % (num(FA["skuld_kvm"]), num(FA["referens"]), BOA, FO.KAPITALISERING)],
+             ["Difference × %d m² × %.1f" % (BOA, FO.CAPITALISATION),
+              "(%s − %s) × %d × %.1f" % (num(FA["skuld_kvm"]), num(FA["referens"]), BOA, FO.CAPITALISATION)],
              ["<b>Deduction for debt</b>", "<b>%s</b>" % kr(FA["d_skuld"])]],
             [W - 62 * mm, 62 * mm], right=(1,), bold_last=True))
     A(Spacer(1, 2 * mm))
@@ -812,7 +812,7 @@ def justified(A):
     A(P("Four heavy items — pipes, façade, windows, roof — each on a standard cycle and with a fixed "
         "share of one full round of maintenance, costed at %s per m². An item more than %d years "
         "away weighs nothing; within %d years it weighs fully; in between, linearly. Counted from %d:"
-        % (kr(FO.RUNDA_KVM), FO.HORISONT, FO.NARA, _YEAR)))
+        % (kr(FO.ROUND_PER_SQM), FO.MAINTENANCE_HORIZON, FO.NEAR, _YEAR)))
     rows = [["Item", "Last done", "Cycle", "Next due", "Years left", "Weight", "Share of round",
              "Counts"]]
     for label, done, cyc, due, left, w, a in MAINT:
@@ -827,14 +827,14 @@ def justified(A):
         "was insulated and relaid in 2019; the windows were renovated in four stages 2022–2025. The "
         "façade date, 1998, is the broker's.", "pS"))
     A(table([["", "Amount"],
-             ["Gross need: %.1f %% × %s × %d m²" % (100 * SHARE_LEFT, num(FO.RUNDA_KVM), BOA), kr(GROSS)],
+             ["Gross need: %.1f %% × %s × %d m²" % (100 * SHARE_LEFT, num(FO.ROUND_PER_SQM), BOA), kr(GROSS)],
              ["Less what the association saves until then: SEK %d/m² × %d m² × %d years"
               % (O["forening"]["sparande_kvm"], BOA, YEARS_SAVED), "−" + kr(SAVED)],
              ["Unfunded need for this flat", kr(FA["u_kr"])],
              ["Median unfunded need in the material: SEK %d/m² × %d m²" % (FA["u_referens"], BOA),
               kr(FA["u_referens"] * BOA)],
-             ["Difference × %.1f" % FO.KAPITALISERING,
-              "(%s − %s) × %.1f" % (num(FA["u_kr"]), num(FA["u_referens"] * BOA), FO.KAPITALISERING)],
+             ["Difference × %.1f" % FO.CAPITALISATION,
+              "(%s − %s) × %.1f" % (num(FA["u_kr"]), num(FA["u_referens"] * BOA), FO.CAPITALISATION)],
              ["<b>%s for maintenance</b>" % ("Deduction" if FA["d_underhall"] > 0 else "Addition"),
               "<b>%s</b>" % kr(abs(FA["d_underhall"]))]],
             [W - 62 * mm, 62 * mm], right=(1,), bold_last=True))
@@ -860,7 +860,7 @@ def justified(A):
     A(P("The association term, %s, is %.1f %% of J<sub>high</sub> — well inside the ±%d %% cap. "
         "<b>The maximum bid is the upper end, %s.</b> It lies %s the expected final price of %s, so "
         "a buyer who stops there %s."
-        % (kr(MV["d_forening_hog"]), 100 * MV["d_forening_hog"] / HI, round(100 * FO.TAK),
+        % (kr(MV["d_forening_hog"]), 100 * MV["d_forening_hog"] / HI, round(100 * FO.CAP),
            krm(MV["v_hog"]), "above" if MV["v_hog"] >= MED else "below", krm(MED),
            "is still in the running if the flat goes at the expected price, but not if bidding "
            "reaches the top of the range"
@@ -886,7 +886,7 @@ KEY_FIGURES_EN = [
     ("Energy performance", "191 kWh/m² per year, class F"),
 ]
 # The fact base keeps the association's key figures in Swedish, as facts.py does
-# -- forening.kontroll() reads them there. The report prints them in English,
+# -- association.check() reads them there. The report prints them in English,
 # value for value, plus the average rate from the main report's comparison table.
 assert len(KEY_FIGURES_EN) == len(O["key_figures"]) + 1
 

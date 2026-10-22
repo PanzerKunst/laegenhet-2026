@@ -28,13 +28,13 @@ is: where the start is kept, the log of viewings seen, how a viewing's time is
 read, and which side of the start it falls on. What is not shared is where a
 repository keeps its listing pages and how it parses them -- the flats read
 their cached pages through booli.py, the houses through listing_pages.py -- so
-each repository has its own visning.py that hands this module a property's
+each repository has its own showings.py that hands this module a property's
 viewings and gets an answer back.
 
 **The start lives in a file and not on the command line.** Several scripts
 and the build have to agree on it: a start given to one of them and forgotten
 on the next would be two analyses of two different sets that look like one.
-The file is written once, by `python visning.py <från>`, and read by
+The file is written once, by `python showings.py <från>`, and read by
 everything after.
 
 **Viewings are logged, because Booli forgets them.** The listing page carries

@@ -3,7 +3,7 @@
 
 The file used to be owned by build_report.py, which is the right place as long
 as only the build touches it. It now also holds the document baseline, and
-that is moved forward by `python document_set.py --kvittera` -- a command that
+that is moved forward by `python document_set.py --acknowledge` -- a command that
 must be runnable without building the report. build_report.py could not be
 imported for that: the whole module was a build at module level, so an import
 would render a PDF and write the cache as a side effect.

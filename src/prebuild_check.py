@@ -25,7 +25,7 @@ remedy is an errand has to say which errand. See document_watch.py.
 """
 from common import guard
 
-import forening
+import association
 
 # Listing-page age. The sold-price material has its own measurement in
 # varde_lgh.DATA_ALDER_MAN and is not touched from here; this is about the
@@ -37,7 +37,7 @@ FETCH_STOP_DAYS = 14
 # Every sentence the guard can print. Swedish, because they reach the reader.
 MESSAGES = {
     'new_document':
-        '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python document_set.py --kvittera" om den inte föranleder någon ändring',
+        '%s: %s har tillkommit i docs/ men är ännu inte införd i faktabasen — läs handlingen och för in den, eller kvittera den med "python document_set.py --acknowledge" om den inte föranleder någon ändring',
     'vault_unchecked':
         '%s: rapporten säger att %s saknas, men %s sedan annonssidan hämtades om — kontrollera mäklarens valv ("python document_watch.py" visar vilka och hur)',
     'fetch_too_old':
@@ -53,9 +53,9 @@ MESSAGES = {
     'fittings_contradiction':
         '%s: faktabasen säger %s "%s", men Booli säger motsatsen — kontrollera annonsen och skriv in skälet i facts.%s om avvikelsen är riktig',
     'override_used':
-        '         --forbiga-vakt angiven: bygget fortsätter, och rapporten skriver ut att det skedde trots vaktens invändning.',
+        '         --override-guard angiven: bygget fortsätter, och rapporten skriver ut att det skedde trots vaktens invändning.',
     'build_aborted':
-        '\nBygget avbryts: rapporten skulle påstå något som underlaget inte bär.\nÅtgärda ovanstående, eller kör med --forbiga-vakt om rapporten måste byggas ändå.',
+        '\nBygget avbryts: rapporten skulle påstå något som underlaget inte bär.\nÅtgärda ovanstående, eller kör med --override-guard om rapporten måste byggas ändå.',
 }
 
 
@@ -80,7 +80,7 @@ def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_docume
     # av dem ser fel ut for sig. En varning och inte ett stopp: det ar en
     # motsagelse i var egen avskrift och inte ett pastaende underlaget saknar
     # tackning for, och den ska synas pa omslaget utan att las bygget.
-    for rad in forening.kontroll():
+    for rad in association.check():
         varning.append(MESSAGES["forening_drift"] % rad)
 
     # Samma sak for bostadens egen renovering, som sedan 2026-09-24 ar en term i
@@ -88,7 +88,7 @@ def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_docume
     # sina konstanter vid import, och modulen anropas bara fran bygget, dar den
     # redan ar laddad.
     import valuation
-    for rad in valuation.renovering_kontroll():
+    for rad in valuation.renovation_check():
         varning.append(MESSAGES["renovering_drift"] % rad)
     return stopp, varning
 

@@ -43,7 +43,7 @@ import modell
 import objekt as O
 import valuation as V
 import method_figures as MF
-import forening as FO
+import association as FO
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "Analysis Sannadalsvägen 12.pdf")
@@ -57,12 +57,12 @@ ROWS, LO, MED, HI, META = modell.varde(PD)
 LO, MED, HI = (round(x, -4) for x in (LO, MED, HI))
 REG = modell.regression(PD)
 BACK = MF.backtest()
-UNDERLAG = FO.underlag()
+UNDERLAG = FO.reference()
 SUBJ = V.SUBJECTS[O.SLUG]
 POOL_ROWS = PD[O.FIN]["rader"]
 FA = META["forening"]
-BID = O.OBJEKT["bud"]
-ASK = O.OBJEKT["asking_price"]
+BID = O.OBJECTS["bud"]
+ASK = O.OBJECTS["asking_price"]
 TODAY = datetime.date.today()
 
 
@@ -420,12 +420,12 @@ def method(A):
         "<b>Debt</b>: interest-bearing debt per m² of tenant-owned floor area against the median "
         "(%s), taken at %d %% of the difference — the market does not price association debt krona for "
         "krona, and the rate is an assumption, not an estimate." % (kr(UNDERLAG["referens"]),
-                                                                    round(FO.KAPITALISERING * 100)),
+                                                                    round(FO.CAPITALISATION * 100)),
         "<b>Maintenance not yet paid for</b>: pipes, façade, windows and roof, each on a standard "
         "cycle, weighted by how close the next round is and net of what the association saves in the "
         "meantime, against the median unfunded need (%s per m²)." % kr(UNDERLAG["u_referens"]),
     ])
-    A(P("The combined term is capped at ±%d %% of each comparable's price." % round(FO.TAK * 100)))
+    A(P("The combined term is capped at ±%d %% of each comparable's price." % round(FO.CAP * 100)))
     A(P("The bid ceiling, and how good the model is", "h2"))
     A(P("<b>The bid ceiling is J<sub>high</sub> and no other number.</b> It is the top of what the "
         "comparable sales support; above it, a buyer pays for competition rather than for the flat. "
@@ -444,13 +444,13 @@ def the_flat(A):
             ["Address", "Sannadalsvägen 12, 117 65 Stockholm (Gröndal, Hägersten-Liljeholmen)"],
             ["Size and rooms", "97 m² by surveyor's measurement; 4 rooms, a fifth can be created"],
             ["Floor", "1st of 3; no lift"],
-            ["Monthly fee", "%s, including heating, water, cable TV and 250/250 fibre" % kr(O.OBJEKT["fee"])],
+            ["Monthly fee", "%s, including heating, water, cable TV and 250/250 fibre" % kr(O.OBJECTS["fee"])],
             ["Own electricity", "About 500 SEK/month for four people (seller's figure)"],
             ["Asking price", "%s (%s per m²)" % (kr(ASK), kr(ASK / 97))],
             ["Current bid", "%s (%s per m²), %s" % (kr(BID["belopp"]), kr(BID["belopp"] / 97),
                                                     BID["tid"])],
-            ["Listed", "%s by %s" % (date_en(O.OBJEKT["published"]), O.OBJEKT["broker"])],
-            ["Association", "%s; owns its land (freehold)" % O.OBJEKT["association"]],
+            ["Listed", "%s by %s" % (date_en(O.OBJECTS["published"]), O.OBJECTS["broker"])],
+            ["Association", "%s; owns its land (freehold)" % O.OBJECTS["association"]],
             ["Building", "Built 1938, 113 flats of which 11 rented out, 10 commercial units; "
                          "district heating; energy class F (158 kWh/m² per year, declared 2019)"],
             ["Share of association (andelstal)", "1.9151 %, set by the board at the \"merger\" 2016/2017"]]
@@ -545,7 +545,7 @@ def valuation_section(A):
 
 
 # The fact base keeps the association's key figures in Swedish, as facts.py
-# does -- forening.kontroll() reads them there. The report prints them in
+# does -- association.check() reads them there. The report prints them in
 # English, value for value.
 KEY_FIGURES_EN = [
     ("Interest-bearing debt per m² tenant-owned area", "2,292 SEK"),
@@ -559,7 +559,7 @@ KEY_FIGURES_EN = [
     ("Result for the year", "−789,270 SEK (2024: +64,754 SEK)"),
     ("The flat's share (andelstal)", "1.9151 %"),
 ]
-assert len(KEY_FIGURES_EN) == len(O.OBJEKT["key_figures"])
+assert len(KEY_FIGURES_EN) == len(O.OBJECTS["key_figures"])
 
 
 def association(A):

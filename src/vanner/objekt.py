@@ -5,7 +5,7 @@ Samma falt och samma regler som i huvudprojektet, sa att modellen kan rakna pa
 den utan att veta att den kommer utifran: `forening` ar det typade faltet
 modellen raknar med, `UNDERHALL` ar den handavlasta tabellen over foreningens
 tunga poster, och `key_figures` ar vad rapporten trycker. Skulden star darfor
-pa bada stallena med flit -- se forening.kontroll().
+pa bada stallena med flit -- se association.check().
 
 Kallor, lasta 2026-09-22:
   - Notars annonssida (bostadsfakta, foreningsflik, budhistorik)
@@ -26,7 +26,7 @@ FIN = "grondal"
 POOL = ("Gröndal", 874646)
 GROV = "hagersten_liljeholmen"
 
-OBJEKT = dict(
+OBJECTS = dict(
     slug=SLUG,
     name="Sannadalsvägen 12, Gröndal",
     url="https://www.notar.se/kopa-bostad/objekt/5HODAU0483HG98I8",
@@ -66,7 +66,7 @@ OBJEKT = dict(
     ],
 )
 
-# Handavlast, som facts.UNDERHALL. Maklarens foreningsflik och arsredovisningen
+# Handavlast, som facts.MAINTENANCE. Maklarens foreningsflik och arsredovisningen
 # sager samma sak dar de overlappar. Stammen: stambyte 1991 och "stamrenoverat"
 # 2009, spolning 2018 och 2026 -- spolning ar inte stambyte, och 2009 ar det
 # senaste arbete som ar det. Fasaden: nya fasader 2009 (lagning av gavlar 2025

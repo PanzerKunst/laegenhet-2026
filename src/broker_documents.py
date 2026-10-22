@@ -48,8 +48,8 @@ Run directly:
 
     python broker_documents.py                  re-fetch every broker page
     python broker_documents.py tulegatan25      only this object
-    python broker_documents.py --torrkor        show which pages would be fetched
-    python broker_documents.py --bara-lista     fetch, but do not download - show what exists
+    python broker_documents.py --dry-run        show which pages would be fetched
+    python broker_documents.py --list-only     fetch, but do not download - show what exists
 """
 import os, sys, re, time, glob, datetime
 from urllib.parse import urljoin
@@ -75,12 +75,12 @@ PDF_MESSAGES = {
     "no_pdftotext":  "       OBS: pdftotext saknas, texten ar utlast med pypdf utan kolumner",
 }
 
-from facts import ALL, ACTIVE, PA_BEGARAN
+from facts import ALL, ACTIVE, ON_REQUEST
 
 # The flats on request that are not on Booli. Their broker page is the only
 # listing they have, so it is the only source that can say they have sold --
 # see common/requested.py, *sold*.
-OFF_BOOLI = {o["slug"] for o in ALL if o["slug"] in PA_BEGARAN and not o.get("url_booli")}
+OFF_BOOLI = {o["slug"] for o in ALL if o["slug"] in ON_REQUEST and not o.get("url_booli")}
 
 RAW = os.path.join(HERE, "raw")
 DOCS = os.path.join(HERE, "docs")
@@ -172,7 +172,7 @@ def links(html, base=None):
     return ut
 
 
-def _ar_av(url, typ):
+def _year_of(url, typ):
     """The accounts' year, from the link text or the address, as a filename suffix.
 
     docs/ distinguishes annual accounts by year -- _arsredovisning2025.pdf --
@@ -193,7 +193,7 @@ def _txt(pdf):
     return pdf_tools.extract_text(pdf, ut, PDF_MESSAGES)
 
 
-def _spara(url, mal, ref):
+def _save(url, mal, ref):
     """Laddar ned en handling. Returnerar True om filen kom pa plats."""
     return pdf_tools.save(_fetch, url, mal, ref, PDF_MESSAGES)
 
@@ -285,7 +285,7 @@ def sweep(slugs, dry_run=False, list_only=False):
 
             klara = []
             for t in saknade:
-                mal = os.path.join(DOCS, "%s_%s%s.pdf" % (s, t, _ar_av(funna[t], t)))
+                mal = os.path.join(DOCS, "%s_%s%s.pdf" % (s, t, _year_of(funna[t], t)))
                 if os.path.exists(mal):
                     # The type is missing from docs/ but the name is taken: the same type sits
                     # under a different filename than the one we would have chosen. Overwriting
@@ -294,7 +294,7 @@ def sweep(slugs, dry_run=False, list_only=False):
                           % (t, os.path.basename(mal)))
                     continue
                 time.sleep(booli.PAUSE)
-                if _spara(funna[t], mal, row["url"]):
+                if _save(funna[t], mal, row["url"]):
                     _txt(mal)
                     klara.append(t)
                     har[s].append(t)   # two vaults for one property must not fetch twice
@@ -310,16 +310,16 @@ def sweep(slugs, dry_run=False, list_only=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     named = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dry_run = "--torrkor" in sys.argv
-    list_only = "--bara-lista" in sys.argv
+    dry_run = "--dry-run" in sys.argv
+    list_only = "--list-only" in sys.argv
     # Active objects only, also when named. An object that has fallen out of the
     # list keeps its evidence, but it is out of the analysis: its advert is usually
     # gone, the document vault closed once the sale completes, and nothing it could
     # still publish would reach the report.
-    # And only those the start date selects (visning.py): the document round
+    # And only those the start date selects (showings.py): the document round
     # is part of the analysis, and the analysis covers that set.
-    import visning
-    known = [o["slug"] for o in visning.selection(ACTIVE)]
+    import showings
+    known = [o["slug"] for o in showings.selection(ACTIVE)]
     slugs = named or known
     for s in slugs:
         if s not in known:
@@ -360,7 +360,7 @@ if __name__ == "__main__":
         print("\nWhen the round is done, record it so the guard can clear:")
         print("  python document_watch.py --chrome %s"
               % " ".join(sorted({s for s, _ in uncheckable})))
-        print("  ... adding --fynd <typ> ... for whichever object turned out to have one.")
+        print("  ... adding --found <typ> ... for whichever object turned out to have one.")
     if failed:
         print('\n%d pages could not be read:' % len(failed))
         for s, reason in failed:
@@ -375,5 +375,5 @@ if __name__ == "__main__":
         for s in _gone:
             print("  %s" % s)
         print("Ask the client whether it is sold. If it is, or if the request is withdrawn,"
-              " delete its row in facts.PA_BEGARAN and give it active=False and"
+              " delete its row in facts.ON_REQUEST and give it active=False and"
               " left_list_on=<today>.")

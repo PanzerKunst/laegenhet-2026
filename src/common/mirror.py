@@ -10,15 +10,17 @@ raises an error when two directories drift apart.
 
 This is the same shape of problem as the saved Booli list, and it gets the
 same answer. The list lives outside the repo and moves without a single file
-changing, so lista.py transcribes it and checks the transcription. src/common
-lives in two places and drifts without a single build failing, so MIRROR.json
-records what every file should hash to and vakt.py checks it.
+changing, so booli_list.py transcribes it and checks the transcription.
+src/common lives in two places and drifts without a single build failing, so
+MIRROR.json records what every file should hash to and prebuild_check.py
+checks it.
 
 Two questions are asked, not one:
 
     integrity   every file named in MIRROR.json is present and hashes to what
                 the manifest says. Catches an edit made in place.
-    coverage    every .py file in this directory is named in MIRROR.json.
+    coverage    every .py and .md file in this directory is named in
+                MIRROR.json (the .md files are the rules both analyses share).
                 Catches a new file added on one side only -- which is the
                 failure that would otherwise be silent, because an unmirrored
                 file breaks nothing here and simply does not exist there.
@@ -51,9 +53,9 @@ def _sha_file(path):
 
 
 def _own_files(directory=HERE):
-    """Every mirrored source file in a common/ directory, by bare filename."""
+    """Every mirrored file in a common/ directory, by bare filename."""
     return sorted(f for f in os.listdir(directory)
-                  if f.endswith(".py") and f not in NOT_MIRRORED)
+                  if f.endswith((".py", ".md")) and f not in NOT_MIRRORED)
 
 
 def read_manifest(path=MANIFEST):
@@ -80,7 +82,7 @@ def write_manifest(directory, files=None):
 def check(directory=HERE):
     """Finished sentences naming every way this copy has drifted. Empty is good.
 
-    Returns problems only -- the caller decides severity. vakt.py treats them
+    Returns problems only -- the caller decides severity. The guard treats them
     as a stop: shared code that differs between the repositories means one of
     the two reports was built from something nobody reviewed on that side.
     """

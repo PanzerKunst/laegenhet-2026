@@ -22,15 +22,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, sold, valuation as V, pool_regression as R
-from facts import ALL as OBJEKT
+from facts import ALL as OBJECTS
 
-BER = os.path.join(booli.RAW, "berikning.json")
+ENRICHMENT_FILE = os.path.join(booli.RAW, "berikning.json")
 
 
 def enrichment():
-    if not os.path.exists(BER):
+    if not os.path.exists(ENRICHMENT_FILE):
         return {}
-    with open(BER, encoding="utf-8") as f:
+    with open(ENRICHMENT_FILE, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -46,7 +46,7 @@ def with_enrichment(pd, ber):
     return ut
 
 
-def regression_med(rows, with_build_year, with_fee):
+def regression_with(rows, with_build_year, with_fee):
     """OLS pa de berikade raderna: pris ~ boarea [+ byggar] [+ avgift]."""
     X, y = [], []
     for r in rows:
@@ -72,7 +72,7 @@ def regression_med(rows, with_build_year, with_fee):
 
 
 def backtest(pd, kapa_till=None):
-    sd = sold.all_of([o["slug"] for o in OBJEKT])
+    sd = sold.all_of([o["slug"] for o in OBJECTS])
     fel = []
     for slug, f in sd.items():
         if not f["sald"]:
@@ -99,7 +99,7 @@ def backtest_weight(pd, k_jmf, k_utg):
     evidence as the number of sales grows.
     """
     from common.stats import percentiles
-    sd = sold.all_of([o["slug"] for o in OBJEKT])
+    sd = sold.all_of([o["slug"] for o in OBJECTS])
     fel = []
     for slug, f in sd.items():
         if not f["sald"]:
@@ -130,7 +130,7 @@ if __name__ == "__main__":
                          ("boarea + byggar", True, False),
                          ("boarea + avgift", False, True),
                          ("boarea + byggar + avgift", True, True)):
-        q = regression_med(rows, bg, av)
+        q = regression_with(rows, bg, av)
         if not q:
             continue
         extra = ""
@@ -144,7 +144,7 @@ if __name__ == "__main__":
     # Antalet raknas fram och skrivs inte. Rubriken sade "de sju salda" langt
     # efter att de blivit tolv: ett tal som skrivs av aldras utan att nagot gar
     # sonder, och det galler inspektionsskripten lika mycket som rapporten.
-    _salda = sum(1 for f in sold.all_of([o["slug"] for o in OBJEKT]).values() if f["sald"])
+    _salda = sum(1 for f in sold.all_of([o["slug"] for o in OBJECTS]).values() if f["sald"])
     print("\nBACKTEST (medelfel mot de %d salda)" % _salda)
     print("  utan berikning:  %.1f %%" % backtest(pd))
     print("  with a fee term: %.1f %%" % backtest(pdb))

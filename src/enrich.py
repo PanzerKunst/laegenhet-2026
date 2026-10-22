@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import booli, sold, valuation as V
 
-UT = os.path.join(booli.RAW, "berikning.json")
+OUT_FILE = os.path.join(booli.RAW, "berikning.json")
 
 
 def selection():
@@ -34,21 +34,21 @@ def selection():
     return urls
 
 
-def las():
-    if os.path.exists(UT):
-        with open(UT, encoding="utf-8") as f:
+def read():
+    if os.path.exists(OUT_FILE):
+        with open(OUT_FILE, encoding="utf-8") as f:
             return json.load(f)
     return {}
 
 
-def skriv(d):
-    with open(UT, "w", encoding="utf-8") as f:
+def write(d):
+    with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 
 def main():
     urls = selection()
-    klart = las()
+    klart = read()
     kvar = [u for u in urls if u not in klart]
     print("%d jamforelseobjekt, %d redan hamtade, %d kvar (~%d min)"
           % (len(urls), len(urls) - len(kvar), len(kvar),
@@ -67,7 +67,7 @@ def main():
         klart[u] = dict(avgift=f.get("avgift"), drift=f.get("drift"),
                         byggar=f.get("byggar"), utgangspris=f.get("utgangspris"),
                         boarea=f.get("boarea"), amenities=f.get("amenities") or [])
-        skriv(klart)
+        write(klart)
         if i % 10 == 0 or i == len(kvar):
             har = sum(1 for v in klart.values() if v.get("avgift"))
             print("   %d/%d  (avgift pa %d, byggar pa %d)"

@@ -55,7 +55,7 @@ broker could publish, on an object whose listing has been re-fetched since
 anyone last looked at the vault, stops too. See common/vault.py for why the
 trigger is the source moving rather than a number of days.
 
-A stop can be overridden with --forbiga-vakt. Not because the rule is
+A stop can be overridden with --override-guard. Not because the rule is
 negotiable, but because a guard that can lock the build completely is a guard
 people delete instead of obeying; an override that prints itself on the cover
 is a deliberate decision rather than a forgotten one.

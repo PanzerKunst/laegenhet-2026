@@ -24,8 +24,8 @@ Run directly:
 
     python refresh_listings.py                  re-fetch every object
     python refresh_listings.py frejgatan37      only this one
-    python refresh_listings.py --torrkor        show what would be fetched
-    python refresh_listings.py --osalda         skip objects already sold
+    python refresh_listings.py --dry-run        show what would be fetched
+    python refresh_listings.py --unsold         skip objects already sold
 """
 import os, sys, time, datetime
 
@@ -37,23 +37,23 @@ from common.fetching import get
 # The objects in the saved list only. One that has left the list is out of the
 # analysis: its snapshot in raw/obj/ is its preserved evidence -- the final price
 # the backtest reads -- and is never fetched again. The unanalysed ones are
-# fetched too: their listing page is where visning.py reads whether they have
+# fetched too: their listing page is where showings.py reads whether they have
 # been shown before the start, and so whether they must be analysed now.
-from facts import ACTIVE, EJ_ANALYSERADE
-OBJEKT = ACTIVE + EJ_ANALYSERADE
+from facts import ACTIVE, NOT_ANALYSED
+OBJECTS = ACTIVE + NOT_ANALYSED
 
-MINSTA = 15000          # a shorter answer than this is an error page, not a listing
+MIN_BYTES = 15000          # a shorter answer than this is an error page, not a listing
 
 # The slug and the address are not compared: they are our own key and the
 # source's name for the property, and if they change that is an identity error
 # belonging in the guard, not
 # en nyhet om objektet.
-HOPPA = {"slug", "adress"}
+SKIP_FIELDS = {"slug", "adress"}
 
-URL = {o["slug"]: o["url_booli"] for o in OBJEKT}
+URL = {o["slug"]: o["url_booli"] for o in OBJECTS}
 
 
-def _fetch(url, minsta=MINSTA, ref=None):
+def _fetch(url, minsta=MIN_BYTES, ref=None):
     """The page's raw bytes, or None if the source gave nothing readable.
 
     Returns bytes rather than text because broker_documents.py fetches broker
@@ -92,7 +92,7 @@ def _diff(gammal, ny):
         return [("(ingen tolkbar sida forut)", None, None)]
     ut = []
     for k in sorted(set(gammal) | set(ny)):
-        if k in HOPPA:
+        if k in SKIP_FIELDS:
             continue
         a, b = gammal.get(k), ny.get(k)
         if isinstance(a, list) or isinstance(b, list):
@@ -102,7 +102,7 @@ def _diff(gammal, ny):
     return ut
 
 
-def uppdatera(slugar, dry_run=False):
+def refresh(slugar, dry_run=False):
     """Re-fetch the given objects. Returns {slug: list of differences}."""
     rorda = {}
     for i, s in enumerate(slugar):
@@ -152,12 +152,12 @@ def uppdatera(slugar, dry_run=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dry_run = "--torrkor" in sys.argv
-    slugar = arg or [o["slug"] for o in OBJEKT]
+    dry_run = "--dry-run" in sys.argv
+    slugar = arg or [o["slug"] for o in OBJECTS]
     for s in [s for s in slugar if s not in URL]:
         print("Unknown object, or departed from the list: %s" % s)
     slugar = [s for s in slugar if s in URL]
-    if "--osalda" in sys.argv:
+    if "--unsold" in sys.argv:
         kvar = []
         for s in slugar:
             f = sold.facts_of(s)
@@ -169,13 +169,13 @@ if __name__ == "__main__":
     print("%s %d objekt (%s)\n"
           % ("Dry run over" if dry_run else "Re-fetching", len(slugar),
              datetime.date.today().isoformat()))
-    rorda = uppdatera(slugar, dry_run)
+    rorda = refresh(slugar, dry_run)
     if dry_run:
         sys.exit(0)
     # Booli drops a viewing from the page once it has been held, so every
     # fetch is logged before the next one can lose it (common/viewing.py).
-    import visning
-    nya = visning.record_all()
+    import showings
+    nya = showings.record_all()
     print()
     if nya:
         print("%d nya visningar i visningsloggen" % sum(map(len, nya.values())))

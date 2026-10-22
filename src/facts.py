@@ -31,8 +31,8 @@ fee is the base monthly fee in the price list, without the TV, electricity
 and hot water some developers bill on top: that is what the comparables' fees
 on Booli are. Before the association has accounts, its figures come from the
 kostnadskalkyl (kalla="kostnadskalkyl") or the economic plan, and the loans
-behind them are usually not placed yet -- FORENINGSRISK says so with
-lan_ej_placerade, see forening._betygsmatt().
+behind them are usually not placed yet -- ASSOCIATION_RISK says so with
+lan_ej_placerade, see association._grade_measures().
 """
 
 ALL = [
@@ -11868,9 +11868,9 @@ ALL = [
   agent="Widerlöv Nyproduktion för Nordr",
   url_booli=None,
   url_agency="https://www.nordr.com/se/hitta-din-bostad/alkemisten/till-salu",
-  # Booli's own keys, read off Nordr's page by hand (facts.PA_BEGARAN): every flat
+  # Booli's own keys, read off Nordr's page by hand (facts.ON_REQUEST): every flat
   # is reached by lift, the terrace is what Booli tags as balcony, and Booli tags
-  # a chimneyless ethanol stove as a fireplace -- see ELDSTAD for why the ranking
+  # a chimneyless ethanol stove as a fireplace -- see FIREPLACE for why the ranking
   # does not.
   amenities=["elevator", "balcony", "fireplace"],
   asking_price=12650000, fast_pris=True, living_area=94, secondary_area=0, rooms="3,5",
@@ -14445,10 +14445,10 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # backtest, the association reference -- expects a full entry. Since
 # 2026-10-16 a run selects every listed flat not shown before its start date,
 # so an entry here is normally a flat added to the list since the last run:
-# visning.py and the guard say so, and the entry moves into ALL with the full
+# showings.py and the guard say so, and the entry moves into ALL with the full
 # analysis. One that leaves the list before then is
 # simply deleted: there is no evidence to keep.
-EJ_ANALYSERADE = [
+NOT_ANALYSED = [
 ]
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
@@ -14466,12 +14466,12 @@ EJ_ANALYSERADE = [
 # then goes back to being an ordinary one; one that does not is reported by
 # booli_list.py as active but out of the list, and gets active=False and
 # left_list_on like any departed flat -- its evidence is kept.
-PA_BEGARAN = {
+ON_REQUEST = {
 }
 
-for _s in PA_BEGARAN:
+for _s in ON_REQUEST:
     if _s not in {o["slug"] for o in ACTIVE}:
-        raise SystemExit("facts.PA_BEGARAN: %s har ingen aktiv post i facts.ALL — en bostad "
+        raise SystemExit("facts.ON_REQUEST: %s har ingen aktiv post i facts.ALL — en bostad "
                          "på begäran analyseras hela vägen" % _s)
 
 
@@ -15210,7 +15210,7 @@ DOCUMENT_COVERAGE = {
 # den. Tabellen ar avlast ur maintenance_done och maintenance_plan i posterna
 # ovan, alltsa ur arsredovisningarnas egna underhallshistoriker, och den ligger
 # har och inte i varje post av samma skal som DOCUMENT_COVERAGE: det ar en
-# tabell over objekt, den ska ga att lasa i ett svep, och forening.py maste
+# tabell over objekt, den ska ga att lasa i ett svep, och association.py maste
 # kunna kontrollera den utan att bygga en rapport.
 #
 # Ett artal ar det ar arbetet var fardigt. None betyder *vet ej* och inte
@@ -15225,7 +15225,7 @@ DOCUMENT_COVERAGE = {
 # ar hela skalet till att tabellen ar handskriven och inte nyckelordssokt ur
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
-UNDERHALL = {
+MAINTENANCE = {
  # -- tillkomna med listlasningen 21 oktober 2026
  "lumaparksvagen1": dict(stam=2016, fasad=2016, fonster=2016, tak=2016,
                          anm="huset uppfort 2015-16; stamspolning 2021 och 2025 ar lopande "
@@ -15732,9 +15732,9 @@ UNDERHALL = {
 # bostaden inte en samre affar i genomsnitt. Det ni bar och priset inte bar ar
 # spridningen runt vantevardet -- att lanen far ny ranta nasta ar, att avgiften
 # redan ar aviserad uppat, att det egna kapitalet ar tunt -- och den vags i
-# rangordningen och inte i priset. Se forening.betyg().
+# rangordningen och inte i priset. Se association.grade().
 #
-# Tabellen ar avlast for hand av samma skal som UNDERHALL: en hojning som redan
+# Tabellen ar avlast for hand av samma skal som MAINTENANCE: en hojning som redan
 # ligger i annonsens avgift ar en helt annan sak an en som annu inte gor det,
 # och bara den som laser handlingen ser skillnaden.
 #
@@ -15768,7 +15768,7 @@ UNDERHALL = {
 #               samma sak: da ar andel_12m None, som for ett olast bokslut.
 #               rk tas ur kalkylens kanslighetsanalys: hojningen av
 #               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
-FORENINGSRISK = {
+ASSOCIATION_RISK = {
  # -- tillkomna med listlasningen 21 oktober 2026
  "lumaparksvagen1": dict(rk=13, andel_12m=25.556665 / 58.513333,
                          anm="ur bokslutet 2025; hojningen om 5 % fran januari 2026 ligger i "
@@ -16167,7 +16167,7 @@ FORENINGSRISK = {
 # Tva av rangordningens kriterier sedan 2026-09-23 (AGENTS.md,
 # *Rangordningen*), avlasta for hand ur annonsens text, bilder och planritning.
 #
-# De ligger har och inte som falt i varje post av samma skal som UNDERHALL: det
+# De ligger har och inte som falt i varje post av samma skal som MAINTENANCE: det
 # ar tabeller over objekt som ska ga att lasa i ett svep, och rank_check maste
 # kunna kontrollera dem mot Boolis utrustningslista utan att bygga.
 #
@@ -16175,17 +16175,17 @@ FORENINGSRISK = {
 # handskriven. Booli sager `balcony` om en fransk balkong och `fireplace` om en
 # etanolkamin, och ingenting om en oppen spis som bara syns pa bilderna. Dar
 # handavlasningen gar emot Booli star skalet i sista faltet; saknas det varnar
-# rank_check.utrustning_motsagelser(), sa att ett avsteg alltid ar ett beslut
+# rank_check.amenity_contradictions(), sa att ett avsteg alltid ar ett beslut
 # och aldrig ett forbiseende.
 #
-# UTERUM: slug -> (grad, kvm eller None, anmarkning, skal mot Booli eller None).
+# OUTDOOR_SPACE: slug -> (grad, kvm eller None, anmarkning, skal mot Booli eller None).
 # Grad ar Stor terrass / Stor balkong / Balkong / Ingen. Liten fanns fram till
 # 2026-09-24 men bars av ingen bostad, och ett tomt steg gjorde hoppet fran ingen
 # balkong till en balkong dubbelt sa stort i poangen (rank_check). En egen uteplats
 # pa marken ar en terrass. En terrass raknas som stor om inte annonsen visar att
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
-UTERUM = {
+OUTDOOR_SPACE = {
  # -- tillkomna med listlasningen 21 oktober 2026
  "lumaparksvagen1": ("Balkong", None, "balkong från vardagsrummet med kvällssol", None),
  "barnangsgrand4": ("Stor balkong", 14, "balkong/terrass om cirka 14 kvm i söderläge", None),
@@ -16365,14 +16365,14 @@ UTERUM = {
  "nybodaringen89": ("Stor terrass", None, "stor terrass på övre planet", None),
 }
 
-# ELDSTAD: slug -> (grad, anmarkning, skal mot Booli eller None). Grad ar
+# FIREPLACE: slug -> (grad, anmarkning, skal mot Booli eller None). Grad ar
 # Fungerande / Mojlig / Ingen. Mojlig ar en eldstad som inte ar i bruk, en som
 # enligt foreningen eller maklaren kan aterinstalleras eller byggas, och en
 # befintlig skorsten att ansluta till. En eldstad som annonsen redovisar utan
 # forbehall raknas som fungerande -- en maklare skriver ut det nar den inte ar
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
-ELDSTAD = {
+FIREPLACE = {
  # -- tillkomna med listlasningen 21 oktober 2026
  "lumaparksvagen1": ("Ingen", "", None), "barnangsgrand4": ("Ingen", "", None),
  "bergsundsgatan4": ("Ingen", "", None), "sankteriksgatan25a": ("Ingen", "", None),
@@ -16547,8 +16547,8 @@ ELDSTAD = {
 
 
 # ------------------------------------------------------------------ renovering
-# Bostadens egen renovering, R i motiverat varde (valuation.motiverat_varde).
-# Avlast for hand ur `renovation` i varje post, av samma skal som UNDERHALL:
+# Bostadens egen renovering, R i motiverat varde (valuation.justified_value).
+# Avlast for hand ur `renovation` i varje post, av samma skal som MAINTENANCE:
 # prosan blandar det som ar slitet med det som ar mojligt i samma mening, och
 # for en nyckelordssokning ser "ett nytt kok" och "ett kok som gar att bygga
 # om" likadana ut.
@@ -16561,12 +16561,12 @@ ELDSTAD = {
 # vore att sanka vardet pa en bostad for att den har dem.
 #
 # Beloppet ar mitten av det spann prosan anger, i den regi prosan anger det;
-# valuation.renovering_kontroll() varnar nar ett belopp inte ligger i nagot
+# valuation.renovation_check() varnar nar ett belopp inte ligger i nagot
 # spann i prosan, sa att de tva inte glider isar. Kok ar oftast prissatta i
 # egen regi och vatrum med anlitad entreprenor -- det ar prosans grund och
 # inte en omrakning.
 #
-# Nar skicket inte gar att bedoma star bostaden i RENOVERING_OKAND med skalet,
+# Nar skicket inte gar att bedoma star bostaden i RENOVATION_UNKNOWN med skalet,
 # och det okanda raknas som noll: samma regel som for en oliast forening.
 # Ett okant skick ar inte ett besked om att inget behovs, och det ska sta i
 # objektets avsnitt.
@@ -16577,19 +16577,19 @@ ELDSTAD = {
 #
 # Varje objekt i ALL ska sta har, aven med en tom lista: tom betyder
 # *genomgangen, inget att rakna*, och ett objekt som saknas ar ett som ingen
-# last. Det sager renovering_kontroll() till om.
-RENOVERING = {
+# last. Det sager renovation_check() till om.
+RENOVATION = {
  "lumaparksvagen1": [], "barnangsgrand4": [], "bergsundsgatan4": [], "sankteriksgatan25a": [],
  "disponentgatan6b": [],
  # -- tillkomna med listlasningen 21 oktober 2026
  "radiusbacken23": [], "lillavasterbron6": [],
- # Skicket gar inte att bedoma (RENOVERING_OKAND)
+ # Skicket gar inte att bedoma (RENOVATION_UNKNOWN)
  "asvagen2": [], "surbrunnsgatan9": [], "hornsbruksgatan11": [], "tegelviksgatan81": [],
  "lindhagensgatan106": [], "sigurdringsgata6": [], "vasavagen26": [], "tottvagen12": [],
  "ninaeinhornsgata6": [], "ringvagen9f": [], "lindhagensgatan59": [], "stockholmsvagen22": [],
  "olofdalinsvag16": [],
  # -- tillkommen med listlasningen 20 oktober 2026; budgivning pagar. Skicket gar
- # inte att bedoma (RENOVERING_OKAND)
+ # inte att bedoma (RENOVATION_UNKNOWN)
  "heleneborgsgatan50": [],
  # -- tillkommen med listlasningen 19 oktober 2026, med visning 25 oktober
  "birgerjarlsgatan122": [],
@@ -16715,7 +16715,7 @@ RENOVERING = {
 
 # Skicket, eller en del av det, gar inte att bedoma. Texten trycks i objektets
 # avsnitt och borjar darfor med liten bokstav mitt i en mening.
-RENOVERING_OKAND = {
+RENOVATION_UNKNOWN = {
  # -- tillkomna med listlasningen 21 oktober 2026
  "asvagen2": "köket och badrummet är inte daterade",
  "surbrunnsgatan9": "annonsen har bara en planritning",

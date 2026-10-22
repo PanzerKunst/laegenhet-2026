@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import valuation as V
-import forening as FO
+import association as FO
 import pool_regression as R
 import sold
 import normalise as N
@@ -56,8 +56,8 @@ def annons():
 
 
 def subjekt():
-    """Samma form som valuation._subjekt() bygger for facts.ALL."""
-    o, f = O.OBJEKT, annons()
+    """Samma form som valuation._subjects() bygger for facts.ALL."""
+    o, f = O.OBJECTS, annons()
     van, plan = N.floor(o["floor"])
     return dict(slug=O.SLUG, name=o["name"], boa=float(o["living_area"]),
                 build_year=f.get("byggar") or int(o["build_year"]),
@@ -70,15 +70,15 @@ def subjekt():
 
 
 def forening_avdrag():
-    """forening.avdrag() for bostaden, mot huvudmaterialets referensmedian.
+    """association.deduction() for bostaden, mot huvudmaterialets referensmedian.
 
     Referensen raknas forst, over facts.ALL, och forst darefter laggs bostaden
     in i modulens uppslag -- annars skulle den flytta medianen den mats mot.
     """
-    FO.underlag()
-    FO._objekt()[O.SLUG] = O.OBJEKT
-    FO.UNDERHALL[O.SLUG] = O.UNDERHALL
-    return FO.avdrag(O.SLUG)
+    FO.reference()
+    FO._objects()[O.SLUG] = O.OBJECTS
+    FO.MAINTENANCE[O.SLUG] = O.UNDERHALL
+    return FO.deduction(O.SLUG)
 
 
 _k = {}
@@ -93,7 +93,7 @@ def regression(pd):
 def forbered(pd):
     V.SUBJECTS[O.SLUG] = subjekt()
     V.HORIZON = V.data_horizon(pd)
-    V._FORENING[O.SLUG] = forening_avdrag()
+    V._ASSOCIATION[O.SLUG] = forening_avdrag()
 
 
 def varde(pd=None):

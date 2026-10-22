@@ -25,16 +25,16 @@ efter det innan något annat görs — det är den enda frågan som ska ställas
 dagens datum. Ett datum utan år gäller innevarande år; "tisdag 13" är den närmaste sådana dagen
 framåt.
 
-**Startdatumet är i dag eller senare** (uppdragsgivarens beslut 2026-10-20); `python visning.py`
+**Startdatumet är i dag eller senare** (uppdragsgivarens beslut 2026-10-20); `python showings.py`
 vägrar ett passerat datum. Fråga då efter ett nytt, som när datumet saknas. Kravet gäller datumet
 som anges, inte det sparade: en körning som passerar midnatt behåller sitt, och en borttagning
 utan datum ger ut samma rapport under det sparade startdatumet, också när det har passerat.
 
 Booli tar bort en visning ur annonsen när den är hållen, så vilka visningar en bostad haft läses ur
-**visningsloggen** `src/visningslogg.json`, som `refresh_listings.py` och `visning.py` fyller på
+**visningsloggen** `src/visningslogg.json`, som `refresh_listings.py` och `showings.py` fyller på
 vid varje körning. Den ska checkas in med resten.
 
-Därtill gäller analysen **bostäderna på begäran** i `facts.PA_BEGARAN` (uppdragsgivarens beslut
+Därtill gäller analysen **bostäderna på begäran** i `facts.ON_REQUEST` (uppdragsgivarens beslut
 2026-10-16), visade eller inte och med eller utan plats i listan — se *Bostäder på
 begäran* nedan. Följer det med en `add <URL>` eller `remove <bostad>` görs det först,
 före steg 1; en borttagning går också att be om utan datum, och gäller då det sparade
@@ -43,10 +43,10 @@ startdatumet.
 ## Hållning under körningen
 
 - **Fråga inte om nya bostäder ska analyseras.** En bostad som står i den sparade listan men
-  saknas i faktabasen får en minimal rad i `facts.EJ_ANALYSERADE` (slug, namn, `url_booli`,
-  `added_on`). Ingår den från startdatumet — `python visning.py` säger det, och vakten
-  stoppar på det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt* i
-  `../../../AGENTS.md`: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
+  saknas i faktabasen får en minimal rad i `facts.NOT_ANALYSED` (slug, namn, `url_booli`,
+  `added_on`). Ingår den från startdatumet — `python showings.py` säger det, och vakten
+  stoppar på det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt*
+  nedan: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
   föreningsdokument och faktabastext. Bostäder som bara visats före startdatumet analyseras inte. En bostad som fallit ur listan får `active=False` och
   `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
   `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
@@ -61,7 +61,7 @@ startdatumet.
   valvrundan i steg 4**, med samtliga fynd. Två frågor är normalt: valvrundan hittar
   regelbundet dokument hos *andra* objekt än de nytillkomna (2026-09-20 visade Kungsgatan 86:s
   årsredovisning att föreningen sitter på tomträtt).
-- **Rapporten har ingen historik** (`../../../AGENTS.md`, *Rapporten*): ny rapporttext formulerar nuläget
+- **Rapporten har ingen historik** (`src/common/REGLER.md`, *Rapporten*): ny rapporttext formulerar nuläget
   ("står i listan", "är såld"), aldrig förändringen sedan förra körningen.
 
 ## Ordningen
@@ -74,7 +74,7 @@ startdatumet.
 2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` för hela listan, också
    de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
    visningarna, och skriptet för in dem i visningsloggen.
-   Kör sedan **`python visning.py <från>`**: den sparar startdatumet, loggar visningarna och
+   Kör sedan **`python showings.py <från>`**: den sparar startdatumet, loggar visningarna och
    listar bostäderna i urvalet med deras visningar från dagen ("ingen visning planerad" när de
    saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som bara visats före dagen och därför är
    utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
@@ -90,7 +90,7 @@ startdatumet.
    och vars valv ingen har öppnat sedan annonssidan hämtades om, och skriver ut vilka dokument som
    ska letas efter på varje sida. **Öppna dem i Claude-in-Chrome**, ladda ned det som finns till
    `docs/` (utdrag till `text/`), och kvittera rundan med
-   `python document_watch.py --chrome <slug> [--fynd <typ> ...]`.
+   `python document_watch.py --chrome <slug> [--found <typ> ...]`.
 
    Det här steget hoppas inte över för att mäklarsidan "såg likadan ut". Att hämtaren inte hittar
    några länkar är inte ett besked om att det inte finns några dokument — det är ett besked om att
@@ -99,22 +99,22 @@ startdatumet.
 5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
 6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
    `DOCUMENT_COVERAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i
-   `FORENINGSRISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning), som
+   `ASSOCIATION_RISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning), som
    rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte
    bara texten. Föranledde ett dokument ingen ändring kvitteras det med
-   `python document_set.py --kvittera <slug>`; skriv inte om texten för syns skull.
+   `python document_set.py --acknowledge <slug>`; skriv inte om texten för syns skull.
 7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
    säger till om något av stegen ovan hoppades över. Urvalet — föreningen äger marken och har
    betyget Medel eller bättre (inte Okänd) — räknas fram i bygget; betygskravet gäller inte
    bostäderna på begäran. Bostäder som klarar det och trycks för första gången saknar ofta
    bilder och `CAPTIONS`;
    bygget listar dem innan det börjar. Hämta bilderna (de ingår i nedladdningsfråga två) och
-   skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--forbiga-vakt` för att komma
+   skriv raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--override-guard` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
    som bygget fyller ur annonssidan; den skrivs inte för hand.
 8. **Avsluta svaret till uppdragsgivaren med bostäderna som legat 30 dagar eller mer på Booli**
-   (uppdragsgivarens beslut 2026-10-16), som `python visning.py` skriver ut sist: adress och hur
+   (uppdragsgivarens beslut 2026-10-16), som `python showings.py` skriver ut sist: adress och hur
    länge, och för de som redan är utanför när de visades. Föreslå att de tas bort ur den
    sparade listan. Skälet: visningsloggen ser inte en visning som annonserats och hållits
    mellan två körningar, så en bostad som legat länge kan ha visats utan att loggen vet det. Ta
@@ -128,16 +128,16 @@ underlag är fryst med flit.
 
 Uppdragsgivaren kan be om en bostad som startdatumet inte väljer (beslut 2026-10-16): en som står
 i listan men visades före startdatumet, eller en som inte står i listan alls — ofta en som bara finns
-på byråns egen sida, eftersom Booli inte har fått den än. Den står i `facts.PA_BEGARAN` och
+på byråns egen sida, eftersom Booli inte har fått den än. Den står i `facts.ON_REQUEST` och
 analyseras och trycks i varje körning tills uppdragsgivaren ber om att få den borttagen eller
 den är såld. Regeln som är gemensam med husanalysen står i `src/common/requested.py`.
 
 **Att lägga till** (`add <URL>`; adressen är byråns sida eller Booli-sidan). Fråga inte
 om den ska analyseras — det är vad begäran betyder.
 
-- Analysera den hela vägen enligt *Att lägga till ett nytt objekt* i `../../../AGENTS.md`, med
-  posten i `facts.ALL` och en rad `"<slug>": "<dagens datum>"` i `facts.PA_BEGARAN`. Den ska inte
-  in i `lista.json` och inte i `facts.EJ_ANALYSERADE`.
+- Analysera den hela vägen enligt *Att lägga till ett nytt objekt* nedan, med
+  posten i `facts.ALL` och en rad `"<slug>": "<dagens datum>"` i `facts.ON_REQUEST`. Den ska inte
+  in i `lista.json` och inte i `facts.NOT_ANALYSED`.
 - Finns den på Booli: `url_booli` som vanligt, och `refresh_listings.py` hämtar annonssidan.
 - Finns den inte på Booli: `url_booli=None`, `url_agency` satt, och en lista `amenities` med
   Boolis egna nycklar (`"elevator"`, `"balcony"`, `"fireplace"`) avläst ur byråns annons — utan
@@ -153,11 +153,11 @@ om den ska analyseras — det är vad begäran betyder.
   den för sig i inledningen. Det görs av bygget; skriv det inte i prosan.
 
 **Att ta bort** (`remove <bostad>`, eller när den är såld). Fråga inte om det. Radera raden i
-`facts.PA_BEGARAN`. Står bostaden i den sparade listan blir den en vanlig bostad i listan igen. Står
+`facts.ON_REQUEST`. Står bostaden i den sparade listan blir den en vanlig bostad i listan igen. Står
 den inte där säger `booli_list.py` STOPP, och den får `active=False` och
 `left_list_on=<dagens datum>` som vilken utgången bostad som helst — underlaget behålls.
 
-**Såld.** En såld bostad trycks inte, varken i listan eller på begäran — `visning.py` släpper
+**Såld.** En såld bostad trycks inte, varken i listan eller på begäran — `showings.py` släpper
 den. En såld bostad på begäran tas dessutom bort enligt ovan. En som finns på Booli syns såld där. En som inte
 finns på Booli har ingen sådan källa: `broker_documents.py` säger STOPP när dess mäklarsida inte
 går att läsa eller säger "såld" oftare än den sparade kopian. Det är en fråga till
@@ -212,3 +212,46 @@ hämtat, inte bara det som ändrar råd.
   (`ResidenceWithSoldProperty`) med lägenhetens *förra* försäljning — cacha den inte, den läses
   som såld till ett gammalt pris. Flytta den till scratchpad.
 - Filens mtime är hämtdatumet som vakten och `document_watch.py` räknar med.
+
+## Att lägga till ett nytt objekt
+
+En bostad på begäran (`facts.ON_REQUEST`) följer samma steg utom det första: den behöver ingen
+rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väljs för hand. Se
+*Bostäder på begäran* ovan.
+
+1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
+   inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
+   vad som skiljer listan från faktabasen.
+2. Är bostaden bara visad före startdatumet räcker en minimal rad i `facts.NOT_ANALYSED`
+   (slug, namn, `url_booli`, `added_on`); den analyseras inte. Annars:
+   lägg in posten i `facts.ALL` med `added_on=<listans läsdatum>` (fälten framgår av
+   befintliga poster). Dit hör `forening=dict(...)`: skulden per kvm med sin nämnare,
+   `matt="netto"` där årsredovisningen anger nettoskulden, och `kalla` som säger vad
+   uppgiften vilar på. Nyproduktion utan bokslut läses ur kostnadskalkylen
+   (`kalla="kostnadskalkyl"`, `docs/<slug>_kostnadskalkyl.pdf`): skulden är belåningen
+   genom bostadsrättsytan, `andel_skuld_kr` lägenhetens rad i kolumnen *Lån per lgh*, och
+   `rk` ur känslighetsanalysen; i `facts.DOCUMENT_COVERAGE` börjar första kolumnen då med
+   "Kostnadskalkyl", så att den varken räknas som en årsredovisning eller som en som saknas.
+   Säljs bostaden till fast pris sätts `fast_pris=True`. Står den inte i ett läst underlag får bostaden ingen
+   föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
+   `facts.ASSOCIATION_RISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `active=False` och
+   `left_list_on=<datum>`, och behåller allt annat; den försvinner då ur rangordningen och
+   rapporten. Läs igenom den handskrivna prosan om bostäderna i listan och stryk jämförelser
+   med den — namnet ska inte stå kvar någon annanstans i prosan.
+3. `python areas.py` för att hämta annonssidan och se Boolis områdeshierarki.
+4. Välj fin och grov pool i `pools.py` – finpoolen på kvartersnivå, aldrig gatunivå – och lägg in
+   objektet i `pools.OBJECT_POOL`. Ny finpool placeras dessutom i `pool_regression.INNER_CITY`
+   eller `OWN`, som ett medvetet beslut och inte som bifang.
+5. `python fetch_sold_prices.py` (bara nya pooler hämtas), sedan `python enrich.py`.
+6. Graderna som ger bostaden dess plats — `light_rating` satt enligt ljusets bedömningsgrund,
+   en rad i `_GREEN_RATING`, `facts.OUTDOOR_SPACE` och `facts.FIREPLACE` (föreningens betyg räknas ur
+   `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,
+   en rad i `facts.RENOVATION` (tom lista om inget är slitet och prissatt; `RENOVATION_UNKNOWN` om
+   skicket inte går att bedöma),
+   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Klarar bostaden
+   urvalet behövs dessutom tre bilder i `images/<slug>/` med bildtexter i `CAPTIONS`. Klarar
+   den inte urvalet trycks den bara i tabellen över bortvalda, och då behövs inga bilder – men
+   underlaget hämtas, kontrolleras och bevaras precis som för de övriga. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
+   den kan objektets dokumentvalv aldrig kontrolleras, och `broker_documents.py` säger då "ingen sparad
+   mäklarsida i raw/".
+7. `python method_figures.py` och `python valuation.py <slug>` innan `python build_report.py`.

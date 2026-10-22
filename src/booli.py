@@ -45,7 +45,7 @@ BACKOFF = (20, 45, 90)  # vantetid efter 403/fel, i tur och ordning
 
 _NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 _PUSH = 'self.__next_f.push([1,'
-_sist = [0.0]
+_last = [0.0]
 
 
 def fetch(url, cachefil, minsta=15000):
@@ -57,16 +57,16 @@ def fetch(url, cachefil, minsta=15000):
     for forsok, vanta in enumerate((0,) + BACKOFF):
         if vanta:
             time.sleep(vanta)
-        dt = PAUSE - (time.time() - _sist[0])
+        dt = PAUSE - (time.time() - _last[0])
         if dt > 0:
             time.sleep(dt)
         try:
             d, _ct, _fu = get(url)
-            _sist[0] = time.time()
+            _last[0] = time.time()
             open(p, "wb").write(d)
             return d.decode("utf-8", "replace")
         except Exception as e:
-            _sist[0] = time.time()
+            _last[0] = time.time()
             if forsok == len(BACKOFF):
                 raise
             print("   retry (%s) %s" % (type(e).__name__, url))
@@ -84,7 +84,7 @@ def _state(html):
     return _next_data(html)["props"]["pageProps"].get("__APOLLO_STATE__", {})
 
 
-def _js_strang(text, i):
+def _js_string(text, i):
     """Laser JS-stranglitteralen som borjar pa text[i]. Returnerar (litteral, slut).
 
     Skrivs for hand och inte som reguljart uttryck darfor att nyttolasten ar
@@ -121,14 +121,14 @@ def _flight(html):
         if q < 0:
             break
         try:
-            lit, k = _js_strang(html, q)
+            lit, k = _js_string(html, q)
             ut.append(json.loads(lit))
         except ValueError:
             break
     return "".join(ut)
 
 
-def _flight_varden(html):
+def _flight_values(html):
     """De JSON-varden RSC-nyttolastens numrerade rader bar.
 
     Varje rad ar "<id>:<json>". Raderna som inte ar JSON ar React-element och
@@ -146,16 +146,16 @@ def _flight_varden(html):
     return ut
 
 
-def _platta(v, ut):
+def _flatten(v, ut):
     """Samlar varje dict med __typename ur ett godtyckligt djupt varde."""
     if isinstance(v, dict):
         if v.get("__typename"):
             ut.append(v)
         for x in v.values():
-            _platta(x, ut)
+            _flatten(x, ut)
     elif isinstance(v, list):
         for x in v:
-            _platta(x, ut)
+            _flatten(x, ut)
 
 
 def poster(html):
@@ -169,8 +169,8 @@ def poster(html):
     if _NEXT.search(html):
         return [v for v in _state(html).values() if isinstance(v, dict) and v.get("__typename")]
     ut = []
-    for v in _flight_varden(html):
-        _platta(v, ut)
+    for v in _flight_values(html):
+        _flatten(v, ut)
     return ut
 
 

@@ -18,31 +18,31 @@ import booli, pools
 # material's data horizon as in valuation.py: the question being asked is how
 # deep the paging needs to go right now, and that is settled with the network
 # open.
-IDAG = datetime.date.today()
-FONSTER_MAN = 6
-UT = os.path.join(booli.RAW, "pooldjup.json")
+TODAY = datetime.date.today()
+WINDOW_MONTHS = 6
+OUT_FILE = os.path.join(booli.RAW, "pooldjup.json")
 
 
-def dat(s):
+def parse_date(s):
     try:
         return datetime.date(*[int(x) for x in s.split("-")])
     except Exception:
         return None
 
 
-def manader(d):
-    return (IDAG.year - d.year) * 12 + (IDAG.month - d.month)
+def months_ago(d):
+    return (TODAY.year - d.year) * 12 + (TODAY.month - d.month)
 
 
 def probe(key, name, aid):
     html = booli.fetch(pools.url(aid), "slut/%s_p0.html" % key)
     rows = booli.props(html)
-    date_of = sorted([d for d in (dat(r.get("datum") or "") for r in rows) if d])
+    date_of = sorted([d for d in (parse_date(r.get("datum") or "") for r in rows) if d])
     if not date_of:
         return dict(namn=name, id=aid, n=len(rows), dagar=None, sidor=None,
                     inom=0, aldst=None)
     spann = (date_of[-1] - date_of[0]).days or 1
-    inom = sum(1 for d in date_of if manader(d) <= FONSTER_MAN)
+    inom = sum(1 for d in date_of if months_ago(d) <= WINDOW_MONTHS)
     # 35 rader tacker `spann` dagar -> sa manga sidor behovs for ~182 dagar
     pages = max(1, math.ceil(182.0 / spann)) if spann else 1
     return dict(namn=name, id=aid, n=len(rows), dagar=spann, sidor=pages,
@@ -51,8 +51,8 @@ def probe(key, name, aid):
 
 def main():
     res = {}
-    if os.path.exists(UT):
-        res = json.load(open(UT, encoding="utf-8"))
+    if os.path.exists(OUT_FILE):
+        res = json.load(open(OUT_FILE, encoding="utf-8"))
     for level, d in (("grov", pools.COARSE), ("fin", pools.FINE)):
         for key, (name, aid) in d.items():
             if key in res:
@@ -60,7 +60,7 @@ def main():
             res[key] = dict(probe(key, name, aid), niva=level)
             print("  %-20s %-24s %2d rader, %3s dagar" % (
                 key, name, res[key]["n"], res[key]["dagar"]))
-            json.dump(res, open(UT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            json.dump(res, open(OUT_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     print()
     print("%-22s %-6s %5s %7s %9s %10s  %s" % (

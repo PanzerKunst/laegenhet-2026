@@ -37,7 +37,7 @@ than no flag at all.
 Run directly:
 
     python document_set.py                            what each object has, and what is new
-    python document_set.py --kvittera tulegatan25     read, warranted no change - stop flagging
+    python document_set.py --acknowledge tulegatan25     read, warranted no change - stop flagging
 
 A newly arrived document stops the build until one of those two has happened.
 See prebuild_check.py for why a warning would not be enough.
@@ -56,7 +56,7 @@ import fingerprints
 from common import documents
 
 
-def _typ_av(name):
+def _type_of(name):
     """source_manifest.type_of with the argument common/documents.py passes."""
     return source_manifest.type_of(name)
 
@@ -99,7 +99,7 @@ DENIALS = ("saknas", "nej", "ejpublik", "ejredovisad", "ingen", "inte", "okand")
 
 def present(slugar):
     """{slug: sorted list of document types present in docs/}."""
-    return documents.present_types(DOCS, slugar, source_manifest._object_of, _typ_av)
+    return documents.present_types(DOCS, slugar, source_manifest._object_of, _type_of)
 
 
 def without_extract(slugar):
@@ -162,8 +162,8 @@ def acknowledge(slugar):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     from facts import ACTIVE, DOCUMENT_COVERAGE
-    if "--kvittera" in sys.argv:
-        _s = [a for a in sys.argv[sys.argv.index("--kvittera") + 1:]
+    if "--acknowledge" in sys.argv:
+        _s = [a for a in sys.argv[sys.argv.index("--acknowledge") + 1:]
               if not a.startswith("--")]
         _ut = acknowledge(_s)
         for _o in _s:
@@ -176,8 +176,8 @@ if __name__ == "__main__":
     # The flats the start date selects only: a departed object's documents
     # are kept in docs/, but nobody is asked to read anything new into it, and
     # one shown before the start is outside this analysis.
-    import visning
-    _slugar = [o["slug"] for o in visning.selection(ACTIVE)]
+    import showings
+    _slugar = [o["slug"] for o in showings.selection(ACTIVE)]
     dok = present(_slugar)
     gammal = fingerprints.read()
     for s in sorted(dok):

@@ -2,7 +2,7 @@
 """Builds Analys Lägenheter från <datum>.pdf.
 
 The report covers the flats in the saved list that have a viewing on or after
-the start date stored by visning.py, or have never been shown -- with none
+the start date stored by showings.py, or have never been shown -- with none
 planned yet -- and the flats asked for by name, and nothing else
 (uppdragsgivarens beslut 2026-10-11, the start without an end since
 2026-10-16, any viewing from the start and not only the first since
@@ -41,7 +41,7 @@ from common.text import normalise
 
 from facts import ACTIVE, DOCUMENT_COVERAGE  # noqa: E402
 import facts as FACTS  # noqa: E402
-import visning  # noqa: E402
+import showings  # noqa: E402
 
 # What the report analyses, ranks and prints: the properties in the saved list,
 # and nothing else. A property that has left the list keeps its evidence in
@@ -64,8 +64,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 # The start date is the report's identity: two starts are two reports, and the
 # file name says which one this is.
-START = visning.start()
-OUT = os.path.join(ROOT, "Analys Lägenheter %s.pdf" % visning.file_label(START))
+START = showings.start()
+OUT = os.path.join(ROOT, "Analys Lägenheter %s.pdf" % showings.file_label(START))
 IMAGE_DIR = os.path.join(HERE, "images")
 
 BUDGET = 12_000_000
@@ -186,12 +186,12 @@ def mkr(v):
 # else -- no premium for a high floor (removed 2026-09-20) and no budget arm
 # (AGENTS.md: the ceiling holds even above the frame).
 import valuation as VL  # noqa: E402
-import forening as FG  # noqa: E402
+import association  # noqa: E402
 import sold  # noqa: E402
 import prebuild_check  # noqa: E402
 import rank_check  # noqa: E402
 import booli_list  # noqa: E402
-from facts import ALL as ALLA_OBJ  # noqa: E402
+from facts import ALL as ALL_OBJECTS  # noqa: E402
 import fingerprints  # noqa: E402
 from common import incremental  # noqa: E402
 import document_set  # noqa: E402
@@ -230,7 +230,7 @@ def model(o):
     if f.get("sald") and f.get("slutpris"):
         pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
-    mv = VL.motiverat_varde(o["slug"], lo, hi, median)
+    mv = VL.justified_value(o["slug"], lo, hi, median)
     return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta,
                 v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], mv=mv)
 
@@ -314,7 +314,7 @@ def check_prose(objects):
 # The listing pages' age is still measured over the whole list (_LISTING_FILES):
 # those pages are what feeds the viewing log, so a stale one can let a flat
 # through that has in fact been shown.
-IN_RUN = visning.selection(ACTIVE, START)
+IN_RUN = showings.selection(ACTIVE, START)
 if not IN_RUN:
     raise SystemExit("Ingen analyserad bostad visas från %s eller är ovisad. Har "
                      "refresh_listings.py körts?" % START)
@@ -341,7 +341,7 @@ _U = M.evidence()
 # page among them would set the date for the whole evidence base, and the guard
 # would stop a build whose own adverts are fresh. A flat on request that is not
 # on Booli counts with its agency page, which is its listing page.
-_LISTING_FILES = [p for p in (visning.source_file(o) for o in ACTIVE) if p]
+_LISTING_FILES = [p for p in (showings.source_file(o) for o in ACTIVE) if p]
 _LISTING_DATE = min(
     (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _LISTING_FILES),
     default=_U["horisont"]).isoformat()
@@ -415,7 +415,7 @@ def _association_sentence(o):
     if o["mv"]["forening_kapat"]:
         txt += (" Sammanlagt är skillnaden så stor att justeringen slår i taket på %d %% av "
                 "det bedömda slutpriset; det som räknats in är alltså mindre än beloppen ovan."
-                % round(100 * FG.TAK))
+                % round(100 * association.CAP))
     return txt
 
 
@@ -427,8 +427,8 @@ def _renovation_sentence(o):
     """
     rn = o["mv"]["renovering"]
     parts = []
-    for hink, vikt, label in (("akut", VL.VIKT_AKUT, "akut"),
-                              ("vardehojande", VL.VIKT_VARDEHOJANDE, "värdehöjande")):
+    for hink, vikt, label in (("akut", VL.WEIGHT_URGENT, "akut"),
+                              ("vardehojande", VL.WEIGHT_VALUE_ADDING, "värdehöjande")):
         poster = [(p_, b_) for h_, p_, b_ in rn["poster"] if h_ == hink]
         if poster:
             parts.append("%s — %s, vägt %s, alltså %s"
@@ -582,7 +582,7 @@ def fill_placeholders(text, o):
 # English while the cache's must stay: the hash is a stored format, and renaming
 # it would have made every object "ny" on the next run and thrown away the
 # analysed dates.
-_FINGERPRINT_FALT = (
+_FINGERPRINT_FIELDS = (
     ("utgangspris", "asking_price"), ("boarea", "living_area"),
     ("biarea", "secondary_area"), ("rum", "rooms"), ("avgift", "fee"),
     ("drift", "running_costs"), ("vaning", "floor"), ("byggar", "build_year"),
@@ -593,7 +593,7 @@ _FINGERPRINT_FALT = (
 
 def transcript_fingerprint(o):
     """Our own transcription. The analysis is excluded -- it must not trigger itself."""
-    return sha({lagrat: o[vart] for lagrat, vart in _FINGERPRINT_FALT})
+    return sha({lagrat: o[vart] for lagrat, vart in _FINGERPRINT_FIELDS})
 
 
 def source_fingerprint(f):
@@ -649,11 +649,11 @@ _TODAY_ISO = datetime.date.today().isoformat()
 _DOCUMENTS = document_set.present([o["slug"] for o in OBJECTS])
 
 _SLUGS = [o["slug"] for o in OBJECTS]
-_FU = {o["slug"]: transcript_fingerprint(o) for o in OBJECTS}
-_FK = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
+_FP_TRANSCRIPT = {o["slug"]: transcript_fingerprint(o) for o in OBJECTS}
+_FP_SOURCE = {s_: source_fingerprint(_BOOLI.get(s_)) for s_ in _SLUGS}
 
 _ST, NEW_DOCUMENTS, NEXT_CACHE = incremental.classify(
-    _SLUGS, CACHE, _FU, _FK, _DOCUMENTS, FIRST_RUN, _TODAY_ISO,
+    _SLUGS, CACHE, _FP_TRANSCRIPT, _FP_SOURCE, _DOCUMENTS, FIRST_RUN, _TODAY_ISO,
     document_set.newly_added)
 STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 
@@ -662,7 +662,7 @@ STATUS = {s_: fingerprints.STATUS_TEXT[v] for s_, v in _ST.items()}
 # is the agency's, and broker_documents.py is what watches it.
 for o in OBJECTS:
     s_ = o["slug"]
-    if not visning.on_booli(o):
+    if not showings.on_booli(o):
         continue
     f_ = _BOOLI.get(s_)
     _error = ("ingen tolkbar annonssida i raw/obj/" if f_ is None
@@ -690,7 +690,7 @@ _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 # list is a different thing from one we have never seen.
 SAVED_LIST = booli_list.read()
 LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
-    SAVED_LIST, ALLA_OBJ, datetime.date.today(), FACTS.EJ_ANALYSERADE, FACTS.PA_BEGARAN)
+    SAVED_LIST, ALL_OBJECTS, datetime.date.today(), FACTS.NOT_ANALYSED, FACTS.ON_REQUEST)
 # Which of the flats in the run stand in the saved list. The ones on request
 # need not, and the summary counts them apart.
 IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
@@ -699,21 +699,21 @@ IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
 # folded together, the sentence would claim a place in the list, or that the
 # flat has not been shown, which the second kind need not have.
 BY_LIST = [o for o in OBJECTS
-           if o["slug"] in IN_LIST and not visning.shown_only_before(o["slug"], START)]
+           if o["slug"] in IN_LIST and not showings.shown_only_before(o["slug"], START)]
 BY_REQUEST = [o for o in OBJECTS if o not in BY_LIST]
-OFF_BOOLI = [o for o in OBJECTS if not visning.on_booli(o)]
+OFF_BOOLI = [o for o in OBJECTS if not showings.on_booli(o)]
 # A flat the start selects that has only a minimal entry. The report would
 # otherwise leave it out without a word.
 LIST_STOPS += ["%s ingår från %s men är inte analyserad — flytta posten ur "
-               "facts.EJ_ANALYSERADE till facts.ALL och analysera den" % (o["name"], START)
-               for o in visning.unanalysed_in_run(START)]
+               "facts.NOT_ANALYSED till facts.ALL och analysera den" % (o["name"], START)
+               for o in showings.unanalysed_in_run(START)]
 # Still saved in the list, but with no advert left to bid through. Such a
 # property stays ACTIVE -- the list is the list -- and is out of play all the
 # same (decided 2026-09-29): advice to bid on it would be as false as advice
 # to bid on a sold one.
 WITHDRAWN = booli_list.withdrawn(SAVED_LIST, ACTIVE)
 
-OVERRIDE_GUARD = "--forbiga-vakt" in sys.argv
+OVERRIDE_GUARD = "--override-guard" in sys.argv
 GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
     # The warning concerns the properties in the list, which you therefore still
@@ -773,7 +773,7 @@ frame_full = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="full",
 
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=18 * mm,
-                      title="Analys Lägenheter – %s" % visning.file_label(START),
+                      title="Analys Lägenheter – %s" % showings.file_label(START),
                       author="Claude (Opus 5)",
                       subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJECTS))
 doc.addPageTemplates([PageTemplate(id="normal", frames=[frame_full], onPage=page_normal)])
@@ -1348,7 +1348,7 @@ _GREEN_RATING = {
 
 # The ranking in full. It is computed and no longer written by hand: each
 # criterion in AGENTS.md, *Rangordningen*, has a scale and a weight, and
-# rank_check.ordna() sorts on the sum -- see its docstring for the weights,
+# rank_check.rank() sorts on the sum -- see its docstring for the weights,
 # the tie rule and why the hand had to go. Up to 2026-09-24 this was a list,
 # and the weighing between the criteria lived in comments beside it, including
 # a rule nobody had asked for that was applied to one single pair.
@@ -1375,9 +1375,9 @@ def _or_list(items, word="eller"):
 
 
 _steps = {}
-for _k in rank_check.KRITERIER:
-    if rank_check.jamn(_k):
-        _steps.setdefault(rank_check.per_steg(_k), []).append(_CRITERION_NAME[_k])
+for _k in rank_check.CRITERIA:
+    if rank_check.even_steps(_k):
+        _steps.setdefault(rank_check.points_per_step(_k), []).append(_CRITERION_NAME[_k])
 STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, v in _steps.items()],
                      "och") + " poäng"
 
@@ -1396,7 +1396,7 @@ STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, 
 # fact base, model -- and the report names them in a table at the end with
 # the reason, so that a flat on the viewing schedule is never silently missing.
 #
-# A flat on request (facts.PA_BEGARAN) is not put to the grade rule
+# A flat on request (facts.ON_REQUEST) is not put to the grade rule
 # (uppdragsgivarens beslut 2026-10-16): the client asked to see it, and a flat
 # Booli has not listed yet often has an association nobody has read, which is
 # exactly the Okänd the rule keeps out. The land rule holds for it too. It is
@@ -1404,7 +1404,7 @@ STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, 
 # there; the report says why it is printed, and warns before a bid when its
 # association is Okänd.
 PASSING_GRADES = ("Mycket stark", "Stark", "Medel")
-ON_REQUEST = set(FACTS.PA_BEGARAN)
+ON_REQUEST = set(FACTS.ON_REQUEST)
 
 
 def rejection(o):
@@ -1412,7 +1412,7 @@ def rejection(o):
     why = []
     if not o["owns_land"]:
         why.append("föreningen äger inte marken")
-    g = FG.betyg(o["slug"])["betyg"]
+    g = association.grade(o["slug"])["betyg"]
     if o["slug"] not in ON_REQUEST and g not in PASSING_GRADES:
         why.append("föreningens betyg är %s" % g)
     return why
@@ -1422,10 +1422,10 @@ def rejection(o):
 # with its advert withdrawn. Neither is ranked or gets a section; both stand
 # in a table of their own at the end (uppdragsgivarens beslut 2026-10-16),
 # ahead of the selection -- a withdrawn flat on a ground lease is withdrawn
-# first. A sold flat never reaches OBJECTS (visning.selection() drops it), so
+# first. A sold flat never reaches OBJECTS (showings.selection() drops it), so
 # it is read separately; the sold test on OBJECTS guards against a page read
 # since.
-SOLD_IN_RUN = visning.sold_in_run(ACTIVE, START)
+SOLD_IN_RUN = showings.sold_in_run(ACTIVE, START)
 OUT_OF_PLAY = [o["slug"] for o in OBJECTS
                if (_BOOLI.get(o["slug"]) or {}).get("sald") or o["slug"] in WITHDRAWN]
 REJECTED = {o["slug"]: rejection(o) for o in OBJECTS
@@ -1437,25 +1437,25 @@ SELECTED = [o for o in OBJECTS if o["slug"] not in REJECTED and o["slug"] not in
 # grades: nothing in the report would print them.
 RANK_GRADES = {
     o["slug"]: dict(ljus=o["light_rating"], natur=_GREEN_RATING[o["slug"]],
-                    forening=FG.betyg(o["slug"])["betyg"],
-                    uterum=FACTS.UTERUM[o["slug"]][0], eldstad=FACTS.ELDSTAD[o["slug"]][0])
+                    forening=association.grade(o["slug"])["betyg"],
+                    uterum=FACTS.OUTDOOR_SPACE[o["slug"]][0], eldstad=FACTS.FIREPLACE[o["slug"]][0])
     for o in SELECTED}
 
 
-RANK_POINTS = {s_: rank_check.poang(RANK_GRADES[s_]) for s_ in (o["slug"] for o in SELECTED)
-               if RANK_GRADES[s_]["ljus"] in rank_check.LJUS}
+RANK_POINTS = {s_: rank_check.points(RANK_GRADES[s_]) for s_ in (o["slug"] for o in SELECTED)
+               if RANK_GRADES[s_]["ljus"] in rank_check.LIGHT}
 _WITHIN_FRAME = {o["slug"]: o["inom_budget"] for o in SELECTED}
 _UNJUDGED = sorted(o["slug"] for o in SELECTED if o["slug"] not in RANK_POINTS)
 # The association's score breaks ties within its grade and does nothing else:
-# the sum is taken on the grade alone. See forening.py, *poangen*.
-_FINER = {s_: dict(forening=FG.poang(s_)) for s_ in RANK_GRADES}
+# the sum is taken on the grade alone. See association.py, *poangen*.
+_FINER = {s_: dict(forening=association.score(s_)) for s_ in RANK_GRADES}
 # RANK_ALL is the selected flats in order, and every one of them is printed
 # with a section of its own: the start date and the selection keep the report
 # to what can still be acted on, so there is no cap. The tail stands where a
 # rule puts it and not on merits: the flats whose light could not be judged
 # (_UNJUDGED), since light is the first criterion and a sum without it would
 # rank the property on everything but the thing that matters most.
-RANK_ALL = (rank_check.ordna({s_: RANK_GRADES[s_] for s_ in RANK_POINTS},
+RANK_ALL = (rank_check.rank({s_: RANK_GRADES[s_] for s_ in RANK_POINTS},
                              _WITHIN_FRAME, _FINER)
             + _UNJUDGED)
 
@@ -1494,12 +1494,12 @@ def _viewing_text(slug, short=False, first=False):
     return ("<br/>" if short else ", ").join(
         "%s %d/%d%s" % (days[t.weekday()][:3 if short else None], t.day, t.month,
                         "" if (t.hour, t.minute) == (0, 0) else t.strftime(" %H:%M"))
-        for t in visning.upcoming(slug, START)[:1 if first else None])
+        for t in showings.upcoming(slug, START)[:1 if first else None])
 
 
 def _no_viewing_text(slug):
     """What the report says of a flat with no dated viewing from the start."""
-    return ("Visning enligt överenskommelse" if visning.by_appointment(slug)
+    return ("Visning enligt överenskommelse" if showings.by_appointment(slug)
             else "Ingen visning planerad")
 
 
@@ -2535,7 +2535,7 @@ def _renovation_summary():
     The sentence used to name Eknasvagen 8B by hand and say that its kitchen
     stood beside the bid and not in it. Since 2026-09-24 the flat's own
     renovation is a term in the justified value, and which properties carry one
-    follows the table in facts.RENOVERING.
+    follows the table in facts.RENOVATION.
     """
     akut = [o for o in RANK_OBJECTS if o["mv"]["renovering"]["akut"]]
     reno = [o for o in RANK_OBJECTS if o["mv"]["renovering"]["vardehojande"]]
@@ -2544,12 +2544,12 @@ def _renovation_summary():
     txt = ("Inget av de redovisade objekten kräver kritisk eller omedelbar renovering för att "
            "kunna bebos." if not akut else
            "<b>%s kräver akut renovering</b>, som dras med %s %% i det motiverade värdet."
-           % (_name_list_of(akut), round(100 * VL.VIKT_AKUT)))
+           % (_name_list_of(akut), round(100 * VL.WEIGHT_URGENT)))
     if reno:
         txt += (" I %s är kök, badrum eller ytskikt slitna, och %s %% av kostnaden dras från "
                 "det motiverade värdet — resten kommer tillbaka i värde, och arbetet gör ni själva."
                 % (_name_list_of([dict(name="<b>%s</b>" % o["name"]) for o in reno]),
-                   round(100 * VL.VIKT_VARDEHOJANDE)))
+                   round(100 * VL.WEIGHT_VALUE_ADDING)))
     if unknown:
         txt += (" För %s går skicket inte att bedöma ur annonsen, och där räknas ingenting."
                 % _name_list_of(unknown))
@@ -2580,29 +2580,29 @@ FRAME_SENTENCE = _frame_sentence()
 NO_PRICE_SHARE = _without_price_share()
 
 
-def uterum_text(slug):
+def outdoor_text(slug):
     """'Stor terrass (vasterterrass om cirka 25 kvm ...)' -- the grade and what it rests on."""
-    grade, _kvm, note, _booli = FACTS.UTERUM[slug]
+    grade, _kvm, note, _booli = FACTS.OUTDOOR_SPACE[slug]
     return "%s (%s)" % (grade, note) if note else grade
 
 
-def eldstad_text(slug):
-    grade, note, _booli = FACTS.ELDSTAD[slug]
+def fireplace_text(slug):
+    grade, note, _booli = FACTS.FIREPLACE[slug]
     return "%s (%s)" % (grade, note) if note else grade
 
 
 # The association's grade per property, with the strengths and weaknesses it
 # rests on -- the ranking reads only the grade, the tables print the rest.
-BETYG = {s_: FG.betyg(s_) for s_ in RANK_ALL}
+GRADES = {s_: association.grade(s_) for s_ in RANK_ALL}
 
 
-def betyg_text(slug):
+def grade_text(slug):
     """'Medel 5,4': the grade with its score, the grade alone for Okänd."""
-    b = BETYG[slug]
+    b = GRADES[slug]
     return b["betyg"] if b["poang"] is None else "%s %s" % (b["betyg"], num(b["poang"], 1))
 
 
-def prognos_text(slug):
+def forecast_text(slug):
     """What a grade resting on a forecast rests on, said beside it.
 
     A cost calculation or an economic plan is the board's forecast before
@@ -2611,14 +2611,14 @@ def prognos_text(slug):
     and the reader is told so, the same way an unread association is.
     """
     return {"kostnadskalkyl": "prognos ur kostnadskalkylen",
-            "ekonomisk_plan": "prognos ur den ekonomiska planen"}[BETYG[slug]["kalla"]]
+            "ekonomisk_plan": "prognos ur den ekonomiska planen"}[GRADES[slug]["kalla"]]
 
 # Uterum and fireplace are read by hand and not taken from Booli's list of
-# fittings; see facts.UTERUM for why. Where the two disagree without the entry
+# fittings; see facts.OUTDOOR_SPACE for why. Where the two disagree without the entry
 # saying why, the guard says so -- over the whole ranking: a grade below the cut
 # is one the next list change can lift into the report.
-for _s, _what, _grade in rank_check.utrustning_motsagelser(
-        FACTS.UTERUM, FACTS.ELDSTAD, {s_: VL.SUBJECTS[s_].get("amenities") for s_ in RANK_ALL}):
+for _s, _what, _grade in rank_check.amenity_contradictions(
+        FACTS.OUTDOOR_SPACE, FACTS.FIREPLACE, {s_: VL.SUBJECTS[s_].get("amenities") for s_ in RANK_ALL}):
     GUARD_WARNINGS.append(prebuild_check.MESSAGES["fittings_contradiction"]
                           % (BY_SLUG[_s]["name"], _what, _grade, _what.upper()))
 
@@ -2657,7 +2657,7 @@ def request_mark(s_):
     """'Tillagd på begäran', '... – inte på Booli', or '' for a flat in the run by its viewing."""
     if s_ not in ON_REQUEST:
         return ""
-    return "Tillagd på begäran" + ("" if visning.on_booli(BY_SLUG[s_]) else " – inte på Booli")
+    return "Tillagd på begäran" + ("" if showings.on_booli(BY_SLUG[s_]) else " – inte på Booli")
 
 
 def rank_row(s_):
@@ -2670,7 +2670,7 @@ def rank_row(s_):
     return [str(RANK_ALL.index(s_) + 1), _name,
             _viewing_text(s_, short=True) or _no_viewing_text(s_),
             mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
-            FACTS.UTERUM[s_][0], FACTS.ELDSTAD[s_][0], betyg_text(s_)]
+            FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_)]
 
 
 def summary_and_ranking(A):
@@ -2686,7 +2686,7 @@ def summary_and_ranking(A):
         _guard += " " + ". ".join(v[0].upper() + v[1:] for v in GUARD_WARNINGS) + "."
     if GUARD_OVERRIDDEN:
         _guard += (" <b>Rapporten är byggd trots att underlagskontrollen sa ifrån:</b> "
-                   + "; ".join(GUARD_STOPS) + ". Bygget kördes med --forbiga-vakt, alltså "
+                   + "; ".join(GUARD_STOPS) + ". Bygget kördes med --override-guard, alltså "
                    "som ett medvetet undantag. Åtgärda innan siffrorna används skarpt.")
     A(P(COVER_DATE_TEXT + _guard, "pS"))
     _extra = BY_REQUEST
@@ -2698,7 +2698,7 @@ def summary_and_ranking(A):
         "urvalet</b> — föreningen äger marken och har betyget Medel eller bättre — och "
         "redovisas här, rangordnade%s. De övriga står sist i rapporten med skälet, liksom "
         "de som är sålda eller vars annons är borttagen."
-        % (spell(len(IN_LIST) + len(FACTS.EJ_ANALYSERADE)).capitalize(), LIST_DATE_TEXT,
+        % (spell(len(IN_LIST) + len(FACTS.NOT_ANALYSED)).capitalize(), LIST_DATE_TEXT,
            spell(len(BY_LIST) + len(_sold_listed)), START_TEXT,
            ((" Därtill har ni bett om ytterligare en bostad, som analyseras oavsett visning "
              "och plats i listan%s." % (" och inte finns på Booli" if _off_booli else ""))
@@ -2723,7 +2723,7 @@ def summary_and_ranking(A):
     # a week later.
     _grades = {}
     for s_ in RANK_ALL:
-        _grades.setdefault(FG.betyg(s_)["betyg"], []).append(BY_SLUG[s_])
+        _grades.setdefault(association.grade(s_)["betyg"], []).append(BY_SLUG[s_])
     A(P("<b>Föreningarna skiljer mer än bostäderna.</b> %s Skulden och de stambyten som ligger "
         "framför föreningarna prissätts av föreningsavdraget; lånens villkor och det som inte "
         "är nedskrivet gör det inte, och de vägs i stället i föreningens betyg och i "
@@ -2732,7 +2732,7 @@ def summary_and_ranking(A):
         # Every grade and not only the passing ones: a flat on request is
         # printed whatever its association's grade.
         % (" ".join("Betyget %s har %s." % (g, _name_list(_grades[g]))
-                    for g in FG.BETYG if g in _grades),
+                    for g in association.GRADES if g in _grades),
            NO_PRICE_SHARE.capitalize())))
     A(P("<b>Marknaden betalar inte för höjd, men för ljuset.</b> "
         "Medianpriset per kvadratmeter är i praktiken platt från plan två och uppåt i "
@@ -2820,9 +2820,9 @@ def verdict_band(o):
                 for label, value in pairs]
 
     grades = cells([("Ljus", o["light_rating"]), ("Natur", _GREEN_RATING[s_]),
-                    ("Uterum", FACTS.UTERUM[s_][0]), ("Eldstad", FACTS.ELDSTAD[s_][0]),
-                    ("Förening", betyg_text(s_)
-                     + (small % prognos_text(s_) if BETYG[s_]["prognos"] else ""))])
+                    ("Uterum", FACTS.OUTDOOR_SPACE[s_][0]), ("Eldstad", FACTS.FIREPLACE[s_][0]),
+                    ("Förening", grade_text(s_)
+                     + (small % forecast_text(s_) if GRADES[s_]["prognos"] else ""))])
 
     v_notes = []
     if not mv["forening"]["last"]:
@@ -2891,7 +2891,7 @@ def property_sections(A):
         # nobody has read is not one to bid into.
         if request_mark(o["slug"]):
             flag += "<font color='#5A6560'><b>%s.</b></font><br/>" % request_mark(o["slug"])
-            if FG.betyg(o["slug"])["betyg"] == "Okänd":
+            if association.grade(o["slug"])["betyg"] == "Okänd":
                 flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
                          "bud innan årsredovisningen är läst.</b></font><br/>")
         nxt = _viewing_text(o["slug"], first=True)
@@ -2917,8 +2917,8 @@ def property_sections(A):
              ["Våning", o["floor"]],
              ["Hiss", o["lift"]],
              ["Ljusinsläpp", "%s – %s" % (o["light_rating"], o["light_short"])],
-             ["Uterum", uterum_text(o["slug"])],
-             ["Eldstad", eldstad_text(o["slug"])]]
+             ["Uterum", outdoor_text(o["slug"])],
+             ["Eldstad", fireplace_text(o["slug"])]]
         h = [["Byggår", o["build_year"]],
              ["Energiprestanda", o["energy"]],
              ["Förening", o["association"]],
@@ -2928,7 +2928,7 @@ def property_sections(A):
              ["Annons (byrå)", o["agent"]],
              ["Underlagets årtal", o["accounts_year"]],
              ["Natur i utsikten", _GREEN_RATING[o["slug"]]],
-             ["Föreningens betyg", betyg_text(o["slug"])]]
+             ["Föreningens betyg", grade_text(o["slug"])]]
 
         def mini_table(rows, width):
             data = [[Paragraph("<b>%s</b>" % a, S["cell"]), Paragraph(b_, S["cell"])] for a, b_ in rows]
@@ -3147,8 +3147,8 @@ def _listing_images(slug):
     count is read off the Booli snapshot; a flat without one, or whose
     snapshot cannot be read, still needs three.
     """
-    o = next((x for x in ALLA_OBJ if x["slug"] == slug), None)
-    p = visning.source_file(o) if o and visning.on_booli(o) else None
+    o = next((x for x in ALL_OBJECTS if x["slug"] == slug), None)
+    p = showings.source_file(o) if o and showings.on_booli(o) else None
     if not p:
         return 3
     try:
@@ -3188,7 +3188,7 @@ def main():
     Everything with a side effect lives here. The module used to be impossible
     to import -- an import rendered a PDF, wrote the cache and could terminate
     the process through the guard's sys.exit -- and fingerprints.py came about
-    precisely because document_set.py --kvittera needed to reach the cache
+    precisely because document_set.py --acknowledge needed to reach the cache
     without building. That reason is gone; fingerprints.py stays because being
     the cache file's single owner is its own and better reason.
 
