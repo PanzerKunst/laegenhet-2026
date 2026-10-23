@@ -486,6 +486,20 @@ OBJECT_POOL = {
  "lundagatan46":           ("zinkensdamm", "sodermalm"),
  "hornsgatan94":           ("mariatorget", "sodermalm"),
  "hogbergsgatan75a":       ("sodra_station", "sodermalm"),
+ # -- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026. Alla i
+ # befintliga fina pooler, valda efter Boolis mest granulara kvartersnamn pa adressen
+ # mellan gatan och stadsdelen: Rasunda (874689) for de tva i Vasalund, Aspudden
+ # (874661) och Midsommarkransen (874697) for de sju i Soderort. Allan Edwalls gata 4
+ # bar ocksa Hagersten (874658), men Aspudden ar Boolis eget omradesnamn pa annonsen.
+ "ostervagen28b":          ("rasunda", "solna"),
+ "sodralanggatan32":       ("rasunda", "solna"),
+ "blommensbergsvagen188":  ("aspudden", "hagersten_liljeholmen"),
+ "allanedwallsgata4":      ("aspudden", "hagersten_liljeholmen"),
+ "husabyvagen17":          ("aspudden", "hagersten_liljeholmen"),
+ "hovdingagatan28":        ("aspudden", "hagersten_liljeholmen"),
+ "radiusbacken23vaning1":  ("midsommarkransen", "hagersten_liljeholmen"),
+ "johannesbergsgatan3":    ("midsommarkransen", "hagersten_liljeholmen"),
+ "fastlagsvagen61":        ("midsommarkransen", "hagersten_liljeholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

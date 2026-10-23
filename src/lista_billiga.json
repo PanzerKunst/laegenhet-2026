@@ -1,0 +1,118 @@
+{
+ "url": "https://www.booli.se/sparade/bostader/876024",
+ "namn": "Billiga lägenheter",
+ "last": "2026-10-23",
+ "antal": 9,
+ "antal_rubrik": 9,
+ "anm": "Rubriken, sidans egen data (totalCount) och \"Sparad\"-raderna säger alla 9, på en sida. Inget kort har skedet Borttagen.",
+ "bostader": [
+  {
+   "id": 4310072,
+   "href": "/bostad/4310072",
+   "adress": "Östervägen 28B",
+   "omrade": "Råsunda",
+   "pris": "6 995 000 kr",
+   "yta": "80 m²",
+   "rum": "4 rum",
+   "vaning": "vån 5",
+   "avgift": "5 519 kr/mån",
+   "skede": "14 dagar på Booli"
+  },
+  {
+   "id": 3861270,
+   "href": "/bostad/3861270",
+   "adress": "Södra Långgatan 32",
+   "omrade": "Råsunda",
+   "pris": "Pris ej angivet",
+   "yta": "72 m²",
+   "rum": "3 rum",
+   "vaning": "vån 4",
+   "avgift": "4 673 kr/mån",
+   "skede": "3 månader på Booli"
+  },
+  {
+   "id": 435041,
+   "href": "/bostad/435041",
+   "adress": "Blommensbergsvägen 188",
+   "omrade": "Aspudden",
+   "pris": "Pris ej angivet",
+   "yta": "58 m²",
+   "rum": "2 rum",
+   "vaning": "vån 2",
+   "avgift": "3 496 kr/mån",
+   "skede": "3 månader på Booli"
+  },
+  {
+   "id": 6233857,
+   "href": "/annons/6233857",
+   "adress": "Allan Edwalls gata 4",
+   "omrade": "Aspudden",
+   "pris": "6 195 000 kr",
+   "yta": "88 m²",
+   "rum": "3,5 rum",
+   "vaning": "vån 4",
+   "avgift": "5 925 kr/mån",
+   "skede": "2 månader på Booli"
+  },
+  {
+   "id": 440643,
+   "href": "/bostad/440643",
+   "adress": "Husabyvägen 17",
+   "omrade": "Aspudden",
+   "pris": "Pris ej angivet",
+   "yta": "45 m²",
+   "rum": "2 rum",
+   "vaning": "vån 2",
+   "avgift": "3 634 kr/mån",
+   "skede": "29 dagar på Booli"
+  },
+  {
+   "id": 5335865,
+   "href": "/annons/5335865",
+   "adress": "Hövdingagatan 28",
+   "omrade": "Aspudden",
+   "pris": "6 195 000 kr",
+   "yta": "65 m²",
+   "rum": "4 rum",
+   "vaning": "vån 1",
+   "avgift": "4 462 kr/mån",
+   "skede": "7 dagar på Booli"
+  },
+  {
+   "id": 6266379,
+   "href": "/annons/6266379",
+   "adress": "Radiusbacken 23",
+   "omrade": "Midsommarkransen",
+   "pris": "Pris ej angivet",
+   "yta": "73 + 19 m²",
+   "rum": "3 rum",
+   "vaning": "vån 1",
+   "avgift": "5 569 kr/mån",
+   "skede": "En månad på Booli"
+  },
+  {
+   "id": 142232,
+   "href": "/bostad/142232",
+   "adress": "Johannesbergsgatan 3",
+   "omrade": "Midsommarkransen",
+   "pris": "Pris ej angivet",
+   "yta": "72 m²",
+   "rum": "2,5 rum",
+   "vaning": "vån 3",
+   "avgift": "6 693 kr/mån",
+   "skede": "18 dagar på Booli"
+  },
+  {
+   "id": 571367,
+   "href": "/bostad/571367",
+   "adress": "Fastlagsvägen 61",
+   "omrade": "Aspudden",
+   "pris": "5 495 000 kr",
+   "yta": "68 m²",
+   "rum": "3 rum",
+   "vaning": "vån 1",
+   "avgift": "6 210 kr/mån",
+   "skede": "7 dagar på Booli"
+  }
+ ]
+}

@@ -868,6 +868,28 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026
+ "ostervagen28b": ["Takterrassen längs sydvästfasaden, sedd uppifrån",
+                   "Vardagsrummet med dörr ut mot terrassen",
+                   "Köket med köksö i det öppna sällskapsrummet"],
+ "sodralanggatan32": ["Balkongen över grannhusens tak i kvällsljus",
+                      "Matplatsen under takbjälkarna, med fönster åt två håll",
+                      "Vardagsrummet under snedtaket"],
+ "allanedwallsgata4": ["Den inglasade balkongen mot ekallén",
+                       "Vardagsrummet i gaveln, med fönster åt två håll",
+                       "Köket med matplats vid gavelfönstren"],
+ "husabyvagen17": ["Söderbalkongen mot föreningens gård",
+                   "Vardagsrummet med fiskbensparkett och matplats",
+                   "Sovrummet med dubbeldörrar ut mot balkongen"],
+ "hovdingagatan28": ["Vardagsrummet med spröjsade fönster åt två håll mot grönskan",
+                     "Balkongen mot trädgården",
+                     "Köket i det öppna rummet"],
+ "radiusbacken23vaning1": ["Vardagsrummet med de två meter höga fönstren och takhöjden 3,6 m",
+                           "Sovloftet ovanför vardagsrummet",
+                           "Köket bakom industriglasväggen"],
+ "johannesbergsgatan3": ["Utsikten från vindsplanet över trädkronorna mot staden",
+                         "Vardagsrummet, öppet upp till nock med takbjälkar",
+                         "Det nyrenoverade köket med det tredelade originalfönstret"],
  # --- tillkomna med listlasningen 22 oktober 2026
  "frejgatan36a": ["Enkehusparken nedanför terrassen",
                   "Terrassen i väster i kvällssol",
@@ -1194,6 +1216,17 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026, satta mot
+ # annonsens bilder. Hovdingagatan 28 ser fran forsta vaningen at tre hall rakt in i
+ # tradgardens och kvarterets lovtrad: God. Allan Edwalls gata 4 har en ekalle och gardens
+ # tradkronor framfor balkongen: God. Husabyvagen 17 ser fran balkongen ut over gardens stora
+ # lovtrad: God. Radiusbacken 23 (forsta vaningen) har en vagg av lovtrad framfor fonstren:
+ # God. Johannesbergsgatan 3 ser over tradkronor mot stadslandskapet: Mattlig. Sodra
+ # Langgatan 32 ser tak och enstaka tradkronor: Mattlig. Ostervagen 28B ser fasader och tak
+ # med nagra trad nedanfor: Mattlig.
+ "hovdingagatan28": "God", "allanedwallsgata4": "God", "husabyvagen17": "God",
+ "radiusbacken23vaning1": "God", "johannesbergsgatan3": "Måttlig",
+ "sodralanggatan32": "Måttlig", "ostervagen28b": "Måttlig",
  # --- tillkomna med listlasningen 22 oktober 2026, satta mot annonsens bilder. Frejgatan 36A
  # ser fran terrassen rakt ner i Enkehusparkens grasmattor och stora lovtrad: Mycket god.
  # Sankt Eriksgatan 58C har stadspanoramat med Karlbergskanalens trad nedanfor: Mattlig.
@@ -1595,6 +1628,32 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026
+ "ostervagen28b": "<b>Högst upp i ett hus från 2021, med en takterrass om 12 kvm i "
+                  "sydväst.</b> Utsikten går mot husen på andra sidan gatan, och två sovrum "
+                  "ligger mot loftgången. Brf Råsunda 101 äger marken men bär nyproduktionens "
+                  "höga skuld. Ingen eldstad.",
+ "sodralanggatan32": "<b>Vindsvåning högst upp med takbjälkar, fönster åt tre håll och balkong "
+                     "över taken.</b> Brf Plogen 17 äger marken och är lågt belånad, men har "
+                     "bara 15 lägenheter. Ingen eldstad och ingen hiss.",
+ "allanedwallsgata4": "<b>Gavellägenhet på fjärde våningen med fönster åt tre håll och en stor "
+                      "inglasad balkong mot en ekallé.</b> Brf Kungsörnen i Örnsberg äger marken "
+                      "i hus från 2009, men skulden är hög och en tredjedel av lånen får ny ränta "
+                      "2026. Ingen eldstad.",
+ "husabyvagen17": "<b>Funkistvåa i toppskick med söderbalkong mot en lummig gård.</b> Brf "
+                  "Kräklan 6 äger marken, är nästan skuldfri och har stammar, tak och fasad "
+                  "gjorda. Andra våningen, 45 kvm och ingen eldstad.",
+ "hovdingagatan28": "<b>Gavelfyra med spröjsade fönster åt tre håll mot grönskan och balkong "
+                    "mot trädgården.</b> Brf Hövdingen äger marken och är nästan skuldfri, men "
+                    "det är första våningen och underhållets år är inte kända. Ingen eldstad.",
+ "radiusbacken23vaning1": "<b>Industrivåning i Radiusfabriken med takhöjd 3,6 m, tre loft och "
+                          "två meter höga fönster mot lövträden.</b> Första våningen, och "
+                          "uterummet är en avsats som föreningen äger. Brf Radiusfabriken äger "
+                          "marken men går med underskott.",
+ "johannesbergsgatan3": "<b>Husets enda vindsvåning, med takbjälkar, murstock och utsikt mot "
+                        "Globen.</b> Murstocken ger möjlighet till en eldstad, men bostaden "
+                        "saknar balkong. Brf Blåklockan äger marken men har hög skuld och hög "
+                        "avgift.",
  # --- tillkomna med listlasningen 22 oktober 2026
  "frejgatan36a": "<b>Vindsvåning högst upp med glaspartier och en terrass om 11 kvm mot "
                  "Enkehusparkens lövträd, och en gaseldad öppen spis.</b> BRF Lemuren 36 äger "

@@ -4,6 +4,15 @@
   "fynd": [],
   "satt": "chrome"
  },
+ "allanedwallsgata4": {
+  "dag": "2026-10-23",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "alstromergatan35": {
   "dag": "2026-10-12",
   "fynd": [
@@ -127,6 +136,15 @@
   ],
   "satt": "hamtare"
  },
+ "blommensbergsvagen188": {
+  "dag": "2026-10-23",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "bravallagatan9b": {
   "dag": "2026-09-25",
   "fynd": [
@@ -187,6 +205,15 @@
  "fabrikorvagen20": {
   "dag": "2026-09-25",
   "fynd": [
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "fastlagsvagen61": {
+  "dag": "2026-10-23",
+  "fynd": [
+   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
@@ -376,8 +403,31 @@
   ],
   "satt": "hamtare"
  },
+ "hovdingagatan28": {
+  "dag": "2026-10-23",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "husabyvagen17": {
+  "dag": "2026-10-23",
+  "fynd": [],
+  "satt": "chrome"
+ },
  "ingemarsgatan5": {
   "dag": "2026-10-11",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "johannesbergsgatan3": {
+  "dag": "2026-10-23",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -636,6 +686,11 @@
   ],
   "satt": "hamtare"
  },
+ "ostervagen28b": {
+  "dag": "2026-10-23",
+  "fynd": [],
+  "satt": "chrome"
+ },
  "ostgotagatan19": {
   "dag": "2026-10-08",
   "fynd": [
@@ -696,6 +751,11 @@
    "arsredovisning",
    "energideklaration"
   ],
+  "satt": "chrome"
+ },
+ "radiusbacken23vaning1": {
+  "dag": "2026-10-23",
+  "fynd": [],
   "satt": "chrome"
  },
  "renstiernasgata28": {
@@ -841,6 +901,11 @@
    "stadgar"
   ],
   "satt": "hamtare"
+ },
+ "sodralanggatan32": {
+  "dag": "2026-10-23",
+  "fynd": [],
+  "satt": "chrome"
  },
  "stockholmsvagen22": {
   "dag": "2026-10-22",
