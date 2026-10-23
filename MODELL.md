@@ -278,10 +278,9 @@ Det är det pris rangordningstabellen visar, och det står också i varje bostad
 stegen från bedömt slutpris till motiverat värde – men det styr varken flaggorna eller maxbudet.
 `build_report.model()` bär `v_lag`/`v_med`/`v_hog`.
 
-**Maxbud = det motiverade värdets övre gräns**, och inget annat tal – ingen budgetarm, inget
-påslag för högt läge. Det tar ingen hänsyn till ramen: ligger det över ramen står det så, men
-taket sänks inte. Ligger det **under det förväntade slutpriset** blir vi sannolikt överbjudna,
-och det flaggas. **Vid fast pris finns inget maxbud**, eftersom det inte finns någon budgivning: i
+**Maxbud = det motiverade värdets övre gräns**, och inget annat tal – inget påslag för högt
+läge, och ingen budget: analysen har ingen ram sedan 2026-10-23. Ligger det **under det
+förväntade slutpriset** blir vi sannolikt överbjudna, och det flaggas. **Vid fast pris finns inget maxbud**, eftersom det inte finns någon budgivning: i
 stället prövas det fasta priset mot det motiverade värdets övre gräns, och det trycks hur mycket
 det ligger över eller under den. Maxbudet bärs inte som ett eget fält men trycks i en egen ruta i
 bandet under bilderna (`verdict_band()`), fast det är samma tal som intervallets övre gräns: den

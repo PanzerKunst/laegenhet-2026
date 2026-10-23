@@ -68,7 +68,6 @@ START = showings.start()
 OUT = os.path.join(ROOT, "Analys Lägenheter %s.pdf" % showings.file_label(START))
 IMAGE_DIR = os.path.join(HERE, "images")
 
-BUDGET = 12_000_000
 CASH = 5_700_000
 INTEREST = 0.0375          # assumed nominal mortgage rate
 TAX_RELIEF = 0.30  # interest relief up to 100 kSEK of interest per person
@@ -183,8 +182,8 @@ def mkr(v):
 # (J_low-J_high, what the market pays), motiverat varde (J minus the
 # association term and the flat's own renovation, what it is worth to us) and
 # the maximum bid, which is the upper bound of the justified value and nothing
-# else -- no premium for a high floor (removed 2026-09-20) and no budget arm
-# (AGENTS.md: the ceiling holds even above the frame).
+# else -- no premium for a high floor (removed 2026-09-20). There is no budget
+# either: the frame was removed from both analyses on 2026-10-23.
 import valuation as VL  # noqa: E402
 import association  # noqa: E402
 import sold  # noqa: E402
@@ -267,7 +266,6 @@ def enrich(o):
                       if o["publicerad"] else None)
     o["drift_eff"] = o["running_costs"] if o["running_costs"] is not None else 900
     o["manad"] = o["ranta_netto"] + o["amort"] + o["fee"] + o["drift_eff"]
-    o["inom_budget"] = o["v_hog"] <= BUDGET
     return o
 
 
@@ -284,8 +282,7 @@ def enrich(o):
 FORBIDDEN_PHRASES = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
              "vi sätter det till", "vårt intervall ger",
              # Since 2026-09-24 the model produces two numbers, and the second
-             # must not be written by hand either. "Maxbudet lämnar {ram_kvar}"
-             # stays allowed: the placeholder is computed.
+             # must not be written by hand either.
              "motiverat värde", "motiverade värdet", "maxbudet är", "maxbudet blir",
              "motiverat mittvärde", "motiverade mittvärdet",
              "maxbud på", "maxbud om")
@@ -548,10 +545,6 @@ def fill_placeholders(text, o):
     cannot be kept current by hand. The figure is therefore computed at build
     time, and the fact base carries only the claim.
 
-    {ram_kvar} exists for the same reason: "lamnar cirka 1,8 Mkr av er ram
-    outnyttjad" was a number written once that then aged every time the model
-    was re-estimated.
-
     {j_golv} exists for a closely related reason. AGENTS.md step 5 says the model
     is the only source of J, so the prose may not carry price ranges of its own
     -- but for a property with a large secondary area the price per square metre
@@ -564,13 +557,7 @@ def fill_placeholders(text, o):
     if "{" not in (text or ""):
         return text
     floor_area = o.get("golvyta") or o["living_area"]
-    _left = BUDGET - o["v_hog"]
-    _frame = (("%s av er ram på %s Mkr outnyttjad" % (kr(round(_left, -4)), num(BUDGET / 1e6, 1)))
-            if _left > 0 else
-            ("ingen del av er ram på %s Mkr outnyttjad – maxbudet ligger %s över den"
-             % (num(BUDGET / 1e6, 1), kr(round(-_left, -4)))))
-    return (text.replace("{ram_kvar}", _frame)
-                .replace("{dagar}", num(o["dagar_ute"]) if o["dagar_ute"] else "?")
+    return (text.replace("{dagar}", num(o["dagar_ute"]) if o["dagar_ute"] else "?")
                 .replace("{publicerad}", o["publicerad"] or "?")
                 .replace("{golvyta}", num(floor_area))
                 .replace("{j_golv}", "%s–%s kr/kvm" % (num(round(o["pris_lag"] / floor_area, -2)),
@@ -875,6 +862,22 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med listlasningen 22 oktober 2026
+ "frejgatan36a": ["Enkehusparken nedanför terrassen",
+                  "Terrassen i väster i kvällssol",
+                  "Matplatsen vid glaspartierna, med köket bakom"],
+ "sankteriksgatan58c": ["Vardagsrummet öppnar sig mot den privata terrassen",
+                        "Utsikten mot Sankt Eriksbron och Hagastaden",
+                        "Vardagsrum och kök under takfönstren"],
+ "hantverkargatan86": ["Vardagsrummet med den öppna spisen och glasdörrar mot balkongen",
+                       "Balkongen bland takåsarna",
+                       "Utsikten över Kungsholmens tak"],
+ "lundagatan46": ["Vardagsrummet med balkongdörr",
+                  "Balkongen mot gården",
+                  "Matrummet mot gatan"],
+ "dalagatan74a": ["Kakelugnen",
+                  "Övre planet med takfönster",
+                  "Balkongen mot gårdens takåsar"],
  # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen)
  "lumaparksvagen1": ["Balkongen i hörnet, med kvällsljus över Sjöstadens takåsar",
                      "Vardagsrummet med fönster åt två håll",
@@ -1185,6 +1188,13 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med listlasningen 22 oktober 2026, satta mot annonsens bilder. Frejgatan 36A
+ # ser fran terrassen rakt ner i Enkehusparkens grasmattor och stora lovtrad: Mycket god.
+ # Sankt Eriksgatan 58C har stadspanoramat med Karlbergskanalens trad nedanfor: Mattlig.
+ # Lundagatan 46 har ett stort lovtrad pa en sluten gard: Mattlig. Hantverkargatan 86 och
+ # Dalagatan 74A ser bara takasar och skorstenar: Svag.
+ "frejgatan36a": "Mycket god", "sankteriksgatan58c": "Måttlig", "lundagatan46": "Måttlig",
+ "hantverkargatan86": "Svag", "dalagatan74a": "Svag",
  # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen), satta mot annonsens
  # bilder. Barnangsgrand 4 ser fran terrassen ut over Barnangens tradkronor mot Hammarby
  # kanal: God. Bergsundsgatan 4 har ett tak av tradkronor framfor balkongen: God.
@@ -1444,7 +1454,6 @@ RANK_GRADES = {
 
 RANK_POINTS = {s_: rank_check.points(RANK_GRADES[s_]) for s_ in (o["slug"] for o in SELECTED)
                if RANK_GRADES[s_]["ljus"] in rank_check.LIGHT}
-_WITHIN_FRAME = {o["slug"]: o["inom_budget"] for o in SELECTED}
 _UNJUDGED = sorted(o["slug"] for o in SELECTED if o["slug"] not in RANK_POINTS)
 # The association's score breaks ties within its grade and does nothing else:
 # the sum is taken on the grade alone. See association.py, *poangen*.
@@ -1456,7 +1465,7 @@ _FINER = {s_: dict(forening=association.score(s_)) for s_ in RANK_GRADES}
 # (_UNJUDGED), since light is the first criterion and a sum without it would
 # rank the property on everything but the thing that matters most.
 RANK_ALL = (rank_check.rank({s_: RANK_GRADES[s_] for s_ in RANK_POINTS},
-                             _WITHIN_FRAME, _FINER)
+                             _FINER)
             + _UNJUDGED)
 
 
@@ -1578,6 +1587,22 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med listlasningen 22 oktober 2026
+ "frejgatan36a": "<b>Vindsvåning högst upp med glaspartier och en terrass om 11 kvm mot "
+                 "Enkehusparkens lövträd, och en gaseldad öppen spis.</b> BRF Lemuren 36 äger "
+                 "marken men går med förlust, och avgiften är hög.",
+ "sankteriksgatan58c": "<b>Vindsvåning från 2023 högst upp i Sportpalatset, med privat terrass "
+                       "och utsikt över staden.</b> Brf Sportpalatset äger marken och är "
+                       "skuldfri, men går med förlust. Ingen eldstad, och boytan är 60 kvm.",
+ "hantverkargatan86": "<b>Vindsetage högst upp med fungerande öppen spis och balkong bland "
+                      "takåsarna.</b> Brf Kulsprutan 2 äger marken och lever på sina "
+                      "lokalhyror, men lånen får ny ränta inom ett år. Ingen grönska i "
+                      "utsikten, och boytan är 50 kvm.",
+ "lundagatan46": "<b>Genomgående trea högst upp, med balkong mot en sluten gård.</b> Brf "
+                 "Gnejsen 2 äger marken och är nästan skuldfri. Ingen eldstad och ingen hiss.",
+ "dalagatan74a": "<b>Sekelskiftesvind i två plan med kakelugn, takfönster och balkong mot "
+                 "gården.</b> Brf Dalagatan 74 äger marken men har negativt sparande; ingen "
+                 "grönska i utsikten och ingen hiss.",
  # --- tillkomna med listlasningen 21 oktober 2026 (andra laddningen)
  "barnangsgrand4": "<b>Högst upp med en terrass om 14 kvm i söderläge och fri utblick över "
                    "trädkronorna mot Hammarby kanal.</b> Ingen eldstad. Brf Barnängshusen äger "
@@ -1848,8 +1873,7 @@ RANK_REASONS = {
                       "vardagsrummet i en glipa mellan grannkvarterets hus, och köksidan ser ut "
                       "över grannhusens tak mot ett hotell och Essingeleden – ljus och natur "
                       "stannar därför på Mycket god. Föreningen väger Medel: 8 518 kr/kvm i "
-                      "skuld, sjunkande, i ett hus utan tunga poster framför sig. Eldstad saknas. "
-                      "Utgångspriset 9 995 000 kr ligger inom ramen.",
+                      "skuld, sjunkande, i ett hus utan tunga poster framför sig. Eldstad saknas.",
  "skoldgatan5": "<b>Låg skuld, men en förening som inte sparar.</b> Femte våningen av sju vid "
                 "Ringvägen, med en inglasad söderbalkong och renoverat kök och badrum. "
                 "Vardagsrummet och balkongen ser mot gårdens fasader och bara köket över "
@@ -1866,7 +1890,7 @@ RANK_REASONS = {
                   "Mycket god. Naturen är vatten och gröna stränder, men lika mycket broar och "
                   "stad. Föreningen väger Medel: 8 751 kr/kvm i skuld, över materialets median men "
                   "sjunkande, en underhållsfond om 18,5 Mkr och ett hus från 2016 utan tunga poster "
-                  "framför sig. Eldstad saknas. Utgångspriset 11 495 000 kr ligger inom ramen.",
+                  "framför sig. Eldstad saknas.",
  # --- tillkomna med listlasningen 24 september 2026
  "fabrikorvagen20": "<b>Sjöutsikt och tallar i en förening som äger sin mark.</b> Femte våningen av sju i Nacka Strand, fönster åt tre "
                     "håll och en stor balkong mot Stockholms inlopp, med tallar i förgrunden och "
@@ -2106,8 +2130,8 @@ RANK_REASONS = {
                  "en förening som omsätter 961 tkr. Bostaden i sig är stark: 97 kvm, fyra rum, "
                  "tre sovrum, fungerande kakelugn, stuckatur, balkong i väster, hiss och "
                  "<b>urvalets högsta redovisade takhöjd, cirka 3,41 meter</b>. Men "
-                 "energideklarationen, som låg i samma valv, ger klass F – 187 mot kravets 85 – "
-                 "och modellens median för Östra Kungsholmen ligger över er ram. Skulle ni "
+                 "energideklarationen, som låg i samma valv, ger klass F – 187 mot kravets 85. "
+                 "Skulle ni "
                  "vilja frångå grundkravet är det här den tomträtt som är minst dålig: "
                  "föreningen har full lånekapacitet kvar att möta avgälden med.",
  "nybodaringen89": "Sist, och det är regeln och inte bostaden som avgör det. På era egna "
@@ -2240,8 +2264,7 @@ RANK_REASONS = {
                "bostadsrättslagen – stäm av med banken innan bud. Och hela lånestocken lades 2025 "
                "om på ett år med rörlig ränta, Stibor plus 0,8 %, vilket är billigt i dag och helt "
                "oskyddat i morgon. Lägg därtill 58 kvm boarea och ett trafikerat gatuläge.",
- "bellmansgatan15": "Klarar båda era miljökriterier utan att förbruka ramen – en av få som gör "
-                    "det. Två balkonger åt skilda håll ger två utblickar: lummig grönska med Maria "
+ "bellmansgatan15": "Klarar båda era miljökriterier – en av få som gör det. Två balkonger åt skilda håll ger två utblickar: lummig grönska med Maria "
                     "Magdalena kyrka åt ett håll, Van der Nootska palatset och Södermalms takåsar "
                     "åt det andra. Näst översta våningen med hiss i ett kulturmärkt "
                     "Birger Ljungar-hus, fönster åt mer än ett väderstreck, kök och badrum gjorda "
@@ -2272,9 +2295,9 @@ RANK_REASONS = {
                  "är tungt och sparandet, 162 kr/kvm, täcker det inte. Utanför kriterierna: 91 kvm ger bara "
                  "två rum, uppvärmningen är direktverkande el i ett hus från 1840, och huset saknar "
                  "hiss, vilket inte väger i rangordningen men är värt att pröva på visningen. Inget "
-                 "utgångspris är publicerat, och modellens övre gräns ligger över ramen.",
- "pipersvag165": "Objektet som scorar högst av alla på era två miljökriterier och lämnar störst "
-                 "marginal mot ramen – och som samtidigt har urvalets tunnaste underlag. "
+                 "utgångspris är publicerat.",
+ "pipersvag165": "Objektet som scorar högst av alla på era två miljökriterier – och som "
+                 "samtidigt har urvalets tunnaste underlag. "
                  "108 + 16 kvm över två plan med 2,90 m takhöjd, snedtak och takfönster på "
                  "övervåningen, och en balkong rakt ut i föreningens egen trädgård med fruktträd, "
                  "med Brunnsviken, Bergianska och Nationalstadsparken runt knuten. Bostaden är "
@@ -2288,8 +2311,7 @@ RANK_REASONS = {
                     "kommer från årsavgifter</b>, ingen lokalexponering alls, soliditet 89 %, låg "
                     "skuld och en underhållsplan som sträcker sig till 2073. Stambytet gjordes "
                     "2005 tillsammans med samtliga badrum. Det som håller den under strecket är "
-                    "utsikten, en lugn gård och inte natur, och att modellens övre gräns ligger över "
-                    "ramen. Utanför kriterierna: hiss saknas till en bostad tre trappor upp plus "
+                    "utsikten, en lugn gård och inte natur. Utanför kriterierna: hiss saknas till en bostad tre trappor upp plus "
                     "intern trappa, energiklass F, och att föreningen haft stora kostnader för vattenskador som enligt "
                     "årsredovisningen fortsätter belasta 2026. Mäklaren anger också ett "
                     "outspecificerat renoveringsbehov – begär rumsbeskrivning innan ni räknar.",
@@ -2360,8 +2382,8 @@ RANK_REASONS = {
                     "Van der Nootska palatset. Energiklassen är D med 91 kWh/kvm sedan "
                     "direktverkande el konverterades till vattenburen "
                     "fjärrvärme 2023. Det som drar ned är först ljuset, det svagaste bland de redovisade: "
-                    "våning 2 av 3 med fönster mot gata och gård ger God och inte mer. Därtill ligger "
-                    "modellens övre gräns över ramen, huset saknar hiss – det väger inte i "
+                    "våning 2 av 3 med fönster mot gata och gård ger God och inte mer. Därtill "
+                    "saknar huset hiss – det väger inte i "
                     "rangordningen, men är värt att pröva på visningen – och föreningens sparande är i "
                     "praktiken noll "
                     "(23 kr/kvm) med ett resultat på −423 tkr, trots en avgiftshöjning på 10 % i "
@@ -2430,9 +2452,8 @@ RANK_REASONS = {
                   "genomgående planlösning, kakelugn och stuckatur, och ett ovanligt ostört läge "
                   "på en enkelriktad gata med ett kontorshus mitt emot, ett kvarter från "
                   "Strandvägen. Nedre Östermalm är också urvalets dyraste delmarknad, och "
-                  "modellen landar därför högt — betydligt högre än utgångspriset. Det är just "
-                  "det som sänker objektet: <b>maxbudet ligger långt över er ram</b>, så "
-                  "bostaden går i praktiken inte att köpa inom 12,0 Mkr. Lägg därtill att huset "
+                  "modellen landar därför högt — betydligt högre än utgångspriset. Det som "
+                  "sänker objektet är att huset "
                   "<b>saknar hiss</b>, att 76 kvm bara ger två rum och kök — 71 kvm enligt "
                   "föreningens eget register — och att föreningen är en av urvalets tre minsta, "
                   "med tolv lägenheter, hämtar <b>bara 37,5 % av intäkterna från årsavgifter</b>, sparar "
@@ -2556,27 +2577,6 @@ def _renovation_summary():
     return txt
 
 
-def _frame_sentence():
-    """Which objects have a bid ceiling above the frame -- computed, not written.
-
-    The maximum bid is the upper bound of the justified value even when it
-    passes the frame (AGENTS.md): it says what the property is worth, not what you
-    can afford. Which ones pass changes with every re-estimation and must
-    therefore not stand as a handwritten list.
-    """
-    above = [o for o in RANK_OBJECTS if o["v_hog"] > BUDGET]
-    if not above:
-        return ("Ramen på %s Mkr binder inte i något fall – samtliga maxbud ligger inom den."
-                % num(BUDGET / 1e6, 1))
-    name = ["<b>%s</b> (%s Mkr)" % (o["name"], mkr(o["v_hog"])) for o in above]
-    joined = ", ".join(name[:-1]) + (" och " if len(name) > 1 else "") + name[-1]
-    return ("Ramen på %s Mkr binder i %s fall: %s. För övriga %s kan hela ramen användas till "
-            "budet. Maxbudet är det motiverade värdets övre gräns även där det passerar "
-            "ramen — det säger vad bostaden är värd, inte vad ni har råd med."
-            % (num(BUDGET / 1e6, 1), spell(len(above)), joined, spell(len(RANK_OBJECTS) - len(above))))
-
-
-FRAME_SENTENCE = _frame_sentence()
 NO_PRICE_SHARE = _without_price_share()
 
 
@@ -2717,7 +2717,6 @@ def summary_and_ranking(A):
         "föreningen: tak, stammar, fasad och grund. Det är därför föreningens ekonomi och "
         "underhållsplan som bär den största risken i den här rapporten, inte bostadens skick."
         % _renovation_summary()))
-    A(P(FRAME_SENTENCE))
     # Generated and not handwritten (2026-10-11): the selected set changes with
     # every run, and a sentence naming properties by hand names the wrong ones
     # a week later.
@@ -2774,9 +2773,8 @@ def summary_and_ranking(A):
     A(P("Rangordningen räknas fram ur er egen kravlista. Tyngst väger mycket naturligt ljus, "
         "helst genom fönster mot något öppet – vatten, park, fält eller takåsar – och därefter "
         "natur i utsikten, föreningens betyg, alltså den risk i föreningens ekonomi som priset "
-        "inte bär, balkong eller terrass och en eldstad: %s. Ramen på %s Mkr avgör bara mellan "
-        "bostäder med samma poäng, och renoveringsbehov räknas inte emot en bostad."
-        % (STEP_TEXT, num(BUDGET / 1e6)), "h3"))
+        "inte bär, balkong eller terrass och en eldstad: %s. Renoveringsbehov räknas inte emot "
+        "en bostad." % STEP_TEXT, "h3"))
     for i, s_ in enumerate(RANK_ALL, 1):
         o = BY_SLUG[s_]
         # The whole entry links to the property's own section, as the row in
@@ -2839,8 +2837,6 @@ def verdict_band(o):
         b_notes = ["= övre gränsen för motiverat värde"]
         if o["v_hog"] < o["pris_med"]:
             b_notes.append("under förväntat slutpris")
-        if o["v_hog"] > BUDGET:
-            b_notes.append("över er ram")
         last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["v_hog"]) + small % " · ".join(b_notes))
     prices = cells([
         # The seller's own figure, to the krona: it is not a model amount.

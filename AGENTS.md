@@ -40,8 +40,8 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
   ligger 15–40 % från snittet), och ur bostadens utgångspris läst genom vad de jämförbara gick
   för mot sina. Offentliga slutprissidor och Svensk Mäklarstatistik får användas när Boolis och
   Hemnets detaljer är låsta.
-- **Ramen** är 12,0 Mkr för budet; kontantinsatsen är 5,7 Mkr. Ramen sänker inte maxbudet och
-  avgör i rangordningen bara mellan bostäder med samma poäng.
+- **Ingen budget.** Analysen har ingen ram för budet (borttagen 2026-10-23); kontantinsatsen är
+  5,7 Mkr och används bara i månadskostnaden.
 - **Föreningen ska äga marken.** Tomträtt faller på urvalet.
 - **Det de söker**: mycket naturligt ljus, helst genom fönster mot ett öppet landskap; natur i
   utsikten; balkong eller terrass, helst stor; en eldstad eller möjlighet till en.
@@ -52,8 +52,8 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
 Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
 *förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J −
 föreningsavdrag − R (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
-det motiverade värdets övre gräns och inget annat (ingen budgetarm, inget påslag, ramen sänker det
-inte). Maxbud under förväntat slutpris flaggas. Vid **fast pris** (`fast_pris=True`) finns inget
+det motiverade värdets övre gräns och inget annat (ingen budget, inget påslag). Maxbud under
+förväntat slutpris flaggas. Vid **fast pris** (`fast_pris=True`) finns inget
 maxbud: J vilar på jämförelserna ensamma, heter *bedömt andrahandsvärde*, och det fasta priset
 prövas mot det motiverade värdets övre gräns.
 
@@ -99,8 +99,8 @@ tabellen här och koden ändras i samma veva):
 | Eldstad | Fungerande, Möjlig, Ingen | 1,5 | ojämnt: Fungerande 1,5, Möjlig 1 |
 
 - Lika poäng skiljs kriterium för kriterium i tabellens ordning – vid föreningen på betyget och
-  sedan föreningens poäng (`association.score()`), Okänd efter Svag – och **ramen** först när
-  allt annat är lika. Vikterna är ett val, inte en skattning.
+  sedan föreningens poäng (`association.score()`), Okänd efter Svag – och sist sluggen.
+  Vikterna är ett val, inte en skattning.
 - Natur som inte gått att bedöma räknas som Svag; ljus som inte gått att bedöma ställer
   bostaden sist.
 - **Ljus** (`light_rating`) ur planritning och bilder: hur öppet det är framför fönstren, sedan
@@ -139,7 +139,7 @@ som saknas.
 ReportLab, svenska, `Analys Lägenheter från <startdatum>.pdf` i repo-roten.
 
 1. **Kort svar** (`summary_and_ranking()`): datering och vaktens varningar (och förbigången vakt),
-   urvalet, ramens mening, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
+   urvalet, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
    en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten.
 2. **Ett avsnitt per rangordnad bostad** (`property_sections()`): förening, mäklare, nästa visning;
    tre bilder; bandet med graderna och de tre prislagren (`verdict_band()` – maxbudet i en egen
@@ -147,7 +147,7 @@ ReportLab, svenska, `Analys Lägenheter från <startdatum>.pdf` i repo-roten.
 3. **Övriga bostäder** (`others_section()`).
 
 Provet mot de sålda och de skattade konstanterna redovisas av `python method_figures.py`, inte i
-rapporten. Faktabasens prosa använder platshållare (`{dagar}`, `{ram_kvar}`, …) som
+rapporten. Faktabasens prosa använder platshållare (`{dagar}`, `{j_golv}`, …) som
 `build_report.fill_placeholders()` fyller.
 
 ## Kommandon

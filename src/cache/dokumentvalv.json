@@ -255,6 +255,15 @@
   ],
   "satt": "chrome"
  },
+ "frejgatan36a": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "gotgatan69": {
   "dag": "2026-09-28",
   "fynd": [
@@ -289,6 +298,15 @@
   ],
   "satt": "hamtare"
  },
+ "hantverkargatan86": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "heleneborgsgatan38": {
   "dag": "2026-09-22",
   "fynd": [
@@ -311,6 +329,14 @@
   "fynd": [
    "arsredovisning",
    "matbevis",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "hogbergsgatan75a": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
    "stadgar"
   ],
   "satt": "hamtare"
@@ -516,6 +542,16 @@
   ],
   "satt": "chrome"
  },
+ "luntmakargatan54b": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
+   "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "marviksvagen5": {
   "dag": "2026-10-08",
   "fynd": [
@@ -707,6 +743,15 @@
   ],
   "satt": "hamtare"
  },
+ "rorstrandsgatan60": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "roslagsgatan37": {
   "dag": "2026-10-02",
   "fynd": [
@@ -730,6 +775,15 @@
    "arsredovisning"
   ],
   "satt": "chrome"
+ },
+ "sankteriksgatan58c": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
  },
  "sanktgoransgatan78": {
   "dag": "2026-10-16",
@@ -865,6 +919,14 @@
   "fynd": [
    "arsredovisning",
    "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "tomtebogatan15": {
+  "dag": "2026-10-22",
+  "fynd": [
+   "arsredovisning",
    "stadgar"
   ],
   "satt": "hamtare"

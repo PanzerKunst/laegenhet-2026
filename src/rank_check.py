@@ -20,9 +20,9 @@ de ovriga 1,0 -- utom eldstaden, 1,5 for hela skalan, eftersom en fungerande
 eldstad mot ingen annars vagde mer an ett steg ljus och drog ned bostader med
 ljuset Utmarkt enbart for att spisen saknades.
 
-Lika poang skiljs at kriterium for kriterium i viktordning, och ramen kommer
-sist: den ar bara ett utslagsgivande kriterium, inte en vikt. Tva kriterier
-med samma vikt tas i AGENTS.md:s ordning, natur fore forening.
+Lika poang skiljs at kriterium for kriterium i viktordning. Tva kriterier
+med samma vikt tas i AGENTS.md:s ordning, natur fore forening. (Ramen var
+sista utslagsgivande kriterium till 2026-10-23, da budgeten togs bort.)
 
 Skalorna ar ordningstal och inte matningar, och att stegen raknas lika stora
 ar ett antagande. Ar det fel for ett kriterium ska skalan goras om, inte
@@ -79,11 +79,11 @@ def points(grader):
     return sum(points_per_step(k) * SCALE[k][grader[k]] for k in CRITERIA)
 
 
-def rank(grader, inom_ram, finare=None):
-    """Slugs i rangordning: poang, sedan kriterierna i viktordning, sist ramen.
+def rank(grader, finare=None):
+    """Slugs i rangordning: poang, sedan kriterierna i viktordning.
 
-    `grader` mappar slug -> {kriterium: grad}, `inom_ram` slug -> bool. Sluggen
-    sist gor ordningen bestamd aven for tva bostader som ar lika i allt.
+    `grader` mappar slug -> {kriterium: grad}. Sluggen sist gor ordningen
+    bestamd aven for tva bostader som ar lika i allt.
 
     `finare` mappar slug -> {kriterium: tal} for de kriterier som har ett
     finare matt an sin grad -- foreningens poang, association.score(). Det skiljer
@@ -100,7 +100,7 @@ def rank(grader, inom_ram, finare=None):
 
     return sorted(grader, key=lambda s: (-round(points(grader[s]), 9),
                                          *(steg(s, k) for k in CRITERIA),
-                                         -inom_ram[s], s))
+                                         s))
 
 
 def amenity_contradictions(uterum, eldstad, amenities):

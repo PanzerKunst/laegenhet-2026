@@ -472,6 +472,20 @@ OBJECT_POOL = {
  "lindhagensgatan59":      ("stadshagen", "kungsholmen"),
  "stockholmsvagen22":      ("enskede", "enskede_arsta_vantor"),
  "olofdalinsvag16":        ("kristineberg", "kungsholmen"),
+ # -- tillkomna med listlasningen 22 oktober 2026. Alla i befintliga fina pooler, valda
+ # efter Boolis mest granulara kvartersnamn pa adressen. Sankt Eriksgatan 58C bar bade
+ # St Erik och Ovre Kungsholmen, som Fleminggatan 45, och far samma pool. Luntmakargatan
+ # 54B ligger i City-lokaliteten men i stadsdelen Vasastan, som blir dess grova pool.
+ "frejgatan36a":           ("hagamalm", "vasastan"),
+ "dalagatan74a":           ("hagamalm", "vasastan"),
+ "tomtebogatan15":         ("birkastan", "vasastan"),
+ "rorstrandsgatan60":      ("birkastan", "vasastan"),
+ "luntmakargatan54b":      ("city", "vasastan"),
+ "hantverkargatan86":      ("nedre_kungsholmen", "kungsholmen"),
+ "sankteriksgatan58c":     ("ovre_kungsholmen", "kungsholmen"),
+ "lundagatan46":           ("zinkensdamm", "sodermalm"),
+ "hornsgatan94":           ("mariatorget", "sodermalm"),
+ "hogbergsgatan75a":       ("sodra_station", "sodermalm"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),
