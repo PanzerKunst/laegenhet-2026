@@ -22,7 +22,7 @@ lose both the old answer and the ability to see that anything had changed.
 
 Run directly:
 
-    python refresh_listings.py                  re-fetch every object
+    python refresh_listings.py                  re-fetch every object in the run's list
     python refresh_listings.py frejgatan37      only this one
     python refresh_listings.py --dry-run        show what would be fetched
     python refresh_listings.py --unsold         skip objects already sold
@@ -39,6 +39,9 @@ from common.fetching import get
 # the backtest reads -- and is never fetched again. The unanalysed ones are
 # fetched too: their listing page is where showings.py reads whether they have
 # been shown before the start, and so whether they must be analysed now.
+# Without a slug only the run's list is fetched (booli_list.py): the other
+# list's pages are fetched in the runs over it, and fetching both would double
+# a run that already waits booli.PAUSE between pages.
 from facts import ACTIVE, NOT_ANALYSED
 OBJECTS = ACTIVE + NOT_ANALYSED
 
@@ -153,7 +156,8 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry_run = "--dry-run" in sys.argv
-    slugar = arg or [o["slug"] for o in OBJECTS]
+    import showings
+    slugar = arg or [o["slug"] for o in showings.members(OBJECTS)]
     for s in [s for s in slugar if s not in URL]:
         print("Unknown object, or departed from the list: %s" % s)
     slugar = [s for s in slugar if s in URL]
@@ -174,7 +178,6 @@ if __name__ == "__main__":
         sys.exit(0)
     # Booli drops a viewing from the page once it has been held, so every
     # fetch is logged before the next one can lose it (common/viewing.py).
-    import showings
     nya = showings.record_all()
     print()
     if nya:

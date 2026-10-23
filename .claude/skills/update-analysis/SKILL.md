@@ -1,7 +1,7 @@
 ---
 name: update-analysis
-description: Uppdatera lägenhetsanalysen från ett startdatum och bygg rapporten (`Analys Lägenheter från <datum>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, visningslogg, dokumentvalv och faktabas till bygget — alla bostäder i listan med en visning från startdatumet eller som aldrig visats, plus de bostäder uppdragsgivaren bett om. Kräver ett startdatum, i dag eller senare; tar också emot bostäder att lägga till eller ta bort på begäran. Avslutas med de bostäder som legat 30 dagar eller mer på Booli, som förslag att ta bort ur listan. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
-argument-hint: <från YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
+description: Uppdatera lägenhetsanalysen för en av de två sparade listorna (killer eller billiga) från ett startdatum och bygg rapporten (`Analys Killer lägenheter från <datum>.pdf` eller `Analys Billiga lägenheter från <datum>.pdf`), hela vägen från den sparade Booli-listan via annonssidor, visningslogg, dokumentvalv och faktabas till bygget — alla bostäder i listan med en visning från startdatumet eller som aldrig visats, plus de bostäder uppdragsgivaren bett om. Kräver listan (killer eller billiga) och ett startdatum, i dag eller senare; tar också emot bostäder att lägga till eller ta bort på begäran. Avslutas med de bostäder som legat 30 dagar eller mer på Booli, som förslag att ta bort ur listan. Använd när uppdragsgivaren ber att "uppdatera analysen", "köra om analysen", "update the analysis" eller "re-generate the report" utan att peka ut något särskilt.
+argument-hint: <killer|billiga> <från YYYY-MM-DD> [add <URL> ...] [remove <bostad> ...]
 disable-model-invocation: true
 ---
 
@@ -14,21 +14,33 @@ ställas för hand.
 
 Allt körs ur `src/`.
 
+**Skillen kräver först en lista**: `killer` eller `billiga`, och inget annat (uppdragsgivarens
+beslut 2026-10-23). Lägenheterna sparas i två listor på Booli – **Killer lägenheter**
+(`booli.se/sparade/bostader/836796`), bostäder att bo i länge, och **Billiga lägenheter**
+(`booli.se/sparade/bostader/876024`), billigare och troligen ett kortare köp – och varje körning
+gäller en av dem, med samma analysregler, och ger en egen rapport. Saknas listan, eller är det
+första argumentet något annat än de två orden, fråga efter den innan något annat görs och gör
+ingenting dessförinnan – gissa den inte ur datumet eller ur förra körningen. Också en
+borttagning utan datum kräver listan. Faktabasen, visningsloggen och jämförelsematerialet är
+gemensamma; listan väljs med `python booli_list.py <lista>` (sparad i `src/korning.json`) och
+gäller för varje skript efter, och varje lista har sin avskrift (`src/lista_<lista>.json`) och
+sitt startdatum. "Den sparade listan" nedan betyder körningens lista.
+
 **Skillen kräver ett startdatum** — ett obligatoriskt argument, inget slutdatum
 (uppdragsgivarens beslut 2026-10-16; från 2026-10-11 gällde en visningsperiod med två datum).
 Analysen gäller varje bostad i den sparade listan som har en visning från startdatumet, eller som
 aldrig har visats: utan planerad visning, snart till salu eller till salu. En bostad är utanför
 bara när alla dess visningar ligger före startdatumet; en visning från dagen räcker för att den
 ska ingå, vad som än hölls före (uppdragsgivarens beslut 2026-10-20 — till dess avgjorde den
-första visningen). Rapporten heter `Analys Lägenheter från <datum>.pdf`. Saknas datumet, fråga
-efter det innan något annat görs — det är den enda frågan som ska ställas före steg 1; anta inte
-dagens datum. Ett datum utan år gäller innevarande år; "tisdag 13" är den närmaste sådana dagen
+första visningen). Rapporten heter `Analys Killer lägenheter från <datum>.pdf` respektive
+`Analys Billiga lägenheter från <datum>.pdf`. Saknas datumet, fråga efter det innan något annat
+görs — det och listan är de enda frågorna som ska ställas före steg 1; anta inte dagens datum. Ett datum utan år gäller innevarande år; "tisdag 13" är den närmaste sådana dagen
 framåt.
 
 **Startdatumet är i dag eller senare** (uppdragsgivarens beslut 2026-10-20); `python showings.py`
 vägrar ett passerat datum. Fråga då efter ett nytt, som när datumet saknas. Kravet gäller datumet
 som anges, inte det sparade: en körning som passerar midnatt behåller sitt, och en borttagning
-utan datum ger ut samma rapport under det sparade startdatumet, också när det har passerat.
+utan datum ger ut samma rapport under listans sparade startdatum, också när det har passerat.
 
 Booli tar bort en visning ur annonsen när den är hållen, så vilka visningar en bostad haft läses ur
 **visningsloggen** `src/visningslogg.json`, som `refresh_listings.py` och `showings.py` fyller på
@@ -47,8 +59,8 @@ startdatumet.
   `added_on`). Ingår den från startdatumet — `python showings.py` säger det, och vakten
   stoppar på det — analyseras den hela vägen i samma körning, enligt *Att lägga till ett nytt objekt*
   nedan: posten flyttas till `facts.ALL`, med pooler, slutprishämtning,
-  föreningsdokument och faktabastext. Bostäder som bara visats före startdatumet analyseras inte. En bostad som fallit ur listan får `active=False` och
-  `left_list_on=<listans läsdatum>`, också utan att frågas om. Behandla varje STOPP-rad från
+  föreningsdokument och faktabastext. Bostäder som bara visats före startdatumet analyseras inte. En bostad som fallit ur båda listorna får `active=False` och
+  `left_list_on=<listans läsdatum>`, också utan att frågas om — se steg 1 om den andra listan. Behandla varje STOPP-rad från
   `booli_list.py` och vakten som en arbetsuppgift, inte som ett vägval. (2026-09-19, när fem
   bostäder tillkommit, valde uppdragsgivaren "analysera alla fem nu" framför att bygga utan
   dem — frågan pausade uppdraget i onödan.)
@@ -66,15 +78,20 @@ startdatumet.
 
 ## Ordningen
 
-1. **Läs om den sparade listan i Claude-in-Chrome** (`booli.se/sparade/bostader/836796`) och skriv
-   av den till `src/lista.json` — se *Att läsa listan* nedan. Gör det varje gång, även när
-   `lista.json` redan bär dagens datum, och fråga inte om det. Skriv inte in rader för hand — då
-   kontrollerar avskriften bara sig själv. `python booli_list.py` visar vad som skiljer listan
-   från faktabasen.
-2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` för hela listan, också
-   de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
+1. **Läs om körningens lista i Claude-in-Chrome** (`booli.se/sparade/bostader/836796` för
+   `killer`, `booli.se/sparade/bostader/876024` för `billiga`) och skriv av den till
+   `src/lista_<lista>.json` — se *Att läsa listan* nedan. Gör det varje gång, även när
+   avskriften redan bär dagens datum, och fråga inte om det. Skriv inte in rader för hand — då
+   kontrollerar avskriften bara sig själv. **`python booli_list.py <lista>`** väljer listan för
+   resten av körningen och visar vad som skiljer den från faktabasen.
+   Säger den att en aktiv bostad inte står i någon av listorna, och den andra listans avskrift
+   inte är läst i dag, läs om också den andra listan och skriv av den till sin fil innan
+   `active=False` sätts: bostaden kan ha flyttats dit, och då är den kvar. I övrigt behöver
+   bara körningens lista läsas.
+2. **`python refresh_listings.py`** — hämtar om annonssidorna i `raw/obj/` för hela körningens
+   lista, också de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
    visningarna, och skriptet för in dem i visningsloggen.
-   Kör sedan **`python showings.py <från>`**: den sparar startdatumet, loggar visningarna och
+   Kör sedan **`python showings.py <från>`**: den sparar listans startdatum, loggar visningarna och
    listar bostäderna i urvalet med deras visningar från dagen ("ingen visning planerad" när de
    saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som bara visats före dagen och därför är
    utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
@@ -115,10 +132,10 @@ startdatumet.
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
    som bygget fyller ur annonssidan; den skrivs inte för hand.
-8. **Avsluta svaret till uppdragsgivaren med bostäderna som legat 30 dagar eller mer på Booli**
-   (uppdragsgivarens beslut 2026-10-16), som `python showings.py` skriver ut sist: adress och hur
-   länge, och för de som redan är utanför när de visades. Föreslå att de tas bort ur den
-   sparade listan. Skälet: visningsloggen ser inte en visning som annonserats och hållits
+8. **Avsluta svaret till uppdragsgivaren med bostäderna i körningens lista som legat 30 dagar
+   eller mer på Booli** (uppdragsgivarens beslut 2026-10-16), som `python showings.py` skriver
+   ut sist: adress och hur länge, och för de som redan är utanför när de visades. Föreslå att de
+   tas bort ur den sparade listan. Skälet: visningsloggen ser inte en visning som annonserats och hållits
    mellan två körningar, så en bostad som legat länge kan ha visats utan att loggen vet det. Ta
    inte bort något ur listan själv, och gör det inte till en fråga som pausar arbetet — det är
    ett förslag i slutet.
@@ -128,7 +145,7 @@ underlag är fryst med flit.
 
 ## Bostäder på begäran
 
-Uppdragsgivaren kan be om en bostad som startdatumet inte väljer (beslut 2026-10-16): en som står
+Uppdragsgivaren kan be om en bostad, i en körning över en av listorna, som startdatumet inte väljer (beslut 2026-10-16): en som står
 i listan men visades före startdatumet, eller en som inte står i listan alls — ofta en som bara finns
 på byråns egen sida, eftersom Booli inte har fått den än. Den står i `facts.ON_REQUEST` och
 analyseras och trycks i varje körning tills uppdragsgivaren ber om att få den borttagen eller
@@ -138,8 +155,9 @@ den är såld. Regeln som är gemensam med husanalysen står i `src/common/reque
 om den ska analyseras — det är vad begäran betyder.
 
 - Analysera den hela vägen enligt *Att lägga till ett nytt objekt* nedan, med
-  posten i `facts.ALL` och en rad `"<slug>": "<dagens datum>"` i `facts.ON_REQUEST`. Den ska inte
-  in i `lista.json` och inte i `facts.NOT_ANALYSED`.
+  posten i `facts.ALL` och en rad `"<slug>": dict(asked_on="<dagens datum>", lista="<lista>")` i
+  `facts.ON_REQUEST`, med körningens lista: den trycks bara i den listans rapport. Den ska inte
+  in i någon `lista_<lista>.json` och inte i `facts.NOT_ANALYSED`.
 - Finns den på Booli: `url_booli` som vanligt, och `refresh_listings.py` hämtar annonssidan.
 - Finns den inte på Booli: `url_booli=None`, `url_agency` satt, och en lista `amenities` med
   Boolis egna nycklar (`"elevator"`, `"balcony"`, `"fireplace"`) avläst ur byråns annons — utan
@@ -155,8 +173,8 @@ om den ska analyseras — det är vad begäran betyder.
   den för sig i inledningen. Det görs av bygget; skriv det inte i prosan.
 
 **Att ta bort** (`remove <bostad>`, eller när den är såld). Fråga inte om det. Radera raden i
-`facts.ON_REQUEST`. Står bostaden i den sparade listan blir den en vanlig bostad i listan igen. Står
-den inte där säger `booli_list.py` STOPP, och den får `active=False` och
+`facts.ON_REQUEST`. Står bostaden i någon av de sparade listorna blir den en vanlig bostad i den igen. Står
+den inte i någon av dem säger `booli_list.py` STOPP, och den får `active=False` och
 `left_list_on=<dagens datum>` som vilken utgången bostad som helst — underlaget behålls.
 
 **Såld.** En såld bostad trycks inte, varken i listan eller på begäran — `showings.py` släpper
@@ -169,15 +187,16 @@ uppdragsgivaren, inte ett besked — blir svaret ja, ta bort den enligt ovan.
 
 Listan ligger utanför repot och rör sig utan att en enda fil ändras, så en avskrift är färskvara
 oavsett vad datumet säger. Sidan kräver inloggning och byggs med JavaScript: ett hämtskript får
-en tom lista som ser ut som en tom lista och inte som ett fel. Den heter sedan 2026-09-29
-"Christophe och Malinda lägenhet".
+en tom lista som ser ut som en tom lista och inte som ett fel. Killer-listan heter på Booli sedan
+2026-09-29 "Christophe och Malinda lägenhet". Avskriftens `namn` är listans namn som sidan visar
+det och `url` listans adress; `booli_list.py` stoppar när adressen inte är den listans.
 
 - Korten ligger som `a.object-card-link`. Plocka `href` (Booli-id:t är taljen), adress, område,
   pris, yta, rum, våning, avgift och skede.
 - **Listan är paginerad, 35 kort per sida** (`?page=2`). Den sista bostaden på sida två ser
   annars ut som en bostad som fallit ur listan.
 - Varje kort förekommer två gånger i DOM:en — dedupa på `href`. Sidan använder hårda mellanslag
-  (U+00A0), som måste normaliseras före jämförelse med `lista.json`.
+  (U+00A0), som måste normaliseras före jämförelse med avskriften.
 - Ett kort med skede **Borttagen** saknar `a.object-card-link` och räknas inte av kortsökningen;
   jämför antalet "Sparad …"-rader mot rubriken.
 - Ett sålt kort visar "Slutpris" överst och bara datumet sist: avskriv skedet som
@@ -206,7 +225,7 @@ Downloads. Uppdragsgivaren vill ha *allt* saknat underlag
 hämtat, inte bara det som ändrar råd.
 
 - Ta fram vilka sidor som behövs: nya objekt, sålda enligt listan, och aktiva vars listrad (pris,
-  avgift, skede) skiljer sig från cachen i `raw/obj/`. Ge exakta URL:er ur `lista.json`s `href`
+  avgift, skede) skiljer sig från cachen i `raw/obj/`. Ge exakta URL:er ur avskriftens `href`
   — blanda inte ihop `/bostad/` och `/annons/` (en gissad `/bostad/` gav 404 för Roslagsgatan 37).
 - Kör varje fil genom `sold.from_html()` och kontrollera adressen innan den flyttas till
   `raw/obj/<slug>.html`; töm Downloads på Booli-filerna efteråt.
@@ -221,8 +240,8 @@ En bostad på begäran (`facts.ON_REQUEST`) följer samma steg utom det första:
 rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väljs för hand. Se
 *Bostäder på begäran* ovan.
 
-1. Läs om den sparade listan i Claude-in-Chrome och skriv av den till `src/lista.json` — skriv
-   inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
+1. Läs om körningens lista i Claude-in-Chrome och skriv av den till `src/lista_<lista>.json` —
+   skriv inte in raden för hand, då kontrollerar avskriften bara sig själv. `python booli_list.py` visar
    vad som skiljer listan från faktabasen.
 2. Är bostaden bara visad före startdatumet räcker en minimal rad i `facts.NOT_ANALYSED`
    (slug, namn, `url_booli`, `added_on`); den analyseras inte. Annars:

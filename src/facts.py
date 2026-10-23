@@ -15039,8 +15039,10 @@ ALL = [
  ),
 ]
 
-# Active objects: those that still stand in the saved list on Booli. The
-# report is built, ranked and re-analysed from this list; ALL is used by the
+# Active objects: those that still stand in one of the saved lists on Booli
+# (booli_list.LISTS); a run takes the ones in its own list from them
+# (showings.selection). The report is built, ranked and re-analysed from
+# this list; ALL is used by the
 # model, the backtest and the source list, and nothing in DEPARTED is fetched
 # or re-read again.
 ACTIVE = [o for o in ALL if o.get("active", True)]
@@ -15062,8 +15064,11 @@ NOT_ANALYSED = [
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
 # whether or not they were shown before the start date and whether or not they
-# stand in the saved list -- see common/requested.py. slug -> the day the
-# client asked. The entry itself is a full entry in ALL like any other.
+# stand in the saved list -- see common/requested.py. The entry itself is a
+# full entry in ALL like any other. Since there are two saved lists
+# (booli_list.LISTS) a request belongs to the run over one of them, the one
+# it was made with, and is printed in that list's report only:
+#   "<slug>": dict(asked_on="<the day the client asked>", lista="killer")
 #
 # A requested flat skips the selection on the association's grade: it gets a
 # section and a place in the ranking whatever the grade, Okänd included. One
@@ -15078,10 +15083,14 @@ NOT_ANALYSED = [
 ON_REQUEST = {
 }
 
-for _s in ON_REQUEST:
+from booli_list import LISTS  # noqa: E402
+
+for _s, _r in ON_REQUEST.items():
     if _s not in {o["slug"] for o in ACTIVE}:
         raise SystemExit("facts.ON_REQUEST: %s har ingen aktiv post i facts.ALL — en bostad "
                          "på begäran analyseras hela vägen" % _s)
+    if _r.get("lista") not in LISTS:
+        raise SystemExit("facts.ON_REQUEST: %s saknar lista — %s" % (_s, " eller ".join(LISTS)))
 
 
 # What documentary evidence each object rests on. The columns are the annual
