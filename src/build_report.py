@@ -35,7 +35,7 @@ import os, re, sys, json, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from common import gallery, tables
+from common import gallery, tables, neighbourhood
 from common.fingerprint import sha
 from common.text import normalise
 
@@ -868,6 +868,32 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026
+ "pelargatan11": ["Utsikten från balkongen över trädtopparna mot staden",
+                  "Den öppna spisen i vardagsrummet",
+                  "Matplatsen vid fönstret"],
+ "vanskapsvagen36": ["Balkongen bland tallarna och lövträden",
+                     "Vardagsrummet med stora fönster mot trädgården",
+                     "Köket med matplats"],
+ "nackrosvagen33": ["Vardagsrummet i gaveln, med fönster åt två håll och balkongdörr",
+                    "Balkongen mot gatans träd",
+                    "Det renoverade köket"],
+ "sjobjornsvagen15e": ["Den egna uteplatsen framför lägenheten",
+                       "Sovrummet med stora fönster mot uteplatsen",
+                       "Uteplatsen, och Mälaren mellan husen"],
+ "ivarvidfamnesgata14": ["Västerbalkongen bland trädkronorna",
+                         "Vardagsrummet med fönster åt två håll och balkongdörr",
+                         "Köket med matplats vid fönstret"],
+ # --- tillkomna med lasningen av listan Killer lagenheter 23 oktober 2026
+ "karlsviksgatan19": ["Vardagsrummet med den öppna spisen under takbjälkarna",
+                      "Terrassen i västläge",
+                      "Utsikten över Kungsholmens takåsar"],
+ "karlavagen92a": ["Matsalen med balkongdörren",
+                   "Balkongen över gården",
+                   "Vardagsrummet med spiraltrappan till övre planet"],
+ "karlbergsvagen73": ["Matsalen i burspråket",
+                      "Balkongen mot Karlbergsvägens allé",
+                      "Allén utanför fönstren"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026
  "ostervagen28b": ["Takterrassen längs sydvästfasaden, sedd uppifrån",
                    "Vardagsrummet med dörr ut mot terrassen",
@@ -1216,6 +1242,22 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026, satta mot
+ # annonsens bilder. Pelargatan 11 ser fran fjarde vaningen ut over ett hav av tradkronor
+ # mot horisonten: Mycket god. Vanskapsvagen 36 har tallar och lovtrad nara balkongerna:
+ # God. Ivar Vidfamnes gata 14 ser fran balkongen rakt in i tradkronorna: God.
+ # Sjobjornsvagen 15E har tradgardens gronska framfor uteplatsen och Malaren mellan husen:
+ # God. Nackrosvagen 33 ser gatans trad och tegelhusen mittemot, koket en tallskog: Mattlig.
+ "pelargatan11": "Mycket god", "vanskapsvagen36": "God", "ivarvidfamnesgata14": "God",
+ "sjobjornsvagen15e": "God", "nackrosvagen33": "Måttlig",
+ # --- tillkomna med lasningen av listan Killer lagenheter 23 oktober 2026, satta mot
+ # annonsens bilder och text. Tengdahlsgatan 49 ser fran hogsta vaningen ut over Hammarby
+ # sjo: Mycket god. Karlbergsvagen 73 har allens lovtrad rakt utanfor fonstren: God.
+ # Bergsgatan 26 vaning 4 ser fran balkongen ner i gardens lovtrad: Mattlig. Karlsviksgatan 19
+ # ser takasar fran terrassen och har en planterad gard nedanfor: Svag. Karlavagen 92A ser
+ # gardsfasader och tak: Svag.
+ "tengdahlsgatan49": "Mycket god", "karlbergsvagen73": "God", "bergsgatan26v4": "Måttlig",
+ "karlsviksgatan19": "Svag", "karlavagen92a": "Svag",
  # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026, satta mot
  # annonsens bilder. Hovdingagatan 28 ser fran forsta vaningen at tre hall rakt in i
  # tradgardens och kvarterets lovtrad: God. Allan Edwalls gata 4 har en ekalle och gardens
@@ -1416,7 +1458,7 @@ def _pts(x):
 
 
 _CRITERION_NAME = dict(ljus="ljus", natur="natur", forening="förening", uterum="uterum",
-                       eldstad="eldstad")
+                       omrade="område", eldstad="eldstad")
 
 
 def _or_list(items, word="eller"):
@@ -1483,13 +1525,32 @@ REJECTED = {o["slug"]: rejection(o) for o in OBJECTS
             if o["slug"] not in OUT_OF_PLAY and rejection(o)}
 SELECTED = [o for o in OBJECTS if o["slug"] not in REJECTED and o["slug"] not in OUT_OF_PLAY]
 
+# Omradets framtid (2026-10-24), computed from raw/omradesdata.json, which
+# fetch_neighbourhood.py writes -- the build never fetches. A missing file
+# leaves every signal unknown: each flat is then Neutral with the flag, and the
+# terminal says why.
+_NEIGHBOURHOOD_FILE = os.path.join(HERE, "raw", "omradesdata.json")
+_NEIGHBOURHOOD_DATA = (json.load(open(_NEIGHBOURHOOD_FILE, encoding="utf-8"))
+                       if os.path.exists(_NEIGHBOURHOOD_FILE) else {})
+if not _NEIGHBOURHOOD_DATA:
+    print("OBS: raw/omradesdata.json saknas - kör fetch_neighbourhood.py; "
+          "Områdets framtid är Neutral och flaggad för alla.")
+NEIGHBOURHOOD = {o["slug"]: neighbourhood.assess(o["slug"], _NEIGHBOURHOOD_DATA,
+                                                 FACTS.NEIGHBOURHOOD_PLANS)
+                 for o in SELECTED}
+for _s, _a in NEIGHBOURHOOD.items():
+    if {"tunnelbana", "befolkning"} & set(_a["okant"]):
+        print("OBS: %s - Områdets framtid saknar %s" % (_s, ", ".join(_a["okant"])))
+
 # Graded over the selected only. A rejected flat needs what the selection reads
 # -- the association and the model -- and none of the ranking's hand-read
 # grades: nothing in the report would print them.
 RANK_GRADES = {
     o["slug"]: dict(ljus=o["light_rating"], natur=_GREEN_RATING[o["slug"]],
                     forening=association.grade(o["slug"])["betyg"],
-                    uterum=FACTS.OUTDOOR_SPACE[o["slug"]][0], eldstad=FACTS.FIREPLACE[o["slug"]][0])
+                    uterum=FACTS.OUTDOOR_SPACE[o["slug"]][0],
+                    omrade=NEIGHBOURHOOD[o["slug"]]["betyg"],
+                    eldstad=FACTS.FIREPLACE[o["slug"]][0])
     for o in SELECTED}
 
 
@@ -1628,6 +1689,40 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026
+ "pelargatan11": "<b>Högt gavelläge med utsikt över trädtopparna mot staden, balkong i "
+                 "kvällssol och en öppen spis som används.</b> Brf Kolonnaden nr 3 äger marken "
+                 "och är skuldfri. Det som drar ned är husets höga energiförbrukning.",
+ "vanskapsvagen36": "<b>Två balkonger och två badrum bland tallarna på Stora Essingen.</b> "
+                    "Brf Essingeklippan 5 äger marken men är liten, högt belånad och sparar "
+                    "inget. Första våningen och ingen eldstad.",
+ "ivarvidfamnesgata14": "<b>Gaveltrea med fönster åt tre håll och västerbalkong bland "
+                        "trädkronorna, nära Mälarens klippbad.</b> Brf Vidfamne äger marken och "
+                        "har tak, fönster och fasad gjorda, men går med underskott. Första "
+                        "våningen och ingen eldstad.",
+ "sjobjornsvagen15e": "<b>Egen ingång och egen uteplats mot gräsmattan, ett stenkast från "
+                      "Mälaren.</b> Brf Galjonen äger marken men har hög skuld och sparar lite. "
+                      "Bottenvåningen håller ljuset nere, och ingen eldstad.",
+ "nackrosvagen33": "<b>Gavellägenhet i toppskick med fönster åt tre håll och balkong.</b> Brf "
+                   "Näckrosen i Solna äger marken, men fyra femtedelar av lånen får ny ränta "
+                   "2026. Första våningen mot gatan och ingen eldstad.",
+ # --- tillkomna med lasningen av listan Killer lagenheter 23 oktober 2026
+ "karlsviksgatan19": "<b>Vindsetage högst upp med öppen spis, takfönster och terrass i "
+                     "väster.</b> HSB Brf Fridhem 126 äger marken och väger Stark, med nya "
+                     "stammar 2025, men stambytet ska betalas av elva nya bostäder i "
+                     "bottenplanet. Utsikten är takåsar.",
+ "karlavagen92a": "<b>Vindsetage högst upp i gårdshuset, med balkong i väster.</b> Brf Fanan 7 "
+                  "äger marken och väger Stark, men hela lånet får ny ränta i december 2026. "
+                  "Ingen eldstad, ingen hiss och ingen grönska i utsikten.",
+ "karlbergsvagen73": "<b>Renoverad sekelskiftesvåning mot Karlbergsvägens allé, men lågt och "
+                     "åt ett håll.</b> Brf Kadetten 10 äger marken och har låg skuld men litet "
+                     "sparande och stammar som bara byts lägenhet för lägenhet. Ingen eldstad.",
+ "bergsgatan26v4": "<b>Kakelugn, hiss och balkong mot gården i en mycket högt belånad "
+                   "förening.</b> 26 471 kr/kvm i skuld och räntekänslighet 24 %: Brf Emerald 2 "
+                   "väger Mycket svag.",
+ "tengdahlsgatan49": "<b>Högst upp över Hammarby sjö med fönster åt tre håll, på "
+                     "tomträtt.</b> Avgälden stiger med 1,67 Mkr om året till 2030, och inget "
+                     "bokslut är publicerat.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026
  "ostervagen28b": "<b>Högst upp i ett hus från 2021, med en takterrass om 12 kvm i "
                   "sydväst.</b> Utsikten går mot husen på andra sidan gatan, och två sovrum "
@@ -2716,8 +2811,8 @@ def _name_list(objects):
 # since the run has no end date, the table is also the calendar, and a flat
 # with no date yet says so rather than leaving the cell blank.
 RANK_COLUMNS = ["#", "Objekt", "Visning", "Motiverat mittvärde, Mkr",
-                "Ljus", "Natur", "Uterum", "Eldstad", "Förening"]
-RANK_WIDTHS = [0.040, 0.185, 0.140, 0.090, 0.100, 0.100, 0.110, 0.095, 0.120]
+                "Ljus", "Natur", "Uterum", "Eldstad", "Förening", "Område"]
+RANK_WIDTHS = [0.040, 0.165, 0.125, 0.090, 0.090, 0.090, 0.100, 0.095, 0.105, 0.080]
 
 
 def request_mark(s_):
@@ -2737,7 +2832,8 @@ def rank_row(s_):
     return [str(RANK_ALL.index(s_) + 1), _name,
             _viewing_text(s_, short=True) or _no_viewing_text(s_),
             mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
-            FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_)]
+            FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_),
+            NEIGHBOURHOOD[s_]["betyg"]]
 
 
 def summary_and_ranking(A):
@@ -2834,14 +2930,19 @@ def summary_and_ranking(A):
                 "betalar. Bedömt slutpris, motiverat värde och maxbud står under varje bostads "
                 "bilder. Förening är föreningens betyg, rangordningens mått på den risk i "
                 "föreningens ekonomi som föreningsavdraget inte bär — skuld, underhåll, "
-                "räntechock och aviserade höjningar. Mot de %s sålda objekten träffar modellen "
-                "i snitt inom %s %%." % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
+                "räntechock och aviserade höjningar. Område är områdets framtid: beslutad "
+                "tunnelbana, hur inkomst och utbildning utvecklas mot resten av länet och "
+                "planerat byggande i närheten. Det påverkar bara ordningen, aldrig priset, "
+                "eftersom det marknaden redan vet om området står i slutpriserna. Mot de %s "
+                "sålda objekten träffar modellen i snitt inom %s %%."
+                % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Rangordningen räknas fram ur er egen kravlista. Tyngst väger mycket naturligt ljus, "
         "helst genom fönster mot något öppet – vatten, park, fält eller takåsar – och därefter "
         "natur i utsikten, föreningens betyg, alltså den risk i föreningens ekonomi som priset "
-        "inte bär, balkong eller terrass och en eldstad: %s. Renoveringsbehov räknas inte emot "
+        "inte bär, balkong eller terrass, områdets framtid och en eldstad: %s. "
+        "Renoveringsbehov räknas inte emot "
         "en bostad." % STEP_TEXT, "h3"))
     for i, s_ in enumerate(RANK_ALL, 1):
         o = BY_SLUG[s_]
@@ -2888,7 +2989,8 @@ def verdict_band(o):
     grades = cells([("Ljus", o["light_rating"]), ("Natur", _GREEN_RATING[s_]),
                     ("Uterum", FACTS.OUTDOOR_SPACE[s_][0]), ("Eldstad", FACTS.FIREPLACE[s_][0]),
                     ("Förening", grade_text(s_)
-                     + (small % forecast_text(s_) if GRADES[s_]["prognos"] else ""))])
+                     + (small % forecast_text(s_) if GRADES[s_]["prognos"] else "")),
+                    ("Område", NEIGHBOURHOOD[s_]["betyg"])])
 
     v_notes = []
     if not mv["forening"]["last"]:
@@ -2992,7 +3094,8 @@ def property_sections(A):
              ["Annons (byrå)", o["agent"]],
              ["Underlagets årtal", o["accounts_year"]],
              ["Natur i utsikten", _GREEN_RATING[o["slug"]]],
-             ["Föreningens betyg", grade_text(o["slug"])]]
+             ["Föreningens betyg", grade_text(o["slug"])],
+             ["Områdets framtid", NEIGHBOURHOOD[o["slug"]]["betyg"]]]
 
         def mini_table(rows, width):
             data = [[Paragraph("<b>%s</b>" % a, S["cell"]), Paragraph(b_, S["cell"])] for a, b_ in rows]
@@ -3024,6 +3127,9 @@ def property_sections(A):
         out.append(P(o["condition"]))
         out.append(P("<b>Utsikt och närmiljö.</b> " + o["view"]))
         out.append(P("<b>Ljusinsläpp (%s).</b> %s" % (o["light_rating"], o["light"])))
+        out.append(P("<b>Områdets framtid (%s).</b> %s"
+                     % (NEIGHBOURHOOD[o["slug"]]["betyg"],
+                        neighbourhood.describe(NEIGHBOURHOOD[o["slug"]]))))
 
         out.append(P("Föreningens ekonomi", "h2"))
         nk = o["key_figures"]

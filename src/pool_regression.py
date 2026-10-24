@@ -117,7 +117,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "smedslatten",
         # Tillkomna 2026-10-21: Solna, Aspudden, Midsommarkransen och Enskede ligger
         # utanfor tullarna med egna bestand och prisnivaer.
-        "rasunda", "aspudden", "midsommarkransen", "enskede"]
+        "rasunda", "aspudden", "midsommarkransen", "enskede",
+        # Tillkommen 2026-10-24 med Skanorvagen 3 och 7 och Pelargatan 11. Hammarbyhojden
+        # ar sodra forortens funkis fran 1940-talet utanfor tullarna, med en egen
+        # prisniva; samma skal som aspudden.
+        "hammarbyhojden"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

@@ -263,7 +263,10 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
 4. Välj fin och grov pool i `pools.py` – finpoolen på kvartersnivå, aldrig gatunivå – och lägg in
    objektet i `pools.OBJECT_POOL`. Ny finpool placeras dessutom i `pool_regression.INNER_CITY`
    eller `OWN`, som ett medvetet beslut och inte som bifang.
-5. `python fetch_sold_prices.py` (bara nya pooler hämtas), sedan `python enrich.py`.
+5. `python fetch_sold_prices.py` (bara nya pooler hämtas), sedan `python enrich.py`, och
+   `python fetch_neighbourhood.py` för Områdets framtid (bostadens RegSO ur dess läge på
+   annonssidan). Läs planerat byggande inom omkring 500 m i kommunens detaljplaner och för in
+   det i `facts.NEIGHBOURHOOD_PLANS`; utan rad räknas signalen som 0 och flaggas.
 6. Graderna som ger bostaden dess plats — `light_rating` satt enligt ljusets bedömningsgrund,
    en rad i `_GREEN_RATING`, `facts.OUTDOOR_SPACE` och `facts.FIREPLACE` (föreningens betyg räknas ur
    `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,

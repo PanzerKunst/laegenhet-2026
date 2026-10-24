@@ -101,6 +101,7 @@ tabellen här och koden ändras i samma veva):
 | Natur i utsikten | Utmärkt, Mycket god, God, Måttlig, Svag | 4 | 1 |
 | Föreningens betyg | Mycket stark, Stark, Medel, Svag (och Okänd), Mycket svag | 4 | 1 |
 | Uterum | Stor terrass, Stor balkong, Balkong, Ingen | 3 | 1 |
+| Områdets framtid | Mycket god, God, Neutral, Svag, Mycket svag | 2 | 0,5 |
 | Eldstad | Fungerande, Möjlig, Ingen | 1,5 | ojämnt: Fungerande 1,5, Möjlig 1 |
 
 - Lika poäng skiljs kriterium för kriterium i tabellens ordning – vid föreningen på betyget och
@@ -115,6 +116,14 @@ tabellen här och koden ändras i samma veva):
   faktabasen (`rank_check.amenity_contradictions()`). Fransk balkong och gemensam takterrass är
   inget uterum. Nämner annonsen ingen eldstad är svaret Ingen.
 - **Hiss är inget kriterium.**
+- **Områdets framtid** (`common/neighbourhood.py`, beslut 2026-10-24) är summan av tre
+  signaler: beslutad tunnelbana som för bostaden inom gångavstånd (0/+1), RegSO-områdets
+  utveckling i inkomst och utbildning mot länets alla områden (−1/0/+1) och planerat byggande
+  i närheten, läst för hand i `facts.NEIGHBOURHOOD_PLANS` (−1/0/+1). Underlaget hämtas av
+  `fetch_neighbourhood.py` till `raw/omradesdata.json`. Betyget väger bara i rangordningen,
+  aldrig i priset – det marknaden redan vet om området står i jämförelsepriserna. En okänd
+  signal räknas som 0 och flaggas i avsnittet. Gränserna (800 m, 300 m, kvartilerna) är val,
+  som vikterna.
 - **Föreningsbetyget** (`association.grade()`) väger risken runt väntevärdet – inte skulden en
   gång till. Skuld, ofinansierat underhåll och räntechock mäts mot materialets kvartiler, plus
   aviserad avgiftshöjning (`facts.ASSOCIATION_RISK`). Oläst skuld ger **Okänd**, som rangordnas
@@ -171,6 +180,7 @@ python document_set.py                 # dokumenten i docs/ och vad som är nytt
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]
 python booli_list.py                   # körningens lista mot faktabasen
 python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py | source_manifest.py [--gaps | --set <fil> <url>]
+python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tunnelbanan (Områdets framtid)
 ```
 
 Kontroll efter modelländringar (det närmaste tester som finns): `method_figures.py` (konstanter

@@ -45,17 +45,28 @@ framsta kriteriet; den hamnar sist bland markagarna. En natur som inte ar
 bedomd raknas daremot som Svag, pa samma satt som en forening vars skuld inte
 ar last far Okänd och vager som Svag: for valet av bostad ar ovisshet en
 nackdel i sig.
+
+Omradets framtid (omrade) kom till 2026-10-24 med vikten 2: under foreningen
+och uterummet, over eldstaden. Betyget raknas i common/neighbourhood.py ur
+tre signaler -- beslutad tunnelbana, befolkningens utveckling och planerat
+byggande -- och det paverkar bara ordningen, aldrig priset: det marknaden
+redan vet om omradet star i jamforelsepriserna. En signal som inte gar att
+bedoma raknas som 0 och flaggas i bostadens avsnitt.
 """
-LIGHT = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0}
+from common import neighbourhood
+
+LIGHT ={"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Mindre god": 0}
 NATURE = {"Utmärkt": 4, "Mycket god": 3, "God": 2, "Måttlig": 1, "Svag": 0, "Ej bedömd": 0}
 ASSOCIATION = {"Mycket stark": 4, "Stark": 3, "Medel": 2, "Svag": 1, "Okänd": 1, "Mycket svag": 0}
 OUTDOOR_SPACE = {"Stor terrass": 3, "Stor balkong": 2, "Balkong": 1, "Ingen": 0}
 FIREPLACE = {"Fungerande": 3, "Möjlig": 2, "Ingen": 0}  # ojamn med flit, se ovan
-SCALE = dict(ljus=LIGHT, natur=NATURE, forening=ASSOCIATION, uterum=OUTDOOR_SPACE, eldstad=FIREPLACE)
+NEIGHBOURHOOD = neighbourhood.SCALE
+SCALE = dict(ljus=LIGHT, natur=NATURE, forening=ASSOCIATION, uterum=OUTDOOR_SPACE,
+             omrade=NEIGHBOURHOOD, eldstad=FIREPLACE)
 
 # Poang for hela skalan, samst till bast. Ordningen ar viktordningen, och det
 # ar ocksa den ordning lika poang skiljs at i.
-WEIGHT = {"ljus": 6, "natur": 4, "forening": 4, "uterum": 3, "eldstad": 1.5}
+WEIGHT = {"ljus": 6, "natur": 4, "forening": 4, "uterum": 3, "omrade": 2, "eldstad": 1.5}
 CRITERIA = tuple(WEIGHT)
 
 

@@ -45,6 +45,10 @@ COARSE = {
  # kommun- respektive stadsdelsomrade pa adresserna.
  "solna":       ("Solna", 35),
  "enskede_arsta_vantor": ("Enskede-Årsta-Vantör", 931059),
+ # Tillkommen 2026-10-24 med Skanorvagen 3 och 7 och Pelargatan 11, urvalets forsta
+ # bostader i Skarpnacks stadsdelsomrade -- Boolis stadsdelsomrade pa adresserna, av samma
+ # skal som enskede_arsta_vantor.
+ "skarpnack":   ("Skarpnäck", 931058),
 }
 
 FINE = {
@@ -203,6 +207,11 @@ FINE = {
  # det senare av de tva id Booli hanger pa adressen under namnet, som bar kvarteret
  # och inte hela vastra Kungsholmen.
  "kristineberg":     ("Kristineberg", 977443),
+ # Tillkommen 2026-10-24 med Skanorvagen 3 och 7 (Bjorkhagen) och Pelargatan 11
+ # (Skarmarbrink). Bada bar Hammarbyhojden (874652) som Boolis kvartersnamn mellan gatan
+ # och stadsdelen; Bjorkhagen (1434) ar ett anvandardefinierat omrade och Skarmarbrink
+ # (74979) och Johanneshov (874645) bar bara den ena av adresserna.
+ "hammarbyhojden":   ("Hammarbyhöjden", 874652),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -500,6 +509,30 @@ OBJECT_POOL = {
  "radiusbacken23vaning1":  ("midsommarkransen", "hagersten_liljeholmen"),
  "johannesbergsgatan3":    ("midsommarkransen", "hagersten_liljeholmen"),
  "fastlagsvagen61":        ("midsommarkransen", "hagersten_liljeholmen"),
+ # -- tillkomna med lasningen av listan Killer lagenheter 23 oktober 2026. Alla i
+ # befintliga fina pooler, valda efter Boolis mest granulara kvartersnamn pa adressen.
+ # Bergsgatan 26 vaning 4 ar samma hus som bergsgatan26 och far samma pool; den bar ocksa
+ # Ovre Kungsholmen, som bergsgatan26. Karlavagen 92A bar bade Karlaplan och Ovre
+ # Ostermalm; Karlaplan ar det finare. Tengdahlsgatan 49 bar Norra Hammarbyhamnen
+ # (867283), som inte ar en pool, och far Katarina/Sofia som grannen Tegelviksgatan 81.
+ "bergsgatan26v4":         ("ostra_kungsholmen", "kungsholmen"),
+ "tengdahlsgatan49":       ("katarina_sofia", "sodermalm"),
+ "karlsviksgatan19":       ("nedre_kungsholmen", "kungsholmen"),
+ "karlbergsvagen73":       ("birkastan", "vasastan"),
+ "karlavagen92a":          ("karlaplan", "ostermalm"),
+ # -- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026, valda efter
+ # Boolis mest granulara kvartersnamn pa adressen. Vanskapsvagen 36 i Stora Essingen,
+ # Nackrosvagen 33 i Rasunda, Sjobjornsvagen 15E i Grondal, Backvagen 50 i
+ # Midsommarkransen och Ivar Vidfamnes gata 14 i Aspudden -- befintliga fina pooler.
+ # Skanorvagen 3 och 7 och Pelargatan 11 i den nya hammarbyhojden.
+ "skanorvagen3":           ("hammarbyhojden", "skarpnack"),
+ "skanorvagen7":           ("hammarbyhojden", "skarpnack"),
+ "vanskapsvagen36":        ("stora_essingen", "essingeoarna"),
+ "nackrosvagen33":         ("rasunda", "solna"),
+ "pelargatan11":           ("hammarbyhojden", "skarpnack"),
+ "sjobjornsvagen15e":      ("grondal", "hagersten_liljeholmen"),
+ "backvagen50":            ("midsommarkransen", "hagersten_liljeholmen"),
+ "ivarvidfamnesgata14":    ("aspudden", "hagersten_liljeholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

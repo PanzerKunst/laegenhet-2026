@@ -80,6 +80,19 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 - Handskriven prosa jämför inte ett objekt i listan med ett utgånget; ett slutpris i samma hus
   eller kvarter får nämnas som en affär, utan objektets namn.
 
+## Områdets framtid (beslut 2026-10-24) – `common/neighbourhood.py`
+
+- Ett betyg för hur området sannolikt utvecklas, ur tre signaler: beslutad tunnelbana (bara
+  linjer under byggnad, med regionens bedömda trafikstart), RegSO-områdets utveckling i inkomst
+  och utbildning mot länets alla områden, och planerat byggande i närheten, läst för hand
+  (`facts.NEIGHBOURHOOD_PLANS`). Skalan är Mycket god, God, Neutral, Svag, Mycket svag.
+- Betyget når aldrig priset – varken bedömt slutpris, motiverat värde, maxbud eller husanalysens
+  P. Det marknaden redan vet om området står i jämförelsepriserna, och ett påslag skulle räkna
+  det två gånger. Det väger i rangordningen och står i varje objekts avsnitt med sina skäl.
+- Det vi inte vet räknas som 0 med en flagga: inget läge, ingen statistik, planerna inte lästa.
+- `fetch_neighbourhood.py` i varje repo hämtar underlaget till `raw/omradesdata.json`; bygget
+  läser bara filen.
+
 ## Rapporten
 
 - **Tre slags avsnitt** (`build_report.story()`), vart och ett på ny sida med en post på
