@@ -118,11 +118,12 @@ tabellen här och koden ändras i samma veva):
 - **Hiss är inget kriterium.**
 - **Områdets framtid** (`common/neighbourhood.py`, beslut 2026-10-24) är summan av tre
   signaler: beslutad tunnelbana som för bostaden inom gångavstånd (0/+1), RegSO-områdets
-  utveckling i inkomst och utbildning mot länets alla områden (−1/0/+1) och planerat byggande
+  utveckling i inkomst och utbildning mot länets alla områden (−1/0/+1, men 0 där befolkningen
+  vuxit med minst 30 % – nybyggen, inte en trend) och planerat byggande
   i närheten, läst för hand i `facts.NEIGHBOURHOOD_PLANS` (−1/0/+1). Underlaget hämtas av
   `fetch_neighbourhood.py` till `raw/omradesdata.json`. Betyget väger bara i rangordningen,
   aldrig i priset – det marknaden redan vet om området står i jämförelsepriserna. En okänd
-  signal räknas som 0 och flaggas i avsnittet. Gränserna (800 m, 300 m, kvartilerna) är val,
+  signal räknas som 0 och flaggas i avsnittet. Gränserna (800 m, 300 m, kvartilerna, 30 %) är val,
   som vikterna.
 - **Föreningsbetyget** (`association.grade()`) väger risken runt väntevärdet – inte skulden en
   gång till. Skuld, ofinansierat underhåll och räntechock mäts mot materialets kvartiler, plus

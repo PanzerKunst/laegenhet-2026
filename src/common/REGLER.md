@@ -86,6 +86,10 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   linjer under byggnad, med regionens bedömda trafikstart), RegSO-områdets utveckling i inkomst
   och utbildning mot länets alla områden, och planerat byggande i närheten, läst för hand
   (`facts.NEIGHBOURHOOD_PLANS`). Skalan är Mycket god, God, Neutral, Svag, Mycket svag.
+- Har RegSO-områdets befolkning i åldern 25–64 år vuxit med minst 30 % under perioden räknas
+  befolkningssignalen som 0 (beslut 2026-10-25): där speglar inkomst och utbildning främst
+  nybyggda bostäder och dem som flyttade in, något som sker en gång och inte är en trend.
+  Studentområden lämnas som de är – en regel för dem vore skriven för ett enda område.
 - Betyget når aldrig priset – varken bedömt slutpris, motiverat värde, maxbud eller husanalysens
   P. Det marknaden redan vet om området står i jämförelsepriserna, och ett påslag skulle räkna
   det två gånger. Det väger i rangordningen och står i varje objekts avsnitt med sina skäl.
