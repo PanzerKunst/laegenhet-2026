@@ -868,6 +868,40 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026
+ "ralambsvagen29": ["Huset från 1943 bland träden",
+                    "Utsikten från föreningens takterrass",
+                    "Planritningen – annonsen har inga bilder inifrån"],
+ "karlsviksgatan9": ["Vardagsrummet i hörnet, med fiskbensparkett",
+                     "Balkongen i väster mot den gröna innergården",
+                     "Köket i öppen planlösning"],
+ "hagerstensvagen97b": ["Vardagsrummet med stora fönster åt två håll",
+                        "Den stora balkongen i söderläge",
+                        "Det renoverade köket"],
+ "torkelknutssonsgatan29": ["Vardagsrummet med originalfönster mot gården",
+                            "Köket med matplats vid fönstret",
+                            "Gårdens trädäck med planteringar"],
+ "andersreimersvag15": ["Vardagsrummet i hörnläget",
+                        "Den franska balkongen mot grönskan och strandpromenaden",
+                        "Köket med matplats"],
+ "jakobsdalsvagen18": ["Vardagsrummet i gaveln, med fönster åt två håll",
+                       "En av de två inglasade balkongerna",
+                       "Köket i öppen planlösning"],
+ "hagerstensvagen157a": ["Vardagsrummet med balkongdörr",
+                         "Balkongen i väster, högst upp",
+                         "Köket"],
+ "hagerstensvagen165b": ["Vardagsrummet med parkett i holländskt förband",
+                         "Balkongen i kvällssol",
+                         "Det renoverade köket"],
+ "styrbjornsvagen24": ["Balkongen högst upp i huset",
+                       "Utsikten från balkongen över trädtopparna",
+                       "Vardagsrummet"],
+ "mittfaltsgatan3": ["Huset från 2020 vid parken",
+                     "Råstasjön, i närheten – annonsen har inga bilder inifrån",
+                     "Planritningen med den stora balkongen"],
+ "rastavagen8b": ["Kakelugnen från 1910 i vardagsrummet",
+                  "Utsikten från balkongen över Solparken",
+                  "Det platsbyggda köket"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026
  "pelargatan11": ["Utsikten från balkongen över trädtopparna mot staden",
                   "Den öppna spisen i vardagsrummet",
@@ -1242,6 +1276,22 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026, satta mot
+ # annonsens bilder. Styrbjornsvagen 24 ser fran balkongen hogst upp ett hav av
+ # tradkronor till horisonten, utan vatten: Mycket god, som Pelargatan 11. Anders Reimers
+ # vag 15 har lovtrad rakt utanfor fonstren mot strandpromenaden: God. Hagerstensvagen 97B
+ # har tradkronor och bergknallen framfor de stora fonstren: God. Rastavagen 8B ser
+ # Solparkens tallar och lovtrad fran balkongen, mellan fasaderna: God. Ralambsvagen 29
+ # har inga bilder ur bostaden; annonsen och husbilderna visar stora trad runt huset:
+ # Mattlig. Karlsviksgatan 9 ser en lummig plantering pa en sluten gard, Torkel
+ # Knutssonsgatan 29 en gard med trad och planteringar, Hagerstensvagen 157A och 165B
+ # gardar med trad mellan grannhusen, och Jakobsdalsvagen 18 takasar och enstaka trad:
+ # Mattlig. Mittfaltsgatan 3 har inga bilder ur bostaden; annonsen visar Rastasjon och
+ # parker i omradet, inte utsikten: Mattlig.
+ "styrbjornsvagen24": "Mycket god", "andersreimersvag15": "God", "hagerstensvagen97b": "God",
+ "rastavagen8b": "God", "ralambsvagen29": "Måttlig", "karlsviksgatan9": "Måttlig",
+ "torkelknutssonsgatan29": "Måttlig", "hagerstensvagen157a": "Måttlig",
+ "hagerstensvagen165b": "Måttlig", "jakobsdalsvagen18": "Måttlig", "mittfaltsgatan3": "Måttlig",
  # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026, satta mot
  # annonsens bilder. Pelargatan 11 ser fran fjarde vaningen ut over ett hav av tradkronor
  # mot horisonten: Mycket god. Vanskapsvagen 36 har tallar och lovtrad nara balkongerna:
@@ -1689,6 +1739,42 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026
+ "styrbjornsvagen24": "<b>Högst upp med stor balkong och utsikt över ett hav av trädkronor.</b> "
+                      "HSB Brf Styrgåsen äger marken och är skuldfri, men sparar lite inför "
+                      "takrenoveringen 2028. Ingen hiss och ingen eldstad.",
+ "rastavagen8b": "<b>Eldningsbar kakelugn från 1910 och balkong över Solparken, i Råsundas "
+                 "slott.</b> Brf Råsundaslottet äger marken och väger Mycket stark, med nästan "
+                 "ingen skuld. Ljuset håller sig på God bakom de djupa fönsternischerna.",
+ "hagerstensvagen97b": "<b>Fönster åt tre håll och stor södervänd balkong högt upp, i ett hus "
+                       "från 2007.</b> Brf Aspkronan äger marken men har hög skuld. Ingen "
+                       "eldstad.",
+ "jakobsdalsvagen18": "<b>Gavel högst upp med två inglasade balkonger i sydväst, nära "
+                      "Mälaren.</b> Brf Kejsarörnen äger marken men har hög skuld. Utsikten är "
+                      "mest tak, och ingen eldstad.",
+ "hagerstensvagen157a": "<b>Genomgående trea högst upp med västerbalkong.</b> HSB Brf "
+                        "Korsriddaren äger marken och har tak, fasad och fönster gjorda, men det "
+                        "mesta av lånen får ny ränta inom ett år. Grannhusen över gården håller "
+                        "ljus och utsikt nere; ingen hiss och ingen eldstad.",
+ "hagerstensvagen165b": "<b>Renoverad trea med balkong i kvällssol, i hus i park.</b> Samma "
+                        "förening som Hägerstensvägen 157A. Andra våningen och grannhusen "
+                        "håller ljus och utsikt nere, och ingen eldstad.",
+ "mittfaltsgatan3": "<b>Stor balkong i nyproduktion från 2020.</b> Brf Landskampen äger marken "
+                    "men har en mycket hög skuld, och ett lån om 46 Mkr får ny ränta i november "
+                    "2026. Annonsen har inga bilder inifrån, och ingen eldstad.",
+ "andersreimersvag15": "<b>Hörntvåa mot grönskan på Reimersholme, med badbrygga i "
+                       "föreningen.</b> HSB Brf Pålsundet äger marken och väger Stark. Det som "
+                       "drar ned är att den franska balkongen inte är ett uterum, och ingen "
+                       "eldstad.",
+ "ralambsvagen29": "<b>Högt läge på sjätte våningen med balkong, nära Rålambshovsparken.</b> "
+                   "Brf Rålambsvägen 29 äger marken och har stammar, fasad och fönster gjorda, "
+                   "men sparar nästan inget. Annonsen har inga bilder inifrån, och ingen eldstad.",
+ "karlsviksgatan9": "<b>Hörntvåa med balkong i väster mot en grön gård, på Kungsholmen.</b> Brf "
+                    "Gjuteriet 4 äger marken och har låg skuld. Det låga läget en halv trappa "
+                    "upp håller ljuset nere, och ingen eldstad.",
+ "torkelknutssonsgatan29": "<b>Tyst gårdsläge vid Mariatorget, i ett grönklassat jugendhus.</b> "
+                           "Brf Swedenborg äger marken, men hela skulden får ny ränta inom ett "
+                           "år. Första våningen mot gården, ingen balkong och ingen eldstad.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 24 oktober 2026
  "pelargatan11": "<b>Högt gavelläge med utsikt över trädtopparna mot staden, balkong i "
                  "kvällssol och en öppen spis som används.</b> Brf Kolonnaden nr 3 äger marken "

@@ -121,7 +121,11 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-10-24 med Skanorvagen 3 och 7 och Pelargatan 11. Hammarbyhojden
         # ar sodra forortens funkis fran 1940-talet utanfor tullarna, med en egen
         # prisniva; samma skal som aspudden.
-        "hammarbyhojden"]
+        "hammarbyhojden",
+        # Tillkommen 2026-10-25 med Anders Reimers vag 15. Reimersholme hor till
+        # Sodermalm men ar en o med HSB:s funkis fran 1940-talet och en egen
+        # prisniva under Sodermalms; samma skal som lilla_essingen.
+        "reimersholme"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

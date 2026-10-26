@@ -212,6 +212,7 @@ FINE = {
  # och stadsdelen; Bjorkhagen (1434) ar ett anvandardefinierat omrade och Skarmarbrink
  # (74979) och Johanneshov (874645) bar bara den ena av adresserna.
  "hammarbyhojden":   ("Hammarbyhöjden", 874652),
+ "reimersholme":     ("Reimersholme", 115342),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -533,6 +534,26 @@ OBJECT_POOL = {
  "sjobjornsvagen15e":      ("grondal", "hagersten_liljeholmen"),
  "backvagen50":            ("midsommarkransen", "hagersten_liljeholmen"),
  "ivarvidfamnesgata14":    ("aspudden", "hagersten_liljeholmen"),
+ # -- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026.
+ # Befintliga fina pooler utom Anders Reimers vag 15 i den nya reimersholme.
+ # Siljansvagen 75 star hos Booli under Arstaberg, och Jakobsdalsvagen 18
+ # (Hagerstenshamnen/Ornsberg) och Hagerstensvagen 157A och 165B under Aspudden,
+ # som Ivar Vidfamnes gata 14.
+ "ralambsvagen29":         ("fredhall", "kungsholmen"),
+ "karlsviksgatan9":        ("nedre_kungsholmen", "kungsholmen"),
+ "frejgatan18":            ("sibirien", "vasastan"),
+ "hagerstensvagen97b":     ("aspudden", "hagersten_liljeholmen"),
+ "ostgotagatan34":         ("sofo", "sodermalm"),
+ "torkelknutssonsgatan29": ("mariatorget", "sodermalm"),
+ "bohusgatan27a":          ("tullgarden", "sodermalm"),
+ "siljansvagen75":         ("arstaberg", "enskede_arsta_vantor"),
+ "andersreimersvag15":     ("reimersholme", "sodermalm"),
+ "jakobsdalsvagen18":      ("aspudden", "hagersten_liljeholmen"),
+ "hagerstensvagen157a":    ("aspudden", "hagersten_liljeholmen"),
+ "hagerstensvagen165b":    ("aspudden", "hagersten_liljeholmen"),
+ "styrbjornsvagen24":      ("aspudden", "hagersten_liljeholmen"),
+ "mittfaltsgatan3":        ("rasunda", "solna"),
+ "rastavagen8b":           ("rasunda", "solna"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),
