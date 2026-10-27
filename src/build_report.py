@@ -868,6 +868,13 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026
+ "svarvargatan10": ["Utsikten från balkongen över Karlbergssjön",
+                    "Balkongen från vardagsrummet",
+                    "Vardagsrummet med fönsterpartiet mot sjön"],
+ "solnavagen108": ["Den fungerande kakelugnen i vardagsrummet",
+                   "Balkongen mot den gröna gården",
+                   "Köket från 2025"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026
  "ralambsvagen29": ["Huset från 1943 bland träden",
                     "Utsikten från föreningens takterrass",
@@ -1276,6 +1283,13 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026, satta mot
+ # annonsens bilder. Svarvargatan 10 ser fran fjarde vaningen ut over Karlbergssjon,
+ # strandens lovtrad och Karlbergs slottspark: Mycket god. Solnavagen 108 ser fran
+ # balkongen en gron gard mellan gardsfasaderna och fran vardagsrummet husen mittemot:
+ # Mattlig. Riksdalervagen 16 har inte bilderna granskade; annonsen sager fri utsikt i
+ # vaster utan att namna gronska: Mattlig.
+ "svarvargatan10": "Mycket god", "solnavagen108": "Måttlig", "riksdalervagen16": "Måttlig",
  # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026, satta mot
  # annonsens bilder. Styrbjornsvagen 24 ser fran balkongen hogst upp ett hav av
  # tradkronor till horisonten, utan vatten: Mycket god, som Pelargatan 11. Anders Reimers
@@ -1739,6 +1753,15 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026
+ "svarvargatan10": "<b>Utsikt över Karlbergssjön från fjärde våningen, med balkong.</b> Brf "
+                   "Skutan 27 äger marken och väger Medel: låg skuld, men avgiften höjs 5 % "
+                   "2027. Ytan är liten och eldstad saknas.",
+ "solnavagen108": "<b>Fungerande kakelugn och stor balkong mot gården, på första våningen.</b> "
+                  "Brf Ryttaren 6 är tio lägenheter med hög skuld och stammar från 1981, och "
+                  "väger Svag.",
+ "riksdalervagen16": "<b>Högst upp och genomgående, med balkong i väster.</b> Föreningens "
+                     "bokslut är inte publicerat, så Brf Handpenningen väger Okänd.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 25 oktober 2026
  "styrbjornsvagen24": "<b>Högst upp med stor balkong och utsikt över ett hav av trädkronor.</b> "
                       "HSB Brf Styrgåsen äger marken och är skuldfri, men sparar lite inför "

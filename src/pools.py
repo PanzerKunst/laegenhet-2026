@@ -213,6 +213,10 @@ FINE = {
  # (74979) och Johanneshov (874645) bar bara den ena av adresserna.
  "hammarbyhojden":   ("Hammarbyhöjden", 874652),
  "reimersholme":     ("Reimersholme", 115342),
+ # Tillkommen 2026-10-27 med Riksdalervagen 16. Booli hanger inget kvartersnamn pa adressen
+ # mellan gatan och Hagersten-Liljeholmen; Hagerstensasen (30) ar Boolis lokalitet, av samma
+ # skal som enskede, och Telefonplan (1521) ar ett anvandardefinierat omrade.
+ "hagerstensasen":   ("Hägerstensåsen", 30),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -554,6 +558,12 @@ OBJECT_POOL = {
  "styrbjornsvagen24":      ("aspudden", "hagersten_liljeholmen"),
  "mittfaltsgatan3":        ("rasunda", "solna"),
  "rastavagen8b":           ("rasunda", "solna"),
+ # Tillkomna 2026-10-27. Svarvargatan 10 bar samma namn som Fleminggatan 105 (St Goran,
+ # Stadshagen, Lindhagen, Ovre Kungsholmen) och far ovre_kungsholmen av samma skal;
+ # Solnavagen 108 bar Rasunda (874689) som enda kvartersnamn, som grannarna i Solna.
+ "svarvargatan10":         ("ovre_kungsholmen", "kungsholmen"),
+ "solnavagen108":          ("rasunda", "solna"),
+ "riksdalervagen16":       ("hagerstensasen", "hagersten_liljeholmen"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),
