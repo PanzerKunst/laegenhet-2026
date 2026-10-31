@@ -564,6 +564,17 @@ OBJECT_POOL = {
  "svarvargatan10":         ("ovre_kungsholmen", "kungsholmen"),
  "solnavagen108":          ("rasunda", "solna"),
  "riksdalervagen16":       ("hagerstensasen", "hagersten_liljeholmen"),
+ # Tillkomna 2026-10-30, alla i befintliga pooler. Rindogatan 7 bar Ovre Gardet som
+ # Boolis mest granulara kvartersnamn, som sandhamnsgatan75c och smedsbacksgatan32;
+ # Angskarsgatan 4 bar Nedre Gardet och Tessinparken, och Tessinparken ar parken och
+ # inte ett kvarter (som for storskarsgatan6). Hornsgatan 75B bar Mariatorget och en
+ # Zinkensdamm (300476) som inte ar zinkensdamm-poolens id; Mariatorget ar
+ # torkelknutssonsgatan29:s pool i samma kvarter. Gotgatan 94 bar Tullgarden och
+ # Skanstull, och Tullgarden ar valt av samma skal som for Ostgotagatan-adresserna.
+ "rindogatan7":            ("ovre_gardet", "gardet"),
+ "angskarsgatan4":         ("nedre_gardet", "gardet"),
+ "hornsgatan75b":          ("mariatorget", "sodermalm"),
+ "gotgatan94":             ("tullgarden", "sodermalm"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

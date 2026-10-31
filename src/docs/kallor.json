@@ -111,6 +111,22 @@
   "typ": "stadgar",
   "url": "https://notar-media.b-cdn.net/objects/OBJ5PTLMQ92MLBPBRZDBD/files/S13784/_F_ORG_T493_142989.pdf"
  },
+ "angskarsgatan4_arsredovisning2024.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/e7/c2/d9dbc4b95e4a/A_rsredovisning_2024_2.pdf"
+ },
+ "angskarsgatan4_ekonomiskplan.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/ce/1b/aaf0193af065/ekonomisk_plan.pdf"
+ },
+ "angskarsgatan4_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/7d/47/e45bc8c20a23/F_ORG_T833_9774_homeId_17160.pdf"
+ },
+ "angskarsgatan4_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://documents.bcdn.se/4f/28/d39f67c37ad2/SFD007ADFB0CDCF4E63BCA12DF3C992E05A.pdf"
+ },
  "angskarsgatan6_arsredovisning2025.pdf": {
   "hamtad": "2026-09-28",
   "kalla": "skördad ur angskarsgatan6_svenskfast.html",
@@ -1182,6 +1198,18 @@
   "typ": "stadgar",
   "url": "https://simoncrest.se/wp-content/uploads/2026/08/Stadgar-2.pdf"
  },
+ "gotgatan94_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://notar-media.b-cdn.net/objects/OBJ5PVNCBL2GRVZ7LPRBG/files/S8090/_F_ORG_T493_147527.pdf"
+ },
+ "gotgatan94_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://notar-media.b-cdn.net/objects/OBJ5PVNCBL2GRVZ7LPRBG/files/S8090/_F_ORG_T493_124170.pdf"
+ },
+ "gotgatan94_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://notar-media.b-cdn.net/objects/OBJ5PVNCBL2GRVZ7LPRBG/files/S8090/_F_ORG_T493_147529.pdf"
+ },
  "gronviksvagen191_arsredovisning2020.pdf": {
   "hamtad": "2026-10-08",
   "kalla": "hand",
@@ -1552,6 +1580,18 @@
   "objekt": "hornsgatan178",
   "typ": "stadgar",
   "url": "https://www.bjurfors.se/contentassets/cbf902be0a9a4dbaa2deedccc24662b1/stadgar.pdf"
+ },
+ "hornsgatan75b_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://www.bjurfors.se/contentassets/57eac4611fa24225b9e051f57dc3aaee/arsredovisning-2025.pdf"
+ },
+ "hornsgatan75b_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://www.bjurfors.se/contentassets/57eac4611fa24225b9e051f57dc3aaee/energideklaration.pdf"
+ },
+ "hornsgatan75b_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://www.bjurfors.se/contentassets/57eac4611fa24225b9e051f57dc3aaee/stadgar.pdf"
  },
  "hornsgatan94_arsredovisning2025.pdf": {
   "hamtad": "2026-10-22",
@@ -2988,6 +3028,18 @@
   "typ": "stadgar",
   "url": "https://crm.fasad.eu/api/document/render/apartmentcooperativedocumentid/368643"
  },
+ "rindogatan7_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12911/_F_ORG_T816_7657.pdf"
+ },
+ "rindogatan7_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12911/_F_ORG_T816_3637.pdf"
+ },
+ "rindogatan7_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M12911/_F_ORG_T816_3633.pdf"
+ },
  "ringvagen9f_arsredovisning2025.pdf": {
   "hamtad": "2026-10-21",
   "kalla": "skördad ur ringvagen9f_skandiamaklarna.html",
@@ -3584,15 +3636,24 @@
   "url": "https://api.brkr.se/1/file/_F_ORG_T496_43277"
  },
  "solnavagen108_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "solnavagen108",
+  "typ": "arsredovisning",
   "url": "https://www.bjurfors.se/contentassets/0da9feaa3ccd44c892b12c6141817052/arsredovisning.pdf"
  },
  "solnavagen108_energideklaration.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "solnavagen108",
+  "typ": "energideklaration",
   "url": "https://www.bjurfors.se/contentassets/0da9feaa3ccd44c892b12c6141817052/energideklaration.pdf"
  },
  "solnavagen108_stadgar.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "solnavagen108",
+  "typ": "stadgar",
   "url": "https://www.bjurfors.se/contentassets/0da9feaa3ccd44c892b12c6141817052/stadgar.pdf"
  },
  "stockholmsvagen22_arsredovisning2025.pdf": {
@@ -3729,15 +3790,24 @@
   "url": "https://www.bergetsro.se/wp-content/uploads/2026/10/531225__F_ORG_T1087_5858.pdf"
  },
  "svarvargatan10_arsredovisning2025.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "svarvargatan10",
+  "typ": "arsredovisning",
   "url": "https://www.bjurfors.se/contentassets/9e760d44738a4b2aa2ae2fe2d92c172d/arsredovisning-2025.pdf"
  },
  "svarvargatan10_energideklaration.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "svarvargatan10",
+  "typ": "energideklaration",
   "url": "https://www.bjurfors.se/contentassets/9e760d44738a4b2aa2ae2fe2d92c172d/energideklaration.pdf"
  },
  "svarvargatan10_stadgar.pdf": {
+  "hamtad": "2026-10-27",
   "kalla": "hand",
+  "objekt": "svarvargatan10",
+  "typ": "stadgar",
   "url": "https://www.bjurfors.se/contentassets/9e760d44738a4b2aa2ae2fe2d92c172d/stadgar.pdf"
  },
  "tegelviksgatan14_arsredovisning2025.pdf": {

@@ -868,6 +868,10 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026
+ "rindogatan7": ["Lamellhusen på Rindögatan, från 1943",
+                 "Planritningen: genomgående, med balkongen mot gården",
+                 "Ladugårdsgärdet, några minuter bort"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026
  "svarvargatan10": ["Utsikten från balkongen över Karlbergssjön",
                     "Balkongen från vardagsrummet",
@@ -1283,6 +1287,10 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026, satta mot
+ # annonsens bilder. Rindogatan 7 har inga bilder inifran, varken pa Booli eller hos
+ # maklaren; balkongen ligger mot en gron gard mellan lamellhusen enligt texten: Mattlig.
+ "rindogatan7": "Måttlig",
  # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026, satta mot
  # annonsens bilder. Svarvargatan 10 ser fran fjarde vaningen ut over Karlbergssjon,
  # strandens lovtrad och Karlbergs slottspark: Mycket god. Solnavagen 108 ser fran
@@ -1753,6 +1761,11 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026
+ "rindogatan7": "<b>Näst högst upp och genomgående, med balkong mot en grön gård.</b> Brf "
+                "Arméfördelningen 2 äger marken och väger Stark: låg skuld och det tunga "
+                "underhållet gjort. Ytan är liten, eldstad saknas och annonsen har inga "
+                "bilder inifrån.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 27 oktober 2026
  "svarvargatan10": "<b>Utsikt över Karlbergssjön från fjärde våningen, med balkong.</b> Brf "
                    "Skutan 27 äger marken och väger Medel: låg skuld, men avgiften höjs 5 % "
