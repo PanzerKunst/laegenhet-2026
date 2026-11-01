@@ -180,7 +180,7 @@ python broker_documents.py             # mäklarsidorna och nya dokument; --list
 python document_set.py                 # dokumenten i docs/ och vad som är nytt; --acknowledge <slug>
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]
 python booli_list.py                   # körningens lista mot faktabasen
-python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py | source_manifest.py [--gaps | --set <fil> <url>]
+python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py [--missing] | source_manifest.py [--gaps | --set <fil> <url>]
 python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tunnelbanan (Områdets framtid)
 ```
 

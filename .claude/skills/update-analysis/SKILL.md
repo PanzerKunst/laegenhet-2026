@@ -215,20 +215,37 @@ det och `url` listans adress; `booli_list.py` stoppar när adressen inte är den
 HTTP 403, `Cf-Mitigated: challenge`, "Just a moment…". Det slår ut `refresh_listings.py`,
 `areas.py`, `fetch_sold_prices.py` och `enrich.py`; mäklarsidor och dokument påverkas inte.
 Blocket var tillfälligt — 2026-10-01 gick skripten igenom igen — så **testa med ett enda anrop**
-innan något annat planeras, och vänta hellre än att tvinga fram något.
+innan något annat planeras, och vänta hellre än att tvinga fram något. Ett block kan också komma
+mitt i en körning: 2026-11-01 släppte Booli igenom ett femtontal sidor åt `enrich.py` och
+blockerade sedan igen.
 
 Ta dig inte förbi utmaningen via Claude-in-Chrome: att låta webbläsaren ersätta det blockerade
 skriptet är att kringgå botskyddet. Det gäller också en hämtloop (`fetch('/bostad/<id>')`) i en
-booli.se-flik — den prövades i husanalysen 2026-10-06, och Booli strypte den. Går det inte att
-vänta sparar uppdragsgivaren i stället sidorna själv (Ctrl+S, "Webpage, HTML only") till
-Downloads. Uppdragsgivaren vill ha *allt* saknat underlag
-hämtat, inte bara det som ändrar råd.
+booli.se-flik — den prövades i husanalysen 2026-10-06, och Booli strypte den. I stället sparar
+uppdragsgivaren sidorna själv (Ctrl+S, "Webpage, HTML only") till Downloads (beslut 2026-11-01).
+Uppdragsgivaren vill ha *allt* saknat underlag hämtat, inte bara det som ändrar råd.
+
+**Visa listan över sidorna som saknas så snart ett skript har blockerats**, i svaret och utan
+att vänta på att bli tillfrågad: per bostad, de aktiva först, med exakt URL och adress som
+klickbara rader – inte bara en filsökväg. Säg vilka bostäders tryckta tal sidorna ändrar (de i
+urvalet) och vilka som bara gör ett tal säkrare (de bortvalda, och de utgångna, som bara bär
+backtestet). Erbjud samtidigt att i stället försöka igen senare med ett enda anrop; det är
+uppdragsgivaren som väljer.
 
 - Ta fram vilka sidor som behövs: nya objekt, sålda enligt listan, och aktiva vars listrad (pris,
   avgift, skede) skiljer sig från cachen i `raw/obj/`. Ge exakta URL:er ur avskriftens `href`
   — blanda inte ihop `/bostad/` och `/annons/` (en gissad `/bostad/` gav 404 för Roslagsgatan 37).
-- Kör varje fil genom `sold.from_html()` och kontrollera adressen innan den flyttas till
-  `raw/obj/<slug>.html`; töm Downloads på Booli-filerna efteråt.
+- **Jämförelseobjektens sidor**: `enrich.py` skriver själv ut listan när sidor står kvar efter
+  körningen, och `python enrich.py --missing` skriver ut den utan att hämta något – per bostad,
+  med URL, adress och cachefilen `raw/jmf/<…>.html`.
+- Kontrollera varje sparad fil innan den flyttas: Booli-id:t ur sidans `rel="canonical"` ska
+  vara den efterfrågade URL:en och adressen ur `booli.poster()` jämförelseobjektets (eller
+  bostadens). En annonssida flyttas till `raw/obj/<slug>.html`, en jämförelsesida till sin
+  cachefil, och `python enrich.py` läser den därifrån utan att fråga Booli. Bygg sedan om. Töm
+  Downloads på Booli-filerna efteråt (flytta dem till scratchpad).
+- En jämförelsesida `/annons/<id>` som Booli märkt **Borttagen** (`Listing` utan pris) är samma
+  lägenhet och duger: den ger avgift, byggår och utrustning men inget utgångspris, så
+  jämförelseobjektet står utanför utgångsprisläsningen.
 - En **borttagen** annons `/bostad/<id>` visar Boolis värderingssida
   (`ResidenceWithSoldProperty`) med lägenhetens *förra* försäljning — cacha den inte, den läses
   som såld till ett gammalt pris. Flytta den till scratchpad.
