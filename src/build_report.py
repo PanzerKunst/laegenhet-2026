@@ -868,6 +868,19 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026
+ "rasundavagen74": ["Vardagsrummet med fiskbensparkett och fönster i söderläge",
+                    "Utsikten från balkongen över Råsundavägens ekar",
+                    "Det renoverade köket med matplats vid fönstret"],
+ "sverkersgatan2": ["Vardagsrummet med burspråket i hörnet",
+                    "Balkongen mot tallarna på skogsbacken",
+                    "Det nyrenoverade köket med köksö"],
+ "heleneborgsgatan14": ["Utsikten från balkongen över Långholmen och Riddarfjärden",
+                        "Vardagsrummet med furutiljor och fönster i väster",
+                        "Köket i ek med matplatsen och balkongdörren"],
+ "norrtullsgatan63": ["Den privata takterrassen längs lägenheten",
+                      "Matplatsen och köket i öppen planlösning",
+                      "Terrassen med utsikt över takåsarna mot Norrtull"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026
  "rindogatan7": ["Lamellhusen på Rindögatan, från 1943",
                  "Planritningen: genomgående, med balkongen mot gården",
@@ -1287,6 +1300,13 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026, satta mot
+ # annonsens bilder. Heleneborgsgatan 14 ser fran balkongen hogst upp Langholmens
+ # gronska och Riddarfjarden: Mycket god. Sverkersgatan 2 har tallar och lovtrad rakt
+ # framfor burspraket, utan vid utblick: God. Rasundavagen 74 ser gatans ekar och husen
+ # mittemot, och Norrtullsgatan 63 takasar med gronska i fjarran: Mattlig.
+ "heleneborgsgatan14": "Mycket god", "sverkersgatan2": "God",
+ "rasundavagen74": "Måttlig", "norrtullsgatan63": "Måttlig",
  # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026, satta mot
  # annonsens bilder. Rindogatan 7 har inga bilder inifran, varken pa Booli eller hos
  # maklaren; balkongen ligger mot en gron gard mellan lamellhusen enligt texten: Mattlig.
@@ -1761,6 +1781,20 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026
+ "heleneborgsgatan14": "<b>Högst upp med balkong i väster över Långholmen och "
+                       "Riddarfjärden.</b> Brf Stämjärnet äger marken och är skuldfri, men "
+                       "väger Medel: stammar och fönster från 1979 ligger framför. Bostaden "
+                       "har bara ett sovrum, och eldstad saknas.",
+ "sverkersgatan2": "<b>Hörnlägenhet med burspråk och balkong mot skogsbacken.</b> Brf "
+                   "Kolibrin äger marken och väger Stark: låg skuld och nya fönster, tak och "
+                   "balkonger. Sparandet är tunt, och eldstad saknas.",
+ "rasundavagen74": "<b>Genomgående i söderläge med balkong, på fjärde våningen.</b> Brf Vasen "
+                   "5 äger marken och väger Stark: låg skuld och stambyte 2006. Utsikten är "
+                   "gatan och husen mittemot, och eldstad saknas.",
+ "norrtullsgatan63": "<b>Vindsvåning högst upp med privat takterrass om 22 kvm.</b> Brf "
+                     "Sländan 5 äger marken och väger Stark: låg skuld bunden till 2028. "
+                     "Utsikten är takåsar snarare än natur, och eldstad saknas.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 30 oktober 2026
  "rindogatan7": "<b>Näst högst upp och genomgående, med balkong mot en grön gård.</b> Brf "
                 "Arméfördelningen 2 äger marken och väger Stark: låg skuld och det tunga "

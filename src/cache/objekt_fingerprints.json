@@ -633,6 +633,16 @@
   "fp_kalla": "f4c30e13eb07a7851e73eaae6825641b7c43f075a36fd6be5b670abd03da54df",
   "fp_underlag": "e26f75a139352a97e0858224f6d87c83e7a6a7e73ed2d04073aa0ac3020199e8"
  },
+ "heleneborgsgatan14": {
+  "analyserad": "2026-11-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "93eaab7d0b18ef2dfb3d0e3dfd9271a0dee7fbaf2b930f8d3752dd19cd614a10",
+  "fp_underlag": "50ce2b8385eff91959bda396518523e21b8e7b7206353458ccbd4c2f01f517f0"
+ },
  "heleneborgsgatan38": {
   "analyserad": "2026-09-14",
   "dokument": [
@@ -1165,6 +1175,16 @@
   "fp_kalla": "dcc83a142a6a020d708567172d44401308b9197f19bc796e31d3e3e3ff45d910",
   "fp_underlag": "5526e87ca27e6b3f37892d682e70c54cb13924f971dabe4337e2c396150415d0"
  },
+ "norrtullsgatan63": {
+  "analyserad": "2026-11-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "4e02d25a6e9f16be276dc3dfe611537b0f9aa7e6c4dc2c480574a38fdd4349a8",
+  "fp_underlag": "ed6a666b07719ef9e7eeee8793e397ce25c3f1d8d493ccc8184a209aa583cd33"
+ },
  "nybodaringen89": {
   "analyserad": "2026-09-28",
   "dokument": [
@@ -1345,6 +1365,16 @@
   ],
   "fp_kalla": "08c06853099b2880c89e5563f3946db37147837212b1c368d6e8fa56aefb707c",
   "fp_underlag": "7e03f1fc00b661bca726481645814bd73439add19ac9f6451b30420ee9392660"
+ },
+ "rasundavagen74": {
+  "analyserad": "2026-11-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "8cca6625eb6f9fde191f06f83014d91577a3f197f5c49d7d0bf30b4bf85a1762",
+  "fp_underlag": "a04f04d1f17bea5d5a9df7c02f9cc57d3303aaf04a669c7916e4fea874696381"
  },
  "renstiernasgata28": {
   "analyserad": "2026-09-28",
@@ -1748,6 +1778,16 @@
   ],
   "fp_kalla": "a0f3d69d0e6a88ff173223e8f6d2cd4982270cc4590e80d20f8c7d52e2a9243f",
   "fp_underlag": "34a6d22e5b7ec3cf3f51bd537a7779a42a071998673a08cba0f514274bce4093"
+ },
+ "sverkersgatan2": {
+  "analyserad": "2026-11-02",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "fa975a141bc41e9e0265cfe136bbca202916676d1305d057e50cf692e449a658",
+  "fp_underlag": "ca7ebbba7055fea1b2d0d914ff291702ea28227685c1541d030a496f7e6e9275"
  },
  "tegelviksgatan14": {
   "analyserad": "2026-10-11",

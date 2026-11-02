@@ -563,6 +563,12 @@ OBJECT_POOL = {
  # Solnavagen 108 bar Rasunda (874689) som enda kvartersnamn, som grannarna i Solna.
  "svarvargatan10":         ("ovre_kungsholmen", "kungsholmen"),
  "solnavagen108":          ("rasunda", "solna"),
+ # -- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026, alla i
+ # befintliga fina pooler: Boolis mest granulara kvartersnamn pa adresserna.
+ "rasundavagen74":         ("rasunda", "solna"),
+ "sverkersgatan2":         ("aspudden", "hagersten_liljeholmen"),
+ "heleneborgsgatan14":     ("zinkensdamm", "sodermalm"),
+ "norrtullsgatan63":       ("hagamalm", "vasastan"),
  "riksdalervagen16":       ("hagerstensasen", "hagersten_liljeholmen"),
  # Tillkomna 2026-10-30, alla i befintliga pooler. Rindogatan 7 bar Ovre Gardet som
  # Boolis mest granulara kvartersnamn, som sandhamnsgatan75c och smedsbacksgatan32;
