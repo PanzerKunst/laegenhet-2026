@@ -96,7 +96,7 @@ startdatumet.
    saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som bara visats före dagen och därför är
    utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
    de bostäder i urvalet. Skriptet skriver sist ut bostäderna som legat 30 dagar eller mer på
-   Booli — spara listan till slutet (steg 8). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
+   Booli — spara listan till slutet (steg 9). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
    liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
    *När Booli blockerar skripten* nedan.
 3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i urvalet, laddar
@@ -120,7 +120,13 @@ startdatumet.
    rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte
    bara texten. Föranledde ett dokument ingen ändring kvitteras det med
    `python document_set.py --acknowledge <slug>`; skriv inte om texten för syns skull.
-7. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
+7. **`python final_prices.py`** — slutpriserna för bostäder som lämnat listan. Läser högst 20
+   sidor och stannar vid första nekande svar; det som inte hanns med tas nästa körning, utan att
+   frågas om. Svarar Booli med 403 är skriptets lista över olästa sidor underlaget i *När Booli
+   blockerar skripten*: sparas de för hand läses de in med `python final_prices.py --import
+   <katalog>`, som flyttar en bevisad försäljning på plats och lämnar övriga sidor kvar. Reglerna
+   står i `src/common/REGLER.md`, *Slutpriser*.
+8. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
    säger till om något av stegen ovan hoppades över. Urvalet — föreningen äger marken och har
    betyget Medel eller bättre (inte Okänd) — räknas fram i bygget; betygskravet gäller inte
    bostäderna på begäran. Bostäder som klarar det och trycks för första gången saknar ofta
@@ -132,7 +138,7 @@ startdatumet.
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
    som bygget fyller ur annonssidan; den skrivs inte för hand.
-8. **Avsluta svaret till uppdragsgivaren med bostäderna i körningens lista som legat 30 dagar
+9. **Avsluta svaret till uppdragsgivaren med bostäderna i körningens lista som legat 30 dagar
    eller mer på Booli** (uppdragsgivarens beslut 2026-10-16), som `python showings.py` skriver
    ut sist: adress och hur länge, och för de som redan är utanför när de visades. Föreslå att de
    tas bort ur den sparade listan. Skälet: visningsloggen ser inte en visning som annonserats och hållits
@@ -140,8 +146,8 @@ startdatumet.
    inte bort något ur listan själv, och gör det inte till en fråga som pausar arbetet — det är
    ett förslag i slutet.
 
-Utgångna objekt står utanför samtliga steg: de hämtas inte om, deras valv är stängda och deras
-underlag är fryst med flit.
+Utgångna objekt står utanför samtliga steg utom slutprissteget (steg 7): de hämtas inte om för
+något annat, deras valv är stängda och deras underlag är fryst med flit.
 
 ## Bostäder på begäran
 

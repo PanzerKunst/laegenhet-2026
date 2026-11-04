@@ -330,7 +330,7 @@ def backtest():
             # with figures computed at run time how each reading fares.
             u = meta["utg"]
             med_utg = u["asking"][1] if u["used"] else None
-            per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"],
+            per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"], datum=f["borttagen"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100,
                              fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100,
                              median_jmf=meta["jmf"][1],

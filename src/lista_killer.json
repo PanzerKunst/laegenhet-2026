@@ -1,11 +1,71 @@
 {
  "url": "https://www.booli.se/sparade/bostader/836796",
  "namn": "Crazy l\u00e4genheter",
- "last": "2026-11-01",
- "antal": 40,
- "antal_rubrik": 43,
- "anm": "Rubriken s\u00e4ger 43 bost\u00e4der, men sidans egen data (totalCount) och \"Sparad\"-raderna s\u00e4ger 40, 35 p\u00e5 sida ett och 5 p\u00e5 sida tv\u00e5. Inget kort har skedet Borttagen. Falugatan 5 visar varken v\u00e5ning eller avgift p\u00e5 kortet; Rimbertsv\u00e4gen 14 \u00e4r ett radhus utan avgift p\u00e5 kortet. L\u00e4st i k\u00f6rningen \u00f6ver Billiga l\u00e4genheter f\u00f6r att pr\u00f6va om Torkel Knutssonsgatan 29 flyttats hit.",
+ "last": "2026-11-03",
+ "antal": 43,
+ "antal_rubrik": 45,
+ "anm": "Rubriken s\u00e4ger 45 bost\u00e4der, men sidans egen data (totalCount) och \"Sparad\"-raderna s\u00e4ger 43, 35 p\u00e5 sida ett och 8 p\u00e5 sida tv\u00e5. Inget kort har skedet Borttagen. Falugatan 5 visar varken v\u00e5ning eller avgift p\u00e5 kortet; Rimbertsv\u00e4gen 14 \u00e4r ett radhus utan avgift p\u00e5 kortet. L\u00e4st i k\u00f6rningen \u00f6ver Billiga l\u00e4genheter f\u00f6r att pr\u00f6va om de bost\u00e4der som l\u00e4mnat den listan flyttats hit.",
  "bostader": [
+  {
+   "id": 6334122,
+   "href": "/annons/6334122",
+   "adress": "Drottningholmsv\u00e4gen 4",
+   "omrade": "Kungsholmen",
+   "pris": "Pris ej angivet",
+   "yta": "78 m\u00b2",
+   "rum": "3 rum",
+   "vaning": "v\u00e5n 4",
+   "avgift": "4 942 kr/m\u00e5n",
+   "skede": "Inkommet idag"
+  },
+  {
+   "id": 647034,
+   "href": "/bostad/647034",
+   "adress": "Norra Agnegatan 32",
+   "omrade": "Kungsholmen R\u00e5dhuset",
+   "pris": "Pris ej angivet",
+   "yta": "83 m\u00b2",
+   "rum": "4 rum",
+   "vaning": "v\u00e5n 5",
+   "avgift": "3 626 kr/m\u00e5n",
+   "skede": "Inkommet ig\u00e5r"
+  },
+  {
+   "id": 6333452,
+   "href": "/annons/6333452",
+   "adress": "Sankt Eriksgatan 5",
+   "omrade": "Kungsholmen",
+   "pris": "Pris ej angivet",
+   "yta": "89 m\u00b2",
+   "rum": "3 rum",
+   "vaning": "v\u00e5n 4",
+   "avgift": "6 161 kr/m\u00e5n",
+   "skede": "Inkommet ig\u00e5r"
+  },
+  {
+   "id": 6217900,
+   "href": "/annons/6217900",
+   "adress": "Upplandsgatan 46",
+   "omrade": "Vasastan",
+   "pris": "11 995 000 kr",
+   "yta": "81 m\u00b2",
+   "rum": "3 rum",
+   "vaning": "v\u00e5n 3",
+   "avgift": "3 217 kr/m\u00e5n",
+   "skede": "Inkommet ig\u00e5r"
+  },
+  {
+   "id": 6332454,
+   "href": "/annons/6332454",
+   "adress": "Sankt Eriksgatan 65",
+   "omrade": "Vasastan",
+   "pris": "10 500 000 kr",
+   "yta": "88 m\u00b2",
+   "rum": "2,5 rum",
+   "vaning": "v\u00e5n 3",
+   "avgift": "4 912 kr/m\u00e5n",
+   "skede": "Inkommet ig\u00e5r"
+  },
   {
    "id": 6295799,
    "href": "/annons/6295799",
@@ -16,7 +76,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 4",
    "avgift": "4 606 kr/m\u00e5n",
-   "skede": "Inkommet ig\u00e5r"
+   "skede": "3 dagar p\u00e5 Booli"
   },
   {
    "id": 6329868,
@@ -28,7 +88,7 @@
    "rum": "3 rum",
    "vaning": "",
    "avgift": "",
-   "skede": "3 dagar p\u00e5 Booli"
+   "skede": "5 dagar p\u00e5 Booli"
   },
   {
    "id": 6331374,
@@ -40,7 +100,7 @@
    "rum": "4 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "5 692 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 3943822,
@@ -52,7 +112,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "4 503 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 6331526,
@@ -64,7 +124,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 1",
    "avgift": "6 088 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 1836704,
@@ -76,7 +136,7 @@
    "rum": "5 rum",
    "vaning": "",
    "avgift": "",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 4206685,
@@ -88,7 +148,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "3 810 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 3959196,
@@ -100,7 +160,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 4",
    "avgift": "4 073 kr/m\u00e5n",
-   "skede": "3 dagar p\u00e5 Booli"
+   "skede": "5 dagar p\u00e5 Booli"
   },
   {
    "id": 589640,
@@ -112,7 +172,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 2",
    "avgift": "5 387 kr/m\u00e5n",
-   "skede": "5 dagar p\u00e5 Booli"
+   "skede": "7 dagar p\u00e5 Booli"
   },
   {
    "id": 6019694,
@@ -124,19 +184,19 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 4",
    "avgift": "6 862 kr/m\u00e5n",
-   "skede": "6 dagar p\u00e5 Booli"
+   "skede": "8 dagar p\u00e5 Booli"
   },
   {
-   "id": 3927781,
-   "href": "/bostad/3927781",
-   "adress": "Grevgatan 23B",
-   "omrade": "\u00d6stermalm",
+   "id": 3915494,
+   "href": "/bostad/3915494",
+   "adress": "Drottningholmsv\u00e4gen 76",
+   "omrade": "Kungsholmen",
    "pris": "Pris ej angivet",
-   "yta": "46 m\u00b2",
-   "rum": "2 rum",
+   "yta": "66 m\u00b2",
+   "rum": "2,5 rum",
    "vaning": "v\u00e5n 2",
-   "avgift": "4 778 kr/m\u00e5n",
-   "skede": "6 dagar p\u00e5 Booli"
+   "avgift": "2 738 kr/m\u00e5n",
+   "skede": "9 dagar p\u00e5 Booli"
   },
   {
    "id": 775408,
@@ -148,7 +208,7 @@
    "rum": "2 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "3 814 kr/m\u00e5n",
-   "skede": "9 dagar p\u00e5 Booli"
+   "skede": "11 dagar p\u00e5 Booli"
   },
   {
    "id": 6321929,
@@ -160,7 +220,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "3 393 kr/m\u00e5n",
-   "skede": "9 dagar p\u00e5 Booli"
+   "skede": "11 dagar p\u00e5 Booli"
   },
   {
    "id": 6315489,
@@ -172,7 +232,7 @@
    "rum": "4 rum",
    "vaning": "v\u00e5n 6",
    "avgift": "8 298 kr/m\u00e5n",
-   "skede": "14 dagar p\u00e5 Booli"
+   "skede": "16 dagar p\u00e5 Booli"
   },
   {
    "id": 6287148,
@@ -184,7 +244,7 @@
    "rum": "4 rum",
    "vaning": "v\u00e5n 4",
    "avgift": "5 505 kr/m\u00e5n",
-   "skede": "11 dagar p\u00e5 Booli"
+   "skede": "13 dagar p\u00e5 Booli"
   },
   {
    "id": 4671693,
@@ -220,7 +280,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "5 205 kr/m\u00e5n",
-   "skede": "18 dagar p\u00e5 Booli"
+   "skede": "20 dagar p\u00e5 Booli"
   },
   {
    "id": 6310830,
@@ -232,7 +292,7 @@
    "rum": "2 rum",
    "vaning": "v\u00e5n 6",
    "avgift": "2 177 kr/m\u00e5n",
-   "skede": "8 dagar p\u00e5 Booli"
+   "skede": "10 dagar p\u00e5 Booli"
   },
   {
    "id": 3859849,
@@ -244,7 +304,7 @@
    "rum": "4 rum",
    "vaning": "v\u00e5n 4",
    "avgift": "5 585 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 155196,
@@ -256,19 +316,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "6 227 kr/m\u00e5n",
-   "skede": "2 dagar p\u00e5 Booli"
-  },
-  {
-   "id": 6266643,
-   "href": "/annons/6266643",
-   "adress": "Sankt Eriksgatan 25A",
-   "omrade": "Kungsholmen",
-   "pris": "10 450 000 kr",
-   "yta": "97 m\u00b2",
-   "rum": "3 rum",
-   "vaning": "v\u00e5n 2",
-   "avgift": "3 692 kr/m\u00e5n",
-   "skede": "11 dagar p\u00e5 Booli"
+   "skede": "4 dagar p\u00e5 Booli"
   },
   {
    "id": 6315960,
@@ -280,7 +328,7 @@
    "rum": "3,5 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "3 316 kr/m\u00e5n",
-   "skede": "13 dagar p\u00e5 Booli"
+   "skede": "15 dagar p\u00e5 Booli"
   },
   {
    "id": 6286762,
@@ -304,7 +352,7 @@
    "rum": "5 rum",
    "vaning": "v\u00e5n 2",
    "avgift": "8 102 kr/m\u00e5n",
-   "skede": "Inkommet ig\u00e5r"
+   "skede": "3 dagar p\u00e5 Booli"
   },
   {
    "id": 6310494,
@@ -316,19 +364,19 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "3 180 kr/m\u00e5n",
-   "skede": "18 dagar p\u00e5 Booli"
+   "skede": "20 dagar p\u00e5 Booli"
   },
   {
    "id": 657233,
    "href": "/bostad/657233",
    "adress": "Lindhagensgatan 59",
    "omrade": "Kungsholmen",
-   "pris": "7 495 000 kr",
+   "pris": "Pris ej angivet",
    "yta": "73 m\u00b2",
    "rum": "2,5 rum",
    "vaning": "v\u00e5n 3",
    "avgift": "4 486 kr/m\u00e5n",
-   "skede": "10 dagar p\u00e5 Booli"
+   "skede": "12 dagar p\u00e5 Booli"
   },
   {
    "id": 749082,
@@ -340,7 +388,7 @@
    "rum": "2 rum",
    "vaning": "v\u00e5n 2",
    "avgift": "5 789 kr/m\u00e5n",
-   "skede": "16 dagar p\u00e5 Booli"
+   "skede": "18 dagar p\u00e5 Booli"
   },
   {
    "id": 6317418,
@@ -352,7 +400,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 7",
    "avgift": "5 077 kr/m\u00e5n",
-   "skede": "12 dagar p\u00e5 Booli"
+   "skede": "14 dagar p\u00e5 Booli"
   },
   {
    "id": 6316623,
@@ -364,7 +412,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 6",
    "avgift": "3 365 kr/m\u00e5n",
-   "skede": "13 dagar p\u00e5 Booli"
+   "skede": "15 dagar p\u00e5 Booli"
   },
   {
    "id": 306813,
@@ -388,7 +436,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 2",
    "avgift": "7 375 kr/m\u00e5n",
-   "skede": "9 dagar p\u00e5 Booli"
+   "skede": "11 dagar p\u00e5 Booli"
   },
   {
    "id": 695522,
@@ -400,7 +448,7 @@
    "rum": "3 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "7 029 kr/m\u00e5n",
-   "skede": "17 dagar p\u00e5 Booli"
+   "skede": "19 dagar p\u00e5 Booli"
   },
   {
    "id": 4527551,
@@ -412,7 +460,7 @@
    "rum": "5 rum",
    "vaning": "v\u00e5n 5",
    "avgift": "6 717 kr/m\u00e5n",
-   "skede": "21 dagar p\u00e5 Booli"
+   "skede": "23 dagar p\u00e5 Booli"
   },
   {
    "id": 720324,
@@ -424,7 +472,7 @@
    "rum": "5 rum",
    "vaning": "v\u00e5n 7",
    "avgift": "9 413 kr/m\u00e5n",
-   "skede": "26 dagar p\u00e5 Booli"
+   "skede": "28 dagar p\u00e5 Booli"
   },
   {
    "id": 6274380,
@@ -461,18 +509,6 @@
    "vaning": "v\u00e5n 5",
    "avgift": "4 036 kr/m\u00e5n",
    "skede": "En m\u00e5nad p\u00e5 Booli"
-  },
-  {
-   "id": 6282874,
-   "href": "/annons/6282874",
-   "adress": "Badstrandsv\u00e4gen 26",
-   "omrade": "Stora Essingen",
-   "pris": "8 495 000 kr",
-   "yta": "87 + 6 m\u00b2",
-   "rum": "3 rum",
-   "vaning": "v\u00e5n 3",
-   "avgift": "5 067 kr/m\u00e5n",
-   "skede": "11 dagar p\u00e5 Booli"
   },
   {
    "id": 4553017,

@@ -176,6 +176,7 @@ python booli_list.py killer|billiga    # väljer körningens lista, och jämför
 python showings.py 2026-10-17          # sätter listans startdatum, loggar visningarna, visar urvalet
 python build_report.py                 # bygger rapporten (huvudkommandot); --override-guard förbi vakten
 python refresh_listings.py [slug]      # hämtar om annonssidorna i körningens lista; --dry-run, --unsold
+python final_prices.py                 # slutpriser för utgångna bostäder; --missing, --import <katalog>
 python broker_documents.py             # mäklarsidorna och nya dokument; --list-only, --dry-run
 python document_set.py                 # dokumenten i docs/ och vad som är nytt; --acknowledge <slug>
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]

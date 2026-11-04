@@ -37,6 +37,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from common import gallery, tables, neighbourhood
 from common.fingerprint import sha
+from common import final_prices
 from common.text import normalise
 
 from facts import ACTIVE, DOCUMENT_COVERAGE  # noqa: E402
@@ -519,10 +520,10 @@ COVER_DATE_TEXT = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %
                 % (_U["nyast"], _LISTING_DATE, _U["varderingsdag"]))
 if not DATA_IS_FRESH:
     DATE_LINE += " — %d mån gammalt" % _U["alder_man"]
-    COVER_DATE_TEXT += (" <b>Underlaget är %d månader gammalt.</b> Vid 0,6 %% per månad är en "
+    COVER_DATE_TEXT += (" <b>Underlaget är %d %s gammalt.</b> Vid 0,6 %% per månad är en "
                      "växande del av varje prisbild ren framskrivning över månader som inte "
                      "finns i materialet — hämta om innan siffrorna används skarpt."
-                     % _U["alder_man"])
+                     % (_U["alder_man"], "månad" if _U["alder_man"] == 1 else "månader"))
 
 
 # ------------------------------------------------------ fingerprints / cache
@@ -868,6 +869,19 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
+ "dannemoragatan8": ["Utsikten från balkongen över gården och takåsarna",
+                     "Vardagsrummet med brädgolv och balkongdörrarna mot gården",
+                     "Köket med diskmaskin och fönster mot gården"],
+ "grevgatan23b": ["Vardagsrummet med balkongdörrar och matplats",
+                  "Balkongen mot den vildvinsklädda gården",
+                  "Kakelugnen i vardagsrummet"],
+ "idrottsgatan6": ["Huset i Gamla Råsunda från gatan",
+                   "Planritningen; annonsen har inga bilder inifrån",
+                   "Gårdens paviljong med grillplats"],
+ "gjorwellsgatan15": ["Huset från Gjörwellsgatan",
+                      "Planritningen; annonsen har inga bilder inifrån",
+                      "Utsikten från föreningens gemensamma takterrass"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026
  "rasundavagen74": ["Vardagsrummet med fiskbensparkett och fönster i söderläge",
                     "Utsikten från balkongen över Råsundavägens ekar",
@@ -1300,6 +1314,13 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026, satta mot
+ # annonsens bilder. Dannemoragatan 8 ser fran balkongen hogt upp lovtrad pa garden och
+ # takasar: Mattlig. Grevgatan 23B har vildvin och planteringar pa en sluten gard, och
+ # Idrottsgatan 6 och Gjorwellsgatan 15 gatutrad utan bilder inifran: Mattlig.
+ # Forradsgatan 14 har bjorkar och gronytor mellan punkthusen rakt framfor balkongen: God.
+ "dannemoragatan8": "Måttlig", "grevgatan23b": "Måttlig", "idrottsgatan6": "Måttlig",
+ "gjorwellsgatan15": "Måttlig", "forradsgatan14": "God",
  # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026, satta mot
  # annonsens bilder. Heleneborgsgatan 14 ser fran balkongen hogst upp Langholmens
  # gronska och Riddarfjarden: Mycket god. Sverkersgatan 2 har tallar och lovtrad rakt
@@ -1781,6 +1802,11 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
+ "dannemoragatan8": "<b>Högt upp över en lummig gård, med balkong och brädgolv från "
+                    "1920-talet.</b> Brf Hugin 13 äger marken och väger Medel: stammarna är nya "
+                    "2026, men skulden har stigit med lånen till stambytet. Hiss och eldstad "
+                    "saknas.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 1 november 2026
  "heleneborgsgatan14": "<b>Högst upp med balkong i väster över Långholmen och "
                        "Riddarfjärden.</b> Brf Stämjärnet äger marken och är skuldfri, men "
@@ -1854,8 +1880,8 @@ RANK_REASONS = {
                     "inget. Första våningen och ingen eldstad.",
  "ivarvidfamnesgata14": "<b>Gaveltrea med fönster åt tre håll och västerbalkong bland "
                         "trädkronorna, nära Mälarens klippbad.</b> Brf Vidfamne äger marken och "
-                        "har tak, fönster och fasad gjorda, men går med underskott. Första "
-                        "våningen och ingen eldstad.",
+                        "har tak, fönster och fasad gjorda, men går med underskott. Eldstad "
+                        "saknas.",
  "sjobjornsvagen15e": "<b>Egen ingång och egen uteplats mot gräsmattan, ett stenkast från "
                       "Mälaren.</b> Brf Galjonen äger marken men har hög skuld och sparar lite. "
                       "Bottenvåningen håller ljuset nere, och ingen eldstad.",
@@ -3442,15 +3468,48 @@ def others_section(A):
                 align={2: "RIGHT", 3: "RIGHT", 4: "RIGHT"}, fontsize=7.5))
 
 
+def final_price_section(A):
+    """The closing section: every sold flat against the model.
+
+    The figures are the backtest's own, so that this table and the mean error
+    above cannot say different things. A flat sold at a fixed price is marked,
+    because its J is a second-hand value and not an expected final price. Every
+    flat stands in both lists' reports: the fact base does not record which list
+    a removed flat was in, and the test of the model is the same for both. No
+    sold flat: no section.
+    """
+    per = _B["per"]
+    if not per:
+        return
+    section_start(A, final_prices.TITLE, "slutpriser")
+    A(P(final_prices.INTRO % "bostäder", "pS"))
+    _num = ParagraphStyle("slutpris_tal", parent=S["cell"], alignment=2, fontSize=7.5,
+                          leading=7.5 * tables.LEADING)
+    _by_slug = {o["slug"]: o for o in FACTS.ALL}
+    _r = [["Bostad"] + final_prices.HEADERS]
+    for slug in final_prices.newest_first(list(per), lambda s_: per[s_]["datum"]):
+        b, o = per[slug], _by_slug[slug]
+        mv = VL.justified_value(slug, b["lag"], b["hog"], b["median"])
+        place = o["district"].split(",")[0] + (" – fast pris" if o.get("fast_pris") else "")
+        _r.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>"
+                             % (o["name"].split(",")[0], place), S["cell"]),
+                   Paragraph(final_prices.estimate_cell(mkr(b["lag"]), mkr(b["median"]), mkr(b["hog"])), _num),
+                   Paragraph(final_prices.estimate_cell(mkr(mv["v_lag"]), mkr(mv["v_med"]), mkr(mv["v_hog"])), _num),
+                   Paragraph(kr(b["slutpris"]), _num)])
+    A(table(_r, [W * 0.31, W * 0.25, W * 0.25, W * 0.19],
+            align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}, fontsize=7.5))
+
+
     # ================================================================ BYGG
 
 
 def story():
     """The sections in printing order.
 
-    Three kinds since 2026-10-16 (uppdragsgivarens beslut): the ranking, one
-    section per ranked flat, and the flats that were analysed but are not in
-    the ranking. Each starts on a page of its own with a top-level heading and
+    Four kinds: the ranking, one section per ranked flat, the flats that were
+    analysed but are not in the ranking (all three since 2026-10-16,
+    uppdragsgivarens beslut), and every sold flat against the model (since
+    2026-11-04). Each starts on a page of its own with a top-level heading and
     a top-level entry in the PDF outline. The cover, the concepts page, the
     method, the comparisons, the sold test, the bid strategy, the checklist and
     the source list were dropped the same day: the report is read for what to
@@ -3461,6 +3520,7 @@ def story():
     summary_and_ranking(A)
     property_sections(A)
     others_section(A)
+    final_price_section(A)
     return ut
 
 def _listing_images(slug):

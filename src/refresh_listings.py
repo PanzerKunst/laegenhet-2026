@@ -35,8 +35,8 @@ sys.path.insert(0, HERE)
 import booli, sold
 from common.fetching import get
 # The objects in the saved list only. One that has left the list is out of the
-# analysis: its snapshot in raw/obj/ is its preserved evidence -- the final price
-# the backtest reads -- and is never fetched again. The unanalysed ones are
+# analysis: its snapshot in raw/obj/ is its preserved evidence. Only
+# final_prices.py reads its page again, and only for a sale. The unanalysed ones are
 # fetched too: their listing page is where showings.py reads whether they have
 # been shown before the start, and so whether they must be analysed now.
 # Without a slug only the run's list is fetched (booli_list.py): the other

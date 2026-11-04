@@ -5,7 +5,7 @@
   "satt": "chrome"
  },
  "allanedwallsgata4": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -67,7 +67,7 @@
   "satt": "hamtare"
  },
  "asvagen2": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -328,6 +328,15 @@
   ],
   "satt": "hamtare"
  },
+ "gjorwellsgatan15": {
+  "dag": "2026-11-04",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "gotgatan69": {
   "dag": "2026-09-28",
   "fynd": [
@@ -363,14 +372,14 @@
   "satt": "hamtare"
  },
  "hagerstensvagen157a": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "stadgar"
   ],
   "satt": "hamtare"
  },
  "hagerstensvagen165b": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -379,7 +388,7 @@
   "satt": "hamtare"
  },
  "hagerstensvagen97b": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -498,7 +507,7 @@
   "satt": "hamtare"
  },
  "ivarvidfamnesgata14": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -507,7 +516,7 @@
   "satt": "hamtare"
  },
  "jakobsdalsvagen18": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -516,7 +525,7 @@
   "satt": "hamtare"
  },
  "johannesbergsgatan3": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -894,7 +903,7 @@
   "satt": "chrome"
  },
  "ralambsvagen29": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -903,7 +912,7 @@
   "satt": "hamtare"
  },
  "rastavagen8b": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1055,7 +1064,7 @@
   "satt": "hamtare"
  },
  "sjobjornsvagen15e": {
-  "dag": "2026-11-01",
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1151,6 +1160,15 @@
  },
  "svarvargatan10": {
   "dag": "2026-10-31",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "sverkersgatan2": {
+  "dag": "2026-11-04",
   "fynd": [
    "arsredovisning",
    "energideklaration",

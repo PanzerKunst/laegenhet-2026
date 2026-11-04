@@ -226,6 +226,12 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
+ "grevgatan23b":           ("nedre_ostermalm", "ostermalm"),
+ "forradsgatan14":         ("rasunda", "solna"),
+ "idrottsgatan6":          ("rasunda", "solna"),
+ "dannemoragatan8":        ("hagamalm", "vasastan"),
+ "gjorwellsgatan15":       ("fredhall", "kungsholmen"),
  # -- tillkomna med listlasningen 11 oktober 2026, med visning 13-19 oktober
  "nordenflychtsvagen62":   ("hornsberg", "kungsholmen"),
  "kvarnholmsvagen104a":    ("kvarnholmen", "sicklaon"),

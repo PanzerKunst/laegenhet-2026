@@ -71,14 +71,29 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 
 ## Utgångna objekt (beslut 2026-10-01)
 
-- Ett objekt som lämnat listan finns inte i rapporten och analyseras inte om: det rangordnas
-  inte, får ingen rad och inget avsnitt, och inget skript hämtar eller läser om det. Dess
-  cachepost förs vidare orörd, så att ett objekt som kommer tillbaka inte räknas som nytt.
+- Ett objekt som lämnat listan analyseras inte om: det rangordnas inte och får inget eget
+  avsnitt, och inget skript hämtar eller läser om det, med ett undantag: slutpriset (nedan).
+  Dess cachepost förs vidare orörd, så att ett objekt som kommer tillbaka inte räknas som nytt.
 - Underlaget bevaras (faktabasen, `raw/`, `docs/`, bilderna): ett objekt som gick till någon
   annan är det enda facit vi har på prisnivån, och det enda det fortfarande gör är att räknas i
   provet mot de sålda.
 - Handskriven prosa jämför inte ett objekt i listan med ett utgånget; ett slutpris i samma hus
   eller kvarter får nämnas som en affär, utan objektets namn.
+
+## Slutpriser (beslut 2026-11-04) – `common/final_prices.py`
+
+- Slutpriset hämtas för alla analyserade objekt, också efter att de lämnat listan.
+  `final_prices.py` i varje repo läser ett utgånget objekts egen Booli-sida. Sidan ersätter den
+  sparade bara när den visar en försäljning av samma annons: sålt objekt med pris, rätt adress,
+  och daterad tidigast den dag annonsen publicerades. Annars lämnas den sparade sidan orörd.
+- Kontrollen upphör 183 dagar efter att objektet lämnat listan, om inte en sparad slutprislista
+  redan visar försäljningen. Varje körning läser högst 20 sidor, samma sida högst en gång i
+  veckan, och skriptet stannar vid första nekande svar. `slutpriskontroll.json` minns var det
+  slutade och checkas in med resten.
+- Rapportens sista avsnitt (*Bedömt mot verkligt slutpris*) har en rad per sålt analyserat
+  objekt, nyast först: bedömt slutpris, motiverat värde och slutpris. Bedömningen räknas med
+  dagens modell och underlag, utan den egna affären. Det är det enda stället i rapporten där ett
+  utgånget objekt namnges, och flera listor delar samma tabell.
 
 ## Områdets framtid (beslut 2026-10-24) – `common/neighbourhood.py`
 
@@ -99,10 +114,11 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 
 ## Rapporten
 
-- **Tre slags avsnitt** (`build_report.story()`), vart och ett på ny sida med en post på
+- **Fyra slags avsnitt** (`build_report.story()`), vart och ett på ny sida med en post på
   översta nivån i PDF:ens bokmärken (`common/tables.Anchor`): *Kort svar*, ett avsnitt per
-  rangordnat objekt i rangordningens ordning, och *Övriga* (bortvalda med skäl; sålda och
-  borttagna), som utgår när det är tomt. Ingen övre gräns för antalet objekt.
+  rangordnat objekt i rangordningens ordning, *Övriga* (bortvalda med skäl; sålda och borttagna)
+  och *Bedömt mot verkligt slutpris*. De två sista utgår när de är tomma. Ingen övre gräns för
+  antalet objekt.
 - **Inget mer** (beslut 2026-10-16): inget omslag, inget metodavsnitt, inga jämförelser mellan
   objekten, ingen checklista, ingen källförteckning, inget förbehåll. Det modellen säger om ett
   enskilt objekt står i dess avsnitt; det som gäller materialet som helhet redovisas av
