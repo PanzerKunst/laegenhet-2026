@@ -3475,7 +3475,8 @@ def final_price_section(A):
     above cannot say different things. A flat sold at a fixed price is marked,
     because its J is a second-hand value and not an expected final price. Every
     flat stands in both lists' reports: the fact base does not record which list
-    a removed flat was in, and the test of the model is the same for both. No
+    a removed flat was in, and the test of the model is the same for both. A
+    fixed price has no maximum bid (MODELL.md), so that column stays empty. No
     sold flat: no section.
     """
     per = _B["per"]
@@ -3486,18 +3487,23 @@ def final_price_section(A):
     _num = ParagraphStyle("slutpris_tal", parent=S["cell"], alignment=2, fontSize=7.5,
                           leading=7.5 * tables.LEADING)
     _by_slug = {o["slug"]: o for o in FACTS.ALL}
+    _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"]) for s_, b_ in per.items()}
+    _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["v_hog"] for s_ in per}
     _r = [["Bostad"] + final_prices.HEADERS]
-    for slug in final_prices.newest_first(list(per), lambda s_: per[s_]["datum"]):
-        b, o = per[slug], _by_slug[slug]
-        mv = VL.justified_value(slug, b["lag"], b["hog"], b["median"])
+    for slug in final_prices.most_over_first(list(per), lambda s_: per[s_]["slutpris"], _bid.get):
+        b, o, mv = per[slug], _by_slug[slug], _value[slug]
         place = o["district"].split(",")[0] + (" – fast pris" if o.get("fast_pris") else "")
         _r.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>"
                              % (o["name"].split(",")[0], place), S["cell"]),
                    Paragraph(final_prices.estimate_cell(mkr(b["lag"]), mkr(b["median"]), mkr(b["hog"])), _num),
                    Paragraph(final_prices.estimate_cell(mkr(mv["v_lag"]), mkr(mv["v_med"]), mkr(mv["v_hog"])), _num),
-                   Paragraph(kr(b["slutpris"]), _num)])
-    A(table(_r, [W * 0.31, W * 0.25, W * 0.25, W * 0.19],
-            align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT"}, fontsize=7.5))
+                   Paragraph(kr(b["slutpris"]), _num),
+                   Paragraph(final_prices.over_cell(b["slutpris"], b["median"]), _num),
+                   Paragraph(final_prices.over_cell(b["slutpris"], mv["v_med"]), _num),
+                   Paragraph(final_prices.over_cell(b["slutpris"], _bid[slug]), _num)])
+    A(table(_r, [W * 0.21, W * 0.17, W * 0.17, W * 0.135, W * 0.11, W * 0.11, W * 0.095],
+            align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT"},
+            fontsize=7.5))
 
 
     # ================================================================ BYGG

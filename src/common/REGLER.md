@@ -91,7 +91,10 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   veckan, och skriptet stannar vid första nekande svar. `slutpriskontroll.json` minns var det
   slutade och checkas in med resten.
 - Rapportens sista avsnitt (*Bedömt mot verkligt slutpris*) har en rad per sålt analyserat
-  objekt, nyast först: bedömt slutpris, motiverat värde och slutpris. Bedömningen räknas med
+  objekt: bedömt slutpris, motiverat värde, slutpris och hur långt slutpriset låg över (+) eller
+  under (−) det förväntade bedömda slutpriset, det förväntade motiverade värdet och maxbudet, i
+  procent av det talet. Raderna står från högst till lägst mot maxbudet.
+  Ett objekt sålt till fast pris har inget maxbud och får ett streck. Bedömningen räknas med
   dagens modell och underlag, utan den egna affären. Det är det enda stället i rapporten där ett
   utgånget objekt namnges, och flera listor delar samma tabell.
 
