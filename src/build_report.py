@@ -3489,6 +3489,13 @@ def final_price_section(A):
     _by_slug = {o["slug"]: o for o in FACTS.ALL}
     _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"]) for s_, b_ in per.items()}
     _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["v_hog"] for s_ in per}
+    _means = final_prices.averages([(b_["slutpris"], b_["median"], _value[s_]["v_med"], _bid[s_])
+                                    for s_, b_ in per.items()])
+    _t = table([["", "Genomsnitt"]] + [[label, Paragraph(cell, _num)] for label, cell in _means],
+               [W * 0.28, W * 0.14], align={1: "RIGHT"}, fontsize=7.5)
+    _t.hAlign = "LEFT"  # this report's tables are centred, which only shows on a narrow one
+    A(_t)
+    A(Spacer(1, 4 * mm))
     _r = [["Bostad"] + final_prices.HEADERS]
     for slug in final_prices.most_over_first(list(per), lambda s_: per[s_]["slutpris"], _bid.get):
         b, o, mv = per[slug], _by_slug[slug], _value[slug]

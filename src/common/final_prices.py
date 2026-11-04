@@ -67,7 +67,8 @@ HEADERS = ["Bedömt slutpris", "Motiverat värde", "Slutpris",
 INTRO = ("Analyserade %s som har sålts. Bedömningen är räknad med dagens modell och underlag, "
          "utan den egna affären, och är alltså inte den siffra som stod i rapporten när "
          "objektet var till salu. Slutpriset är källans eget. De tre sista kolumnerna visar hur "
-         "långt slutpriset låg över (+) eller under (−) talet, i procent av talet.")
+         "långt slutpriset låg över (+) eller under (−) talet, i procent av talet. Den lilla "
+         "tabellen ger deras genomsnitt.")
 
 _ANY_ID = re.compile(r'\\*"id\\*":\\*"?(\d+)')
 _CANONICAL = re.compile(r'rel="canonical"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*rel="canonical"')
@@ -91,17 +92,38 @@ def over(final, reference):
     return final / reference - 1
 
 
-def over_cell(final, reference):
-    """over() as the table prints it, a missing reference as a dash.
+def percent_cell(share):
+    """A share as the tables print it, a missing one as a dash.
 
     Whole percent: the amounts it compares are model figures, and a decimal would
     claim a precision they do not have.
     """
-    share = over(final, reference)
     if share is None:
         return "–"
     percent = round(100.0 * share)
     return ("%+d %%" % percent).replace("-", "−") if percent else "0 %"
+
+
+def over_cell(final, reference):
+    """over() as the table prints it."""
+    return percent_cell(over(final, reference))
+
+
+def averages(rows):
+    """[(label, printed average)] for the three "Över" columns of the table.
+
+    rows holds (final, expected estimate, expected value, maximum bid), one per
+    property. Each average is the plain mean of its column, taken on the exact
+    shares and not the printed whole percents. A row without a reference is left
+    out of that column's mean, as its dash says: counted as zero it would pull
+    the average towards the model.
+    """
+    result = []
+    for column, label in enumerate(HEADERS[3:], 1):
+        shares = [over(row[0], row[column]) for row in rows]
+        shares = [share for share in shares if share is not None]
+        result.append((label, percent_cell(sum(shares) / len(shares) if shares else None)))
+    return result
 
 
 def most_over_first(rows, final_of, reference_of):

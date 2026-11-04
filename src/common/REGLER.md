@@ -94,7 +94,8 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   objekt: bedömt slutpris, motiverat värde, slutpris och hur långt slutpriset låg över (+) eller
   under (−) det förväntade bedömda slutpriset, det förväntade motiverade värdet och maxbudet, i
   procent av det talet. Raderna står från högst till lägst mot maxbudet.
-  Ett objekt sålt till fast pris har inget maxbud och får ett streck. Bedömningen räknas med
+  Ett objekt sålt till fast pris har inget maxbud och får ett streck. Över raderna står en liten
+  tabell med genomsnittet av de tre procenttalen; ett streck räknas inte med. Bedömningen räknas med
   dagens modell och underlag, utan den egna affären. Det är det enda stället i rapporten där ett
   utgånget objekt namnges, och flera listor delar samma tabell.
 
