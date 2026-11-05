@@ -278,7 +278,8 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
    "Kostnadskalkyl", så att den varken räknas som en årsredovisning eller som en som saknas.
    Säljs bostaden till fast pris sätts `fast_pris=True`. Står den inte i ett läst underlag får bostaden ingen
    föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
-   `facts.ASSOCIATION_RISK`; det som inte går att läsa står som `None`, inte som en gissning. En bostad som fallit ur listan får i stället `active=False` och
+   `facts.ASSOCIATION_RISK`; det som inte går att läsa står som `None`, inte som en gissning. Har föreningen
+   fler adresser än bostadens egen läggs de i `facts.ASSOCIATION_ADDRESSES`. En bostad som fallit ur listan får i stället `active=False` och
    `left_list_on=<datum>`, och behåller allt annat; den försvinner då ur rangordningen och
    rapporten. Läs igenom den handskrivna prosan om bostäderna i listan och stryk jämförelser
    med den — namnet ska inte stå kvar någon annanstans i prosan.

@@ -3368,19 +3368,19 @@ def property_sections(A):
                           fontsize=7.0))
         if m["hus_n"]:
             _h = sorted(m["hus"], key=lambda r: r["datum"], reverse=True)
-            _text = ", ".join("%s, %s kvm, %s" % (r["datum"], num(r["boa"]), kr(r["pris"]))
+            _text = ", ".join("%s, %s, %s kvm, %s" % (r["adress"], r["datum"], num(r["boa"]), kr(r["pris"]))
                              for r in _h[:4])
             if m["hus_viktat"]:
-                out.append(fact_box("Sålda i samma hus – väger tyngre än övriga", [
+                out.append(fact_box("Sålda i samma förening – väger tyngre än övriga", [
                     "%s. Omräknade till den här bostadens storlek och skick motsvarar de "
                     "<b>%s</b>, mot %s för jämförelseobjekten i stort."
                     % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"])),
-                    "En försäljning i samma trapphus har samma läge, hus, förening, epok och "
-                    "hiss som bostaden vi värderar – bara lägenheten skiljer. Med %d sålda i "
-                    "huset väger de därför fyra gånger så tungt som en rad ur poolen i övrigt, "
+                    "En försäljning i samma förening har samma ekonomi och nästan alltid samma "
+                    "läge och epok som bostaden vi värderar. Med %d sålda i föreningen "
+                    "väger de därför fyra gånger så tungt som en rad ur poolen i övrigt, "
                     "och prisbilden ovan är räknad med den vikten." % m["hus_n"]]))
             else:
-                out.append(fact_box("Såld i samma hus – redovisad vid sidan av", [
+                out.append(fact_box("Såld i samma förening – redovisad vid sidan av", [
                     "%s. Omräknad till den här bostadens storlek och skick motsvarar den "
                     "<b>%s</b>, mot %s för jämförelseobjekten i stort – en skillnad på %+.0f %%."
                     % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"]),

@@ -21517,3 +21517,105 @@ RENOVATION_UNKNOWN = {
 # utsikten ar dessutom en risk for bostaden och skrivs in bland dess risker.
 NEIGHBOURHOOD_PLANS = {
 }
+
+
+# Foreningarnas adresser, handlasta ur foreningens egna handlingar: arsredovisningens
+# beskrivning av fastigheten, energideklarationens adresslista och underhallshistoriken.
+# Boolis slutprisrader bar ingen forening, bara en gatuadress, sa en forsaljning i samma
+# forening pa en annan gata eller ett annat nummer gar inte att se utan den har tabellen.
+# Rastavagen 8B visade det (2026-11-05): tre forsaljningar i foreningen, pa Solparksvagen 1
+# och Vintervagen 30, syntes inte.
+#
+# Handlast och inte sokt ur texten, eftersom en sokning tar med konsulter och leverantorer
+# ("Kaserntorget 6", "Inedalsgatan 1") och hittar "Bergsgatan 29" i "Ludvigsbergsgatan 29".
+# Bara det handlingarna namner star har. En bostad som saknas har inga andra adresser som
+# vi kanner till, och valuation.same_association() tittar da bara pa dess egen adress.
+ASSOCIATION_ADDRESSES = {
+ "allanedwallsgata4": {"Allan Edwalls Gata": (2, 4), "Jakobsdalsvägen": (4, 6), "Örnsbergsvägen": (7, 9)},
+ "argangsgatan1": {"Årgångsgatan": range(1, 10, 2), "Ekfatsgatan": range(2, 9, 2),
+                   "Sjövikskajen": range(32, 45, 2), "Sjöviksvägen": (75,)},
+ "asvagen2": {"Åsvägen": (2, 4, 6)},
+ "backvagen50": {"Bäckvägen": (46, 48, 50, 52)},
+ "badstrandsvagen26": {"Badstrandsvägen": range(20, 27, 2), "Flottbrovägen": range(23, 30, 2),
+                       "Gammelgårdsvägen": (26,)},
+ "barnangsgrand4": {"Barnängsgränd": (2, 4, 6)},
+ "birgerjarlsgatan122": {"Birger Jarlsgatan": (122, 124), "Ingemarsgatan": (1,), "Valhallavägen": (2, 4)},
+ "blommensbergsvagen188": {"Blommensbergsvägen": range(180, 191, 2), "Hertigvägen": range(2, 19, 2)},
+ "fabrikorvagen20": {"Fabrikörvägen": (12, 14, 18, 20)},
+ "fastlagsvagen61": {"Fastlagsvägen": (61, 63, 65)},
+ "fleminggatan105": {"Fleminggatan": (105, 107, 109, 111), "Arbetargatan": (29,)},
+ "formansvagen21": {"Förmansvägen": (21, 23, 25, 29), "Blekegatan": range(1, 10, 2),
+                    "Fredsborgsgatan": range(2, 11, 2)},
+ "frejgatan18": {"Frejgatan": (18, 20)},
+ "hagaesplanaden73": {"Hagaesplanaden": (71, 73, 75, 77), "Ninni Kronbergs Gata": range(20, 31, 2)},
+ "hagerstensvagen157a": {"Hägerstensvägen": (157, 161, 165, 173)},
+ "hagerstensvagen165b": {"Hägerstensvägen": (157, 161, 165, 173)},
+ "hagerstensvagen97b": {"Hägerstensvägen": (95, 97, 99)},
+ "hantverkargatan81": {"Hantverkargatan": (79, 81), "Sankt Eriksgatan": (21,)},
+ "hantverkargatan86": {"Hantverkargatan": (86,), "Drottningholmsvägen": (17,)},
+ "havsfruvagen4": {"Havsfruvägen": (4, 6)},
+ "heleneborgsgatan14": {"Heleneborgsgatan": (14,), "Varvsgatan": (1,), "Pålsundsparken": (12,)},
+ "hornsbruksgatan11": {"Hornsbruksgatan": (11,), "Hornsgatan": (150, 152)},
+ "husabyvagen17": {"Husabyvägen": range(13, 22, 2)},
+ "idrottsgatan6": {"Idrottsgatan": (6,), "Solnavägen": (106,)},
+ "ivarvidfamnesgata14": {"Ivar Vidfamnes Gata": (2, 4, 6, 8, 10, 12, 14, 29), "Stenkilsgatan": (5,)},
+ "jakobsdalsvagen18": {"Jakobsdalsvägen": (16, 18), "Margaretha Krooks Gata": (3, 5),
+                       "Instrumentvägen": (22, 26, 28, 30, 32)},
+ "johannesbergsgatan3": {"Johannesbergsgatan": (3,), "Nioörtsvägen": (48,)},
+ "johannesplan1": {"Johannes Plan": (1, 3)},
+ "kampementsgatan14": {"Kampementsgatan": range(4, 17, 2)},
+ "karlsviksgatan19": {"Karlsviksgatan": (15, 17, 19), "Fridhemsgatan": (16,), "Hantverkargatan": (85, 87),
+                      "Mitisgatan": (4,)},
+ "karlsviksgatan9": {"Karlsviksgatan": (9,), "Fridhemsgatan": (12,)},
+ "katarinabangata33": {"Katarina Bangata": (31, 33)},
+ "lindhagensgatan106": {"Lindhagensgatan": (102, 104, 106), "Lustgårdsgatan": (1, 3)},
+ "lindhagensgatan59": {"Lindhagensgatan": (57, 59), "Thorildsvägen": (1,)},
+ "ludvigsbergsgatan33": {"Ludvigsbergsgatan": range(29, 44, 2)},
+ "lumaparksvagen1": {"Lumaparksvägen": (1, 3), "Lumagatan": (2,)},
+ "lundagatan46": {"Lundagatan": (46, 48)},
+ "luntmakargatan54b": {"Luntmakargatan": (54, 56)},
+ "mittfaltsgatan3": {"Mittfältsgatan": range(1, 10, 2), "Solnavägen": (37, 39, 41, 43),
+                     "Garvis Carlssons Gata": (2,)},
+ "nackrosvagen33": {"Näckrosvägen": tuple(range(5, 10, 2)) + tuple(range(11, 16, 2)) + tuple(range(17, 24, 2))
+                    + tuple(range(18, 27, 2)) + tuple(range(25, 32, 2)) + tuple(range(28, 33, 2)) + (34, 38, 40)
+                    + tuple(range(33, 44, 2)), "Råsundavägen": (146, 148)},
+ "ninaeinhornsgata1": {"Nina Einhorns Gata": (1,), "Hagaesplanaden": (58,), "Norra Stationsgatan": (74,),
+                       "Sonja Kovalevskys Gata": (2, 4, 6, 8)},
+ "ninaeinhornsgata6": {"Nina Einhorns Gata": (4, 6), "Norra Stationsgatan": (70,)},
+ "nordenflychtsvagen62": {"Nordenflychtsvägen": (62, 64)},
+ "norrtullsgatan63": {"Norrtullsgatan": (63,), "Dannemoragatan": (18,)},
+ "olofdalinsvag16": {"Olof Dalins Väg": (16, 18, 20)},
+ "ormbergsvagen20": {"Ormbergsvägen": range(4, 25, 2)},
+ "ostervagen28b": {"Östervägen": (28,), "Råsundavägen": (101,)},
+ "ostgotagatan75": {"Östgötagatan": (75, 77, 79)},
+ "pipersgatan16": {"Pipersgatan": (16, 18, 20), "Kungsklippan": (14, 20, 22), "Kungsholmsgatan": (9, 11, 13),
+                   "Kungsbro Strand": (17, 19)},
+ "pipersvag165": {"Pipers Väg": (165, 169, 171, 173)},
+ "radiusbacken23": {"Radiusbacken": range(15, 24, 2), "Midsommargränd": (11, 15, 17, 19)},
+ "radiusbacken23vaning1": {"Radiusbacken": range(15, 24, 2), "Midsommargränd": (11, 15, 17, 19)},
+ "rastavagen8b": {"Råstavägen": (8,), "Solparksvägen": (1,), "Vintervägen": (30,)},
+ "renstiernasgata28": {"Renstiernas Gata": (26, 28), "Åsögatan": (160, 162, 164), "Bondegatan": (31, 33)},
+ "rindogatan7": {"Rindögatan": range(5, 14, 2)},
+ "rorgangargatan11": {"Rorgängargatan": (9, 11, 15), "Båtbyggargatan": (1, 3, 5, 7)},
+ "rorstrandsgatan60": {"Rörstrandsgatan": (58, 60), "Tomtebogatan": (50,)},
+ "roslagsgatan32": {"Roslagsgatan": (32,), "Frejgatan": (21,)},
+ "sandhamnsgatan75c": {"Sandhamnsgatan": range(75, 84, 2)},
+ "sankteriksgatan25a": {"Sankt Eriksgatan": (25,), "Drottningholmsvägen": (13,)},
+ "sankteriksgatan58c": {"Sankt Eriksgatan": (58, 60), "Kronobergsgatan": (47, 49), "Kungsholms Strand": (123, 125)},
+ "sankteriksplan15": {"Sankt Eriksplan": (15, 17), "Sankt Eriksgatan": (78,)},
+ "sanktgoransgatan78": {"Sankt Göransgatan": (76, 78), "Fridhemsgatan": (27,)},
+ "siljansvagen75": {"Siljansvägen": (75, 78)},
+ "siloplatsen2": {"Siloplatsen": (2, 4, 6), "Magasinsgången": range(16, 29, 2)},
+ "skanegatan95": {"Skånegatan": (93, 95), "Bondegatan": (60, 62)},
+ "skanorvagen3": {"Skanörvägen": (3, 5, 7, 9) + tuple(range(4, 31, 2))},
+ "skanorvagen7": {"Skanörvägen": (3, 5, 7, 9) + tuple(range(4, 31, 2))},
+ "skoldgatan5": {"Sköldgatan": (5,), "Ringvägen": (41, 43)},
+ "sodermannagatan45": {"Södermannagatan": (45, 47)},
+ "styrbjornsvagen24": {"Styrbjörnsvägen": (24, 32, 34, 36, 38, 40)},
+ "tegelviksgatan14": {"Tegelviksgatan": range(14, 27, 2), "Lottens Gata": range(4, 11, 2), "Malins Park": (8, 10),
+                      "Nackagatan": range(7, 18, 2)},
+ "tjurbergsgatan34": {"Tjurbergsgatan": (34, 36, 38), "Blekingegatan": (31,), "Helgalunden": (13,)},
+ "torsgatan25": {"Torsgatan": (25,), "Atlasgatan": (2,)},
+ "tottvagen12": {"Tottvägen": (12,), "Nyckelvägen": (2,)},
+ "tralgrand1": {"Trålgränd": (1, 3, 5), "Dörjgränd": (2, 4, 6), "Tullgårdsgatan": (10,)},
+}

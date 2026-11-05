@@ -63,8 +63,12 @@ bostadens avsnitt.**
 som ligger längst bort i storlek tillför mer brus än upplysning. Ta de närmaste – i första hand
 i storlek, i andra hand i tid – och inte fler än femton.
 
-**Försäljningar i samma hus.** En affär i samma trapphus har samma läge, hus, förening, epok och
-hiss som bostaden vi värderar; bara lägenheten skiljer. Finns minst två sådana väger de fyra
+**Försäljningar i samma förening.** En affär i samma förening har samma ekonomi och nästan alltid
+samma läge och epok som bostaden vi värderar. Föreningens adresser står i
+`facts.ASSOCIATION_ADDRESSES`, handlästa ur dess egna handlingar, eftersom Boolis slutprisrader bara
+bär en gatuadress och en förening ofta har flera. En bostad som saknas där prövas bara mot sin egen
+adress, och det gör också raderna i `backtest.py`, som saknar handlingar. Affärerna hämtas ur bostadens
+fina pool. Finns minst två sådana väger de fyra
 gånger så tungt som en rad ur poolen i övrigt. Finns bara en redovisas den vid sidan av
 prisbilden utan att styra den: en enskild affär kan lika gärna spegla en ovanligt fin bostad som
 en ovanligt ivrig köpare, och underlaget säger inte vilket.

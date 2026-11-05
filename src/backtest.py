@@ -6,7 +6,7 @@ the model against the flats that actually sold, and that is the test that
 matters -- but it is a dozen flats, and a dozen sales cannot choose between two
 rules. Here each sale in raw/slutpriser.json that the enrichment reaches is
 treated as if it were one of our own flats: its pool without it is the
-material, the two ladders pick the selection, the same-building weight applies,
+material, the two ladders pick the selection, the same-address weight applies,
 and the J that comes out is compared with what it actually sold for. The
 scoring, and the alternative ways of forming J out of the two readings, are
 common/backtest.py -- shared with the house analysis, whose backtest.py does
@@ -14,7 +14,7 @@ the same over its comparable tables.
 
 What is the model's own here and what is not:
 
-- Selection, cap, same-building weight and adjustment are
+- Selection, cap, same-address weight and adjustment are
   valuation.value_from(), called, not copied. A change to the formula changes
   this test the same day.
 - Only enriched rows are priced -- the ones berikning.json carries fee, build

@@ -74,6 +74,9 @@ Regler som inte får brytas:
   mot underlagets datahorisont (`valuation.data_horizon()`), inte mot klockan. Stegarna vidgar
   **tid före storlek** (`WINDOW_LADDER`, `BAND_LADDER`), högst `CAP` objekt, och **varje
   vidgning flaggas** i bostadens avsnitt.
+- **Försäljningar i samma förening** väger fyra gånger så tungt när de är minst två
+  (`valuation.same_association()`). Föreningens adresser är handlästa ur dess handlingar
+  (`facts.ASSOCIATION_ADDRESSES`), aldrig sökta ur texten.
 - **Utgångsprisläsningen** väger hälften i J (`common/asking.py`, delad med husanalysen – ändra
   där och synka med `mirror.py`).
 - **Det vi inte vet räknas som noll med en flagga, aldrig tyst som medianen**: oläst förening

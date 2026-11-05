@@ -38,7 +38,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import pools, sold, method_figures, association
 import normalise as N
-from facts import ALL as ALL_OBJECTS
+from facts import ALL as ALL_OBJECTS, ASSOCIATION_ADDRESSES
 
 SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
 
@@ -456,21 +456,26 @@ def select(comparable_rows, o, age=months_since):
     return f, b, _hits(comparable_rows, o, f, b, age)
 
 
-# ---------------------------------------------------------------- same building
-# A sale in the same stairwell is a better verdict than one in the same
-# district: location, building, association, era, lift and stairwell are
-# identical, and only the flat differs. The model used to weight such a row
+# ------------------------------------------------------------ same association
+# A sale in the same association is a better verdict than one in the same
+# district: association and accounts are identical, and location and era nearly
+# always are, so little but the flat differs. The model used to weight such a row
 # exactly like any other, so the neighbour's sale disappeared into an average of
 # fifteen.
 #
-# The weight is used only when there are at least two sales in the building. On
+# It first looked at the flat's own street number only, and an association on a
+# corner has several. Rastavagen 8B showed what that cost (2026-11-05): three
+# sales in its association, on two other streets, went unseen. The addresses are
+# read off the association's documents, see facts.ASSOCIATION_ADDRESSES.
+#
+# The weight is used only when there are at least two sales in the association. On
 # a single row it is too brittle: it may equally reflect an unusually fine flat
 # or an unusually eager buyer, and there is no way to see which. It is then
 # reported alongside J instead, so the deviation is visible without steering the
 # figure.
-SAME_BUILDING_WEIGHT = 4       # one row in the same building weighs as four in the pool
-SAME_BUILDING_MIN = 2        # at least this many before the weight may be used
-SAME_BUILDING_BAND = 0.50    # a larger size difference than this becomes pure extrapolation
+SAME_ASSOCIATION_WEIGHT = 4       # one row in the same association weighs as four in the pool
+SAME_ASSOCIATION_MIN = 2        # at least this many before the weight may be used
+SAME_ASSOCIATION_BAND = 0.50    # a larger size difference than this becomes pure extrapolation
 
 _HOUSE_NUMBER = __import__("re").compile(r"^(.+?)\s*(\d+)")
 
@@ -480,12 +485,24 @@ def _address_key(adress):
     return (m.group(1).strip().lower(), m.group(2)) if m else ((adress or "").lower(), "")
 
 
-def same_building(o, comparable_rows):
-    """Salda i samma hus, inom en rimlig storleksskillnad."""
-    key = _address_key(o["name"].split(",")[0])
+def _association_keys(o):
+    """The address keys of o's association: its own, and those its documents name.
+
+    A row in backtest.py has no slug and no documents, so it has only its own
+    address -- the test weights a narrower set of sales than the report does.
+    """
+    keys = {_address_key(o["name"].split(",")[0])}
+    for street, numbers in ASSOCIATION_ADDRESSES.get(o.get("slug"), {}).items():
+        keys.update((street.lower(), str(n)) for n in numbers)
+    return keys
+
+
+def same_association(o, comparable_rows):
+    """Salda i samma forening, inom en rimlig storleksskillnad."""
+    keys = _association_keys(o)
     return [r for r in comparable_rows
-            if _address_key(r["adress"]) == key
-            and abs(r["boa"] - o["boa"]) <= SAME_BUILDING_BAND * o["boa"]]
+            if _address_key(r["adress"]) in keys
+            and abs(r["boa"] - o["boa"]) <= SAME_ASSOCIATION_BAND * o["boa"]]
 
 
 def cap_to(selection, o, cap=None, age=months_since):
@@ -579,18 +596,18 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     selection = cap_to(selection, o, age=age)
     rows = [adjust(r, o, k_boa, months) for r in selection]
 
-    # Salda i samma hus, aven de som faller utanfor storleksbandet.
-    same_building_hits = [adjust(r, o, k_boa, months) for r in same_building(o, comparable_rows)]
-    same_building_median = percentiles([h["just"] for h in same_building_hits])[1] if same_building_hits else None
+    # Salda i samma forening, aven de som faller utanfor storleksbandet.
+    association_hits = [adjust(r, o, k_boa, months) for r in same_association(o, comparable_rows)]
+    association_median = percentiles([h["just"] for h in association_hits])[1] if association_hits else None
 
-    # Weight only when there are enough -- see SAME_BUILDING_MIN.
+    # Weight only when there are enough -- see SAME_ASSOCIATION_MIN.
     just = [r["just"] for r in rows]
-    weighted = len(same_building_hits) >= SAME_BUILDING_MIN
+    weighted = len(association_hits) >= SAME_ASSOCIATION_MIN
     if weighted:
-        in_selection = {(h["adress"], h["datum"], h["pris"]) for h in same_building_hits}
+        in_selection = {(h["adress"], h["datum"], h["pris"]) for h in association_hits}
         just = [r["just"] for r in rows
                 if (r["adress"], r["datum"], r["pris"]) not in in_selection]
-        just += [h["just"] for h in same_building_hits] * SAME_BUILDING_WEIGHT
+        just += [h["just"] for h in association_hits] * SAME_ASSOCIATION_WEIGHT
     # The asking-price reading: every comparable with both an asking and a final
     # price reads the property a second time, as our asking price times what that
     # comparable went for over its own -- see common/asking.py. It takes no
@@ -609,7 +626,7 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
                 utg=utg, jmf=(jmf_lo, jmf_med, jmf_hi), just=just,
-                hus=same_building_hits, hus_n=len(same_building_hits), hus_med=same_building_median, hus_viktat=weighted,
+                hus=association_hits, hus_n=len(association_hits), hus_med=association_median, hus_viktat=weighted,
                 capped=len(_hits(comparable_rows, o, window, band, age)) > len(rows),
                 n_within=len(_hits(comparable_rows, o, window, band, age)),
                 widened_time=window > WINDOW_LADDER[0],
