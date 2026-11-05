@@ -182,8 +182,9 @@ def mkr(v):
 # cannot drift apart.
 #
 # Three layers since 2026-09-24, as in the house analysis: bedomt slutpris
-# (J_low-J_high, what the market pays), motiverat varde (J minus the
-# association term and the flat's own renovation, what it is worth to us) and
+# (J_low-J_high, what the market pays), motiverat varde (J minus part of what
+# it adds above the comparables, the association term and the flat's own
+# renovation, what it is worth to us) and
 # the maximum bid, which is the upper bound of the justified value and nothing
 # else -- no premium for a high floor (removed 2026-09-20). There is no budget
 # either: the frame was removed from both analyses on 2026-10-23.
@@ -231,7 +232,7 @@ def model(o):
     if f.get("sald") and f.get("slutpris"):
         pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
-    mv = VL.justified_value(o["slug"], lo, hi, median)
+    mv = VL.justified_value(o["slug"], lo, hi, median, meta["jmf"])
     return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta,
                 v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], mv=mv)
 
@@ -467,6 +468,10 @@ def _value_steps(o):
     steps = ("dras %s för föreningen och %s för renoveringen" % (kr(round(d, -3)), r)
              if d >= 0 else
              "läggs %s till för föreningen och dras %s för renoveringen" % (kr(round(-d, -3)), r))
+    p_hog, p_med = mv["d_premie_hog"], mv["d_premie_med"]
+    if p_hog:
+        steps = ("dras %s, hälften av vad den ligger över jämförelserna; sedan %s"
+                 % (kr(round(p_hog, -3)), steps))
     if o.get("fast_pris"):
         # No bidding: the justified value is not a ceiling to bid up to but the
         # figure the fixed price is tested against.
@@ -481,17 +486,28 @@ def _value_steps(o):
         txt = ("Från det bedömda slutprisets övre gräns, %s, %s. <b>Maxbudet blir %s.</b>"
                % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"])))
     if o["v_hog"] < o["pris_med"] and not o.get("fast_pris"):
+        if not p_hog:
+            cause = "föreningen eller skicket"
+        elif o["v_hog"] + p_hog >= o["pris_med"]:
+            cause = "premien över jämförelserna"
+        else:
+            cause = "föreningen eller skicket tillsammans med premien över jämförelserna"
         txt += (" Det ligger under det förväntade slutpriset, %s: <b>ni blir sannolikt "
-                "överbjudna</b>, och det är föreningen eller skicket och inte marknaden som "
-                "säger det." % kr_model(o["pris_med"]))
+                "överbjudna</b>, och det är %s och inte marknaden som säger det."
+                % (kr_model(o["pris_med"]), cause))
     # The middle figure the same way, from the median. The association term is
     # capped against each J on its own, so the amount drawn from the median is
     # stated and not taken for the one above.
     d_med = mv["d_forening_med"]
-    txt += (" Samma räkning från det förväntade %s, %s, ger <b>motiverat mittvärde "
+    premium_med = ""
+    if p_med:
+        premium_med = ", där hälften av vad det ligger över jämförelserna är %s," % kr(round(p_med, -3))
+    elif p_hog:
+        premium_med = ", som inte ligger över jämförelserna,"
+    txt += (" Samma räkning från det förväntade %s, %s%s ger <b>motiverat mittvärde "
             "%s</b>%s."
             % ("andrahandsvärdet" if o.get("fast_pris") else "slutpriset",
-               kr_model(o["pris_med"]), kr_model(o["v_med"]),
+               kr_model(o["pris_med"]) + ("" if premium_med else ","), premium_med, kr_model(o["v_med"]),
                "" if abs(d_med - d) < 1 else
                " — där %s för föreningen, eftersom avdragets tak räknas mot medianen"
                % ("dras %s" % kr(round(d_med, -3)) if d_med >= 0
@@ -3107,7 +3123,8 @@ def summary_and_ranking(A):
             align={0: "CENTER", 3: "RIGHT"}, fontsize=7.0,
             links={i: anchor(s_) for i, s_ in enumerate(RANK_ALL)}))
     A(Spacer(1, 3 * mm))
-    A(Paragraph("Motiverat mittvärde är det förväntade slutpriset minus föreningsavdraget och "
+    A(Paragraph("Motiverat mittvärde är det förväntade slutpriset, där bara hälften av det som "
+                "ligger över jämförelserna räknas, minus föreningsavdraget och "
                 "bostadens egen renovering — vad bostaden är värd för er, inte vad marknaden "
                 "betalar. Bedömt slutpris, motiverat värde och maxbud står under varje bostads "
                 "bilder. Förening är föreningens betyg, rangordningens mått på den risk i "
@@ -3175,6 +3192,8 @@ def verdict_band(o):
                     ("Område", NEIGHBOURHOOD[s_]["betyg"])])
 
     v_notes = []
+    if mv["d_premie_hog"] or mv["d_premie_med"]:
+        v_notes.append("halva premien över jämförelserna")
     if not mv["forening"]["last"]:
         v_notes.append("föreningen ej läst")
     if mv["renovering"]["okand"]:
@@ -3370,7 +3389,17 @@ def property_sections(A):
             _h = sorted(m["hus"], key=lambda r: r["datum"], reverse=True)
             _text = ", ".join("%s, %s, %s kvm, %s" % (r["adress"], r["datum"], num(r["boa"]), kr(r["pris"]))
                              for r in _h[:4])
-            if m["hus_viktat"]:
+            if m["hus_viktat"] and m["hus_n"] == 1:
+                out.append(fact_box("Såld i samma förening – väger dubbelt", [
+                    "%s. Omräknad till den här bostadens storlek och skick motsvarar den "
+                    "<b>%s</b>, mot %s för jämförelseobjekten i stort."
+                    % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"])),
+                    "En försäljning i samma förening har samma ekonomi och nästan alltid samma "
+                    "läge och epok som bostaden vi värderar. Det är bara en försäljning, och den "
+                    "kan spegla en ovanligt fin bostad eller en ovanligt ivrig köpare, men den "
+                    "ligger nära i storlek. Den väger därför dubbelt så tungt som en rad ur "
+                    "poolen i övrigt, och prisbilden ovan är räknad med den vikten."]))
+            elif m["hus_viktat"]:
                 out.append(fact_box("Sålda i samma förening – väger tyngre än övriga", [
                     "%s. Omräknade till den här bostadens storlek och skick motsvarar de "
                     "<b>%s</b>, mot %s för jämförelseobjekten i stort."
@@ -3386,9 +3415,10 @@ def property_sections(A):
                     % (_text, kr_model(m["hus_med"]), kr_model(o["pris_med"]),
                        100 * (m["hus_med"] / o["pris_med"] - 1)),
                     "Det är den mest närliggande jämförelsen som finns, men det är en enda "
-                    "försäljning, och underlaget säger inte om den speglar en ovanligt fin "
-                    "bostad, en ovanligt ivrig köpare eller marknadsnivån. Den får därför inte "
-                    "styra prisbilden ovan – den redovisas så att avvikelsen syns."]))
+                    "försäljning, och den skiljer sig mer än %d %% i storlek. Underlaget säger "
+                    "inte om den speglar en ovanligt fin bostad, en ovanligt ivrig köpare eller "
+                    "marknadsnivån. Den får därför inte styra prisbilden ovan – den redovisas så "
+                    "att avvikelsen syns." % round(100 * VL.SAME_ASSOCIATION_SINGLE_BAND)]))
             out.append(Spacer(1, 2.5 * mm))
         out.append(P(fill_placeholders(o["price_reason"], o) + " " + conclusion(o)))
         out.append(P("Från bedömt %s till motiverat värde"
@@ -3487,7 +3517,7 @@ def final_price_section(A):
     _num = ParagraphStyle("slutpris_tal", parent=S["cell"], alignment=2, fontSize=7.5,
                           leading=7.5 * tables.LEADING)
     _by_slug = {o["slug"]: o for o in FACTS.ALL}
-    _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"]) for s_, b_ in per.items()}
+    _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"], b_["jmf"]) for s_, b_ in per.items()}
     _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["v_hog"] for s_ in per}
     _means = final_prices.averages([(b_["slutpris"], b_["median"], _value[s_]["v_med"], _bid[s_])
                                     for s_, b_ in per.items()])

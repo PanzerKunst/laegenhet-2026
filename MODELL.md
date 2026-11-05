@@ -69,9 +69,17 @@ samma läge och epok som bostaden vi värderar. Föreningens adresser står i
 bär en gatuadress och en förening ofta har flera. En bostad som saknas där prövas bara mot sin egen
 adress, och det gör också raderna i `backtest.py`, som saknar handlingar. Affärerna hämtas ur bostadens
 fina pool. Finns minst två sådana väger de fyra
-gånger så tungt som en rad ur poolen i övrigt. Finns bara en redovisas den vid sidan av
-prisbilden utan att styra den: en enskild affär kan lika gärna spegla en ovanligt fin bostad som
-en ovanligt ivrig köpare, och underlaget säger inte vilket.
+gånger så tungt som en rad ur poolen i övrigt. Finns bara en väger den dubbelt om den ligger inom
+±15 % i storlek. Längre bort redovisas den vid sidan av prisbilden utan att styra den: en enskild
+affär kan lika gärna spegla en ovanligt fin bostad som en ovanligt ivrig köpare, och underlaget
+säger inte vilket. Fram till 2026-11-05 styrde en enskild affär aldrig; prövad över materialet
+minskade den dubbla vikten felet, medan de sålda bostäderna inte kunde skilja reglerna åt. Fyra
+gånger så tungt gav mer och flyttade bostäderna längre på samma underlag, så den försiktigare
+vikten valdes.
+
+Saknar en affär i föreningen byggår tar den byggåret från en annan affär på samma gatunummer
+(`valuation._with_known_year()`). Annars får ett och samma hus epokjustering på en affär och ingen
+på nästa, vilket i en förening med hus från två epoker ger ett stort hopp inom huset.
 
 Ger inte heller 18 månader och ±35 % minst 3 objekt används medianen ±5 %, och det skrivs ut att
 underlaget är tunt.
@@ -254,7 +262,17 @@ utgångsprisläsningarna tillsammans; intervallet redovisas som **bedömt slutpr
 som **förväntat slutpris**. För en bostad som säljs till fast pris är J ett **bedömt
 andrahandsvärde** (steg 4). Provet mot de sålda mäter bara det här lagret.
 
-**Motiverat värde = J_x − föreningsavdrag − R** (`valuation.justified_value()`), där
+**Motiverat värde = J_x − premie − föreningsavdrag − R** (`valuation.justified_value()`), där
+**premie = hälften av det J_x ligger över jämförelserna ensamma**, mätt på samma nivå (P25, median
+eller P75) och noll där J_x inte ligger över dem (`valuation.PREMIUM_SHARE`, uppdragsgivarens beslut
+2026-11-05). Utgångsprisläsningen är oftast rätt om marknaden, men vad en budgivning betalar är inte
+detsamma som vad bostaden är värd för den som kan behöva sälja vidare, och ett högt utgångspris
+lyfte annars maxbudet krona för krona. Andelen är vald och inte skattad: J är orört, så provet mot
+de sålda kan inte pröva den, och någon uppskattning av andrahandspriset görs medvetet inte. Regeln
+sänker maxbudet där utgångspriset drar J över jämförelserna, och fler bostäder flaggas därför som
+sannolikt överbjudna. Saknar bostaden utgångspris, eller säljs den till fast pris, är J jämförelserna
+och premien noll. Regeln gäller lägenhetsanalysen; husanalysen har den inte.
+
 **R = 0,7 × akut + 0,2 × värdehöjande** (`valuation.WEIGHT_URGENT`/`WEIGHT_VALUE_ADDING`). I en
 bostadsrätt äger man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens, ligger i
 föreningsavdragets underhållshalva och får inte räknas i R igen. Kritisk renovering av huset
@@ -277,7 +295,7 @@ yttre fond och sparande – och den går in i det motiverade värdet som föreni
   är läst.
 
 Intervallets motsvarighet till medianen är **motiverat mittvärde** (`v_med`) = förväntat slutpris
-− föreningsavdrag − R, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
+− premie − föreningsavdrag − R, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
 Det är det pris rangordningstabellen visar, och det står också i varje bostads prisruta och i
 stegen från bedömt slutpris till motiverat värde – men det styr varken flaggorna eller maxbudet.
 `build_report.model()` bär `v_lag`/`v_med`/`v_hog`.

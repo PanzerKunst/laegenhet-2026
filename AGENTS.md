@@ -55,7 +55,7 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
 ## Värderingsmodellen (detaljer och skäl i `MODELL.md`)
 
 Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
-*förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J −
+*förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J − premie −
 föreningsavdrag − R (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
 det motiverade värdets övre gräns och inget annat (ingen budget, inget påslag). Maxbud under
 förväntat slutpris flaggas. Vid **fast pris** (`fast_pris=True`) finns inget
@@ -75,7 +75,8 @@ Regler som inte får brytas:
   **tid före storlek** (`WINDOW_LADDER`, `BAND_LADDER`), högst `CAP` objekt, och **varje
   vidgning flaggas** i bostadens avsnitt.
 - **Försäljningar i samma förening** väger fyra gånger så tungt när de är minst två
-  (`valuation.same_association()`). Föreningens adresser är handlästa ur dess handlingar
+  (`valuation.same_association()`). En ensam försäljning väger dubbelt om den ligger inom ±15 % i
+  storlek och redovisas annars vid sidan av. Föreningens adresser är handlästa ur dess handlingar
   (`facts.ASSOCIATION_ADDRESSES`), aldrig sökta ur texten.
 - **Utgångsprisläsningen** väger hälften i J (`common/asking.py`, delad med husanalysen – ändra
   där och synka med `mirror.py`).
@@ -84,6 +85,8 @@ Regler som inte får brytas:
 - **R = 0,7 × akut + 0,2 × värdehöjande** (`valuation.WEIGHT_URGENT`/`WEIGHT_VALUE_ADDING`),
   bara för prissatt utbyte av något befintligt i bostaden; tak, stammar, fasad och fönster är
   föreningens och ligger i föreningsavdraget. Posterna i `facts.RENOVATION`.
+- **Premien** är hälften av det J ligger över jämförelserna ensamma (`valuation.PREMIUM_SHARE`,
+  beslut 2026-11-05); den dras i motiverat värde, inte i J. Andelen är vald, inte skattad.
 - **Föreningsavdraget** (`association.py`) är vår andel av skulden och det ofinansierade
   underhållet (`facts.MAINTENANCE`), mätt mot materialets median; det dras i motiverat värde,
   inte i J. Soliditeten är medvetet ute ur både pris och betyg.

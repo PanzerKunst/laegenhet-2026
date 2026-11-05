@@ -32,7 +32,7 @@ import json
 import re
 import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common.stats import percentiles
+from common.stats import median, percentiles
 from common import asking
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -468,14 +468,22 @@ def select(comparable_rows, o, age=months_since):
 # sales in its association, on two other streets, went unseen. The addresses are
 # read off the association's documents, see facts.ASSOCIATION_ADDRESSES.
 #
-# The weight is used only when there are at least two sales in the association. On
-# a single row it is too brittle: it may equally reflect an unusually fine flat
-# or an unusually eager buyer, and there is no way to see which. It is then
-# reported alongside J instead, so the deviation is visible without steering the
-# figure.
+# The full weight is used only when there are at least two sales in the association.
+# A single sale may equally reflect an unusually fine flat or an unusually eager
+# buyer, and there is no way to see which, so it gets a smaller weight, and only
+# when it is close in size. Further away it is reported alongside J instead, so the
+# deviation is visible without steering the figure.
+#
+# A lone sale steered nothing at all until 2026-11-05, on the argument above. Priced
+# over the material, the argument did not hold: the double weight lowered the error
+# on the sales with exactly one such sale, in every random half of the associations.
+# The sold flats could not tell the two rules apart, so the weight is the cautious
+# one -- four times gained more and moved the flats further on the same evidence.
 SAME_ASSOCIATION_WEIGHT = 4       # one row in the same association weighs as four in the pool
-SAME_ASSOCIATION_MIN = 2        # at least this many before the weight may be used
+SAME_ASSOCIATION_MIN = 2        # at least this many before that weight may be used
 SAME_ASSOCIATION_BAND = 0.50    # a larger size difference than this becomes pure extrapolation
+SAME_ASSOCIATION_SINGLE_WEIGHT = 2      # a lone sale, when it is close in size
+SAME_ASSOCIATION_SINGLE_BAND = 0.15     # what close in size means for a lone sale
 
 _HOUSE_NUMBER = __import__("re").compile(r"^(.+?)\s*(\d+)")
 
@@ -503,6 +511,40 @@ def same_association(o, comparable_rows):
     return [r for r in comparable_rows
             if _address_key(r["adress"]) in keys
             and abs(r["boa"] - o["boa"]) <= SAME_ASSOCIATION_BAND * o["boa"]]
+
+
+def association_weight(o, hits):
+    """How many rows each of the association's sales counts as; 0 when it steers nothing."""
+    if len(hits) >= SAME_ASSOCIATION_MIN:
+        return SAME_ASSOCIATION_WEIGHT
+    if hits and abs(hits[0]["boa"] - o["boa"]) <= SAME_ASSOCIATION_SINGLE_BAND * o["boa"]:
+        return SAME_ASSOCIATION_SINGLE_WEIGHT
+    return 0
+
+
+def _sale_key(r):
+    return r["adress"], r["datum"], r["pris"]
+
+
+def _with_known_year(hits, comparable_rows):
+    """An association's sales, each with its building's year where any sale there has it.
+
+    The enrichment reaches some rows and not others, and a row without a year gets
+    no era term. In an association with buildings of two eras that split one
+    building's sales in two: Renstiernas gata 28 (2026-11-05) has buildings from 1884
+    and 1981, and Asogatan 164 was restated with a large era term on two sales and
+    none on the third, which alone set J_low. Only the association's sales take the
+    year this way: they are the rows where one building's sales are read together.
+    """
+    years = {}
+    for r in comparable_rows:
+        if r.get("byggar"):
+            years.setdefault(_address_key(r["adress"]), []).append(r["byggar"])
+    out = []
+    for r in hits:
+        known = years.get(_address_key(r["adress"]))
+        out.append(dict(r, byggar=int(median(known))) if known and not r.get("byggar") else r)
+    return out
 
 
 def cap_to(selection, o, cap=None, age=months_since):
@@ -594,20 +636,21 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     """
     window, band, selection = select(comparable_rows, o, age)
     selection = cap_to(selection, o, age=age)
-    rows = [adjust(r, o, k_boa, months) for r in selection]
 
     # Salda i samma forening, aven de som faller utanfor storleksbandet.
-    association_hits = [adjust(r, o, k_boa, months) for r in same_association(o, comparable_rows)]
+    association_rows = _with_known_year(same_association(o, comparable_rows), comparable_rows)
+    with_year = {_sale_key(r): r for r in association_rows}
+    rows = [adjust(with_year.get(_sale_key(r), r), o, k_boa, months) for r in selection]
+    association_hits = [adjust(r, o, k_boa, months) for r in association_rows]
     association_median = percentiles([h["just"] for h in association_hits])[1] if association_hits else None
 
-    # Weight only when there are enough -- see SAME_ASSOCIATION_MIN.
+    # See SAME_ASSOCIATION_MIN and SAME_ASSOCIATION_SINGLE_BAND for when the weight applies.
     just = [r["just"] for r in rows]
-    weighted = len(association_hits) >= SAME_ASSOCIATION_MIN
-    if weighted:
-        in_selection = {(h["adress"], h["datum"], h["pris"]) for h in association_hits}
-        just = [r["just"] for r in rows
-                if (r["adress"], r["datum"], r["pris"]) not in in_selection]
-        just += [h["just"] for h in association_hits] * SAME_ASSOCIATION_WEIGHT
+    weight = association_weight(o, association_hits)
+    if weight:
+        in_selection = {_sale_key(h) for h in association_hits}
+        just = [r["just"] for r in rows if _sale_key(r) not in in_selection]
+        just += [h["just"] for h in association_hits] * weight
     # The asking-price reading: every comparable with both an asking and a final
     # price reads the property a second time, as our asking price times what that
     # comparable went for over its own -- see common/asking.py. It takes no
@@ -626,7 +669,7 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,
                 utg=utg, jmf=(jmf_lo, jmf_med, jmf_hi), just=just,
-                hus=association_hits, hus_n=len(association_hits), hus_med=association_median, hus_viktat=weighted,
+                hus=association_hits, hus_n=len(association_hits), hus_med=association_median, hus_viktat=bool(weight), hus_vikt=weight,
                 capped=len(_hits(comparable_rows, o, window, band, age)) > len(rows),
                 n_within=len(_hits(comparable_rows, o, window, band, age)),
                 widened_time=window > WINDOW_LADDER[0],
@@ -708,7 +751,25 @@ def renovation_check():
     return fel
 
 
-def justified_value(slug, lo, hi, med):
+PREMIUM_SHARE = 0.5     # how much of J above the comparables we pay for; chosen, not estimated
+
+
+def _premium(j, comparable):
+    """What we do not pay for of J above the comparables, in kronor; 0 at or below them.
+
+    J takes half its weight from the asking price, and that half is usually right
+    about the market: J stays close to the final price where the asking price lies
+    well above the comparables. But what the market pays for a buyer who wants the
+    flat now is not what it is worth to someone who may sell it again, and a high
+    asking price lifted the maximum bid krona for krona. So only part of what J adds
+    above the comparables counts here (client's decision 2026-11-05). J is untouched,
+    so the test against the sold flats cannot judge the share: it is a choice about
+    how much to pay, like the weights in the ranking.
+    """
+    return (1 - PREMIUM_SHARE) * (j - comparable) if j > comparable else 0.0
+
+
+def justified_value(slug, lo, hi, med, comparables):
     """Motiverat varde ur J_lag och J_hog, och mittvardet ur det forvantade
     slutpriset. Den ovre gransen ar maxbudet.
 
@@ -716,7 +777,12 @@ def justified_value(slug, lo, hi, med):
     samma avdrag dragna fran J_med, med termen kapad mot J_med. Det ar det tal
     rangordningstabellen trycker, och det styr ingenting -- varken flaggan for
     att bli overbjuden eller maxbudet, som bada laser intervallets granser.
+
+    comparables ar (P25, median, P75) ur jamforelserna ensamma, meta["jmf"]. Det ar
+    inget valfritt argument: ett anrop som glomde det skulle tyst raknas utan
+    premieregeln. Saknas utgangsprislasning ar J jamforelserna, och premien ar noll.
     """
+    p_lag, p_med, p_hog = _premium(lo, comparables[0]), _premium(med, comparables[1]), _premium(hi, comparables[2])
     f = _association_deduction(slug)
     rn = renovation_deduction(slug)
 
@@ -724,8 +790,9 @@ def justified_value(slug, lo, hi, med):
         return min(association.CAP * j, max(-association.CAP * j, f["kr"]))
 
     f_lag, f_med, f_hog = _f(lo), _f(med), _f(hi)
-    return dict(v_lag=lo - f_lag - rn["r"], v_med=med - f_med - rn["r"],
-                v_hog=hi - f_hog - rn["r"],
+    return dict(v_lag=lo - p_lag - f_lag - rn["r"], v_med=med - p_med - f_med - rn["r"],
+                v_hog=hi - p_hog - f_hog - rn["r"],
+                d_premie_lag=p_lag, d_premie_med=p_med, d_premie_hog=p_hog,
                 d_forening_lag=f_lag, d_forening_med=f_med, d_forening_hog=f_hog,
                 # Termen redovisas rat och inte kapad: det rata ar bostadens eget
                 # tal. Att taket band ar en egen upplysning och ska synas.
@@ -750,7 +817,7 @@ if __name__ == "__main__":
             flags.append("band +/-%d %%" % round(meta["band"] * 100))
         if meta["fallback"]:
             flags.append("median ±5 %")
-        mv = justified_value(slug, lo, hi, med)
+        mv = justified_value(slug, lo, hi, med, meta["jmf"])
         if mv["renovering"]["okand"]:
             flags.append("skick okant")
         u = meta["utg"]

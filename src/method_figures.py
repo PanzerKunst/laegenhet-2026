@@ -323,14 +323,14 @@ def backtest():
             # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
             # de tva felen ar lika; det ska rapporten kunna visa med tal som
             # raknas fram, inte med ett som skrivits av den dagen.
-            med_f = VL.justified_value(slug, lo, hi, med)["v_med"] + VL.renovation_deduction(slug)["r"]
+            med_f = med - VL.justified_value(slug, lo, hi, med, meta["jmf"])["d_forening_med"]
             # The two readings J is taken over, each on its own as well. The
             # asking-price reading enters J by an assumed weight and not by one
             # fitted here (common/asking.py), and the report must be able to show
             # with figures computed at run time how each reading fares.
             u = meta["utg"]
             med_utg = u["asking"][1] if u["used"] else None
-            per[slug] = dict(median=med, lag=lo, hog=hi, slutpris=f["slutpris"], datum=f["borttagen"],
+            per[slug] = dict(median=med, lag=lo, hog=hi, jmf=meta["jmf"], slutpris=f["slutpris"], datum=f["borttagen"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100,
                              fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100,
                              median_jmf=meta["jmf"][1],
