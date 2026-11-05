@@ -517,6 +517,8 @@ OBJECT_POOL = {
  "allanedwallsgata4":      ("aspudden", "hagersten_liljeholmen"),
  "husabyvagen17":          ("aspudden", "hagersten_liljeholmen"),
  "hovdingagatan28":        ("aspudden", "hagersten_liljeholmen"),
+ # Pa begaran 2026-11-05, inte pa Booli: samma forening som Hovdingagatan 28, samma pool.
+ "hovdingagatan36":        ("aspudden", "hagersten_liljeholmen"),
  "radiusbacken23vaning1":  ("midsommarkransen", "hagersten_liljeholmen"),
  "johannesbergsgatan3":    ("midsommarkransen", "hagersten_liljeholmen"),
  "fastlagsvagen61":        ("midsommarkransen", "hagersten_liljeholmen"),

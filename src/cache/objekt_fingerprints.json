@@ -793,6 +793,16 @@
   "fp_kalla": "599cc28bb7b35c3da898b268799de0a3d6c813d19f288763de40291a62ae61f1",
   "fp_underlag": "c4803356e5cd247e3290a1584c37882a644dac80ed4ef61daf4769005124bbbc"
  },
+ "hovdingagatan36": {
+  "analyserad": "2026-11-05",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": null,
+  "fp_underlag": "e2e2e121f1a63bceca8a72232b16e3d4f55faff7b8deeb450f1105abbcdd929c"
+ },
  "husabyvagen17": {
   "analyserad": "2026-10-23",
   "dokument": [

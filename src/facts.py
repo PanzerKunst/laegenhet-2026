@@ -15436,6 +15436,86 @@ ALL = [
   renovation="Kök och badrum ser hela ut på bilderna; inget att renovera.",
  ),
  dict(
+  slug="hovdingagatan36", active=True, added_on="2026-11-05",
+  name="Hövdingagatan 36",
+  district="Aspudden (Örnsberg), Stockholm",
+  heading="3 rok, 66 kvm, våning 3 av 3 – genomgående funkistrea högst upp i huset med "
+          "balkong i söderläge, köket och ett sovrum mot parken",
+  agent="SkandiaMäklarna Hägersten/Liljeholmen (Marc Törnsten)",
+  url_booli=None,
+  url_agency="https://www.skandiamaklarna.se/hitta-hem/bostadsratt/hagersten/aspudden/129338853/"
+             "preview",
+  # Boolis egna nycklar, avlasta for hand ur maklarens forhandsgranskning
+  # (facts.ON_REQUEST): balkong men ingen hiss, och annonsen namner ingen eldstad.
+  amenities=["balcony"],
+  asking_price=None, living_area=66, secondary_area=0, rooms="3", fee=4393,
+  running_costs=None,
+  fee_note=" – värme, vatten, internet och tv ingår",
+  floor="3 av 3", lift="Nej",
+  balcony="Ja – balkong i söderläge mot Hövdingagatan, från vardagsrummet",
+  build_year="1948 (arkitekt Adrian Langendahl; grönklassat av Stadsmuseet)",
+  energy="F – 152 kWh/kvm/år (primärenergital 155) enligt energideklarationen 2020. "
+         "Fjärrvärme.",
+  association="Brf Hövdingen", org_number="769606-3689",
+  land="Äganderätt – föreningen äger fastigheten Vattenfågeln 12.", owns_land=True,
+  association_size="42 bostadsrätter och två hyresrätter om 2 797 kvm lägenhetsyta i sex hus "
+                   "från 1949. Äkta förening sedan 2000.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=126, skuld_kvm=952, namnare="bostadsrattsyta", matt="brutto",
+                kalla="arsredovisning",
+                anm="flerarsoversikten 2025: lan 2,54 Mkr i fyra lan hos Nordea; samma "
+                    "forening och bokslut som hovdingagatan28"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "952 kr (2024: 1 164 kr) – 2,54 Mkr hos "
+     "Nordea"),
+    ("Lägenhetens andel av nettoskulden", "32 911 kr vid andelstal 2,3961 % enligt mäklaren"),
+    ("Lån som får ny ränta inom ett år", "ett lån om 0,85 Mkr i november 2026"),
+    ("Räntekänslighet", "1 %"),
+    ("Soliditet", "88 %"),
+    ("Sparande / kvm", "126 kr (2024: 187 kr)"),
+    ("Årsavgift / kvm", "784 kr, oförändrad 2025"),
+    ("Årets resultat", "+0,11 Mkr"),
+  ],
+  maintenance_done="Mäklaren skriver att stambyte, takbyte och fasadunderhåll är gjorda, men "
+                   "åren står varken där eller i bokslutet. 2025 lagades ett brott på "
+                   "avloppshuvudstammen.",
+  maintenance_plan="Underhållsplanen är från 2017 och skulle ersättas under första kvartalet "
+                   "2026. Bokslutet redovisar inga planerade arbeten.",
+  view="Högst upp i huset: vardagsrummet ser mot Hövdingagatan rakt in i lövträdens kronor, och "
+       "köket och det ena sovrummet ser mot parken på husets baksida, också där in i lövverket. "
+       "Bilderna visar ingen vid utblick.",
+  light="<b>Genomgående högst upp, med vardagsrummet och balkongen i söderläge</b>: ett brett "
+        "fönsterparti i vardagsrummet och fönster åt båda håll, utan grannar ovanför. Det som "
+        "håller betyget nere är att lövträden står nära framför fönstren på båda sidor, så att "
+        "utsikten är öppen först när löven har fallit.",
+  light_rating="God",
+  light_short="Genomgående högst upp, söderbalkong, men lövträd nära fönstren på båda sidor",
+  condition="Bilderna visar ett helt kök i grått och parkett i vardagsrummet, och taket har "
+            "en synlig brädstruktur. Takhöjd cirka 2,55 meter. "
+            "Annonsen beskriver varken kök eller badrum och har ingen bild på badrummet.",
+  risks=[
+    ("Förhandsgranskning utan pris", "Medel", "Annonsen är ännu inte publicerad och anger inget "
+     "utgångspris. Priset och texten kan ändras innan den går ut."),
+    ("Okända underhållsår", "Låg", "Stambyte, tak och fasad sägs vara gjorda men utan år, och "
+     "underhållsplanen är från 2017. Fråga styrelsen när stammarna byttes och om den nya planen "
+     "är klar."),
+    ("Badrummet är inte visat", "Låg", "Skicket är okänt tills det är sett på visningen."),
+    ("Energiklass F", "Låg", "152 kWh/kvm/år."),
+    ("Ingen hiss", "Låg", "Tredje våningen av tre, med trappor hela vägen."),
+  ],
+  strengths=[
+    "<b>Högst upp och genomgående, med balkong i söderläge</b> och lövträd utanför fönstren åt "
+    "båda håll.",
+    "Nästan skuldfri förening som äger marken, i ett grönklassat funkishus nära Vinterviken och "
+    "Mälarens klippbad.",
+  ],
+  price_reason="Annonsen anger inget utgångspris än, så bedömningen vilar på slutpriser i Aspudden "
+               "och i föreningen. Det som talar upp är våningen högst upp, söderläget och en "
+               "nästan skuldfri förening. Det som talar ned är energiklassen och att det saknas "
+               "hiss.",
+  renovation="Köket ser helt ut på bilderna. Badrummet visas inte, och dess skick är okänt.",
+ ),
+ dict(
   slug="radiusbacken23vaning1", active=False, left_list_on="2026-11-03", added_on="2026-10-23",
   name="Radiusbacken 23",
   district="Midsommarkransen (Telefonplan), Stockholm",
@@ -18397,6 +18477,7 @@ NOT_ANALYSED = [
 # booli_list.py as active but out of the list, and gets active=False and
 # left_list_on like any departed flat -- its evidence is kept.
 ON_REQUEST = {
+ "hovdingagatan36": dict(asked_on="2026-11-05", lista="billiga"),
 }
 
 from booli_list import LISTS  # noqa: E402
@@ -18599,6 +18680,9 @@ DOCUMENT_COVERAGE = {
                    "och stadgar (inskannade) ur mäklarens valv + annonsens renoveringshistorik",
                    ""),
  "hovdingagatan28": ("2025, läst", "läst (inskannad)", "Föreningens årsredovisning 2025, "
+                     "energideklaration och stadgar (inskannade) ur mäklarens valv + annons",
+                     "Varken bokslutet eller annonsen anger när stammar, tak och fasad gjordes"),
+ "hovdingagatan36": ("2025, läst", "läst (inskannad)", "Föreningens årsredovisning 2025, "
                      "energideklaration och stadgar (inskannade) ur mäklarens valv + annons",
                      "Varken bokslutet eller annonsen anger när stammar, tak och fasad gjordes"),
  "radiusbacken23vaning1": ("2024/25, läst", "läst", "Föreningens årsredovisning 2024/25, "
@@ -19532,6 +19616,9 @@ MAINTENANCE = {
                          anm="maklaren skriver att stambyte, takbyte och fasadunderhall ar "
                              "gjorda men utan ar, och bokslutet redovisar dem inte; brottet pa "
                              "avloppshuvudstammen 2025 ar en reparation"),
+ "hovdingagatan36": dict(stam=None, fasad=None, fonster=None, tak=None,
+                         anm="samma forening som hovdingagatan28: maklaren skriver att stambyte, "
+                             "takbyte och fasadunderhall ar gjorda men utan ar"),
  "radiusbacken23vaning1": dict(stam=2009, fasad=None, fonster=2009, tak=None,
                                anm="samma hus som radiusbacken23: ombyggt till bostader 2009"),
  "johannesbergsgatan3": dict(stam=2011, fasad=2011, fonster=2011, tak=2023,
@@ -20263,6 +20350,8 @@ ASSOCIATION_RISK = {
                            "annonsens avgift"),
  "hovdingagatan28": dict(rk=1, andel_12m=0.8476 / 2.543,
                          anm="ur bokslutet 2025; inga avgiftsandringar planerade"),
+ "hovdingagatan36": dict(rk=1, andel_12m=0.8476 / 2.543,
+                         anm="samma forening och bokslut som hovdingagatan28"),
  "radiusbacken23vaning1": dict(rk=8.0, andel_12m=16.03 / 29.86,
                                anm="samma forening som radiusbacken23; hojningen om 8 % "
                                    "2026-10-01 ligger i annonsens avgift"),
@@ -20782,6 +20871,7 @@ OUTDOOR_SPACE = {
                        "vardagsrummet och sovrummet", None),
  "husabyvagen17": ("Balkong", None, "balkong i söderläge mot gården", None),
  "hovdingagatan28": ("Balkong", None, "balkong mot trädgården", None),
+ "hovdingagatan36": ("Balkong", None, "balkong i söderläge mot Hövdingagatan, från vardagsrummet", None),
  "radiusbacken23vaning1": ("Balkong", None, "avsats med trätrall utanför vardagsrummet, i "
                            "lägenhetens bruk men föreningens",
                            "Booli saknar uterummet; avsatsen ägs av föreningen men nyttjas av "
@@ -21048,6 +21138,7 @@ FIREPLACE = {
  "allanedwallsgata4": ("Ingen", "", None),
  "husabyvagen17": ("Ingen", "", None),
  "hovdingagatan28": ("Ingen", "", None),
+ "hovdingagatan36": ("Ingen", "", None),
  "radiusbacken23vaning1": ("Ingen", "", None),
  "johannesbergsgatan3": ("Möjlig", "murstocken i vardagsrummet är en befintlig skorsten att "
                          "ansluta en eldstad till", None),
@@ -21296,6 +21387,7 @@ RENOVATION = {
  "karlbergsvagen73": [], "karlavagen92a": [],
  # -- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026
  "ostervagen28b": [], "sodralanggatan32": [], "allanedwallsgata4": [], "husabyvagen17": [],
+ "hovdingagatan36": [],  # Badrummet ar inte visat (RENOVATION_UNKNOWN)
  "hovdingagatan28": [], "radiusbacken23vaning1": [], "johannesbergsgatan3": [],
  # Skicket gar inte att bedoma (RENOVATION_UNKNOWN)
  "blommensbergsvagen188": [], "fastlagsvagen61": [],
@@ -21442,6 +21534,8 @@ RENOVATION = {
 # Skicket, eller en del av det, gar inte att bedoma. Texten trycks i objektets
 # avsnitt och borjar darfor med liten bokstav mitt i en mening.
 RENOVATION_UNKNOWN = {
+ # -- tillagd pa begaran 5 november 2026
+ "hovdingagatan36": "annonsen har ingen bild på badrummet",
  # -- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
  "idrottsgatan6": "annonsen har inga bilder inifrån bostaden",
  "gjorwellsgatan15": "annonsen har inga bilder inifrån bostaden",
@@ -21531,6 +21625,8 @@ NEIGHBOURHOOD_PLANS = {
 # Bara det handlingarna namner star har. En bostad som saknas har inga andra adresser som
 # vi kanner till, och valuation.same_association() tittar da bara pa dess egen adress.
 ASSOCIATION_ADDRESSES = {
+ # Energideklarationens adresslista for Vattenfageln 12.
+ "hovdingagatan36": {"Hövdingagatan": range(28, 43, 2)},
  "allanedwallsgata4": {"Allan Edwalls Gata": (2, 4), "Jakobsdalsvägen": (4, 6), "Örnsbergsvägen": (7, 9)},
  "argangsgatan1": {"Årgångsgatan": range(1, 10, 2), "Ekfatsgatan": range(2, 9, 2),
                    "Sjövikskajen": range(32, 45, 2), "Sjöviksvägen": (75,)},

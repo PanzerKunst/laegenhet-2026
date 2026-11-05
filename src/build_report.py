@@ -885,6 +885,10 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillagd pa begaran 5 november 2026
+ "hovdingagatan36": ["Vardagsrummet med det breda fönsterpartiet i söderläge",
+                     "Köket med fönster mot parken",
+                     "Föreningens funkishus och balkongerna mot Hövdingagatan"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
  "dannemoragatan8": ["Utsikten från balkongen över gården och takåsarna",
                      "Vardagsrummet med brädgolv och balkongdörrarna mot gården",
@@ -1330,6 +1334,9 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillagd pa begaran 5 november 2026, satt mot maklarens bilder. Hovdingagatan 36 ser
+ # fran hogsta vaningen at bada hall rakt in i lovtradens kronor, utan vid utblick: God.
+ "hovdingagatan36": "God",
  # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026, satta mot
  # annonsens bilder. Dannemoragatan 8 ser fran balkongen hogt upp lovtrad pa garden och
  # takasar: Mattlig. Grevgatan 23B har vildvin och planteringar pa en sluten gard, och
@@ -1818,6 +1825,8 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillagd pa begaran 5 november 2026
+ "hovdingagatan36": "<b>Genomgående funkistrea högst upp, med balkong i söderläge och lövträd utanför fönstren åt båda håll.</b> Brf Hövdingen äger marken och är nästan skuldfri, men underhållets år är inte kända. Hiss och eldstad saknas.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
  "dannemoragatan8": "<b>Högt upp över en lummig gård, med balkong och brädgolv från "
                     "1920-talet.</b> Brf Hugin 13 äger marken och väger Medel: stammarna är nya "
