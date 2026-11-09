@@ -99,6 +99,14 @@ startdatumet.
    Booli — spara listan till slutet (steg 9). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
    liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
    *När Booli blockerar skripten* nedan.
+   Kör sist **`python fetch_sold_prices.py`** och **`python enrich.py`**: slutprispoolerna bakom
+   varje bostad som trycks med pris – i urvalet, bortvald eller på begäran – förnyas när de är
+   äldre än 30 dagar (uppdragsgivarens beslut 2026-11-08; gränsen är
+   `common/sold_lists.STALE_DAYS`), stegvis tills sidorna når en försäljning poolen redan har.
+   `--status` visar varje pools ålder utan att hämta. En pool som inte gick att förnya stoppar
+   bygget; en jämförelse som saknar sin annonssida efter `enrich.py` är bara en varning. Steget
+   ligger efter `showings.py`, eftersom det är startdatumet som säger vilka pooler körningen
+   använder.
 3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i urvalet, laddar
    ned det som saknas i `docs/` och stämplar de valv den faktiskt kunde läsa. För en bostad på
    begäran som inte finns på Booli är mäklarsidan den enda annonssidan: säger skriptet STOPP om
@@ -241,6 +249,12 @@ uppdragsgivaren som väljer.
 - Ta fram vilka sidor som behövs: nya objekt, sålda enligt listan, och aktiva vars listrad (pris,
   avgift, skede) skiljer sig från cachen i `raw/obj/`. Ge exakta URL:er ur avskriftens `href`
   — blanda inte ihop `/bostad/` och `/annons/` (en gissad `/bostad/` gav 404 för Roslagsgatan 37).
+- **Slutprispoolernas sidor**: `fetch_sold_prices.py` skriver själv ut vilka sidor som återstår,
+  per pool med exakt adress. Öppna adressen precis som den står – sidans egen adress tappar
+  storleks- och rumsfiltret, och en sida med försäljningar utanför filtret vägras. Läs in dem med
+  `python fetch_sold_prices.py --import <katalog>`: sidans `rel="canonical"` säger pool och
+  sidnummer, så filnamnet spelar ingen roll. Når sidorna ännu inte en känd försäljning säger
+  importen vilken sida som ska sparas härnäst.
 - **Jämförelseobjektens sidor**: `enrich.py` skriver själv ut listan när sidor står kvar efter
   körningen, och `python enrich.py --missing` skriver ut den utan att hämta något – per bostad,
   med URL, adress och cachefilen `raw/jmf/<…>.html`.

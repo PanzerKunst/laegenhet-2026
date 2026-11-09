@@ -226,6 +226,26 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
+ "mariatorget8a":          ("mariatorget", "sodermalm"),
+ "brannkyrkagatan54a":     ("mariatorget", "sodermalm"),
+ "mariaprastgardsgata22":  ("mariatorget", "sodermalm"),
+ "hokensgata6":            ("katarina_mosebacke", "sodermalm"),
+ "ringvagen123":           ("tullgarden", "sodermalm"),
+ "katarinabangata33vaning3": ("tullgarden", "sodermalm"),
+ "rorstrandsgatan58":      ("birkastan", "vasastan"),
+ "karlbergsvagen54":       ("birkastan", "vasastan"),
+ "sankteriksgatan65":      ("birkastan", "vasastan"),
+ "roslagsgatan40a":        ("sibirien", "vasastan"),
+ "vastmannagatan90":       ("hagamalm", "vasastan"),
+ "vasterasgatan5":         ("hagamalm", "vasastan"),
+ "alfhildtammsgata5":      ("hagastaden", "vasastan"),
+ "drottningholmsvagen4":   ("ovre_kungsholmen", "kungsholmen"),
+ "norraagnegatan32":       ("ovre_kungsholmen", "kungsholmen"),
+ "sankteriksgatan5":       ("nedre_kungsholmen", "kungsholmen"),
+ "drottningholmsvagen76":  ("stadshagen", "kungsholmen"),
+ "sandhamnsgatan75f":      ("ovre_gardet", "gardet"),
+ "valhallavagen141":       ("nedre_gardet", "gardet"),
  # tillkomna med lasningen av listan Billiga lagenheter 3 november 2026
  "grevgatan23b":           ("nedre_ostermalm", "ostermalm"),
  "forradsgatan14":         ("rasunda", "solna"),

@@ -99,6 +99,19 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   dagens modell och underlag, utan den egna affären. Det är det enda stället i rapporten där ett
   utgånget objekt namnges, och flera listor delar samma tabell.
 
+## Slutprislistornas ålder (beslut 2026-11-08) – `common/sold_lists.py`
+
+- En slutprislista (pool) bakom ett tryckt pris förnyas när analysen uppdateras om den är
+  äldre än 30 dagar (`STALE_DAYS`). Åldern räknas från när listan hämtades, aldrig från dess
+  senaste försäljning: en tunn marknad kan gå en månad utan affär.
+- Bygget stoppar när en sådan lista inte gick att förnya. Stoppet går alltid att häva utan
+  `--override-guard`: sidorna sparas för hand (Ctrl+S, "Webpage, HTML only") och läses in med
+  `fetch_sold_prices.py --import <katalog>`, som läser lista och sida ur sidans
+  `rel="canonical"`.
+- "Bakom ett tryckt pris" är varje objekt som trycks med modellens pris: rangordnat, bortvalt
+  eller på begäran. Listor som bara utgångna objekt använder bär provet mot de sålda och
+  förnyas inte för deras skull.
+
 ## Områdets framtid (beslut 2026-10-24) – `common/neighbourhood.py`
 
 - Ett betyg för hur området sannolikt utvecklas, ur tre signaler: beslutad tunnelbana (bara

@@ -724,6 +724,9 @@ LIST_STOPS += ["%s ingår från %s men är inte analyserad — flytta posten ur 
 WITHDRAWN = booli_list.withdrawn(SAVED_LIST, ACTIVE)
 
 OVERRIDE_GUARD = "--override-guard" in sys.argv
+import fetch_sold_prices  # noqa: E402
+import enrich as _enrich  # noqa: E402
+_ENRICHED = _enrich.read()
 GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     SOURCE_DEVIATIONS, _FETCH_DATE, datetime.date.today(),
     # The warning concerns the properties in the list, which you therefore still
@@ -742,7 +745,17 @@ GUARD_STOPS, GUARD_WARNINGS = prebuild_check.check(
     # advert was last fetched. A departed property is not asked: its vault is shut
     # and its evidence is deliberately frozen, so sending anyone to look would be
     # an errand with no possible outcome.
-    vault_overdue=document_watch.overdue(sorted(_SLUGS), _NAME_OF))
+    vault_overdue=document_watch.overdue(sorted(_SLUGS), _NAME_OF),
+    # The sold-price pools behind the printed prices, by fetch age (uppdragsgivarens
+    # beslut 2026-11-08). Until then a pool was fetched once and left to age, and
+    # the cover measured the newest sale in the whole material, which hid it.
+    stale_pools=[(p_, f_, a_, [_NAME_OF.get(x_, x_) for x_ in s_])
+                 for p_, f_, a_, s_ in fetch_sold_prices.stale_run_pools()],
+    # Comparables the model uses without their listing page: no fee, build year
+    # or fittings, so no adjustment for them. A warning -- see prebuild_check.
+    unenriched={_NAME_OF[o["slug"]]: n for o in OBJECTS
+                for n in [sum(1 for r in o["jmf"] if r.get("url") and r["url"] not in _ENRICHED)]
+                if n})
 # The guard's verdict is printed and decides whether the build may proceed --
 # but that happens in main(), not here. A module that terminates the process on
 # import cannot be asked anything.
@@ -885,6 +898,35 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
+ "mariatorget8a": ["Balkongen i sydost över Mariatorgets träd och Sankt Paulskyrkan",
+                   "Vardagsrummet med kakelugnen och fönster åt två håll",
+                   "Köket med matplatsen vid det höga fönstret"],
+ "drottningholmsvagen4": ["Utsikten över Kronobergsparken",
+                          "Köket med köksö och dörrarna ut till balkongen",
+                          "Sovrummet med den fungerande kakelugnen"],
+ "brannkyrkagatan54a": ["Föreningens gröna innergård – annonsen har inga bilder inifrån",
+                        "Huset på Mariaberget mot Brännkyrkagatan",
+                        "Planritningen med fönster åt två håll"],
+ "drottningholmsvagen76": ["Balkongen mot den lummiga innergården",
+                           "Vardagsrummet med den öppna spisen",
+                           "Köket mot gården"],
+ "hokensgata6": ["Vardagsrummet med kakelugnen och fönstren i söder",
+                 "Det andra sovrummet, som också kan vara matsal",
+                 "Det nyrenoverade köket"],
+ "karlbergsvagen54": ["Balkongen mot den lummiga trädgården",
+                      "Vardagsrummet med kakelugnen och det stora fönsterpartiet",
+                      "Köket från 2024"],
+ "ringvagen123": ["Utsikten från balkongen över Skanstull",
+                  "Burspråket med matplatsen och fönster åt tre håll",
+                  "Vardagsrummet med stuckaturen och stavparketten"],
+ "sankteriksgatan65": ["Utsikten från tornhuset över Karlbergssjön och Kungsholmen",
+                       "Vardagsrummet och matplatsen med fönster åt två håll",
+                       "Köket i massivt trä"],
+ "vastmannagatan90": ["Vardagsrummet med kakelugnen",
+                      "Det stora köket med plats för tio vid bordet",
+                      "Utsikten över Vasastans takåsar"],
+ "alfhildtammsgata5": ["Planritningen – annonsen har ännu inga bilder"],
  # --- tillagd pa begaran 5 november 2026
  "hovdingagatan36": ["Vardagsrummet med det breda fönsterpartiet i söderläge",
                      "Köket med fönster mot parken",
@@ -1334,6 +1376,22 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026, satta mot
+ # annonsens bilder. Rorstrandsgatan 58 ser over Karlbergskanalen och slottsparken, och
+ # Sandhamnsgatan 75F over Gardets oppna falt: Mycket god. Mariatorget 8A ser rakt in i
+ # tradkronorna vid Sankt Paulskyrkan, Drottningholmsvagen 4 over Kronobergsparken,
+ # Karlbergsvagen 54 en lummig tradgard och Sankt Eriksgatan 65 Karlbergssjon med
+ # strandens trad: God. Gardar med trad, en allé eller takasar med gronska ger Mattlig;
+ # rena takasar och gatuvyer Svag. Alfhild Tamms gata 5 har inga bilder: Svag.
+ "rorstrandsgatan58": "Mycket god", "sandhamnsgatan75f": "Mycket god",
+ "mariatorget8a": "God", "drottningholmsvagen4": "God", "karlbergsvagen54": "God",
+ "sankteriksgatan65": "God", "valhallavagen141": "God",
+ "brannkyrkagatan54a": "Måttlig", "drottningholmsvagen76": "Måttlig",
+ "mariaprastgardsgata22": "Måttlig", "vastmannagatan90": "Måttlig",
+ "katarinabangata33vaning3": "Måttlig", "vasterasgatan5": "Måttlig",
+ "sankteriksgatan5": "Måttlig",
+ "hokensgata6": "Svag", "ringvagen123": "Svag", "roslagsgatan40a": "Svag",
+ "norraagnegatan32": "Svag", "alfhildtammsgata5": "Svag",
  # --- tillagd pa begaran 5 november 2026, satt mot maklarens bilder. Hovdingagatan 36 ser
  # fran hogsta vaningen at bada hall rakt in i lovtradens kronor, utan vid utblick: God.
  "hovdingagatan36": "God",
@@ -1825,6 +1883,40 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
+ "mariatorget8a": "<b>Högst upp vid Mariatorget, genomgående med fönster åt två håll, två "
+                  "kakelugnar och balkong över torgets träd.</b> Brf Rosendahl Mindre 29 äger "
+                  "marken och är skuldfri, men taket byts 2027 med nya lån och avgiften måste "
+                  "upp. Hiss saknas.",
+ "drottningholmsvagen4": "<b>Vid Kronobergsparken, med kakelugn och balkong mot gården på "
+                         "fjärde våningen.</b> Brf Parkkronan äger marken; skulden är måttlig och "
+                         "en stor del av lånen får ny ränta 2026.",
+ "brannkyrkagatan54a": "<b>Genomgående jugendvåning på Mariaberget med balkong mot en grön "
+                       "gård.</b> Brf Viggen 4 äger marken och huset är totalrenoverat, men "
+                       "andra våningen mot en smal gata håller ljuset nere, kakelugnarna är inte "
+                       "i bruk och annonsen visar inga rum.",
+ "drottningholmsvagen76": "<b>Öppen spis och balkong mot en lummig gård, genomgående på andra "
+                          "våningen.</b> Brf Silverfasanen 2 äger marken och har mycket låg "
+                          "skuld och en låg avgift.",
+ "hokensgata6": "<b>Högst upp vid Mosebacke, 105 kvm med tre kakelugnar och vardagsrum i "
+                "söder.</b> Brf Fiskaren Större 6 äger marken och har låg skuld, men bokslutet "
+                "är från 2023. Balkong och hiss saknas.",
+ "karlbergsvagen54": "<b>98 kvm med burspråk, tre kakelugnar och balkong mot en lummig "
+                     "trädgård.</b> Brf Kakelugnen 8 äger marken men har högre skuld; första "
+                     "våningen håller ljuset nere.",
+ "ringvagen123": "<b>Hörnläge vid Skanstull med burspråk och rundad balkong åt tre håll.</b> "
+                 "Brf Kolonnen 6 äger marken och har låg skuld, men avgiften vilar på "
+                 "lokalhyrorna. Utsikten är stad, inte natur, och eldstad saknas.",
+ "sankteriksgatan65": "<b>Tre väderstreck i tornhuset vid Sankt Eriksbron, med utsikt över "
+                      "Karlbergssjön.</b> Brf Porslinsbruket 29 äger marken och är "
+                      "färdigrenoverad, men alla lån får ny ränta 2026. Balkong och eldstad "
+                      "saknas.",
+ "vastmannagatan90": "<b>Högt upp över Vasastans tak med ett stort kök och två kakelugnar som "
+                     "inte är i bruk.</b> Brf Torfyran äger marken och har låg skuld, men "
+                     "balkong saknas.",
+ "alfhildtammsgata5": "<b>Nyproduktion i Hagastaden, men annonsen beskriver ännu varken ljus "
+                      "eller utsikt</b>, så bostaden står sist. Brf Lokstallarna Västra äger "
+                      "marken men har hög skuld.",
  # --- tillagd pa begaran 5 november 2026
  "hovdingagatan36": "<b>Genomgående funkistrea högst upp, med balkong i söderläge och lövträd utanför fönstren åt båda håll.</b> Brf Hövdingen äger marken och är nästan skuldfri, men underhållets år är inte kända. Hiss och eldstad saknas.",
  # --- tillkomna med lasningen av listan Billiga lagenheter 3 november 2026

@@ -1,4 +1,14 @@
 {
+ "alfhildtammsgata5": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "alkemisten1904": {
   "dag": "2026-10-17",
   "fynd": [],
@@ -58,7 +68,7 @@
   "satt": "hamtare"
  },
  "assessorsgatan14": {
-  "dag": "2026-10-23",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -173,6 +183,15 @@
   ],
   "satt": "hamtare"
  },
+ "brannkyrkagatan54a": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "bravallagatan9b": {
   "dag": "2026-09-25",
   "fynd": [
@@ -189,6 +208,15 @@
  },
  "dobelnsgatan87": {
   "dag": "2026-10-02",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "drottningholmsvagen4": {
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -439,6 +467,13 @@
   ],
   "satt": "hamtare"
  },
+ "hokensgata6": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "hokensgata8": {
   "dag": "2026-10-11",
   "fynd": [
@@ -597,6 +632,15 @@
   ],
   "satt": "chrome"
  },
+ "katarinabangata33vaning3": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "katarinabangata37": {
   "dag": "2026-10-16",
   "fynd": [
@@ -634,7 +678,7 @@
   "satt": "chrome"
  },
  "kvarngatan22": {
-  "dag": "2026-10-08",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -657,7 +701,7 @@
   "satt": "chrome"
  },
  "lignagatan4": {
-  "dag": "2026-10-19",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -719,10 +763,28 @@
   "satt": "chrome"
  },
  "luntmakargatan54b": {
-  "dag": "2026-10-23",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "mariaprastgardsgata22": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "mariatorget8a": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
@@ -921,7 +983,7 @@
   "satt": "hamtare"
  },
  "renstiernasgata28": {
-  "dag": "2026-10-23",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -947,8 +1009,17 @@
   ],
   "satt": "hamtare"
  },
+ "ringvagen123": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "ringvagen9f": {
-  "dag": "2026-10-23",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -974,6 +1045,14 @@
   ],
   "satt": "hamtare"
  },
+ "rorstrandsgatan58": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "rorstrandsgatan60": {
   "dag": "2026-10-23",
   "fynd": [
@@ -992,9 +1071,27 @@
   ],
   "satt": "hamtare"
  },
+ "roslagsgatan40a": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "sandhamnsgatan75c": {
   "dag": "2026-10-02",
   "fynd": [
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "sandhamnsgatan75f": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
@@ -1186,7 +1283,7 @@
   "satt": "hamtare"
  },
  "tegelviksgatan81": {
-  "dag": "2026-10-23",
+  "dag": "2026-11-08",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1294,6 +1391,15 @@
   ],
   "satt": "hamtare"
  },
+ "valhallavagen141": {
+  "dag": "2026-11-08",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "vasavagen26": {
   "dag": "2026-10-21",
   "fynd": [
@@ -1304,6 +1410,14 @@
  },
  "vastmannagatan22": {
   "dag": "2026-09-28",
+  "fynd": [
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "vastmannagatan90": {
+  "dag": "2026-11-08",
   "fynd": [
    "energideklaration",
    "stadgar"

@@ -96,10 +96,20 @@ förklaringsgraden och hur stabil lutningen är när en pool i taget utelämnas 
 `python pool_regression.py`.
 
 **Byggnadsepok** läses av ur materialets egna medianer per epok och tillämpas i steg, inte som en
-rät linje genom åren. Fallet är monotont men ojämnt: nästan platt mellan 1900 och 1960, brant
-mellan 1930 och 1990. En rät linje lägger därför på värde för varje år bakåt även inom en epok
-där marknaden inte gör någon skillnad alls, och ger ett hus från 1840 över en miljon mer än ett
-från 1889 fast båda handlas likadant.
+rät linje genom åren: en rät linje lägger på värde för varje år bakåt även inom en epok där
+marknaden inte gör någon skillnad alls, och ger ett hus från 1840 över en miljon mer än ett från
+1889 fast båda handlas likadant.
+
+**Epokens nivåer mäts inom varje kvarter** (uppdragsgivarens beslut 2026-11-05;
+`method_figures.eras()`), på samma sätt som våningsavdragen i steg 6: epokens median mot 1900–29 i
+samma kvarter, och medianen över kvarteren är nivån. Mätt över alla kvarter på en gång bar nivån
+också var epokens hus står, eftersom affärerna från 1930–59 ligger tätare i de billiga
+förortskvarteren: steget från 1900–29 blev 23 %, mot omkring 10 % inom ett kvarter. Ett hus från 1944
+i Vasastan fick på så vis 1,3–2,5 Mkr dragna på 11 av sina 15 jämförelser. Provet mot de sålda talar
+åt två håll, och det ska sägas rakt ut: jämförelserna ensamma blev bättre (medelfel 9,7 → 9,2 %),
+men J som helhet något sämre (6,6 → 6,9 %). Nivåerna valdes för att mätningen är riktig och inte för
+att provet krävde dem; samma riktning gäller för alla prövade gränser för hur många affärer ett
+kvarter behöver, så gränserna är våningsavdragens och inte anpassade till provet.
 
 **Utrustning** – hiss, balkong, öppen spis – skattas ur de jämförelseobjekt där annonssidan
 redovisar den. Justeringen görs bara när både bostaden och jämförelseobjektet har en redovisad

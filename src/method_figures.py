@@ -32,7 +32,9 @@ ENRICHMENT_FILE = os.path.join(HERE, "raw", "berikning.json")
 # is 1900-29, that is the bucket that takes level 1.000.
 ERA_BOUNDS = (1900, 1930, 1960, 1990, 9999)
 ERA_BASE = 1
-ERA_MIN_N = 20         # a thinner bucket than this simply takes the neighbouring bucket's level
+ERA_POOL_MIN_N = 3     # sales in an era a pool needs to take part in that era's median, as for floors
+ERA_POOL_BASE_N = 10   # ... and sales from 1900-29 to compare them with
+ERA_MIN_POOLS = 5      # an era measured in fewer pools than this takes the neighbouring era's level
 
 FLOOR_POOL_MIN_N = 3     # sales on floor 0 or 1 a pool needs to take part in that floor's median
 FLOOR_POOL_BASE_N = 10   # ... and sales on floor 2 and up to compare them with
@@ -115,35 +117,53 @@ def regression():
 
 # ---------------------------------------------------------------- epok
 def eras():
-    """Median price per m2 by building era, and the levels normalised to 1900-29.
+    """Price per m2 by building era, and the levels relative to 1900-29.
 
-    Stepwise and not a straight line: the fall is monotonic but uneven --
-    almost flat between 1900 and 1960, steep between 1930 and 1990 -- so a line
-    would add value for every year backwards even inside an era where the
-    market makes no distinction at all.
+    Stepwise and not a straight line: a line adds value for every year backwards
+    even inside an era where the market makes no distinction at all.
+
+    Measured inside each pool and not across them, like floors(): one number per
+    era for every pool, the median of the pool's era against its own 1900-29, and
+    the median over the pools is the level (the client's decision 2026-11-05).
+    Read across all pools at once the level also carried where each era's houses
+    stand: 1930-59 came out 23 % under 1900-29, while the same step inside a pool
+    is about 10 %, because the 1930-59 sales sit thicker in the cheap suburban
+    pools. Norrtullsgatan 63 (1944) lost 1,3-2,5 Mkr on 11 of its 15 comparables
+    from that, all of them from its own quarter.
+
+    median and n still describe the material as a whole, for the printout.
     """
     def gor():
         hinkar = {g: [] for g in ERA_BOUNDS}
-        for r in _all_rows():
-            b, boa = r.get("byggar"), r.get("boa")
-            if not b or not boa:
+        kvot = {g: [] for g in ERA_BOUNDS}
+        bas_grans = ERA_BOUNDS[ERA_BASE]
+        for pool in rows().values():
+            egen = {}
+            for r in pool["rader"]:
+                b, boa = r.get("byggar"), r.get("boa")
+                if not b or not boa:
+                    continue
+                for g in ERA_BOUNDS:
+                    if b < g:
+                        hinkar[g].append(r["pris"] / boa)
+                        egen.setdefault(g, []).append(r["pris"] / boa)
+                        break
+            if len(egen.get(bas_grans, [])) < ERA_POOL_BASE_N:
                 continue
             for g in ERA_BOUNDS:
-                if b < g:
-                    hinkar[g].append(r["pris"] / boa)
-                    break
+                if len(egen.get(g, [])) >= ERA_POOL_MIN_N:
+                    kvot[g].append(statistics.median(egen[g]) / statistics.median(egen[bas_grans]))
         med = {g: (statistics.median(v) if v else None) for g, v in hinkar.items()}
-        bas = med[ERA_BOUNDS[ERA_BASE]]
         levels, tunna, forra = [], [], 1.0
         for g in ERA_BOUNDS:
-            n = len(hinkar[g])
-            if med[g] and n >= ERA_MIN_N:
-                forra = med[g] / bas
-            elif n:
+            if len(kvot[g]) >= ERA_MIN_POOLS:
+                forra = statistics.median(kvot[g])
+            elif hinkar[g]:
                 tunna.append(g)
             levels.append((g, forra))
         return dict(tabell=tuple(levels), median=med,
-                    n={g: len(v) for g, v in hinkar.items()}, tunna=tunna)
+                    n={g: len(v) for g, v in hinkar.items()},
+                    pooler={g: len(k) for g, k in kvot.items()}, tunna=tunna)
     return _memo("epok", gor)
 
 
@@ -375,8 +395,8 @@ if __name__ == "__main__":
     print("\nEPOK")
     for g, level in e["tabell"]:
         name = "<%d" % g if g < 9999 else "1990+"
-        print("  %-8s n=%-4d median %8.0f kr/kvm   level %.3f"
-              % (name, e["n"][g], e["median"][g] or 0, level))
+        print("  %-8s n=%-4d median %8.0f kr/kvm   level %.3f  (within %d pools)"
+              % (name, e["n"][g], e["median"][g] or 0, level, e["pooler"][g]))
     if e["tunna"]:
         print("  thin buckets (carry neighbour): %s" % e["tunna"])
 

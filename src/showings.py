@@ -158,8 +158,15 @@ def on_booli(o):
 
 
 def is_sold(o):
-    """True when the flat's own Booli page says it has sold."""
-    f = sold.facts_of(o["slug"])
+    """True when the flat's own Booli page says it has sold.
+
+    `sold_as` names another entry whose page carries the sale: a withdrawn
+    card that is the same flat as a sold card under a new advert id
+    (Falugatan 5, 2026-11-08: the agency's "snart till salu" advert was taken
+    down when the flat sold before its viewing, under a second id). The
+    withdrawn advert's own page still shows the cancelled viewing and no sale.
+    """
+    f = sold.facts_of(o.get("sold_as") or o["slug"])
     return bool(f and f.get("sald"))
 
 
@@ -196,9 +203,14 @@ def sold_in_run(objects, s=None):
 
 
 def unanalysed_in_run(s=None):
-    """Listed flats the start selects that have no full analysis."""
+    """Listed flats the start selects that have no full analysis.
+
+    An entry with `outside` is one the client has decided to keep out of the
+    analysis (Rimbertsvagen 14, 2026-11-08: a freehold terraced house, which
+    the model for bostadsratter cannot value), so it is no task.
+    """
     from facts import NOT_ANALYSED
-    return selection(NOT_ANALYSED, s)
+    return [o for o in selection(NOT_ANALYSED, s) if not o.get("outside")]
 
 
 def record_all():
@@ -306,7 +318,8 @@ if __name__ == "__main__":
                                   or ("visning enligt överenskommelse" if by_appointment(o["slug"])
                                       else "ingen visning planerad"),
                                   "   PÅ BEGÄRAN" if o["slug"] in asked else "",
-                                  "   EJ ANALYSERAD" if o in NOT_ANALYSED else ""))
+                                  ("   UTANFÖR: %s" % o["outside"]) if o.get("outside")
+                                  else "   EJ ANALYSERAD" if o in NOT_ANALYSED else ""))
     todo = unanalysed_in_run(s)
     print("\n  %d analyserade bostäder ingår" % len(selection(ACTIVE, s)))
     if asked:

@@ -27,10 +27,9 @@ from common import guard
 
 import association
 
-# Listing-page age. The sold-price material has its own measurement in
-# varde_lgh.DATA_ALDER_MAN and is not touched from here; this is about the
-# listings, which are the pages that know whether a property can still be
-# bought.
+# Listing-page age: the pages that know whether a property can still be
+# bought. The sold-price pools have their own limit, common/sold_lists.STALE_DAYS,
+# measured per pool by fetch_sold_prices.stale_run_pools().
 FETCH_WARN_DAYS = 2
 FETCH_STOP_DAYS = 14
 
@@ -52,6 +51,10 @@ MESSAGES = {
         'renoveringsbeloppen säger olika saker i faktabasen: %s',
     'fittings_contradiction':
         '%s: faktabasen säger %s "%s", men Booli säger motsatsen — kontrollera annonsen och skriv in skälet i facts.%s om avvikelsen är riktig',
+    'pool_stale':
+        'slutprispoolen %s hämtades %s, för %s dagar sedan, och bär priset för %s; gränsen är %d dagar — kör "python fetch_sold_prices.py", eller spara sidorna den skriver ut och läs in dem med "python fetch_sold_prices.py --import <katalog>"',
+    'unenriched':
+        '%d jämförelseobjekt saknar sin annonssida och justeras inte för avgift, byggår eller utrustning: %s — kör "python enrich.py", eller spara sidorna som "python enrich.py --missing" skriver ut',
     'override_used':
         '         --override-guard angiven: bygget fortsätter, och rapporten skriver ut att det skedde trots vaktens invändning.',
     'build_aborted':
@@ -61,14 +64,36 @@ MESSAGES = {
 
 def check(source_deviations, fetch_date, build_date, sold_slugs=None, new_documents=None,
                 document_contradictions=None, list_stops=None, list_warnings=None,
-                vault_overdue=None):
-    """Returnerar (stopp, varningar) - tva listor med fardiga meningar."""
+                vault_overdue=None, stale_pools=None, unenriched=None):
+    """Returnerar (stopp, varningar) - tva listor med fardiga meningar.
+
+    `stale_pools` is [(pool, fetched, age, [slug, ...])] from
+    fetch_sold_prices.stale_run_pools(); `unenriched` is {name: count}.
+    """
     stopp, varning, _ = guard.check(
         MESSAGES, source_deviations, fetch_date, build_date,
         new_documents=new_documents, document_contradictions=document_contradictions,
         list_stops=list_stops, list_warnings=list_warnings,
         vault_overdue=vault_overdue,
         warn_days=FETCH_WARN_DAYS, stop_days=FETCH_STOP_DAYS)
+
+    # A pool behind a printed price older than the limit stops the build
+    # (uppdragsgivarens beslut 2026-11-08). A stop and not a warning, because it
+    # can always be cleared without --override-guard: the pages are saved by
+    # hand and read with --import, the same errand as for the listing pages.
+    from common import sold_lists
+    for pool, fetched, age, slugs in stale_pools or []:
+        stopp.append(MESSAGES["pool_stale"] % (pool, fetched or "aldrig",
+                                               "okänt antal" if age is None else age,
+                                               ", ".join(sorted(slugs)), sold_lists.STALE_DAYS))
+    # The enrichment of a refreshed pool's new sales is a warning only: a sale
+    # without its listing page still counts as a comparable, unadjusted for
+    # fittings and era, and every block in the middle of a run would otherwise
+    # become a stop over an error of that size (same decision).
+    if unenriched:
+        varning.append(MESSAGES["unenriched"] % (
+            sum(unenriched.values()),
+            ", ".join("%s %d" % (n, c) for n, c in sorted(unenriched.items()))))
 
     # Said regardless of fetch age -- see the module docstring.
     if sold_slugs:

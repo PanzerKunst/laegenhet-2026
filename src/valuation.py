@@ -124,14 +124,12 @@ def floor_level(v):
 
 
 # Building era, read off the pools' medians rather than as a straight line --
-# and read at run time, see method_figures.eras(). The levels are the medians
-# normalised to 1900-29.
+# and read at run time, see method_figures.eras(). Each level is the era's median
+# against 1900-29 inside one pool, and the median of that over the pools.
 #
-# The fall is monotonic but anything but even. Between 1900 and 1960 the curve
-# is almost flat, and between 1930 and 1990 it falls steeply. A straight line --
-# the first attempt gave -21 809 kr per year -- therefore adds value for every
-# year backwards even inside an era where the market makes no distinction at
-# all: a building from 1840 got over a million more than one from 1889, though
+# A straight line -- the first attempt gave -21 809 kr per year -- adds value for
+# every year backwards even inside an era where the market makes no distinction
+# at all: a building from 1840 got over a million more than one from 1889, though
 # both trade the same.
 ERAS = method_figures.eras()["tabell"]
 ERA_CAP = 0.40          # cap on the combined era adjustment

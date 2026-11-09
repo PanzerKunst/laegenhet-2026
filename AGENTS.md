@@ -187,6 +187,7 @@ python broker_documents.py             # mäklarsidorna och nya dokument; --list
 python document_set.py                 # dokumenten i docs/ och vad som är nytt; --acknowledge <slug>
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]
 python booli_list.py                   # körningens lista mot faktabasen
+python fetch_sold_prices.py            # nya pooler, och körningens pooler äldre än 30 dagar; --status, --refresh <pool>, --import <katalog>
 python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py [--missing] | source_manifest.py [--gaps | --set <fil> <url>]
 python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tunnelbanan (Områdets framtid)
 ```
@@ -208,7 +209,10 @@ dem inte "tillfälligt".
   båda avskrifterna är lästa utan den.
 - **Vakten** (`prebuild_check.py`) stoppar vid annonssidor äldre än 14 dagar, ett tillkommet
   oläst dokument, ett okontrollerat dokumentvalv, `DOCUMENT_COVERAGE` som säger "Saknas" om något
-  i `docs/`, eller ett urval som glidit från listan. Saknad eller fel annonssida är en varning.
+  i `docs/`, ett urval som glidit från listan, eller en slutprispool bakom ett tryckt pris som
+  är äldre än 30 dagar (`common/sold_lists.STALE_DAYS`, beslut 2026-11-08; poolens ålder är
+  `hamtad` i `raw/slutpriser.json`, aldrig dess senaste försäljning). Saknad eller fel
+  annonssida, och jämförelseobjekt utan sin annonssida, är varningar.
   Ta inte bort vakten – använd `--override-guard`.
 - **Ett tillkommet dokument lyfts** genom att föras in i `facts.py`, eller med
   `document_set.py --acknowledge <slug>` om det inte ändrade något. **Ett okontrollerat valv
