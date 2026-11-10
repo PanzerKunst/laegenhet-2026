@@ -226,6 +226,15 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Killer lagenheter 10 november 2026.
+ # Volundsgatan 3 vaning 4 ar samma hus och forening som volundsgatan3 (vaning 2,
+ # utgangen 2026-10-11) och far samma pool. Valhallavagen 146B ligger vid
+ # Faltoversten pa Ostermalmssidan av Valhallavagen; Booli lagger den i Karlaplan,
+ # som valhallavagen172 och karlavagen92a.
+ "volundsgatan3vaning4":   ("sabbatsberg", "vasastan"),
+ "furusundsgatan9":        ("ovre_gardet", "gardet"),
+ "valhallavagen146b":      ("karlaplan", "ostermalm"),
+ "lojtnantsgatan14":       ("nedre_gardet", "gardet"),
  # -- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
  "mariatorget8a":          ("mariatorget", "sodermalm"),
  "brannkyrkagatan54a":     ("mariatorget", "sodermalm"),
@@ -524,7 +533,6 @@ OBJECT_POOL = {
  "hantverkargatan86":      ("nedre_kungsholmen", "kungsholmen"),
  "sankteriksgatan58c":     ("ovre_kungsholmen", "kungsholmen"),
  "lundagatan46":           ("zinkensdamm", "sodermalm"),
- "hornsgatan94":           ("mariatorget", "sodermalm"),
  "hogbergsgatan75a":       ("sodra_station", "sodermalm"),
  # -- tillkomna med lasningen av listan Billiga lagenheter 23 oktober 2026. Alla i
  # befintliga fina pooler, valda efter Boolis mest granulara kvartersnamn pa adressen

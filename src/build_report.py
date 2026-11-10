@@ -898,6 +898,19 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026
+ "volundsgatan3vaning4": ["Balkongen högst upp, över innergårdarna och takåsarna",
+                          "Vardagsrummet med den fungerande öppna spisen",
+                          "Köket i lantlig stil med träbänkskivor"],
+ "furusundsgatan9": ["Matplatsen med den öppna spisen och funkisfönstren",
+                     "Tallar och lövträd utanför fönstret",
+                     "Balkongen i sydväst"],
+ "valhallavagen146b": ["Vardagsrummet med fönstren mot balkongen",
+                       "Den stora balkongen i soligt läge",
+                       "Utsikten över föreningens gröna innergård"],
+ "lojtnantsgatan14": ["Vardagsrummet med balkongdörrarna i sydväst",
+                      "Den stora balkongen högst upp",
+                      "Utsikten över takåsarna på Gärdet"],
  # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
  "mariatorget8a": ["Balkongen i sydost över Mariatorgets träd och Sankt Paulskyrkan",
                    "Vardagsrummet med kakelugnen och fönster åt två håll",
@@ -1376,6 +1389,13 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026, satta mot
+ # annonsens bilder. Furusundsgatan 9 har tallar och lovtrad direkt utanfor fonstren och
+ # Valhallavagen 146B tradkronorna langs Valhallavagen och en stor gron innergard: God.
+ # Volundsgatan 3 ser over gardarnas trad och takasar: Mattlig. Lojtnantsgatan 14 ser bara
+ # takasar: Svag.
+ "furusundsgatan9": "God", "valhallavagen146b": "God", "volundsgatan3vaning4": "Måttlig",
+ "lojtnantsgatan14": "Svag",
  # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026, satta mot
  # annonsens bilder. Rorstrandsgatan 58 ser over Karlbergskanalen och slottsparken, och
  # Sandhamnsgatan 75F over Gardets oppna falt: Mycket god. Mariatorget 8A ser rakt in i
@@ -1883,6 +1903,21 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026
+ "volundsgatan3vaning4": "<b>Högst upp vid Sankt Eriksplan, med öppen spis och solig balkong "
+                         "mot gårdarna.</b> Brf Tendern 5 äger marken, har låg skuld som "
+                         "amorteras och gjorde stambytet 2010. Vardagsrummet ligger mot en smal "
+                         "gata.",
+ "furusundsgatan9": "<b>Funkishörna på Övre Gärdet med öppen spis, sydvästbalkong och tallar "
+                    "utanför fönstren.</b> Brf Y.K.-Huset äger marken och har låg skuld, men "
+                    "lägenheten ligger på första våningen och stammarna är inte bytta.",
+ "valhallavagen146b": "<b>Genomgående på femte våningen vid Karlaplan, med stor balkong i "
+                      "soligt läge.</b> Brf Fältöversten äger marken och är skuldfri med 47 Mkr i "
+                      "kassan, men går med förlust och har höjt avgiften två år i rad. Eldstad "
+                      "saknas.",
+ "lojtnantsgatan14": "<b>Genomgående högst upp på Nedre Gärdet med stor sydvästbalkong.</b> "
+                     "Brf Ekern äger marken, är skuldfri med 31 Mkr i kassan och har en mycket "
+                     "låg avgift. Utsikten är takåsar, och eldstad saknas.",
  # --- tillkomna med lasningen av listan Killer lagenheter 8 november 2026
  "mariatorget8a": "<b>Högst upp vid Mariatorget, genomgående med fönster åt två håll, två "
                   "kakelugnar och balkong över torgets träd.</b> Brf Rosendahl Mindre 29 äger "

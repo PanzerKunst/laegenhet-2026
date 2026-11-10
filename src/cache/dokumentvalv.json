@@ -68,7 +68,7 @@
   "satt": "hamtare"
  },
  "assessorsgatan14": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -184,7 +184,7 @@
   "satt": "hamtare"
  },
  "brannkyrkagatan54a": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -633,7 +633,7 @@
   "satt": "chrome"
  },
  "katarinabangata33vaning3": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -678,7 +678,7 @@
   "satt": "chrome"
  },
  "kvarngatan22": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -701,7 +701,7 @@
   "satt": "chrome"
  },
  "lignagatan4": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -755,6 +755,14 @@
   ],
   "satt": "hamtare"
  },
+ "lojtnantsgatan14": {
+  "dag": "2026-11-10",
+  "fynd": [
+   "arsredovisning",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
  "lumaparksvagen1": {
   "dag": "2026-10-22",
   "fynd": [
@@ -763,7 +771,7 @@
   "satt": "chrome"
  },
  "luntmakargatan54b": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "ekonomiskplan",
@@ -782,7 +790,7 @@
   "satt": "hamtare"
  },
  "mariatorget8a": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -983,7 +991,7 @@
   "satt": "hamtare"
  },
  "renstiernasgata28": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1010,7 +1018,7 @@
   "satt": "hamtare"
  },
  "ringvagen123": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1019,7 +1027,7 @@
   "satt": "hamtare"
  },
  "ringvagen9f": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1046,7 +1054,7 @@
   "satt": "hamtare"
  },
  "rorstrandsgatan58": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "energideklaration",
    "stadgar"
@@ -1072,7 +1080,7 @@
   "satt": "hamtare"
  },
  "roslagsgatan40a": {
-  "dag": "2026-11-08",
+  "dag": "2026-11-10",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -1419,6 +1427,15 @@
  "vastmannagatan90": {
   "dag": "2026-11-08",
   "fynd": [
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "volundsgatan3vaning4": {
+  "dag": "2026-11-10",
+  "fynd": [
+   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],

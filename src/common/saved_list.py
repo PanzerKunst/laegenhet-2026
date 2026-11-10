@@ -88,27 +88,29 @@ def staleness(transcript, build_date, warn_days, sentence):
 
 
 # The card's own count of how long the advert has been up: "4 dagar på Booli",
-# "En månad på Booli", "2 månader på Booli, snart till salu". Months and years
+# "En månad på Booli", "2 månader på Booli, snart till salu". Since 2026-11-10
+# the card drops "på Booli" and says "4 dagar", "En månad", "Igår"; both forms
+# are read, since a transcript is copied as the card shows it. Months and years
 # are counted at their shortest, so that "En månad" is 30 days -- and is in,
 # since the card says "En månad" only once the days have run out.
 _UNITS = {"dag": 1, "dagar": 1, "vecka": 7, "veckor": 7, "månad": 30, "månader": 30,
           "år": 365}
 _WORDS = {"en": 1, "ett": 1}
-_AGE = re.compile(r"^\s*(\d+|en|ett)\s+(dagar|dag|veckor|vecka|månader|månad|år)\s+på booli",
-                  re.I)
+_AGE = re.compile(r"^\s*(\d+|en|ett)\s+(dagar|dag|veckor|vecka|månader|månad|år)"
+                  r"(\s+på booli|\s*,|\s*$)", re.I)
 
 
 def days_on_booli(stage):
     """Days the advert has been on Booli by the card's stage, or None when it does not say.
 
-    "Inkommet idag"/"Inkommet igår" read as 0 and 1; a sold or withdrawn card
+    "Inkommet idag"/"Inkommet igår" (or bare "Idag"/"Igår") read as 0 and 1; a sold or withdrawn card
     ("Slutpris ...", "Borttagen") has no such count.
     """
     s = (stage or "").replace("\u00a0", " ").strip()
     low = s.lower()
-    if low.startswith("inkommet idag"):
+    if low.startswith("inkommet idag") or low == "idag":
         return 0
-    if low.startswith("inkommet igår"):
+    if low.startswith("inkommet igår") or low == "igår":
         return 1
     m = _AGE.match(s)
     if not m:
