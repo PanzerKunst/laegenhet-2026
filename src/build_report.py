@@ -898,6 +898,22 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026
+ "smedsbacksgatan3a": ["Utsikten från balkongen över Gärdet mot Kaknästornet",
+                       "Vardagsrummet med den platsbyggda bokhyllan och den öppna spisen",
+                       "Den stora balkongen i sydväst"],
+ "smedsbacksgatan32vaning3": ["Utsikten från balkongen över trädtopparna",
+                              "Vardagsrummet med den öppna spisen",
+                              "Matrummet med fönster åt två håll och balkongdörr"],
+ "erikdahlbergsgatan29a": ["Balkongen i söderläge över hustaken",
+                           "Vardagsrummet med fönster åt två håll",
+                           "Köket i öppen planlösning mot vardagsrummet"],
+ "vikingagatan24": ["Vardagsrummet med de två fönstren mot gatan",
+                    "Kakelugnen i vardagsrummet",
+                    "Balkongen mot gården"],
+ "hagerstensvagen159a": ["Vardagsrummet med parkett i original",
+                         "Utsikten från balkongen över gården",
+                         "Det renoverade köket"],
  # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026
  "volundsgatan3vaning4": ["Balkongen högst upp, över innergårdarna och takåsarna",
                           "Vardagsrummet med den fungerande öppna spisen",
@@ -1389,6 +1405,18 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026, satta mot
+ # annonsens bilder. Smedsbacksgatan 32 vaning 3 ser vida over hostfargade tradkronor mot
+ # Hjorthagen: Mycket god. Smedsbacksgatan 3A ser trädtoppar och parken bakom huset, med
+ # Gardet langre bort: God. Torsten Alms gata 17 ser Aspuddsparken, Stockholmsvagen 19
+ # gronskan pa baksidan och Tellusborgsvagen 33 tradkronorna pa garden: God. Erik
+ # Dahlbergsgatan 29A ser popplar over taken, Hagerstensvagen 159A gardens trad och
+ # Hollandargatan 9A takasar och enstaka trad: Mattlig. Vikingagatan 24 och Sankt
+ # Eriksgatan 66 ser fasader och gardar: Svag.
+ "smedsbacksgatan32vaning3": "Mycket god", "smedsbacksgatan3a": "God",
+ "torstenalmsgata17": "God", "stockholmsvagen19": "God", "tellusborgsvagen33": "God",
+ "erikdahlbergsgatan29a": "Måttlig", "hagerstensvagen159a": "Måttlig",
+ "hollandargatan9a": "Måttlig", "vikingagatan24": "Svag", "sankteriksgatan66": "Svag",
  # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026, satta mot
  # annonsens bilder. Furusundsgatan 9 har tallar och lovtrad direkt utanfor fonstren och
  # Valhallavagen 146B tradkronorna langs Valhallavagen och en stor gron innergard: God.
@@ -1903,6 +1931,23 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026
+ "smedsbacksgatan3a": "<b>Hörnlägenhet högst upp i ett funkishus på Gärdet, med öppen spis och "
+                      "stor balkong i sydväst.</b> Brf Trängen 1 äger marken och är skuldfri, med "
+                      "stammar, fasad, fönster och tak gjorda. Bostaden är liten.",
+ "smedsbacksgatan32vaning3": "<b>Fri utsikt över trädtopparna från fönster åt tre håll, med öppen "
+                             "spis och tre balkonger.</b> Brf Smedsbacksgatan 32 äger marken och "
+                             "halverade skulden 2025, men underhållsplanen är gammal. Ingen av "
+                             "balkongerna är stor.",
+ "erikdahlbergsgatan29a": "<b>Hörnlägenhet högst upp med stor balkong i söderläge vid "
+                          "Tessinparken.</b> Brf Mässen äger marken men har gått med underskott "
+                          "tre år i rad och ska renovera taken. Eldstad saknas.",
+ "vikingagatan24": "<b>Sekelskiftestvåa i Birkastan med fungerande kakelugn och balkong mot "
+                   "gården.</b> Brf Modellen 12 och 13 äger marken och bytte stammarna 2025, men "
+                   "skulden steg med det. Husen står nära åt båda håll.",
+ "hagerstensvagen159a": "<b>Genomgående trea högst upp med balkong i väster.</b> HSB Brf "
+                        "Korsriddaren äger marken och har tak, fasad och fönster gjorda. Hiss och "
+                        "eldstad saknas.",
  # --- tillkomna med lasningen av listan Killer lagenheter 10 november 2026
  "volundsgatan3vaning4": "<b>Högst upp vid Sankt Eriksplan, med öppen spis och solig balkong "
                          "mot gårdarna.</b> Brf Tendern 5 äger marken, har låg skuld som "

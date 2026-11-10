@@ -226,6 +226,20 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026, alla i
+ # befintliga fina pooler. Hollandargatan 9A ligger i Boolis City men pa
+ # Vasastanssidan, som luntmakargatan54b. Smedsbacksgatan 32 vaning 3 ar samma hus
+ # och forening som smedsbacksgatan32 (vaning 5, utgangen 2026-10-11).
+ "hollandargatan9a":       ("city", "vasastan"),
+ "vikingagatan24":         ("birkastan", "vasastan"),
+ "sankteriksgatan66":      ("sabbatsberg", "vasastan"),
+ "erikdahlbergsgatan29a":  ("nedre_gardet", "gardet"),
+ "smedsbacksgatan3a":      ("ovre_gardet", "gardet"),
+ "smedsbacksgatan32vaning3": ("ovre_gardet", "gardet"),
+ "stockholmsvagen19":      ("enskede", "enskede_arsta_vantor"),
+ "torstenalmsgata17":      ("aspudden", "hagersten_liljeholmen"),
+ "hagerstensvagen159a":    ("aspudden", "hagersten_liljeholmen"),
+ "tellusborgsvagen33":     ("midsommarkransen", "hagersten_liljeholmen"),
  # -- tillkomna med lasningen av listan Killer lagenheter 10 november 2026.
  # Volundsgatan 3 vaning 4 ar samma hus och forening som volundsgatan3 (vaning 2,
  # utgangen 2026-10-11) och far samma pool. Valhallavagen 146B ligger vid
@@ -545,7 +559,8 @@ OBJECT_POOL = {
  "allanedwallsgata4":      ("aspudden", "hagersten_liljeholmen"),
  "husabyvagen17":          ("aspudden", "hagersten_liljeholmen"),
  "hovdingagatan28":        ("aspudden", "hagersten_liljeholmen"),
- # Pa begaran 2026-11-05, inte pa Booli: samma forening som Hovdingagatan 28, samma pool.
+ # Pa begaran 2026-11-05, sedan 2026-11-10 i listan Billiga lagenheter: samma forening
+ # som Hovdingagatan 28, samma pool.
  "hovdingagatan36":        ("aspudden", "hagersten_liljeholmen"),
  "radiusbacken23vaning1":  ("midsommarkransen", "hagersten_liljeholmen"),
  "johannesbergsgatan3":    ("midsommarkransen", "hagersten_liljeholmen"),
