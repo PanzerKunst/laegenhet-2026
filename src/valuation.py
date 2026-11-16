@@ -679,14 +679,15 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
 
 
 # ------------------------------------------------------------ motiverat varde
-# Tre lager, som i husanalysen: bedomt slutpris ar vad marknaden sannolikt
-# betalar, motiverat varde vad bostaden ar vard for oss, och maxbudet ar det
-# motiverade vardets ovre grans. Ingen budgetarm: AGENTS.md sager att budtaket
-# galler aven over ramen.
+# Tre lager: bedomt slutpris ar vad marknaden sannolikt betalar, motiverat
+# varde vad bostaden ar vard for oss, och maxbudet ar det hogre av J_hog och
+# det motiverade vardets ovre grans (uppdragsgivarens beslut 2026-11-16; galler
+# lagenhetsanalysen, inte husanalysen). Ingen budgetarm.
 #
 #     Bedomt slutpris = J_lag ... J_hog                    (value_of ovan)
-#     Motiverat varde = J_x - foreningsavdrag - R
+#     Motiverat varde = J_x - premie - foreningsavdrag - R
 #     R               = 0,7 x akut + 0,2 x vardehojande
+#     Maxbud          = max(J_hog, motiverat varde_hog)    (max_bid nedan)
 #
 # Foreningsavdraget lag fram till 2026-09-24 i J, dragit pa varje
 # jamforelserad. Det flyttades hit darfor att provet mot de salda inte markte
@@ -767,14 +768,31 @@ def _premium(j, comparable):
     return (1 - PREMIUM_SHARE) * (j - comparable) if j > comparable else 0.0
 
 
+def max_bid(j_hog, v_hog):
+    """Maxbudet: det hogre av det bedomda slutprisets och det motiverade vardets
+    ovre granser (uppdragsgivarens beslut 2026-11-16).
+
+    Fram till dess var maxbudet det motiverade vardets ovre grans och inget
+    annat, och lag det under det forvantade slutpriset flaggades bostaden som
+    sannolikt overbjuden. Nu ar maxbudet aldrig lagre an J_hog: premien,
+    foreningsavdraget och R sanker det motiverade vardet men inte budet, och
+    lyfter det bara dar motiverat varde gar over J_hog -- en forening battre
+    an materialets median med mer an premien och R. Flaggan togs bort i
+    samma beslut, eftersom maxbudet inte langre kan hamna under det
+    forvantade slutpriset. Galler lagenhetsanalysen; husanalysen har kvar den
+    gamla regeln. Vid fast pris finns inget maxbud alls.
+    """
+    return max(j_hog, v_hog)
+
+
 def justified_value(slug, lo, hi, med, comparables):
-    """Motiverat varde ur J_lag och J_hog, och mittvardet ur det forvantade
-    slutpriset. Den ovre gransen ar maxbudet.
+    """Motiverat varde ur J_lag och J_hog, mittvardet ur det forvantade
+    slutpriset, och maxbudet (max_bid) ur J_hog och den ovre gransen.
 
     Mittvardet ar intervallets motsvarighet till medianen, som i husanalysen:
     samma avdrag dragna fran J_med, med termen kapad mot J_med. Det ar det tal
-    rangordningstabellen trycker, och det styr ingenting -- varken flaggan for
-    att bli overbjuden eller maxbudet, som bada laser intervallets granser.
+    rangordningstabellen trycker, och det styr inte maxbudet, som laser
+    intervallets ovre granser.
 
     comparables ar (P25, median, P75) ur jamforelserna ensamma, meta["jmf"]. Det ar
     inget valfritt argument: ett anrop som glomde det skulle tyst raknas utan
@@ -788,8 +806,9 @@ def justified_value(slug, lo, hi, med, comparables):
         return min(association.CAP * j, max(-association.CAP * j, f["kr"]))
 
     f_lag, f_med, f_hog = _f(lo), _f(med), _f(hi)
+    v_hog = hi - p_hog - f_hog - rn["r"]
     return dict(v_lag=lo - p_lag - f_lag - rn["r"], v_med=med - p_med - f_med - rn["r"],
-                v_hog=hi - p_hog - f_hog - rn["r"],
+                v_hog=v_hog, maxbud=max_bid(hi, v_hog),
                 d_premie_lag=p_lag, d_premie_med=p_med, d_premie_hog=p_hog,
                 d_forening_lag=f_lag, d_forening_med=f_med, d_forening_hog=f_hog,
                 # Termen redovisas rat och inte kapad: det rata ar bostadens eget
@@ -825,10 +844,11 @@ if __name__ == "__main__":
             flags.append({asking.NO_ASKING_PRICE: "utan utgangspris",
                           asking.FIXED_PRICE: "fast pris"}.get(u["reason"],
                                                                "%d kvoter" % u["n_ratios"]))
-        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s / %s / %s   %s"
+        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s / %s / %s   maxbud %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
                  sek(mv["v_lag"]), sek(mv["v_med"]), sek(mv["v_hog"]),
+                 "-" if o.get("fast_pris") else sek(mv["maxbud"]),
                  ("← " + ", ".join(flags)) if flags else ""))
         print("%-24s          jamforelser %s   utgangspris %s   (kvot %s, n=%d)"
               % ("", sek(meta["jmf"][1]), sek(u["asking"][1]) if u["used"] else "-",

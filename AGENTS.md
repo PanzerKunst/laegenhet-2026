@@ -53,8 +53,9 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
 Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
 *förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J − premie −
 föreningsavdrag − R (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
-det motiverade värdets övre gräns och inget annat (ingen budget, inget påslag). Maxbud under
-förväntat slutpris flaggas. Vid **fast pris** (`fast_pris=True`) finns inget
+det högre av bedömt slutpris övre gräns (J_hög) och det motiverade värdets övre gräns
+(`valuation.max_bid()`, beslut 2026-11-16; gäller inte husanalysen) – ingen budget, inget påslag.
+Maxbudet kan därmed inte hamna under förväntat slutpris, och den flaggan finns inte längre. Vid **fast pris** (`fast_pris=True`) finns inget
 maxbud: J vilar på jämförelserna ensamma, heter *bedömt andrahandsvärde*, och det fasta priset
 prövas mot det motiverade värdets övre gräns.
 

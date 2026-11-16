@@ -209,10 +209,11 @@ _BOOLI = sold.all_of([o["slug"] for o in ACTIVE])
 def model(o):
     """J_low, median, J_high, the justified value and the selection metadata.
 
-    The maximum bid is v_hog and is not carried as a field of its own: a
-    second copy of the same number is what makes it possible for the two to
-    say different things. The band under the pictures prints it in a cell of
-    its own, read from v_hog.
+    The maximum bid is maxbud, valuation.max_bid(): the higher of J_high and
+    v_hog (client's decision 2026-11-16). It is carried as a field because it
+    is no longer the same number as either bound; it is computed in one place,
+    justified_value(), and read from there everywhere. A fixed price has no
+    maximum bid, and the field is then not read.
 
     For a sold property its own sale is cleared out of the pool
     (valuation.without_own). That used to be done only in the backtest, because
@@ -235,7 +236,7 @@ def model(o):
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
     mv = VL.justified_value(o["slug"], lo, hi, median, meta["jmf"])
     return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta,
-                v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], mv=mv)
+                v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], maxbud=mv["maxbud"], mv=mv)
 
 
 # ------------------------------------------------------- derived figures
@@ -249,10 +250,12 @@ def enrich(o):
     o["avgift_kvm_ar"] = o["fee"] * 12 / o["living_area"]
     o["mid"] = (o["pris_lag"] + o["pris_hog"]) / 2
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
-    # The loan is sized on the maximum bid, the most we would end up paying.
-    loan = max(0, o["v_hog"] - CASH)
+    # The loan is sized on the most we would end up paying: the maximum bid,
+    # or at a fixed price the upper bound of the justified value as before.
+    paid = o["v_hog"] if o.get("fast_pris") else o["maxbud"]
+    loan = max(0, paid - CASH)
     o["lan"] = loan
-    o["belaningsgrad"] = loan / o["v_hog"] * 100 if o["v_hog"] else 0
+    o["belaningsgrad"] = loan / paid * 100 if paid else 0
     o["ranta_brutto"] = loan * INTEREST / 12
     o["ranta_netto"] = o["ranta_brutto"] * (1 - TAX_RELIEF)
     if o["belaningsgrad"] > 70:
@@ -454,8 +457,9 @@ def _renovation_sentence(o):
 
 
 def _value_steps(o):
-    """The step from the market's upper bound to the maximum bid, in kronor, and
-    from its median to the middle figure the ranking table prints.
+    """The step from the market's upper bound to the justified value's, in kronor,
+    the maximum bid as the higher of the two (valuation.max_bid), and from the
+    median to the middle figure the ranking table prints.
 
     The house report prints each layer with its amounts so that the final figure
     can be checked; the band under the pictures gives the result, this the
@@ -482,18 +486,13 @@ def _value_steps(o):
                   ("<b>%s över</b> den" % kr(round(gap, -3))) if gap > 0 else
                   ("%s under den" % kr(round(-gap, -3)))))
     else:
-        txt = ("Från det bedömda slutprisets övre gräns, %s, %s. <b>Maxbudet blir %s.</b>"
-               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"])))
-    if o["v_hog"] < o["pris_med"] and not o.get("fast_pris"):
-        if not p_hog:
-            cause = "föreningen eller skicket"
-        elif o["v_hog"] + p_hog >= o["pris_med"]:
-            cause = "premien över jämförelserna"
-        else:
-            cause = "föreningen eller skicket tillsammans med premien över jämförelserna"
-        txt += (" Det ligger under det förväntade slutpriset, %s: <b>ni blir sannolikt "
-                "överbjudna</b>, och det är %s och inte marknaden som säger det."
-                % (kr_model(o["pris_med"]), cause))
+        # valuation.max_bid: the higher of the two upper bounds.
+        txt = ("Från det bedömda slutprisets övre gräns, %s, %s. Det motiverade värdets övre "
+               "gräns blir %s. <b>Maxbudet blir %s</b>: det högre av de två övre gränserna, "
+               "här %s."
+               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"]), kr_model(o["maxbud"]),
+                  "det motiverade värdets" if o["v_hog"] > o["pris_hog"] else
+                  "det bedömda slutprisets"))
     # The middle figure the same way, from the median. The association term is
     # capped against each J on its own, so the amount drawn from the median is
     # stated and not taken for the one above.
@@ -3393,10 +3392,11 @@ def verdict_band(o):
                 ("<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>")
                 + small % "mot motiverat värdes övre gräns · ingen budgivning")
     else:
-        b_notes = ["= övre gränsen för motiverat värde"]
-        if o["v_hog"] < o["pris_med"]:
-            b_notes.append("under förväntat slutpris")
-        last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["v_hog"]) + small % " · ".join(b_notes))
+        # Says where the figure comes from (valuation.max_bid), so that it is
+        # not read as a third answer beside the two intervals.
+        source = ("motiverat värde" if o["v_hog"] > o["pris_hog"] else "bedömt slutpris")
+        last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["maxbud"])
+                + small % ("= övre gränsen för %s, den högre av de två" % source))
     prices = cells([
         # The seller's own figure, to the krona: it is not a model amount.
         ("Fast pris" if o.get("fast_pris") else "Utgångspris",
@@ -3704,7 +3704,7 @@ def final_price_section(A):
                           leading=7.5 * tables.LEADING)
     _by_slug = {o["slug"]: o for o in FACTS.ALL}
     _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"], b_["jmf"]) for s_, b_ in per.items()}
-    _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["v_hog"] for s_ in per}
+    _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["maxbud"] for s_ in per}
     _means = final_prices.averages([(b_["slutpris"], b_["median"], _value[s_]["v_med"], _bid[s_])
                                     for s_, b_ in per.items()])
     _t = table([["", "Genomsnitt"]] + [[label, Paragraph(cell, _num)] for label, cell in _means],
