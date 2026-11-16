@@ -12,8 +12,7 @@ The list page cannot be fetched like the others. It needs a login and builds
 its rows with JavaScript, so a fetcher without a browser gets a page with no
 properties on it -- which is worse than an error, because it looks like an
 empty list. What can be saved is therefore not the source's own bytes but what
-a browser displayed. lista.json (in the flats, lista_<lista>.json: they have
-two saved lists since 2026-10-23) is not fetched but **transcribed**: a dated
+a browser displayed. lista.json is not fetched but **transcribed**: a dated
 transcription of what the list showed when it was read in Claude-in-Chrome, on
 the same side of the wall as the fact base.
 

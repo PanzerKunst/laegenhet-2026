@@ -22,7 +22,7 @@ lose both the old answer and the ability to see that anything had changed.
 
 Run directly:
 
-    python refresh_listings.py                  re-fetch every object in the run's list
+    python refresh_listings.py                  re-fetch every object in the list
     python refresh_listings.py frejgatan37      only this one
     python refresh_listings.py --dry-run        show what would be fetched
     python refresh_listings.py --unsold         skip objects already sold
@@ -39,9 +39,8 @@ from common.fetching import get
 # final_prices.py reads its page again, and only for a sale. The unanalysed ones are
 # fetched too: their listing page is where showings.py reads whether they have
 # been shown before the start, and so whether they must be analysed now.
-# Without a slug only the run's list is fetched (booli_list.py): the other
-# list's pages are fetched in the runs over it, and fetching both would double
-# a run that already waits booli.PAUSE between pages.
+# Without a slug the flats in the saved list and those on request are fetched
+# (showings.members).
 from facts import ACTIVE, NOT_ANALYSED
 OBJECTS = ACTIVE + NOT_ANALYSED
 

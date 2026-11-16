@@ -34,17 +34,14 @@ has no snapshot in raw/obj/; its listing page is then the agency's, saved in
 raw/ like every broker page, and source_file() says which file that is, so
 that the guard and the vault ledger can date it.
 
-Since 2026-10-23 there are two saved lists (booli_list.py), and a run is
-over one of them: the one `python booli_list.py <lista>` chose. Each list
-keeps its own start, in visningsstart_<lista>.json, so that a run over one
-does not move the set a later run over the other selects. selection() takes
-only the flats in the run's list and the requests made with it; the viewing
-log is shared, since a viewing is a fact about the flat and not the list.
+From 2026-10-23 to 2026-11-16 there were two saved lists, each with its own
+start in visningsstart_<lista>.json. There is one list again (booli_list.py)
+and one start, in visningsstart.json.
 
 Run directly:
 
-    python showings.py 2026-10-17     set the run's list's start, log the viewings and show the selection
-    python showings.py                show the selection for the list's stored start
+    python showings.py 2026-10-17     set the start, log the viewings and show the selection
+    python showings.py                show the selection for the stored start
     python showings.py --from-git     add the viewings in the git history of raw/obj/ to the log
 """
 import os
@@ -62,6 +59,7 @@ from common import viewing, requested, saved_list
 from common.text import booli_id
 
 LOG_FILE = os.path.join(HERE, "visningslogg.json")
+START_FILE = os.path.join(HERE, "visningsstart.json")
 _OBJ_DIR = os.path.join(HERE, "raw", "obj")
 _RAW = os.path.join(HERE, "raw")
 
@@ -70,23 +68,17 @@ _RAW = os.path.join(HERE, "raw")
 stockholm = viewing.stockholm
 
 
-def start_file(name=None):
-    """Where the start of the run's list (or `name`'s) is kept."""
-    return os.path.join(HERE, "visningsstart_%s.json" % (name or booli_list.current()))
-
-
 def start():
-    """The start date of the run's list. Stops with instructions if unset."""
-    s = viewing.read_start(start_file())
+    """The stored start date. Stops with instructions if unset."""
+    s = viewing.read_start(START_FILE)
     if s is None:
-        raise SystemExit("Inget startdatum satt för %s. Kör: python showings.py <från>"
-                         % booli_list.title())
+        raise SystemExit("Inget startdatum satt. Kör: python showings.py <från>")
     return s
 
 
 def set_start(fran):
     try:
-        return viewing.write_start(start_file(), fran)
+        return viewing.write_start(START_FILE, fran)
     except viewing.PastStart:
         raise SystemExit("Startdatumet %s har passerat - det ska vara i dag eller senare" % fran)
     except ValueError:
@@ -135,17 +127,15 @@ def shown_only_before(slug, s=None, log=None):
 
 
 def on_request():
-    """The slugs in facts.ON_REQUEST that were asked for with the run's list."""
+    """The slugs in facts.ON_REQUEST."""
     from facts import ON_REQUEST
-    name = booli_list.current()
-    return {k for k, r in ON_REQUEST.items() if r["lista"] == name}
+    return set(ON_REQUEST)
 
 
 def members(objects):
-    """`objects` in their own order: in the run's list, or asked for with it.
+    """`objects` in their own order: in the saved list, or asked for.
 
-    The run is over one list, but facts.ACTIVE holds the flats of both. A
-    flat on request need not stand in the list (common/requested.py).
+    A flat on request need not stand in the list (common/requested.py).
     """
     listed = booli_list.listed(booli_list.read(), objects)
     asked = on_request()
@@ -171,7 +161,7 @@ def is_sold(o):
 
 
 def _by_start(objects, s=None):
-    """`objects` in the run's list that the start selects, or asked for with it -- sold or not."""
+    """`objects` in the saved list that the start selects, or asked for -- sold or not."""
     s = s or start()
     log = viewing.read_log(LOG_FILE)
     listed = booli_list.listed(booli_list.read(), objects)
@@ -181,7 +171,7 @@ def _by_start(objects, s=None):
 
 
 def selection(objects, s=None):
-    """`objects` in their own order: in the run's list and not shown before the
+    """`objects` in their own order: in the saved list and not shown before the
     start, or on request -- never sold.
 
     A sold flat is out of the run even while it stands in the saved list, and
@@ -214,7 +204,7 @@ def unanalysed_in_run(s=None):
 
 
 def record_all():
-    """Log every dated viewing on the cached pages of the flats in both lists.
+    """Log every dated viewing on the cached pages of the flats in the list.
 
     Called by refresh_listings.py after a fetch and by this script, so that a
     viewing is in the log before Booli drops it. Returns {slug: [new times]}.
@@ -278,7 +268,7 @@ def file_label(s=None):
 
 
 def long_on_booli(days=30):
-    """The rows of the run's list that have been on Booli `days` or more."""
+    """The rows of the saved list that have been on Booli `days` or more."""
     return saved_list.long_on_booli(booli_list.read(), days)
 
 
@@ -302,7 +292,7 @@ if __name__ == "__main__":
     from facts import ACTIVE, NOT_ANALYSED
     asked = on_request()
     log = viewing.read_log(LOG_FILE)
-    print("%s, från %s\n" % (booli_list.title(), s))
+    print("Från %s\n" % s)
     out = []
     for o in members(ACTIVE + NOT_ANALYSED):
         if is_sold(o):

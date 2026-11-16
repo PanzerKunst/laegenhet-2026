@@ -1,22 +1,34 @@
 {
  "url": "https://www.booli.se/sparade/bostader/876024",
  "namn": "Billiga lägenheter",
- "last": "2026-11-10",
- "antal": 32,
- "antal_rubrik": 32,
- "anm": "Rubriken (\"32 bostäder\"), sidans egen data (totalCount) och \"Sparad\"-raderna säger alla 32, på en sida. Inget kort har skedet Borttagen. Heleneborgsgatan 14 och Karlsviksgatan 9 är sålda: korten visar \"Sista bud\" med priset och datumet 2026-11-10 sist, och skedet är avskrivet som Slutpris <datum> med tom avgift. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
+ "last": "2026-11-12",
+ "antal": 31,
+ "antal_rubrik": 31,
+ "anm": "Rubriken (\"31 bostäder\"), sidans egen data (totalCount) och korten säger alla 31, på en sida. Inget kort har skedet Borttagen. Erik Dahlbergsgatan 29A och Hövdingagatan 36 visar \"Slutpris\"; Dannemoragatan 8, Heleneborgsgatan 14 och Karlsviksgatan 9 visar \"Sista bud\". Alla fem har priset och datumet sist, och skedet är avskrivet som Slutpris <datum> med tom avgift. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
  "bostader": [
   {
-   "id": 667044,
-   "href": "/bostad/667044",
-   "adress": "Tellusborgsvägen 33",
-   "omrade": "Midsommarkransen",
-   "pris": "4 395 000 kr",
-   "yta": "65 m²",
-   "rum": "3 rum",
+   "id": 707161,
+   "href": "/bostad/707161",
+   "adress": "Rindögatan 15",
+   "omrade": "Gärdet",
+   "pris": "Pris ej angivet",
+   "yta": "56,5 m²",
+   "rum": "2 rum",
    "vaning": "vån 4",
-   "avgift": "4 574 kr/mån",
+   "avgift": "4 405 kr/mån",
    "skede": "Idag"
+  },
+  {
+   "id": 343721,
+   "href": "/bostad/343721",
+   "adress": "Duvnäsgatan 5B",
+   "omrade": "Södermalm",
+   "pris": "7 590 000 kr",
+   "yta": "66 m²",
+   "rum": "2 rum",
+   "vaning": "vån 1,5",
+   "avgift": "3 350 kr/mån",
+   "skede": "Igår"
   },
   {
    "id": 6335420,
@@ -28,7 +40,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 5",
    "avgift": "4 359 kr/mån",
-   "skede": "6 dagar"
+   "skede": "8 dagar"
   },
   {
    "id": 740896,
@@ -40,19 +52,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 446 kr/mån",
-   "skede": "5 dagar"
-  },
-  {
-   "id": 5953246,
-   "href": "/annons/5953246",
-   "adress": "Torsten Alms gata 17",
-   "omrade": "Aspudden",
-   "pris": "5 995 000 kr",
-   "yta": "76 m²",
-   "rum": "3 rum",
-   "vaning": "vån 2",
-   "avgift": "4 507 kr/mån",
-   "skede": "1 år"
+   "skede": "7 dagar"
   },
   {
    "id": 6009315,
@@ -76,7 +76,7 @@
    "rum": "2 rum",
    "vaning": "vån 7",
    "avgift": "3 930 kr/mån",
-   "skede": "3 dagar"
+   "skede": "5 dagar"
   },
   {
    "id": 326694,
@@ -88,7 +88,7 @@
    "rum": "2 rum",
    "vaning": "vån 3",
    "avgift": "3 770 kr/mån",
-   "skede": "2 dagar"
+   "skede": "4 dagar"
   },
   {
    "id": 749074,
@@ -107,24 +107,24 @@
    "href": "/bostad/564695",
    "adress": "Erik Dahlbergsgatan 29A",
    "omrade": "Gärdet",
-   "pris": "6 995 000 kr",
+   "pris": "8 100 000 kr",
    "yta": "56 m²",
    "rum": "2 rum",
    "vaning": "vån 5",
-   "avgift": "4 837 kr/mån",
-   "skede": "4 dagar"
+   "avgift": "",
+   "skede": "Slutpris 2026-11-11"
   },
   {
    "id": 6339237,
    "href": "/annons/6339237",
    "adress": "Hövdingagatan 36",
    "omrade": "Aspudden",
-   "pris": "Pris ej angivet",
+   "pris": "7 430 000 kr",
    "yta": "66 m²",
    "rum": "3 rum",
    "vaning": "vån 3",
-   "avgift": "4 393 kr/mån",
-   "skede": "4 dagar"
+   "avgift": "",
+   "skede": "Slutpris 2026-11-11"
   },
   {
    "id": 749082,
@@ -136,7 +136,7 @@
    "rum": "2 rum",
    "vaning": "vån 2",
    "avgift": "5 789 kr/mån",
-   "skede": "25 dagar"
+   "skede": "27 dagar"
   },
   {
    "id": 3927732,
@@ -148,7 +148,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 8",
    "avgift": "3 393 kr/mån",
-   "skede": "5 dagar"
+   "skede": "7 dagar"
   },
   {
    "id": 6167797,
@@ -160,7 +160,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 755 kr/mån",
-   "skede": "8 dagar"
+   "skede": "10 dagar"
   },
   {
    "id": 130728,
@@ -172,19 +172,19 @@
    "rum": "4 rum",
    "vaning": "vån 4",
    "avgift": "6 552 kr/mån",
-   "skede": "18 dagar"
+   "skede": "20 dagar"
   },
   {
    "id": 6332735,
    "href": "/annons/6332735",
    "adress": "Dannemoragatan 8",
    "omrade": "Vasastan",
-   "pris": "6 000 000 kr",
+   "pris": "6 900 000 kr",
    "yta": "59 m²",
    "rum": "2 rum",
    "vaning": "vån 4",
-   "avgift": "4 808 kr/mån",
-   "skede": "8 dagar"
+   "avgift": "",
+   "skede": "Slutpris 2026-11-11"
   },
   {
    "id": 587226,
@@ -196,7 +196,7 @@
    "rum": "2 rum",
    "vaning": "vån 6",
    "avgift": "2 900 kr/mån",
-   "skede": "9 dagar"
+   "skede": "11 dagar"
   },
   {
    "id": 6041068,
@@ -208,7 +208,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 824 kr/mån",
-   "skede": "7 månader"
+   "skede": "8 månader"
   },
   {
    "id": 430948,
@@ -259,18 +259,6 @@
    "skede": "En månad"
   },
   {
-   "id": 5953208,
-   "href": "/annons/5953208",
-   "adress": "Jakobsdalsvägen 18",
-   "omrade": "Örnsberg",
-   "pris": "5 695 000 kr",
-   "yta": "74 m²",
-   "rum": "3 rum",
-   "vaning": "vån 5",
-   "avgift": "3 937 kr/mån",
-   "skede": "1 år"
-  },
-  {
    "id": 6150986,
    "href": "/annons/6150986",
    "adress": "Hägerstensvägen 157A",
@@ -292,7 +280,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 749 kr/mån",
-   "skede": "26 dagar"
+   "skede": "28 dagar"
   },
   {
    "id": 715416,
@@ -316,7 +304,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "3 165 kr/mån",
-   "skede": "22 dagar"
+   "skede": "24 dagar"
   },
   {
    "id": 6286141,
@@ -340,7 +328,7 @@
    "rum": "3 rum",
    "vaning": "vån 1",
    "avgift": "5 249 kr/mån",
-   "skede": "17 dagar"
+   "skede": "19 dagar"
   },
   {
    "id": 160642,
@@ -352,7 +340,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "5 994 kr/mån",
-   "skede": "29 dagar"
+   "skede": "En månad"
   },
   {
    "id": 6321400,
@@ -364,7 +352,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 419 kr/mån",
-   "skede": "19 dagar"
+   "skede": "21 dagar"
   },
   {
    "id": 3861270,

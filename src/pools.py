@@ -226,6 +226,11 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Killer lagenheter 12 november 2026, bada i
+ # befintliga fina pooler. Birger Jarlsgatan 115A ligger i Boolis Sibirien, som
+ # birgerjarlsgatan122 och roslagsgatan40a; Hagerstensvagen 126 i Aspudden.
+ "birgerjarlsgatan115a":   ("sibirien", "vasastan"),
+ "hagerstensvagen126":     ("aspudden", "hagersten_liljeholmen"),
  # -- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026, alla i
  # befintliga fina pooler. Hollandargatan 9A ligger i Boolis City men pa
  # Vasastanssidan, som luntmakargatan54b. Smedsbacksgatan 32 vaning 3 ar samma hus

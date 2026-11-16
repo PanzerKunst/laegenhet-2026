@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Builds Analys <lista> från <datum>.pdf -- Killer lägenheter or Billiga lägenheter.
+"""Builds Analys lägenheter från <datum>.pdf.
 
-The report covers the flats in the run's saved list (booli_list.py) that have a viewing on or after
+The report covers the flats in the saved list (booli_list.py) that have a viewing on or after
 the start date stored by showings.py, or have never been shown -- with none
 planned yet -- and the flats asked for by name, and nothing else
 (uppdragsgivarens beslut 2026-10-11, the start without an end since
@@ -64,9 +64,10 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-# The list and the start date are the report's identity: two lists or two
-# starts are two reports, and the file name says which one this is.
-LIST_TITLE = booli_list.title()
+# The start date is the report's identity: two starts are two reports, and the
+# file name says which one this is. From 2026-10-23 to 2026-11-16 there were
+# two lists and two reports; there is one again (booli_list.py).
+LIST_TITLE = booli_list.LIST_TITLE
 START = showings.start()
 OUT = os.path.join(ROOT, "Analys %s %s.pdf" % (LIST_TITLE, showings.file_label(START)))
 IMAGE_DIR = os.path.join(HERE, "images")
@@ -309,7 +310,7 @@ def check_prose(objects):
             "motiverat värde och maxbudet:" + "".join(chr(10) + "  " + f for f in error))
 
 
-# The flats in the run's list that the start date selects. Everything below --
+# The flats in the saved list that the start date selects. Everything below --
 # the guard, the fingerprints, the ranking, the sections -- is asked of these
 # and no others. The listing pages' age is still measured over the whole list
 # (_LISTING_FILES):
@@ -341,9 +342,7 @@ _U = M.evidence()
 # pages remain in raw/obj/ -- and they do, their evidence is to be kept -- an old
 # page among them would set the date for the whole evidence base, and the guard
 # would stop a build whose own adverts are fresh. A flat on request that is not
-# on Booli counts with its agency page, which is its listing page. The other
-# saved list's flats are not counted either: refresh_listings.py fetches them
-# in the runs over that list.
+# on Booli counts with its agency page, which is its listing page.
 _LISTING_FILES = [p for p in (showings.source_file(o) for o in showings.members(ACTIVE)) if p]
 _LISTING_DATE = min(
     (datetime.date.fromtimestamp(os.path.getmtime(p)) for p in _LISTING_FILES),
@@ -696,11 +695,9 @@ _FETCH_DATE = datetime.date(*[int(x) for x in _LISTING_DATE.split("-")])
 # transcription is read up here because both the guard and LIST_DATE need it,
 # and ALL and not ACTIVE is passed in: a property that has come back into the
 # list is a different thing from one we have never seen.
-# Both transcriptions go in: a flat is retired only when it has left both lists.
 SAVED_LIST = booli_list.read()
 LIST_STOPS, LIST_WARNINGS = booli_list.deviations(
-    booli_list.current(), booli_list.read_all(), ALL_OBJECTS, datetime.date.today(),
-    FACTS.NOT_ANALYSED, FACTS.ON_REQUEST)
+    SAVED_LIST, ALL_OBJECTS, datetime.date.today(), FACTS.NOT_ANALYSED, FACTS.ON_REQUEST)
 # Which of the flats in the run stand in the saved list. The ones on request
 # need not, and the summary counts them apart.
 IN_LIST = booli_list.listed(SAVED_LIST, ACTIVE)
@@ -898,6 +895,13 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 12 november 2026
+ "birgerjarlsgatan115a": ["Vardagsrummet med glasdörrarna mot terrassen",
+                          "Terrassen i sydväst",
+                          "Utsikten från terrassen över takåsarna"],
+ "hagerstensvagen126": ["Matplatsen i det ena burspråket",
+                        "Vardagsrummet med det andra burspråket",
+                        "Utsikten från balkongen i lövträden över Hägerstensvägen"],
  # --- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026
  "smedsbacksgatan3a": ["Utsikten från balkongen över Gärdet mot Kaknästornet",
                        "Vardagsrummet med den platsbyggda bokhyllan och den öppna spisen",
@@ -1405,6 +1409,11 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Killer lagenheter 12 november 2026, satta mot
+ # annonsens bilder. Birger Jarlsgatan 115A ser takasar fran terrassen, med en planterad
+ # gard nedanfor: Svag, som Karlsviksgatan 19. Hagerstensvagen 126 ser fran burspraken och
+ # balkongen rakt in i stora lovtrad over gatan: God, som Ivar Vidfamnes gata 14.
+ "birgerjarlsgatan115a": "Svag", "hagerstensvagen126": "God",
  # --- tillkomna med lasningen av listan Billiga lagenheter 10 november 2026, satta mot
  # annonsens bilder. Smedsbacksgatan 32 vaning 3 ser vida over hostfargade tradkronor mot
  # Hjorthagen: Mycket god. Smedsbacksgatan 3A ser trädtoppar och parken bakom huset, med
@@ -1737,8 +1746,6 @@ STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, 
 # there; the report says why it is printed, and warns before a bid when its
 # association is Okänd.
 PASSING_GRADES = ("Mycket stark", "Stark", "Medel")
-# The requests made with this run's list; one made with the other list is
-# printed in that list's report.
 ON_REQUEST = showings.on_request()
 
 
@@ -3068,7 +3075,7 @@ def anchor(s_):
 # in the build's terminal output, not in a document the buyer reads
 # (uppdragsgivarens beslut 2026-09-25).
 
-# The date the saved list on Booli was read. lista_<lista>.json is a dated
+# The date the saved list on Booli was read. lista.json is a dated
 # transcription of exactly the reading the report rests on, so the date is read
 # from it and never written by hand: a handwritten date could stand there when
 # the list was re-read, and the report would describe a different reading from
@@ -3235,13 +3242,13 @@ def summary_and_ranking(A):
     _off_booli = [o for o in _extra if o in OFF_BOOLI]
     _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     _sold_listed = [o for o in SOLD_IN_RUN if o["slug"] in IN_LIST]
-    A(P("<b>%s bostäder står i den sparade listan %s på Booli</b> den %s, och <b>%s av dem har "
+    A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s, och <b>%s av dem har "
         "visning från %s eller har inte visats</b>, med eller utan planerad visning.%s <b>%s klarar "
         "urvalet</b> — föreningen äger marken och har betyget Medel eller bättre — och "
         "redovisas här, rangordnade%s. De övriga står sist i rapporten med skälet, liksom "
         "de som är sålda eller vars annons är borttagen."
         % (spell(len(booli_list.listed(SAVED_LIST, ACTIVE + FACTS.NOT_ANALYSED))).capitalize(),
-           "<i>%s</i>" % LIST_TITLE, LIST_DATE_TEXT,
+           LIST_DATE_TEXT,
            spell(len(BY_LIST) + len(_sold_listed)), START_TEXT,
            ((" Därtill har ni bett om ytterligare en bostad, som analyseras oavsett visning "
              "och plats i listan%s." % (" och inte finns på Booli" if _off_booli else ""))
@@ -3684,9 +3691,7 @@ def final_price_section(A):
 
     The figures are the backtest's own, so that this table and the mean error
     above cannot say different things. A flat sold at a fixed price is marked,
-    because its J is a second-hand value and not an expected final price. Every
-    flat stands in both lists' reports: the fact base does not record which list
-    a removed flat was in, and the test of the model is the same for both. A
+    because its J is a second-hand value and not an expected final price. A
     fixed price has no maximum bid (MODELL.md), so that column stays empty. No
     sold flat: no section.
     """

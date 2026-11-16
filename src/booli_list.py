@@ -16,7 +16,7 @@ The list page cannot be fetched like the listing pages. It requires a login and
 builds its list with JavaScript, so a fetcher without a browser gets a page
 with no properties on it, which is worse than an error: it looks like an empty
 list. What can be saved is therefore not the source's own bytes but what a
-browser displayed. lista_<lista>.json is not fetched but **transcribed**, on the same
+browser displayed. lista.json is not fetched but **transcribed**, on the same
 side of the wall as facts.py: a dated transcription of what the list showed
 when it was read in Claude-in-Chrome.
 
@@ -39,28 +39,17 @@ The severity choice follows document_set.py and prebuild_check.py: a stop is
 when the report would claim something untrue, a warning when it merely risks
 being old.
 
-**Two lists since 2026-10-23** (uppdragsgivarens beslut). The list that was
-the only one became "killer" -- flats at the top of what the clients will pay,
-for living in long-term -- and cheaper flats, likely a shorter-term purchase,
-are saved in a second one, "billiga". Each run is a run over one of them, with
-the same analysis rules; which one is written to korning.json by
-`python booli_list.py <lista>` and read by every script after, for the reason
-the start date lives in a file (common/viewing.py): scripts that disagree on
-the list analyse two sets that look like one. Each list has its own
-transcription, lista_<lista>.json, and its own start date (showings.py).
-
-The fact base is shared, and so is what `active` means: a flat is active
-while it stands in **either** list. A flat moved from one list to the other
-is the same flat with the same evidence, and must not be retired by the run
-over the list it left. So "active but out of the list" is asked against both
-transcriptions, and the one not being run may be days old: the stop says
-when each was read, and a flat is retired only once both have been read
-without it.
+**One list again since 2026-11-16** (uppdragsgivarens beslut). From
+2026-10-23 the flats were saved in two lists, "Killer lägenheter" and "Billiga
+lägenheter", each with its own run, transcription, start date and report, and
+the run's list chosen by `python booli_list.py <lista>` in korning.json. They
+are back to one list (LIST_URL, the one that was "Billiga"), with one
+transcription, lista.json, one start date and one report. A flat is active
+while it stands in that list.
 
 Run directly:
 
-    python booli_list.py killer    choose the run's list, then as below
-    python booli_list.py           the run's list, row by row, and what differs
+    python booli_list.py           the list, row by row, and what differs
 
 The two checks that are identical in both repositories -- transcription
 against itself, and staleness -- live in common/saved_list.py. The comparison
@@ -85,50 +74,12 @@ STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan de
           "inte om den rört sig")
 
 
-# The shared lists, by the name a run is given. Their addresses are owned by
-# this module because they are the fetch's addresses and not facts about any
-# property; the title is what the report's file name and text call the list.
-LISTS = {
-    "killer": dict(url="https://www.booli.se/sparade/bostader/836796",
-                   title="Killer lägenheter"),
-    "billiga": dict(url="https://www.booli.se/sparade/bostader/876024",
-                    title="Billiga lägenheter"),
-}
-
-# Which list the run is over: {"lista": "killer"}.
-RUN_FILE = os.path.join(HERE, "korning.json")
-
-
-def file_of(name):
-    """The list's transcription, lista_<name>.json."""
-    return os.path.join(HERE, "lista_%s.json" % name)
-
-
-def current():
-    """The name of the run's list. Stops with instructions if none is chosen."""
-    try:
-        with open(RUN_FILE, encoding="utf-8") as f:
-            name = json.load(f)["lista"]
-    except (OSError, ValueError, KeyError):
-        name = None
-    if name not in LISTS:
-        raise SystemExit("Ingen lista vald. Kör: python booli_list.py <%s>" % "|".join(LISTS))
-    return name
-
-
-def set_current(name):
-    """Make `name` the run's list."""
-    if name not in LISTS:
-        raise SystemExit("Okänd lista: %s (väntade %s)" % (name, " eller ".join(LISTS)))
-    with open(RUN_FILE, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(dict(lista=name), f, indent=1)
-        f.write("\n")
-    return name
-
-
-def title(name=None):
-    """'Killer lägenheter' -- the run's list unless another is named."""
-    return LISTS[name or current()]["title"]
+# The shared list. Its address is owned by this module because it is the
+# reading's address and not a fact about any property; the title is what the
+# report's file name and text call the list.
+LIST_URL = "https://www.booli.se/sparade/bostader/876024"
+LIST_TITLE = "lägenheter"
+LIST_FILE = os.path.join(HERE, "lista.json")
 
 # When the transcription starts to get old. The listing pages warn at two days,
 # but the list moves more slowly than they do -- a property is added or removed
@@ -138,22 +89,15 @@ def title(name=None):
 READ_WARNING_DAYS = 7
 
 
-def read(name=None):
-    """The transcription of the run's list (or `name`'s) as a dict.
+def read():
+    """The transcription of the saved list as a dict.
 
     A missing file is worth seeing, not hiding: it is a list never read.
     """
-    name = name or current()
-    if not os.path.exists(file_of(name)):
-        raise SystemExit("Listan %s är aldrig avskriven — läs %s i Claude-in-Chrome och "
-                         "skriv av den till %s" % (title(name), LISTS[name]["url"],
-                                                   os.path.basename(file_of(name))))
-    return saved_list.read(file_of(name))
-
-
-def read_all():
-    """{name: transcription} for every list that has been transcribed."""
-    return {n: saved_list.read(file_of(n)) for n in LISTS if os.path.exists(file_of(n))}
+    if not os.path.exists(LIST_FILE):
+        raise SystemExit("Listan är aldrig avskriven — läs %s i Claude-in-Chrome och "
+                         "skriv av den till %s" % (LIST_URL, os.path.basename(LIST_FILE)))
+    return saved_list.read(LIST_FILE)
 
 
 read_date = saved_list.read_date
@@ -184,89 +128,71 @@ def withdrawn(lst, objects):
             if b.get("skede") == WITHDRAWN_STAGE and b["id"] in ids}
 
 
-def deviations(name, lists, alla, build_date, unanalysed=(), requested=()):
+def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     """Returns (stops, warnings) -- two lists of finished Swedish sentences.
 
-    `name` is the run's list and `lists` every transcription there is,
-    {name: transcription} as read_all() gives it. `alla` is facts.ALL, that
-    is both active and departed: a property that has come back into a list is
-    a different thing from one we have never seen, and the two require
-    different action. `unanalysed` is facts.NOT_ANALYSED: listed flats that no
-    run has selected yet and that carry only a minimal entry (see
-    showings.py). They count as present in the fact base -- the list check is
-    about whether we know the flat, not whether we have analysed it.
-    `requested` is facts.ON_REQUEST: active flats analysed on request, which
-    need not stand in a list at all (common/requested.py). Every other active
-    flat still must stand in one of them.
-
-    The run's list is checked whole: against itself, and every row of it
-    against the fact base. The other list is asked only what decides whether
-    a flat has left both -- a new row in it is the task of the run over it.
+    `lst` is the transcription. `alla` is facts.ALL, that is both active and
+    departed: a property that has come back into the list is a different thing
+    from one we have never seen, and the two require different action.
+    `unanalysed` is facts.NOT_ANALYSED: listed flats that no run has selected
+    yet and that carry only a minimal entry (see showings.py). They count as
+    present in the fact base -- the list check is about whether we know the
+    flat, not whether we have analysed it. `requested` is facts.ON_REQUEST:
+    active flats analysed on request, which need not stand in the list at all
+    (common/requested.py). Every other active flat still must stand in it.
 
     Note that the question is whether the object stands as ACTIVE in the fact
     base, not whether it is printed in the report: the report prints only the
     head of the ranking, and the list check covers every property in it. A
     departed property is neither ranked nor printed, so its absence from the
-    lists is exactly what the fact base says.
+    list is exactly what the fact base says.
 
     The read date does not need to be passed in and checked: build_report reads
     it from the same transcription (LIST_DATE), so it cannot stand against a
     different date.
     """
     stopp, varning = [], []
-    lst = lists[name]
 
-    # A transcription saved under the other list's name would analyse one list
-    # under the other's title, and every check below would agree with it.
-    for n, t in lists.items():
-        if t.get("url") != LISTS[n]["url"]:
-            stopp.append("%s bär adressen %s, men listan %s ligger på %s — avskriften "
-                         "hör till fel lista" % (os.path.basename(file_of(n)), t.get("url"),
-                                                 title(n), LISTS[n]["url"]))
+    # A transcription of another list -- one of the two used from 2026-10-23
+    # to 2026-11-16 -- would analyse that list under this one's title, and
+    # every check below would agree with it.
+    if lst.get("url") != LIST_URL:
+        stopp.append("%s bär adressen %s, men listan ligger på %s — avskriften hör till "
+                     "fel lista" % (os.path.basename(LIST_FILE), lst.get("url"), LIST_URL))
 
     # The transcription against itself first. Every other answer is worthless if
-    # the rows ran
-    # slut innan listan gjorde det - se common/saved_list.py.
+    # the rows ran out before the list did -- see common/saved_list.py.
     stopp.extend(saved_list.self_check(lst, TRUNCATED_SENTENCE))
 
     objects = by_id(list(alla) + list(unanalysed))
+    in_list = set()
     for b in lst["bostader"]:
-        if b["id"] not in objects:
+        o = objects.get(b["id"])
+        if o is None:
             stopp.append("%s står i den sparade listan men finns inte i faktabasen — "
                          "lägg in booli.se%s i facts.NOT_ANALYSED, eller i facts.ALL "
                          "om startdatumet väljer den"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
-    in_any = set()
-    for n, t in lists.items():
-        for b in t["bostader"]:
-            o = objects.get(b["id"])
-            if o is None:
-                continue
-            in_any.add(o["slug"])
-            if not o.get("active", True):
-                stopp.append("%s står i listan %s men bär active=False och "
-                             "left_list_on=%s — listan och faktabasen säger emot varandra"
-                             % (b["adress"], title(n), o.get("left_list_on") or "?"))
+            continue
+        in_list.add(o["slug"])
+        if not o.get("active", True):
+            stopp.append("%s står i den sparade listan men bär active=False och "
+                         "left_list_on=%s — listan och faktabasen säger emot varandra"
+                         % (b["adress"], o.get("left_list_on") or "?"))
 
-    # Out of both lists. The other transcription may be days old, and a flat
-    # moved to it since would read as one that left: the sentence says when
-    # each was read, and the fix is to read the old one before retiring.
-    read_on = ", ".join(("%s läst %s" % (title(n), lists[n]["last"])) if n in lists
-                        else "%s aldrig läst" % title(n) for n in LISTS)
     for o in unanalysed:
-        if o["slug"] not in in_any:
-            stopp.append("%s står inte i någon av de sparade listorna (%s) — läs om den "
-                         "som inte är läst i dag; står den inte där heller, ta bort raden ur "
+        if o["slug"] not in in_list:
+            stopp.append("%s står inte längre i den sparade listan — ta bort raden ur "
                          "facts.NOT_ANALYSED; den är aldrig analyserad och har inget "
-                         "underlag att bevara" % (o["name"], read_on))
+                         "underlag att bevara" % o["name"])
     for o in alla:
-        if o.get("active", True) and o["slug"] not in in_any and o["slug"] not in requested:
-            stopp.append("%s ingår i faktabasen som aktiv men står inte i någon av de "
-                         "sparade listorna (%s) — läs om den som inte är läst i dag; står "
-                         "den inte där heller, sätt active=False och left_list_on=<datum>. "
+        if o.get("active", True) and o["slug"] not in in_list and o["slug"] not in requested:
+            stopp.append("%s ingår i faktabasen som aktiv men står inte i den sparade "
+                         "listan (läst %s) — sätt active=False och left_list_on=%s. "
                          "Bostaden försvinner då ur rangordningen och rapporten och "
                          "analyseras inte om; underlaget behålls, och ett slutpris "
-                         "räknas fortfarande i provet mot de sålda" % (o["name"], read_on))
+                         "räknas fortfarande i provet mot de sålda"
+                         % (o["name"], lst["last"], lst["last"]))
 
     varning.extend(saved_list.staleness(lst, build_date, READ_WARNING_DAYS, STALE_SENTENCE))
     return stopp, varning
@@ -283,15 +209,13 @@ if __name__ == "__main__":
     import datetime
     import facts
 
-    _args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if len(_args) > 1:
-        raise SystemExit("usage: python booli_list.py [%s]" % "|".join(LISTS))
-    _name = set_current(_args[0]) if _args else current()
-    _l = read(_name)
-    print("  %s (%s): %s — %s" % (title(_name), _name, _l["namn"], _l["url"]))
+    if [a for a in sys.argv[1:] if not a.startswith("--")]:
+        raise SystemExit("usage: python booli_list.py  (en enda lista sedan 2026-11-16)")
+    _l = read()
+    print("  %s — %s" % (_l["namn"], _l["url"]))
     print("  read %s, %d properties\n" % (_l["last"], _l["antal"]))
 
-    _asked = {k for k, r in facts.ON_REQUEST.items() if r["lista"] == _name}
+    _asked = set(facts.ON_REQUEST)
     _obj = by_id(facts.ALL + facts.NOT_ANALYSED)
     _minimal = {o["slug"] for o in facts.NOT_ANALYSED}
     for _b in _l["bostader"]:
@@ -314,7 +238,7 @@ if __name__ == "__main__":
             print("  %-22s %s" % (_o["name"], _o["slug"]
                                   + ("" if _o.get("url_booli") else " (inte på Booli)")))
 
-    _stopp, _varning = deviations(_name, read_all(), facts.ALL, datetime.date.today(),
+    _stopp, _varning = deviations(_l, facts.ALL, datetime.date.today(),
                                   facts.NOT_ANALYSED, facts.ON_REQUEST)
     for _v in _varning:
         print("\n  VARNING  %s" % _v)

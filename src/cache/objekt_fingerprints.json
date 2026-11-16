@@ -251,6 +251,16 @@
   "fp_kalla": "6d49a7a2293605785e2da9a51adea8c594990e995355fb3cddce177fd9c72236",
   "fp_underlag": "bcae41c1bf35bc4156f9a444c2fbebd1aa8e093ef638590ec7924fd74c6f6546"
  },
+ "birgerjarlsgatan115a": {
+  "analyserad": "2026-11-12",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "5c2898c616dc3af6ef0ed397fa7cbd168876ebeec508f45c973d2a228a5c0f3a",
+  "fp_underlag": "91702c87366a4d61e3d67d5897f3b3a66284ac9cdd2a158129820354352e4217"
+ },
  "birgerjarlsgatan122": {
   "analyserad": "2026-10-19",
   "dokument": [
@@ -674,6 +684,16 @@
   ],
   "fp_kalla": "1f478c98136a23d2fd90eeb16f7a8fff9773c80b21a9c64b2a271b8103127a46",
   "fp_underlag": "01dc47a5dc94e9d700324dbe022041f5609a14a57c1e36998fb1583dfde67324"
+ },
+ "hagerstensvagen126": {
+  "analyserad": "2026-11-12",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "687c9b8db7b115754b1f03f054c1af3c6594add52a4eb90543ef7b1136dd6cb7",
+  "fp_underlag": "6e7e886758c62169bf908152345cb204f3132c4c595caebfbf4ffefdb57b8b64"
  },
  "hagerstensvagen157a": {
   "analyserad": "2026-10-27",

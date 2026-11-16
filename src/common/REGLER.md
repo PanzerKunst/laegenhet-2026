@@ -5,15 +5,6 @@ här och kör `python common/mirror.py --sync <andra repot>/src/common`. Varje r
 sammanfattar reglerna och namnger sina egna mängder och tabeller; läs den här filen när en
 uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respektive hus.
 
-## Listorna (beslut 2026-10-23)
-
-- Husanalysen har en sparad lista. Lägenhetsanalysen har två – *Killer lägenheter*, bostäder
-  att bo länge i, och *Billiga lägenheter*, billigare och troligen kortare köp – och varje
-  körning gäller en av dem, med samma analysregler. Varje lista har sin avskrift och sitt
-  startdatum; faktabasen, visningsloggen och jämförelsematerialet är gemensamma. "Den sparade
-  listan" nedan betyder körningens lista, och ett objekt lämnar analysen först när det inte står
-  i någon av dem. Hur det går till står i lägenhetsrepots `booli_list.py`.
-
 ## Startdatumet (uppdragsgivarens beslut 2026-10-16 och 2026-10-20)
 
 - Varje körning anges med ett startdatum, i dag eller senare när det anges; det sparade får
@@ -22,8 +13,7 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   objekten i den sparade listan som har en visning från startdatumet eller aldrig har visats
   (utan planerad visning, snart till salu, till salu). En visning från dagen räcker, vad som än
   hölls före; ett objekt vars alla visningar ligger före startdatumet analyseras inte.
-- `showings.py` sparar startdatumet i `src/visningsstart.json` (i lägenhetsanalysen
-  `visningsstart_<lista>.json`, och körningens lista i `korning.json`) – i en fil och inte på
+- `showings.py` sparar startdatumet i `src/visningsstart.json` – i en fil och inte på
   kommandoraden, så att skripten och bygget analyserar samma mängd – och läser visningarna ur
   annonssidornas `showingsV2`, i Stockholmstid. En visning "enligt överenskommelse" utan
   starttid räknas inte; en visning med datum men utan klockslag räknas.

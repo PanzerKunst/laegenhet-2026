@@ -4,7 +4,7 @@ This file provides guidance to coding agents working in this repository.
 
 ## Vad projektet är
 
-Ett engångsverktyg som producerar `Analys <lista> från <datum>.pdf` – en svensk köpanalys av
+Ett engångsverktyg som producerar `Analys lägenheter från <datum>.pdf` – en svensk köpanalys av
 bostadsrätter i Stockholm. Analysen körs med skillen `.claude/skills/update-analysis/SKILL.md`,
 som säger i vilken ordning. Den här filen är **uppdraget och reglerna**. Två filer bär resten och
 läses när uppgiften rör dem:
@@ -20,16 +20,12 @@ beställdes, ibland har den lärt sig något och bär motiveringen i en kommenta
 **säg till om motsägelsen och låt uppdragsgivaren avgöra** i stället för att tyst följa den ena.
 Ändras en regel ändras koden och dokumentationen i samma veva.
 
-**Vilka bostäder det gäller står i två delade listor på Booli** (beslut 2026-10-23), som
-uppdragsgivarna själva ändrar: **Killer lägenheter** (`killer`, `booli.se/sparade/bostader/836796`)
-– bostäder att bo i länge – och **Billiga lägenheter** (`billiga`,
-`booli.se/sparade/bostader/876024`) – billigare, troligen ett kortare köp. Varje körning gäller en
-av dem (`python booli_list.py <lista>`, sparad i `src/korning.json`) och ger en egen rapport;
-analysreglerna är desamma för båda, och faktabasen, visningsloggen och jämförelsematerialet –
-också föreningarnas referens – är gemensamma. Listorna kräver inloggning och byggs med JavaScript,
-så ett hämtskript får en tom sida som inte ser ut som ett fel. De läses i Claude-in-Chrome och
-skrivs av till `src/lista_<lista>.json`; `booli_list.py` jämför avskriften med `facts.ALL` och
-vakten avbryter bygget om de inte säger samma sak.
+**Vilka bostäder det gäller står i en delad lista på Booli**, `booli.se/sparade/bostader/876024`,
+som uppdragsgivarna själva ändrar (beslut 2026-11-16; från 2026-10-23 fanns två listor, *Killer*
+och *Billiga*, med var sin rapport). Den kräver inloggning och byggs med JavaScript, så ett
+hämtskript får en tom sida som inte ser ut som ett fel. Den läses i Claude-in-Chrome och skrivs
+av till `src/lista.json`; `booli_list.py` jämför avskriften med `facts.ALL` och vakten avbryter
+bygget om de inte säger samma sak.
 
 Ren stdlib plus `reportlab` och `Pillow` (globalt installerade, Python 3.14, Windows). Ingen
 paketfil, inget testramverk, ingen linter.
@@ -138,13 +134,12 @@ tabellen här och koden ändras i samma veva):
 
 ## Urvalet (gemensamma regler i `src/common/REGLER.md`)
 
-Mängderna i `build_report.py`: `OBJECTS` (de aktiva i körningens lista som startdatumet väljer), `RANK_ALL` (de som
+Mängderna i `build_report.py`: `OBJECTS` (de aktiva som startdatumet väljer), `RANK_ALL` (de som
 klarar urvalet och går att köpa – numret löper över hela rangordningen), `REJECTED` (analyserade
 utanför urvalet, med skäl), `OUT_OF_PLAY` (annonsen borttagen), `SOLD_IN_RUN` och `BY_REQUEST`.
 I `facts.py`: `ALL` (alla analyserade, också utgångna med `active=False`/`left_list_on` – driver
-modell och backtest), `ACTIVE` (de i någon av listorna; `showings.members()` tar körningens), `NOT_ANALYSED` (minimal
-rad, utanför `ALL`) och `ON_REQUEST` (`slug: dict(asked_on=..., lista=...)` – en begäran hör till
-listan den gjordes med och trycks bara i den rapporten). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
+modell och backtest), `ACTIVE` (de i listan, och de på begäran), `NOT_ANALYSED` (minimal rad, utanför `ALL`) och
+`ON_REQUEST` (`slug: dict(asked_on=...)`). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
 `pool_regression.INNER_CITY`/`OWN` står kvar.
 
 **Urvalet: föreningen äger marken och har betyget Medel eller bättre** (`PASSING_GRADES`).
@@ -158,8 +153,7 @@ som saknas.
 
 ## Rapporten (gemensamma regler i `src/common/REGLER.md`)
 
-ReportLab, svenska, `Analys Killer lägenheter från <startdatum>.pdf` eller `Analys Billiga
-lägenheter från <startdatum>.pdf` i repo-roten.
+ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
 
 1. **Kort svar** (`summary_and_ranking()`): datering och vaktens varningar (och förbigången vakt),
    urvalet, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
@@ -178,15 +172,14 @@ rapporten. Faktabasens prosa använder platshållare (`{dagar}`, `{j_golv}`, …
 Allt körs ur `src/`. Alla hämtningar är separata skript; `build_report.py` rör aldrig nätet.
 
 ```
-python booli_list.py killer|billiga    # väljer körningens lista, och jämför den med faktabasen
-python showings.py 2026-10-17          # sätter listans startdatum, loggar visningarna, visar urvalet
+python showings.py 2026-10-17          # sätter startdatumet, loggar visningarna, visar urvalet
 python build_report.py                 # bygger rapporten (huvudkommandot); --override-guard förbi vakten
-python refresh_listings.py [slug]      # hämtar om annonssidorna i körningens lista; --dry-run, --unsold
+python refresh_listings.py [slug]      # hämtar om annonssidorna i listan; --dry-run, --unsold
 python final_prices.py                 # slutpriser för utgångna bostäder; --missing, --import <katalog>
 python broker_documents.py             # mäklarsidorna och nya dokument; --list-only, --dry-run
 python document_set.py                 # dokumenten i docs/ och vad som är nytt; --acknowledge <slug>
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]
-python booli_list.py                   # körningens lista mot faktabasen
+python booli_list.py                   # den sparade listan mot faktabasen
 python fetch_sold_prices.py            # nya pooler, och körningens pooler äldre än 30 dagar; --status, --refresh <pool>, --import <katalog>
 python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py [--missing] | source_manifest.py [--gaps | --set <fil> <url>]
 python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tunnelbanan (Områdets framtid)
@@ -201,12 +194,10 @@ och backtest), `valuation.py [slug]`, `pool_regression.py`, `association.py`, `b
 Dessa skydd finns för fel som redan har inträffat; motiveringen står i modulens docstring. Bryt
 dem inte "tillfälligt".
 
-- **`lista_<lista>.json` är en daterad avskrift**, aldrig handskriven rad för rad;
-  `booli_list.deviations()` kontrollerar körningens avskrift mot sig själv, adressen mot listan
-  och raderna mot faktabasen, via Booli-id ur `url_booli` (aldrig adressen).
-  `build_report.LIST_DATE` läses ur den – skriv inte in den. `active` betyder "står i någon av
-  listorna": en bostad som flyttats mellan dem är samma bostad, och den pensioneras först när
-  båda avskrifterna är lästa utan den.
+- **`lista.json` är en daterad avskrift**, aldrig handskriven rad för rad;
+  `booli_list.deviations()` kontrollerar den mot sig själv, adressen mot `LIST_URL` och raderna
+  mot faktabasen, via Booli-id ur `url_booli` (aldrig adressen). `build_report.LIST_DATE` läses
+  ur den – skriv inte in den.
 - **Vakten** (`prebuild_check.py`) stoppar vid annonssidor äldre än 14 dagar, ett tillkommet
   oläst dokument, ett okontrollerat dokumentvalv, `DOCUMENT_COVERAGE` som säger "Saknas" om något
   i `docs/`, ett urval som glidit från listan, eller en slutprispool bakom ett tryckt pris som
