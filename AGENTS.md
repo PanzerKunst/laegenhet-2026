@@ -158,8 +158,11 @@ ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
 
 1. **Kort svar** (`summary_and_ranking()`): datering och vaktens varningar (och förbigången vakt),
    urvalet, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
-   en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten.
-2. **Ett avsnitt per rangordnad bostad** (`property_sections()`): förening, mäklare, nästa visning;
+   en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten. Tabellen är delad i
+   två (beslut 2026-11-18, `build_report.PRINT_ORDER`): först bostäderna med en daterad visning
+   från startdatumet, sedan de utan (också "enligt överenskommelse"), var del i rangordningens
+   ordning; ingen kolumn **#**. Meningarna och avsnitten följer samma ordning.
+2. **Ett avsnitt per rangordnad bostad** (`property_sections()`, i tabellens ordning): förening, mäklare, nästa visning;
    tre bilder; bandet med graderna och de tre prislagren (`verdict_band()` – maxbudet i en egen
    ruta som säger var talet kommer ifrån); fakta, nyckeltal, risker, stegen till motiverat värde.
 3. **Övriga bostäder** (`others_section()`).

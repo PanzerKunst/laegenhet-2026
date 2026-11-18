@@ -123,7 +123,9 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 
 - **Fyra slags avsnitt** (`build_report.story()`), vart och ett på ny sida med en post på
   översta nivån i PDF:ens bokmärken (`common/tables.Anchor`): *Kort svar*, ett avsnitt per
-  rangordnat objekt i rangordningens ordning, *Övriga* (bortvalda med skäl; sålda och borttagna)
+  rangordnat objekt i tabellens ordning – först de med en daterad visning från startdatumet,
+  sedan de utan, var del i rangordningens ordning (beslut 2026-11-18; tabellen under *Kort
+  svar* är delad på samma sätt och har ingen kolumn #), *Övriga* (bortvalda med skäl; sålda och borttagna)
   och *Bedömt mot verkligt slutpris*. De två sista utgår när de är tomma. Ingen övre gräns för
   antalet objekt.
 - **Inget mer** (beslut 2026-10-16): inget omslag, inget metodavsnitt, inga jämförelser mellan

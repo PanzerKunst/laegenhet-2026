@@ -226,6 +226,35 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 17 november 2026, alla i befintliga fina
+ # pooler, valda ur Boolis omradeshierarki pa annonssidan (areas.interesting). Enskedevagen 170
+ # ligger i Svedmyra, som Booli lagger under Farsta stadsdelsomrade, men den fina poolen ar
+ # Boolis Enskede, som Stockholmsvagen 19 och 22. Hornsgatan 156 bar bade Hornstull och
+ # Zinkensdamm; Hornstull, som Hornsgatan 178 och Lignagatan 4.
+ "runiusgatan3":            ("fredhall", "kungsholmen"),
+ "lovealmqvistsvag10":      ("kristineberg", "kungsholmen"),
+ "ehrensvardsgatan3":       ("nedre_kungsholmen", "kungsholmen"),
+ "dalagatan30":             ("sabbatsberg", "vasastan"),
+ "vulcanusgatan3":          ("sabbatsberg", "vasastan"),
+ "ingemarsgatan12vaning2":  ("sibirien", "vasastan"),
+ "ingemarsgatan12vaning3":  ("sibirien", "vasastan"),
+ "ostermalmsgatan":         ("ovre_ostermalm", "ostermalm"),
+ "rindogatan15":            ("ovre_gardet", "gardet"),
+ "gotgatan130":             ("tullgarden", "sodermalm"),
+ "swedenborgsgatan15a":     ("sodra_station", "sodermalm"),
+ "lundagatan50":            ("zinkensdamm", "sodermalm"),
+ "hornsgatan156":           ("hornstull", "sodermalm"),
+ "pokalvagen3":             ("reimersholme", "sodermalm"),
+ "vindragarvagen2":         ("reimersholme", "sodermalm"),
+ "grenljusbacken26":        ("grondal", "hagersten_liljeholmen"),
+ "instrumentvagen26":       ("aspudden", "hagersten_liljeholmen"),
+ "ivarvidfamnesgata6":      ("aspudden", "hagersten_liljeholmen"),
+ "sigurdringsgata6vaning2": ("aspudden", "hagersten_liljeholmen"),
+ "blommensbergsvagen159":   ("aspudden", "hagersten_liljeholmen"),
+ "hagerstensvagen130":      ("aspudden", "hagersten_liljeholmen"),
+ "siljansvagen73a":         ("arstaberg", "enskede_arsta_vantor"),
+ "handelsvagen16":          ("enskede", "enskede_arsta_vantor"),
+ "enskedevagen170":         ("enskede", "enskede_arsta_vantor"),
  # -- tillkomna med lasningen av listan Killer lagenheter 12 november 2026, bada i
  # befintliga fina pooler. Birger Jarlsgatan 115A ligger i Boolis Sibirien, som
  # birgerjarlsgatan122 och roslagsgatan40a; Hagerstensvagen 126 i Aspudden.
