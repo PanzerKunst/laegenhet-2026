@@ -100,3 +100,28 @@ def document_type(text, types):
     n = normalise(text)
     hits = [(len(word), t) for t, words in types.items() for word in words if word in n]
     return max(hits)[1] if hits else None
+
+
+def listing_links(booli_url, agency, agency_url):
+    """The line under a property's pictures: its Booli page and its broker page.
+
+    Shared so that the two reports print it the same way and in the same
+    place. Until 2026-11-20 they did not: the flat report printed the full
+    addresses at the foot of each section, and the house report printed
+    shortened ones ("bosthlm.se/objekt/1956393") under the pictures, as text
+    nobody could follow. Each address is a real <a href>, rather than text a
+    PDF viewer may or may not recognise as a link, and its text is the full
+    address so that it can still be typed from a printed page.
+
+    Returns Paragraph markup. A property with no Booli page says so; one with
+    no known broker page gets only the Booli half.
+    """
+    parts = ["Booli: " + (_link(booli_url) if booli_url else "finns inte på Booli")]
+    if agency_url:
+        parts.append("%s: %s" % (html.escape(agency or "Mäklaren", quote=False), _link(agency_url)))
+    return " &nbsp;|&nbsp; ".join(parts)
+
+
+def _link(url):
+    u = html.escape(url, quote=True)
+    return '<a href="%s">%s</a>' % (u, u)

@@ -38,7 +38,7 @@ sys.path.insert(0, HERE)
 from common import gallery, tables, neighbourhood
 from common.fingerprint import sha
 from common import final_prices
-from common.text import normalise
+from common.text import normalise, listing_links
 
 from facts import ACTIVE, DOCUMENT_COVERAGE  # noqa: E402
 import facts as FACTS  # noqa: E402
@@ -3553,6 +3553,8 @@ def property_sections(A):
                               else _no_viewing_text(o["slug"])), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
+        out.append(Spacer(1, 1.5 * mm))
+        out.append(Paragraph(listing_links(o["url_booli"], o["agent"], o["url_agency"]), S["fot"]))
         out.append(Spacer(1, 3.5 * mm))
 
         out.append(verdict_band(o))
@@ -3712,10 +3714,6 @@ def property_sections(A):
         out.append(P(_renovation_sentence(o), "pS"))
         out.append(P(_value_steps(o), "pS"))
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
-        out.append(Spacer(1, 2 * mm))
-        out.append(Paragraph("Booli: %s &nbsp;|&nbsp; %s: %s" %
-                             (o["url_booli"] or "finns inte på Booli", o["agent"],
-                              o["url_agency"]), S["fot"]))
         return out
 
 

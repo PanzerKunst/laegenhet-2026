@@ -18378,7 +18378,7 @@ ALL = [
   heading="4 rok, 86 kvm, våning 7 av 7 – kungsbalkong högst upp med utsikt mot Globen, "
           "på tomträtt",
   agent="Alicia Edelman Fastighetsmäkleri (Markus Olsson)",
-  url_booli="https://www.booli.se/annons/127115",
+  url_booli="https://www.booli.se/bostad/127115",
   url_agency="https://aliciaedelman.se/bostad/lagenhet/hogbergsgatan-75a-stockholm-"
              "obj5nt22c33hcm7682bb5",
   asking_price=None, living_area=86, secondary_area=0, rooms="4", fee=3753,
