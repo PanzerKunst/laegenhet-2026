@@ -1275,6 +1275,16 @@
   "fp_kalla": "3e555f60658438e3a8bb2a57e2a144f7476c97c798482ca74702309a5bd7e0af",
   "fp_underlag": "43b4faed147eed80651e6283f4a3e51990e69211b30c096c5fae63fef6ac44aa"
  },
+ "kocksgatan30": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "966fb4518f4effa7f4e3df8b48cc0d4cb79f5d2c0d52f65cef28297dfdf691a9",
+  "fp_underlag": "00ab9b8a859c723239249166fcd79eceace56d634c59df26e119aa31ac96dadf"
+ },
  "krukmakargatan5": {
   "analyserad": "2026-10-18",
   "dokument": [
@@ -2704,14 +2714,14 @@
   "fp_underlag": "229a0729324edd99a4ad2c25cfe2e8ba81be6f7bc5c6bd64fd359be16a08a0ac"
  },
  "vindragarvagen2": {
-  "analyserad": "2026-11-17",
+  "analyserad": "2026-11-20",
   "dokument": [
    "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
-  "fp_kalla": "96099fc8449e0d0e651471c867d549d6ae6a5f66a1c38f384d55313dc4cbc22d",
-  "fp_underlag": "5a9958dead74001d9b995260e728b28dcf9f590cdc3e9e3c8f8d7171d1c08b4e"
+  "fp_kalla": "5cc2d1005939b78c3e7c6a47d5bb5248c6a8a6cc81f3995c9db106fa8df04dc6",
+  "fp_underlag": "3d091ea6448ec6a993500828e6772409e19ee4775a5cbd27475ec37b4fe464c1"
  },
  "volundsgatan3": {
   "analyserad": "2026-10-08",

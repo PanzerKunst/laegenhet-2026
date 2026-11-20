@@ -236,6 +236,9 @@ OBJECT_POOL = {
  "dobelnsgatan47":          ("tule", "vasastan"),
  "mariaprastgardsgata14":   ("mariatorget", "sodermalm"),
  "kampementsgatan14vaning4": ("ovre_gardet", "gardet"),
+ # Kocksgatan 30 (andra lasningen 20 november): SoFo, den befintliga fina poolen for
+ # Skanegatan 95 och Renstiernas gata 28 -- poolen bar Kocksgatan sjalv.
+ "kocksgatan30":            ("sofo", "sodermalm"),
  # -- tillkomna med lasningen av listan Lagenheter 17 november 2026, alla i befintliga fina
  # pooler, valda ur Boolis omradeshierarki pa annonssidan (areas.interesting). Enskedevagen 170
  # ligger i Svedmyra, som Booli lagger under Farsta stadsdelsomrade, men den fina poolen ar

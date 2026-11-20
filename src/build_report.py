@@ -1429,6 +1429,9 @@ CAPTIONS = {
 
 _GREEN_RATING = {
  # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ # Kocksgatan 30 ser takasar och grannfasader; gronskan ar innergardens nedanfor balkongen:
+ # Svag, som Birger Jarlsgatan 115A.
+ "kocksgatan30": "Svag",
  "dobelnsgatan47": "Svag",
  "mariaprastgardsgata14": "Svag",
  "hagerstensvagen159avaning1": "Måttlig",
@@ -1990,6 +1993,10 @@ def _asking_reading_text(o):
 # cover what is printed.
 RANK_REASONS = {
  # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": "<b>Genomgående vid Nytorget, med stor inglasad balkong i söder och hiss.</b> "
+                 "Brf Kox i Stockholm äger marken och har låg skuld, men stammarna relinas 2027 och "
+                 "avgiften väntas höjas med omkring 10 %. Utsikten är tak och fasader, och eldstad "
+                 "saknas.",
  "dobelnsgatan47": "<b>Vindsvåning högst upp i Vasastan, med terrass och fri sikt över taken.</b> Brf "
                    "Sjöråen 21 äger marken men har hög skuld och hög räntekänslighet. Lägenheten är ett "
                    "dödsbo som säljs som renoveringsobjekt, och terrassen är liten.",

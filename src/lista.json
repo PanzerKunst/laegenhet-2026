@@ -2,10 +2,22 @@
  "url": "https://www.booli.se/sparade/bostader/876024",
  "namn": "Lägenheter",
  "last": "2026-11-20",
- "antal": 80,
- "antal_rubrik": 80,
- "anm": "Rubriken (\"80 bostäder\"), sidans egen data (totalCount) och \"Sparad …\"-raderna säger alla 80, på tre sidor (35 + 35 + 10). Korten är 79: Katarina Bangata 33 har skedet Borttagen och saknar a.object-card-link; dess id (6341568, samma annons som tidigare /annons/6341568) står i hjärtikonens mask, och raden är avskriven med href null och skedet Borttagen. Ingemarsgatan 12 står två gånger, som två annonser (/annons/6234741, vån 2, och /annons/6075593, vån 3). Hägerstensvägen 159A står två gånger, som två lägenheter (/bostad/441768, vån 1, 70,5 m², och /annons/6009315, vån 3, 73 m²). Sankt Eriksgatan 65, Hägerstensvägen 126, Valhallavägen 146B, Duvnäsgatan 5B, Holländargatan 9A, Vikingagatan 24, Erik Dahlbergsgatan 29A, Hövdingagatan 36, Smedsbacksgatan 3A, Dannemoragatan 8, Norrtullsgatan 63, Heleneborgsgatan 14, Karlsviksgatan 9 och Åsvägen 2 visar \"Slutpris\" eller \"Sista bud\" med priset och datumet sist; skedet är avskrivet som Slutpris <datum> med tom avgift. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
+ "antal": 78,
+ "antal_rubrik": 78,
+ "anm": "Rubriken (\"78 bostäder\"), sidans egen data (totalCount) och \"Sparad …\"-raderna säger alla 78, på tre sidor (35 + 35 + 8). Korten är 77: Dalagatan 30 har skedet Borttagen och saknar a.object-card-link; dess id (6327899, samma annons som tidigare /annons/6327899) står i kortets HTML, och raden är avskriven med href null och skedet Borttagen. Ingemarsgatan 12 står två gånger, som två annonser (/annons/6234741, vån 2, och /annons/6075593, vån 3). Hägerstensvägen 159A står två gånger, som två lägenheter (/bostad/441768, vån 1, 70,5 m², och /annons/6009315, vån 3, 73 m²). Sankt Eriksgatan 65, Valhallavägen 146B, Hägerstensvägen 126, Duvnäsgatan 5B, Katarina Bangata 33, Holländargatan 9A, Vikingagatan 24, Erik Dahlbergsgatan 29A, Hövdingagatan 36, Smedsbacksgatan 3A, Dannemoragatan 8, Norrtullsgatan 63, Heleneborgsgatan 14, Karlsviksgatan 9 och Åsvägen 2 visar \"Slutpris\" eller \"Sista bud\" med priset och datumet sist; skedet är avskrivet som Slutpris <datum> med tom avgift. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
  "bostader": [
+  {
+   "id": 637246,
+   "href": "/bostad/637246",
+   "adress": "Kocksgatan 30",
+   "omrade": "Södermalm Katarina",
+   "pris": "8 950 000 kr",
+   "yta": "82 m²",
+   "rum": "3 rum",
+   "vaning": "vån 5",
+   "avgift": "4 834 kr/mån",
+   "skede": "Idag"
+  },
   {
    "id": 104271,
    "href": "/bostad/104271",
@@ -101,18 +113,6 @@
    "vaning": "vån 1",
    "avgift": "5 652 kr/mån",
    "skede": "14 dagar"
-  },
-  {
-   "id": 6171764,
-   "href": "/annons/6171764",
-   "adress": "Kvarngatan 22",
-   "omrade": "Södermalm",
-   "pris": "Pris ej angivet",
-   "yta": "91 + 14 m²",
-   "rum": "2 rum",
-   "vaning": "vån 3",
-   "avgift": "5 679 kr/mån",
-   "skede": "5 månader"
   },
   {
    "id": 6285299,
@@ -368,7 +368,7 @@
   },
   {
    "id": 6327899,
-   "href": "/annons/6327899",
+   "href": null,
    "adress": "Dalagatan 30",
    "omrade": "Vasastan",
    "pris": "9 500 000 kr",
@@ -376,7 +376,7 @@
    "rum": "3 rum",
    "vaning": "BV",
    "avgift": "3 363 kr/mån",
-   "skede": "6 dagar"
+   "skede": "Borttagen"
   },
   {
    "id": 804233,
@@ -535,18 +535,6 @@
    "skede": "7 dagar"
   },
   {
-   "id": 6345332,
-   "href": "/annons/6345332",
-   "adress": "Hägerstensvägen 130",
-   "omrade": "Aspudden",
-   "pris": "6 695 000 kr",
-   "yta": "60 m²",
-   "rum": "3 rum",
-   "vaning": "vån 1",
-   "avgift": "3 603 kr/mån",
-   "skede": "7 dagar"
-  },
-  {
    "id": 791033,
    "href": "/bostad/791033",
    "adress": "Vulcanusgatan 3",
@@ -563,12 +551,12 @@
    "href": "/bostad/3967467",
    "adress": "Vindragarvägen 2",
    "omrade": "Södermalm",
-   "pris": "Pris ej angivet",
+   "pris": "6 495 000 kr",
    "yta": "61 m²",
    "rum": "2 rum",
    "vaning": "vån 2",
    "avgift": "4 045 kr/mån",
-   "skede": "8 dagar"
+   "skede": "Idag"
   },
   {
    "id": 4098222,
@@ -632,15 +620,15 @@
   },
   {
    "id": 6341568,
-   "href": null,
+   "href": "/annons/6341568",
    "adress": "Katarina Bangata 33",
    "omrade": "Södermalm Katarina",
-   "pris": "11 450 000 kr",
+   "pris": "13 300 000 kr",
    "yta": "98 m²",
    "rum": "3 rum",
    "vaning": "vån 3",
-   "avgift": "4 340 kr/mån",
-   "skede": "Borttagen"
+   "avgift": "",
+   "skede": "Slutpris 2026-11-19"
   },
   {
    "id": 203224,
@@ -892,18 +880,6 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 749 kr/mån",
-   "skede": "En månad"
-  },
-  {
-   "id": 715416,
-   "href": "/bostad/715416",
-   "adress": "Råstavägen 8B",
-   "omrade": "Råsunda",
-   "pris": "7 895 000 kr",
-   "yta": "63 m²",
-   "rum": "2 rum",
-   "vaning": "vån 4",
-   "avgift": "4 126 kr/mån",
    "skede": "En månad"
   },
   {

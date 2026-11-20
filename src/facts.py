@@ -38,6 +38,85 @@ lan_ej_placerade, see association._grade_measures().
 ALL = [
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
  dict(
+  slug="kocksgatan30", added_on="2026-11-20",
+  name="Kocksgatan 30",
+  district="Södermalm (SoFo), Stockholm",
+  heading="3 rok, 82 kvm, våning 5 av 7 – genomgående vid Nytorget med stor inglasad balkong i "
+          "söder, i ett hus från 1984",
+  agent="Bjurfors (Anders Olsson)",
+  url_booli="https://www.booli.se/bostad/637246",
+  url_agency="https://www.bjurfors.se/sv/tillsalu/stockholm/stockholm/sodermalm-katarina/"
+             "kocksgatan-30-5-tr/",
+  asking_price=8950000, living_area=82, secondary_area=0, rooms="3", fee=4834,
+  running_costs=None,
+  fee_note=" – värme och vatten ingår; bredband 179 kr/mån tillkommer obligatoriskt",
+  floor="5 av 7", lift="Ja",
+  balcony="Ja – stor inglasad balkong i söder mot gården",
+  build_year="1984",
+  energy="Energiklass E – 119 kWh/kvm/år primärenergital mot ett nybyggnadskrav på 85 (giltig "
+         "till 2029-05-15). Fjärrvärme.",
+  association="Brf Kox i Stockholm", org_number="769603-7808",
+  land="Äganderätt – föreningen äger Dagakarlen 39 med Kocksgatan 30 och 32, förvärvad 2001.",
+  owns_land=True,
+  association_size="34 bostadsrätter om 2 771 kvm i ett hus från 1984, och ett garage med 22 "
+                   "platser som hyrs ut till medlemmarna. Inga lokaler; garagehyrorna bär 18 % av "
+                   "intäkterna. Äkta förening, registrerad 1998.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=87, skuld_kvm=2936, namnare="bostadsrattsyta", matt="brutto",
+                kalla="arsredovisning",
+                anm="bokslutet 2025 (inskannat): 8,135 Mkr hos Nordea Hypotek, allt kortfristigt; "
+                    "1,80 Mkr i likvida medel (klientmedel). Maklarens indirekta nettoskuld "
+                    "188 986 kr"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "2 936 kr (2024: 3 044 kr) – 8,1 Mkr hos "
+     "Nordea Hypotek"),
+    ("Lån som får ny ränta inom ett år", "hela skulden på bokslutsdagen: lånen villkorsändrades "
+     "februari och september 2026"),
+    ("Likvida medel", "1,80 Mkr"),
+    ("Bostadens indirekta nettoskuld", "188 986 kr enligt mäklaren"),
+    ("Räntekänslighet", "4,24 %"),
+    ("Sparande / kvm totalyta", "87 kr (2024: 105 kr)"),
+    ("Årsavgift / kvm bostadsrättsyta", "692 kr, efter en höjning om 5 % januari 2025"),
+    ("Årets resultat", "−0,08 Mkr (2024: −0,48 Mkr)"),
+    ("Avgiftsändring", "omkring 10 % med reliningen 2027 enligt föreningen (kontrollerat "
+     "2026-11-20)"),
+  ],
+  maintenance_done="Garaget renoverades 2021, yttertaket målades och stammarna spolades 2024, och "
+                   "2026 renoverades trapphusens ytskikt och hissarna.",
+  maintenance_plan="Underhållsplanen upprättades 2020, uppdaterades 2024 och sträcker sig till 2030. "
+                   "Stammarna relinas 2027, vilket enligt föreningen höjer avgiften med omkring 10 %. "
+                   "Innergården renoveras med en ny pergola och föreningslokal.",
+  view="Femte våningen av sju. Vardagsrummet går tvärs genom huset: i söder ser det och den "
+       "inglasade balkongen ut över den grönskande innergården och Södermalms takåsar, i norr ser "
+       "det, köket och det mindre sovrummet mot Kocksgatan och grannhusens fasader.",
+  light="<b>Genomgående på femte våningen, med ett vardagsrum som har fönster åt båda håll och "
+        "balkong i söder</b>: ljus från två håll och blick över takåsarna. Det som håller betyget nere är att grannhusen står nära på "
+        "båda sidor och att flera fönster sitter under snedtak, vilket minskar fönsterytan.",
+  light_rating="God",
+  light_short="Genomgående, femte våningen, balkong i söder över takåsarna",
+  condition="Stilrent kök i hög standard, rymligt badrum med dusch och separat gäst-wc, parkett. "
+            "Bostaden är en ursprunglig fyra, och det tredje sovrummet går att återställa med "
+            "enkla medel enligt annonsen.",
+  risks=[
+    ("Relining och avgiftshöjning 2027", "Medel", "Stammarna är husets egna från 1984 och "
+     "spolades 2024; reliningen 2027 väntas höja avgiften med omkring 10 %, alltså med närmare "
+     "500 kr i månaden för den här bostaden."),
+    ("Två underskott i rad", "Låg", "Föreningen gick med underskott 2024 och 2025 och "
+     "sparar 87 kr per kvm, lite för ett hus som ska relinas. Skulden är samtidigt låg, så "
+     "utrymmet att låna finns."),
+    ("Grannhusen står nära", "Låg", "Utsikten är tak och fasader; grönskan är innergårdens."),
+  ],
+  strengths=[
+    "<b>Genomgående 82 kvm vid Nytorget med stor inglasad balkong i söder</b>, och hiss.",
+    "Föreningen äger marken och har låg skuld; en ursprunglig fyra som går att återställa.",
+  ],
+  price_reason="Bedömningen görs ur slutpriser i SoFo och ur utgångspriset. Det som talar upp är "
+               "läget vid Nytorget, den genomgående planlösningen, hissen och den stora inglasade "
+               "balkongen i söder. Det som talar ned är att grannhusen står nära och att flera rum "
+               "har snedtak.",
+  renovation="Kök och badrum är i gott skick; inget prissatt.",
+ ),
+ dict(
   slug="dobelnsgatan47", added_on="2026-11-20",
   name="Döbelnsgatan 47",
   district="Vasastan (Tule), Stockholm",
@@ -1073,7 +1152,7 @@ ALL = [
     "Föreningen äger marken; stammarna relinades 2021–22 och hissarna är nya.",
     "Reimersholme: bad, grönska och Hornstull över bron.",
   ],
-  price_reason="Priset är inte angivet. Bedömningen görs ur slutpriser på Reimersholme. Det som talar "
+  price_reason="Bedömningen görs ur slutpriser på Reimersholme och ur utgångspriset. Det som talar "
                "upp är utsikten, hörnläget och renoveringen. Det som talar ned är föreningens låga soliditet.",
   renovation="Ingenting som behöver göras; bostaden är renoverad.",
  ),
@@ -1397,7 +1476,7 @@ ALL = [
   renovation="Ingenting som behöver göras; bostaden är renoverad.",
  ),
  dict(
-  slug="hagerstensvagen130", added_on="2026-11-17",
+  slug="hagerstensvagen130", active=False, left_list_on="2026-11-20", added_on="2026-11-17",
   name="Hägerstensvägen 130",
   district="Hägersten (Aspudden), Stockholm",
   heading="3 rok, 60 kvm, våning 1 av 3 – sekelskiftestrea med högt i tak och hiss mitt i Aspudden",
@@ -1513,7 +1592,7 @@ ALL = [
   agent="Historiska Hem",
   url_booli="https://www.booli.se/bostad/3967467",
   url_agency="https://historiskahem.se/objekt/tillsalu-stockholm-sodermalm-reimersholme-vindragarvagen-2-2-tr-obj5pkkj3k2tjl5j4mjb8/",
-  asking_price=None, living_area=61, secondary_area=0, rooms="2", fee=4045,
+  asking_price=6495000, living_area=61, secondary_area=0, rooms="2", fee=4045,
   running_costs=None,
   fee_note="– värme, vatten, bredband, kabel-tv och bostadsrättstillägg ingår",
   floor="2, med hiss", lift="Ja",
@@ -1555,7 +1634,7 @@ ALL = [
     "Låg skuld i en stor förening som äger marken, med gym, gästrum och festlokal.",
     "Badbryggor och Hornstull nära.",
   ],
-  price_reason="Priset är inte angivet. Bedömningen görs ur slutpriser på Reimersholme. Det som talar "
+  price_reason="Bedömningen görs ur slutpriser på Reimersholme och ur utgångspriset. Det som talar "
                "upp är läget och grönskan. Det som talar ned är att det bara är två rum och den kommande "
                "fasadrenoveringen.",
   renovation="Ingenting som behöver göras enligt annonsen.",
@@ -4532,7 +4611,7 @@ ALL = [
  ),
 
  dict(
-  slug="kvarngatan22",
+  slug="kvarngatan22", active=False, left_list_on="2026-11-20",
   name="Kvarngatan 22",
   district="Södermalm (Kvarnberget), Stockholm",
   heading="2 rok, 91 + 14 kvm, vindsvåning med takterrass och två balkonger",
@@ -21078,7 +21157,7 @@ ALL = [
   renovation="Nyproduktion från 2020; inget att renovera.",
  ),
  dict(
-  slug="rastavagen8b", added_on="2026-10-25",
+  slug="rastavagen8b", active=False, left_list_on="2026-11-20", added_on="2026-10-25",
   name="Råstavägen 8B",
   district="Råsunda, Solna",
   heading="2 rok, 63 kvm, våning 4 av 5 – tvåa i Slottet från 1911 med eldningsbar kakelugn, "
@@ -22252,6 +22331,9 @@ for _s, _r in ON_REQUEST.items():
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": ("2025, läst (inskannad)", "läst",
+                  "Föreningens årsredovisning 2025 (inskannad), energideklaration och stadgar ur "
+                  "mäklarens valv + annons", None),
  "dobelnsgatan47": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar ur mäklarens valv + annons", None),
  "mariaprastgardsgata14": ("2025, läst", "läst (inskannad)", "Föreningens årsredovisning 2025, energideklaration (inskannad) och stadgar ur mäklarens valv + annons", None),
  "hagerstensvagen159avaning1": ("2025, läst", "läst (inskannad)", "Föreningens årsredovisning 2025 (samma som för Hägerstensvägen 157A), energideklaration (inskannad) och stadgar ur mäklarens valv + annons", None),
@@ -23360,6 +23442,9 @@ DOCUMENT_COVERAGE = {
 # sokning och betyder motsatta saker.
 MAINTENANCE = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": dict(stam=1984, fasad=None, fonster=None, tak=2024, planerat={"stam": 2027},
+                     anm="huset byggt 1984; stammarna aldrig relinade eller bytta, bara spolade 2024 "
+                         "(maklarens renoveringshistorik); relining planerad 2027. Yttertaket malat 2024"),
  "dobelnsgatan47": dict(stam=1997, fasad=2020, fonster=2015, tak=2020,
                        anm="stambyte och elstigar 1997; fonsterrenovering 2015, fasad och tak 2020. "
                            "Gjutjarnsror och tappvattenledningar i kallaren byts 2026"),
@@ -24278,6 +24363,10 @@ MAINTENANCE = {
 #               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
 ASSOCIATION_RISK = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": dict(rk=4.24, andel_12m=1.0, hojning=10,
+                     anm="ur bokslutet 2025: bada lanen villkorsandrades 2026-02-19 och 2026-09-18. "
+                         "Hojningen om ca 10 % med reliningen 2027 enligt maklaren (kontrollerat med "
+                         "foreningen 2026-11-20); hojningen 5 % januari 2025 ligger i avgiften"),
  "dobelnsgatan47": dict(rk=16, andel_12m=6.010561 / 15.345716,
                        anm="ur bokslutet 2025; inga avgiftsandringar planerade (kontrollerat 2026-11-09)"),
  "mariaprastgardsgata14": dict(rk=6, andel_12m=1.0,
@@ -25031,6 +25120,7 @@ ASSOCIATION_RISK = {
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 OUTDOOR_SPACE = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": ("Stor balkong", None, "stor inglasad balkong i söder mot gården, från vardagsrummet", None),
  "dobelnsgatan47": ("Balkong", None, "liten terrass från vardagsrummet, i takfallet",
                     "Booli anger uteplats; planritningen och bilderna visar en liten terrass i taket"),
  "mariaprastgardsgata14": ("Balkong", 5, "gårdsvänd terrass om cirka 5 kvm med markis", None),
@@ -25395,6 +25485,7 @@ OUTDOOR_SPACE = {
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 FIREPLACE = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": ("Ingen", "", None),
  "dobelnsgatan47": ("Ingen", "", None),
  "mariaprastgardsgata14": ("Fungerande", "braskamin i vardagsrummet", None),
  "hagerstensvagen159avaning1": ("Ingen", "", None),
@@ -25751,6 +25842,7 @@ FIREPLACE = {
 # last. Det sager renovation_check() till om.
 RENOVATION = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": [],
  "dobelnsgatan47": [("vardehojande", "Kök", 350_000), ("vardehojande", "Badrum", 275_000)],
  "mariaprastgardsgata14": [], "hagerstensvagen159avaning1": [], "hagagatan15b": [],
  "kampementsgatan14vaning4": [],
@@ -26080,6 +26172,7 @@ NEIGHBOURHOOD_PLANS = {
 # vi kanner till, och valuation.same_association() tittar da bara pa dess egen adress.
 ASSOCIATION_ADDRESSES = {
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "kocksgatan30": {"Kocksgatan": (30, 32)},
  # Hagerstensvagen 159A vaning 1: samma forening som hagerstensvagen159a. Kampementsgatan 14
  # vaning 4: samma som kampementsgatan14. S:t Goran 5 ur arsredovisningen (14 och 14A);
  # Riddarsporren 24 ur arsredovisningens adresslista (Hagagatan 15 A-G, 17 A-N och 19-21).
