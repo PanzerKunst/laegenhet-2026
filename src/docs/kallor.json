@@ -848,6 +848,18 @@
   "typ": "stadgar",
   "url": null
  },
+ "dobelnsgatan47_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://crm.fasad.eu/api/document/render/documentid/4279297"
+ },
+ "dobelnsgatan47_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://crm.fasad.eu/api/document/render/documentid/4279301"
+ },
+ "dobelnsgatan47_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://crm.fasad.eu/api/document/render/documentid/4279299"
+ },
  "dobelnsgatan87_arsredovisning2025.pdf": {
   "hamtad": "2026-09-17",
   "kalla": "hand",
@@ -1470,6 +1482,18 @@
   "typ": "stadgar",
   "url": "https://innerspec.maklarobjekt.se/vitec/document/M14499/_F_ORG_T434_6625.pdf"
  },
+ "hagagatan15b_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5QBH97T36FN745T95N"
+ },
+ "hagagatan15b_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5QBH99536FN745TD7E"
+ },
+ "hagagatan15b_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5QBH97T36FN745T74E"
+ },
  "hagerstensvagen126_arsredovisning2025.pdf": {
   "kalla": "hand",
   "url": "https://historiskahem.se/wp-content/uploads/kowboy-estates/img/_F_ORG_T472_10498_20261022152327.pdf"
@@ -1514,6 +1538,18 @@
  "hagerstensvagen159a_stadgar.pdf": {
   "kalla": "hand",
   "url": "https://www.svenskfast.se/resurs/dokument/451530/mdiynnwwmdaymjqwmzmznxw5ng../stadgar.pdf"
+ },
+ "hagerstensvagen159avaning1_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/bd6741a0-e430-11f1-aefa-936af919d936.pdf"
+ },
+ "hagerstensvagen159avaning1_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/6cc2ac20-0cb4-11f1-8c3d-1bc87bb26ffd.pdf"
+ },
+ "hagerstensvagen159avaning1_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/722b9320-3492-11eb-8791-e5945e6a13b3.pdf"
  },
  "hagerstensvagen165b_arsredovisning2024.pdf": {
   "hamtad": "2026-10-25",
@@ -2019,6 +2055,18 @@
   "objekt": "kampementsgatan14",
   "typ": "stadgar",
   "url": "https://media.fastighetsbyran.se/Fil/3253863"
+ },
+ "kampementsgatan14vaning4_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5e250slm69754vr8&documentId=_F_ORG_T572_246069"
+ },
+ "kampementsgatan14vaning4_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5e250slm69754vr8&documentId=_F_ORG_T572_207092"
+ },
+ "kampementsgatan14vaning4_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5e250slm69754vr8&documentId=_F_ORG_T572_140171"
  },
  "karlavagen92a_arsredovisning2025.pdf": {
   "hamtad": "2026-10-23",
@@ -2666,6 +2714,18 @@
   "objekt": "luntmakargatan54b",
   "typ": "stadgar",
   "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/0b309300-c61d-11f1-b1b5-ab3434ed3fcc.pdf"
+ },
+ "mariaprastgardsgata14_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_9014.pdf"
+ },
+ "mariaprastgardsgata14_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_9012.pdf"
+ },
+ "mariaprastgardsgata14_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://ae.maklarobjekt.se/vitec/document/M32413/_F_ORG_T816_9015.pdf"
  },
  "mariaprastgardsgata22_arsredovisning2023.pdf": {
   "hamtad": "2026-11-08",

@@ -392,6 +392,16 @@
   "fp_kalla": "a30fe7b78765c66ed2582bcbc35fc9cb424b407fe01eda17adb041274e9b9dc4",
   "fp_underlag": "c62e2e1218083088f5ded0c471d40dd1c8ccc39cf0f8bd6f2ef9ee3ae7cc0b84"
  },
+ "dobelnsgatan47": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "6ef6198029a667964862eb04f76decd4282849fd20128ddcd6d40e2a9189860b",
+  "fp_underlag": "b61907b27fb235a3455222bc59bd4fe2dee45e053de11d019068d7b52e97a398"
+ },
  "dobelnsgatan87": {
   "analyserad": "2026-09-19",
   "dokument": [
@@ -746,6 +756,16 @@
   "fp_kalla": "1f478c98136a23d2fd90eeb16f7a8fff9773c80b21a9c64b2a271b8103127a46",
   "fp_underlag": "01dc47a5dc94e9d700324dbe022041f5609a14a57c1e36998fb1583dfde67324"
  },
+ "hagagatan15b": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "6fad9e135cef4fe794753ded5981b1c98a78090a9d8d1d1e70bc0036af1f3cfa",
+  "fp_underlag": "cf75fe7caf1575a64147c22de2e3e64ff5ded8535af97edf0cda8b5dc8674941"
+ },
  "hagerstensvagen126": {
   "analyserad": "2026-11-12",
   "dokument": [
@@ -785,6 +805,16 @@
   ],
   "fp_kalla": "07a36c84bbb5152c8f716347e9f126287c4fec349305ad8623511de84578afc8",
   "fp_underlag": "800bf3ff44eca0fe6ce284cff2a737b449e5b7e2efed45d572cfb50d11de44db"
+ },
+ "hagerstensvagen159avaning1": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "c27b9728f08664ad2769978c0866deeadad5d2ec21671e9fe05ce7ebbc58576e",
+  "fp_underlag": "d33db478264a64ef5794c46bf2eccefc577f401164bfe70245962a6a49e80f1a"
  },
  "hagerstensvagen165b": {
   "analyserad": "2026-10-27",
@@ -1113,6 +1143,16 @@
   "fp_kalla": "cbfd51e2ed70a6fc7aff18238cdf34dc4cb82a0ac869b4d58f01816d1b5e4cc1",
   "fp_underlag": "b504a59ef70e238d2b0bd382317e1d7ad187c1e8f7b44039a69cf2575014134b"
  },
+ "kampementsgatan14vaning4": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "cdbe78dfc427ef2ca295192b9bf299762a2238596145572ed991fc14d5ffb361",
+  "fp_underlag": "670d56de2779e84c4c847da9978c9bcf455d1f509d477730b0c767f16c8f576e"
+ },
  "karlavagen92a": {
   "analyserad": "2026-10-23",
   "dokument": [
@@ -1417,6 +1457,16 @@
   ],
   "fp_kalla": "cae50669f660dcb196ecedb729badd226f1956b6daf993ce332ade38ee4b477f",
   "fp_underlag": "04f4042ba9b9261e119293ab5e0f2ced6bfca0c898045ab5f16622356e027057"
+ },
+ "mariaprastgardsgata14": {
+  "analyserad": "2026-11-20",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "1beb6d2642e2479fda084d76a4b52fa0d753b4f0e0f2b02000bd9faf981b6362",
+  "fp_underlag": "86ec1106ba266ac8bf0c9a9f5579776f800aca981f47487ef932ed88d69d4396"
  },
  "mariaprastgardsgata22": {
   "analyserad": "2026-11-08",

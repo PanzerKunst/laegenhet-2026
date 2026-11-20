@@ -234,6 +234,15 @@
   "fynd": [],
   "satt": "chrome"
  },
+ "dobelnsgatan47": {
+  "dag": "2026-11-20",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "chrome"
+ },
  "dobelnsgatan87": {
   "dag": "2026-10-02",
   "fynd": [
@@ -472,6 +481,15 @@
   ],
   "satt": "hamtare"
  },
+ "hagagatan15b": {
+  "dag": "2026-11-20",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "chrome"
+ },
  "hagerstensvagen126": {
   "dag": "2026-11-12",
   "fynd": [
@@ -499,6 +517,15 @@
  },
  "hagerstensvagen159a": {
   "dag": "2026-11-17",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "hagerstensvagen159avaning1": {
+  "dag": "2026-11-20",
   "fynd": [
    "arsredovisning",
    "energideklaration",
@@ -569,7 +596,7 @@
   "satt": "hamtare"
  },
  "hogbergsgatan75a": {
-  "dag": "2026-11-18",
+  "dag": "2026-11-20",
   "fynd": [
    "arsredovisning",
    "stadgar"
@@ -678,7 +705,7 @@
   "satt": "chrome"
  },
  "ingemarsgatan12vaning2": {
-  "dag": "2026-11-18",
+  "dag": "2026-11-20",
   "fynd": [
    "ekonomiskplan",
    "stadgar"
@@ -686,7 +713,7 @@
   "satt": "hamtare"
  },
  "ingemarsgatan12vaning3": {
-  "dag": "2026-11-17",
+  "dag": "2026-11-20",
   "fynd": [
    "ekonomiskplan",
    "stadgar"
@@ -746,6 +773,15 @@
    "stadgar"
   ],
   "satt": "hamtare"
+ },
+ "kampementsgatan14vaning4": {
+  "dag": "2026-11-20",
+  "fynd": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "chrome"
  },
  "karlavagen92a": {
   "dag": "2026-10-23",
@@ -973,6 +1009,15 @@
   "fynd": [
    "arsredovisning",
    "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "satt": "hamtare"
+ },
+ "mariaprastgardsgata14": {
+  "dag": "2026-11-20",
+  "fynd": [
+   "arsredovisning",
    "energideklaration",
    "stadgar"
   ],
@@ -1779,7 +1824,7 @@
   "satt": "hamtare"
  },
  "vulcanusgatan3": {
-  "dag": "2026-11-18",
+  "dag": "2026-11-20",
   "fynd": [],
   "satt": "chrome"
  },

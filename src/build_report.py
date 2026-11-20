@@ -894,6 +894,10 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "dobelnsgatan47": ["Utsikten över Vasastans tak", "Vardagsrummet med takfönster och takbjälkar", "Köket"],
+ "mariaprastgardsgata14": ["Vardagsrummet med braskaminen", "Takterrassen mot gården", "Köket med köksön"],
+ "hagerstensvagen159avaning1": ["Balkongen mot gårdens träd", "Det renoverade köket", "Gården mellan husen"],
  # --- tillkomna med lasningen av listan Lagenheter 17 november 2026
  "runiusgatan3": ["Vardagsrummet med den öppna spisen", "Köket", "Huset från 1931 på Runiusgatan"],
  "ehrensvardsgatan3": ["Utsikten över Riddarfjärden", "Sällskapsrummet med eldstaden", "Köket med köksön i ek"],
@@ -1424,6 +1428,10 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "dobelnsgatan47": "Svag",
+ "mariaprastgardsgata14": "Svag",
+ "hagerstensvagen159avaning1": "Måttlig",
  # --- tillkomna med lasningen av listan Lagenheter 17 november 2026
  "runiusgatan3": "Svag",
  "ehrensvardsgatan3": "Mycket god",
@@ -1981,6 +1989,17 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
+ "dobelnsgatan47": "<b>Vindsvåning högst upp i Vasastan, med terrass och fri sikt över taken.</b> Brf "
+                   "Sjöråen 21 äger marken men har hög skuld och hög räntekänslighet. Lägenheten är ett "
+                   "dödsbo som säljs som renoveringsobjekt, och terrassen är liten.",
+ "mariaprastgardsgata14": "<b>Genomgående vindsvåning från 2016 med braskamin och takterrass vid "
+                          "Mariatorget.</b> Brf S:t Göran 5 äger marken och har låg skuld, men alla lån "
+                          "får ny ränta inom ett år. Terrassen är liten och vetter mot gården.",
+ "hagerstensvagen159avaning1": "<b>Genomgående trea en halvtrappa upp med balkong mot gårdens "
+                               "träd.</b> HSB Brf Korsriddaren äger marken och har tak, fasad och "
+                               "fönster gjorda, men de flesta lånen får ny ränta inom ett år. Våningen "
+                               "ger ingen utblick, och hiss och eldstad saknas.",
  # --- tillkomna med lasningen av listan Lagenheter 17 november 2026
  "runiusgatan3": "<b>Nyrenoverad trea med fungerande öppen spis i Fredhäll.</b> Brf Eken 11 äger marken "
               "och har låg skuld, men alla lån fick ny ränta 2026. Lägenheten ligger halvtrappa upp mot gatan och "

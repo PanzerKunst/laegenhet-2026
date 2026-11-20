@@ -226,6 +226,16 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 20 november 2026, alla i befintliga fina
+ # pooler och pa Boolis mest granulara kvartersnamn pa annonssidan (areas.interesting):
+ # Hagamalm, Aspudden, Tule, Mariatorget och Ovre Gardet -- samma som Hagagatan 14,
+ # Hagerstensvagen 159A (vaning 3), Tulegatan 25, Mariatorget 8A och den forra
+ # Kampementsgatan 14 i samma forening.
+ "hagagatan15b":            ("hagamalm", "vasastan"),
+ "hagerstensvagen159avaning1": ("aspudden", "hagersten_liljeholmen"),
+ "dobelnsgatan47":          ("tule", "vasastan"),
+ "mariaprastgardsgata14":   ("mariatorget", "sodermalm"),
+ "kampementsgatan14vaning4": ("ovre_gardet", "gardet"),
  # -- tillkomna med lasningen av listan Lagenheter 17 november 2026, alla i befintliga fina
  # pooler, valda ur Boolis omradeshierarki pa annonssidan (areas.interesting). Enskedevagen 170
  # ligger i Svedmyra, som Booli lagger under Farsta stadsdelsomrade, men den fina poolen ar
