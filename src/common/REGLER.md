@@ -47,6 +47,16 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   förut (`requested.sold_news()`) – en fråga till uppdragsgivaren, aldrig en borttagning.
   Ordningen för att lägga till och ta bort står i skillen.
 
+## Anmält intresse (beslut 2026-11-22)
+
+- `facts.INTEREST` räknar upp de objekt där uppdragsgivarna anmält intresse till mäklaren –
+  en mängd nycklar, utan datum och utan anteckning. Varje analys har sin egen.
+- Rapporten märker dem "Anmält intresse": i kolumnen **Visning** i tabellerna (rangordningen och
+  *Utanför urvalet*) och i objektets avsnitt. Märket ändrar inget annat – inte urvalet,
+  rangordningen, priserna eller vakten.
+- Ett återkallat intresse är en raderad rad. Ett objekt som lämnar listan behåller sin rad, och
+  en nyckel som faktabasen inte känner stoppar `facts.py`.
+
 ## Sålda och borttagna (beslut 2026-10-16)
 
 - Ett objekt som startdatumet väljer men som är sålt, eller som står kvar i listan med annonsen

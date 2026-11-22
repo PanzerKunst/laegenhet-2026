@@ -22310,6 +22310,46 @@ for _s, _r in ON_REQUEST.items():
                          "på begäran analyseras hela vägen" % _s)
 
 
+# The flats whose agent the client has told they are interested (an
+# intresseanmalan), uppdragsgivarens beslut 2026-11-22 -- see "Anmält intresse"
+# in common/REGLER.md. A set of slugs and nothing more: no date and no note, by
+# the client's choice. It marks the flat "Anmält intresse" in the report and
+# answers the client's questions; it does not touch the selection, the
+# ranking, the prices or the guard. Withdrawing interest is deleting the row.
+# A flat that leaves the list keeps its row, as its evidence is kept.
+#
+# The first rows, 2026-11-22: every flat in the part "Utan planerad visning"
+# of the report from 2026-11-21, to all of which the client had written.
+INTEREST = {
+    "smedsbacksgatan32vaning3",
+    "pokalvagen3",
+    "pelargatan11",
+    "sverkersgatan2",
+    "ivarvidfamnesgata6",
+    "hagerstensvagen97b",
+    "drottningholmsvagen76",
+    "fredhallsgatan3",
+    "lundagatan50",
+    "allanedwallsgata4",
+    "jakobsdalsvagen18",
+    "ivarvidfamnesgata14",
+    "instrumentvagen26",
+    "swedenborgsgatan15a",
+    "hagerstensvagen157a",
+    "hagerstensvagen159a",
+    "hagerstensvagen165b",
+    "andersreimersvag15",
+    "lignagatan4",
+    "brannkyrkagatan54a",
+}
+
+_UNKNOWN_INTEREST = sorted(INTEREST - {o["slug"] for o in ALL}
+                           - {o["slug"] for o in NOT_ANALYSED})
+if _UNKNOWN_INTEREST:
+    raise SystemExit("facts.INTEREST: okänd slug %s — varken i facts.ALL eller i "
+                     "facts.NOT_ANALYSED" % ", ".join(_UNKNOWN_INTEREST))
+
+
 # What documentary evidence each object rests on. The columns are the annual
 # accounts,
 # energideklaration, foreningsuppgifter i ovrigt och en anmarkning; rapporten

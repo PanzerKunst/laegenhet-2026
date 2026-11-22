@@ -140,7 +140,8 @@ klarar urvalet och går att köpa – numret löper över hela rangordningen), `
 utanför urvalet, med skäl), `OUT_OF_PLAY` (annonsen borttagen), `SOLD_IN_RUN` och `BY_REQUEST`.
 I `facts.py`: `ALL` (alla analyserade, också utgångna med `active=False`/`left_list_on` – driver
 modell och backtest), `ACTIVE` (de i listan, och de på begäran), `NOT_ANALYSED` (minimal rad, utanför `ALL`) och
-`ON_REQUEST` (`slug: dict(asked_on=...)`). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
+`ON_REQUEST` (`slug: dict(asked_on=...)`), och `INTEREST` (mängden sluggar där uppdragsgivarna
+anmält intresse till mäklaren – trycks "Anmält intresse", ändrar inget annat). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
 `pool_regression.INNER_CITY`/`OWN` står kvar.
 
 **Urvalet: föreningen äger marken och har betyget Medel eller bättre** (`PASSING_GRADES`).

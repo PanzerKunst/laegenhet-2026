@@ -1917,6 +1917,23 @@ def _no_viewing_text(slug):
             else "Ingen visning planerad")
 
 
+def interest_mark(slug):
+    """'Anmält intresse' when the client has told the agent (facts.INTEREST), else ''."""
+    return "Anmält intresse" if slug in FACTS.INTEREST else ""
+
+
+def _viewing_cell(slug):
+    """The Visning cell of a table: the viewings, or that there are none, and the interest mark.
+
+    The mark stands with the viewings because both are the client's dealings
+    with the agent: the column is read for what is booked and what is asked.
+    """
+    text = _viewing_text(slug, short=True) or _no_viewing_text(slug)
+    if interest_mark(slug):
+        text += "<br/><i>%s</i>" % interest_mark(slug)
+    return text
+
+
 def _bright_misses():
     """The sold flats the comparables alone underestimated by more than ten per cent.
 
@@ -3327,7 +3344,7 @@ def rank_row(s_):
     if request_mark(s_):
         _name += "<br/><font size=7 color='#5A6560'><i>%s</i></font>" % request_mark(s_)
     return [_name,
-            _viewing_text(s_, short=True) or _no_viewing_text(s_),
+            _viewing_cell(s_),
             mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
             FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_),
             NEIGHBOURHOOD[s_]["betyg"]]
@@ -3573,10 +3590,12 @@ def property_sections(A):
                 flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
                          "bud innan årsredovisningen är läst.</b></font><br/>")
         nxt = _viewing_text(o["slug"], first=True)
-        out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s &nbsp;·&nbsp; %s" %
+        out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s &nbsp;·&nbsp; %s%s" %
                              (flag, o["heading"], o["association"], o["agent"],
                               "Nästa visning: %s" % nxt if nxt
-                              else _no_viewing_text(o["slug"])), S["pS"]))
+                              else _no_viewing_text(o["slug"]),
+                              " &nbsp;·&nbsp; <i>%s</i>" % interest_mark(o["slug"])
+                              if interest_mark(o["slug"]) else ""), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 1.5 * mm))
@@ -3781,8 +3800,7 @@ def others_section(A):
         for o in OBJECTS:
             if o["slug"] in REJECTED:
                 _r.append([name_cell(o),
-                           Paragraph(_viewing_text(o["slug"], short=True)
-                                     or _no_viewing_text(o["slug"]),
+                           Paragraph(_viewing_cell(o["slug"]),
                                      ParagraphStyle("visning_o", parent=S["cell"], fontSize=7.0,
                                                     leading=7.0 * tables.LEADING)),
                            Paragraph(_sentence_case(" och ".join(REJECTED[o["slug"]])), S["cell"])])
