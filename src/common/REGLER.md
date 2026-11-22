@@ -49,7 +49,7 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 
 ## Anmält intresse (beslut 2026-11-22)
 
-- `facts.INTEREST` räknar upp de objekt där uppdragsgivarna anmält intresse till mäklaren –
+- `facts.EXPRESSED_INTEREST` räknar upp de objekt där uppdragsgivarna anmält intresse till mäklaren –
   en mängd nycklar, utan datum och utan anteckning. Varje analys har sin egen.
 - Rapporten märker dem "Anmält intresse": i kolumnen **Visning** i tabellerna (rangordningen och
   *Utanför urvalet*) och i objektets avsnitt. Märket ändrar inget annat – inte urvalet,

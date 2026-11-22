@@ -1918,8 +1918,8 @@ def _no_viewing_text(slug):
 
 
 def interest_mark(slug):
-    """'Anmält intresse' when the client has told the agent (facts.INTEREST), else ''."""
-    return "Anmält intresse" if slug in FACTS.INTEREST else ""
+    """'Anmält intresse' when the client has told the agent (facts.EXPRESSED_INTEREST), else ''."""
+    return "Anmält intresse" if slug in FACTS.EXPRESSED_INTEREST else ""
 
 
 def _viewing_cell(slug):

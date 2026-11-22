@@ -22320,7 +22320,7 @@ for _s, _r in ON_REQUEST.items():
 #
 # The first rows, 2026-11-22: every flat in the part "Utan planerad visning"
 # of the report from 2026-11-21, to all of which the client had written.
-INTEREST = {
+EXPRESSED_INTEREST = {
     "smedsbacksgatan32vaning3",
     "pokalvagen3",
     "pelargatan11",
@@ -22343,10 +22343,10 @@ INTEREST = {
     "brannkyrkagatan54a",
 }
 
-_UNKNOWN_INTEREST = sorted(INTEREST - {o["slug"] for o in ALL}
+_UNKNOWN_INTEREST = sorted(EXPRESSED_INTEREST - {o["slug"] for o in ALL}
                            - {o["slug"] for o in NOT_ANALYSED})
 if _UNKNOWN_INTEREST:
-    raise SystemExit("facts.INTEREST: okänd slug %s — varken i facts.ALL eller i "
+    raise SystemExit("facts.EXPRESSED_INTEREST: okänd slug %s — varken i facts.ALL eller i "
                      "facts.NOT_ANALYSED" % ", ".join(_UNKNOWN_INTEREST))
 
 
