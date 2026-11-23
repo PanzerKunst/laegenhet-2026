@@ -1,11 +1,311 @@
 {
  "url": "https://www.booli.se/sparade/bostader/876024",
  "namn": "Lägenheter",
- "last": "2026-11-20",
- "antal": 78,
- "antal_rubrik": 78,
- "anm": "Rubriken (\"78 bostäder\"), sidans egen data (totalCount) och \"Sparad …\"-raderna säger alla 78, på tre sidor (35 + 35 + 8). Korten är 77: Dalagatan 30 har skedet Borttagen och saknar a.object-card-link; dess id (6327899, samma annons som tidigare /annons/6327899) står i kortets HTML, och raden är avskriven med href null och skedet Borttagen. Ingemarsgatan 12 står två gånger, som två annonser (/annons/6234741, vån 2, och /annons/6075593, vån 3). Hägerstensvägen 159A står två gånger, som två lägenheter (/bostad/441768, vån 1, 70,5 m², och /annons/6009315, vån 3, 73 m²). Sankt Eriksgatan 65, Valhallavägen 146B, Hägerstensvägen 126, Duvnäsgatan 5B, Katarina Bangata 33, Holländargatan 9A, Vikingagatan 24, Erik Dahlbergsgatan 29A, Hövdingagatan 36, Smedsbacksgatan 3A, Dannemoragatan 8, Norrtullsgatan 63, Heleneborgsgatan 14, Karlsviksgatan 9 och Åsvägen 2 visar \"Slutpris\" eller \"Sista bud\" med priset och datumet sist; skedet är avskrivet som Slutpris <datum> med tom avgift. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
+ "last": "2026-11-22",
+ "antal": 82,
+ "antal_rubrik": 82,
+ "anm": "Rubriken (\"82 bostäder\"), sidans egen data (totalCount) och \"Sparad …\"-raderna säger alla 82, på tre sidor (35 + 35 + 12), och alla 82 kort har a.object-card-link. Ingemarsgatan 12 står två gånger, som två annonser (/annons/6234741, vån 2, och /annons/6075593, vån 3). Hägerstensvägen 159A står två gånger, som två lägenheter (/bostad/441768, vån 1, 70,5 m², och /annons/6009315, vån 3, 73 m²). Swedenborgsgatan 15A och Grenljusbacken 26 står två gånger var, som två lägenheter. \"(Prisändrad)\" under priset är inte avskrivet. Korten anger tiden på Booli utan \"på Booli\"; skedet är avskrivet som kortet visar det.",
  "bostader": [
+  {
+   "id": 6348669,
+   "href": "/annons/6348669",
+   "adress": "Gjutargatan 4A",
+   "omrade": "Kungsholmen",
+   "pris": "8 750 000 kr",
+   "yta": "80 m²",
+   "rum": "3 rum",
+   "vaning": "vån 1",
+   "avgift": "3 332 kr/mån",
+   "skede": "9 dagar"
+  },
+  {
+   "id": 6348934,
+   "href": "/annons/6348934",
+   "adress": "Lindhagensterrassen 9",
+   "omrade": "Kungsholmen",
+   "pris": "Pris ej angivet",
+   "yta": "80,5 m²",
+   "rum": "3 rum",
+   "vaning": "vån 11",
+   "avgift": "4 201 kr/mån",
+   "skede": "9 dagar"
+  },
+  {
+   "id": 6240733,
+   "href": "/annons/6240733",
+   "adress": "Ringvägen 108",
+   "omrade": "Södermalm",
+   "pris": "Pris ej angivet",
+   "yta": "90 m²",
+   "rum": "3,5 rum",
+   "vaning": "vån 5",
+   "avgift": "3 809 kr/mån",
+   "skede": "2 månader"
+  },
+  {
+   "id": 6260807,
+   "href": "/annons/6260807",
+   "adress": "Timmermansgatan 44",
+   "omrade": "Maria",
+   "pris": "Pris ej angivet",
+   "yta": "66 m²",
+   "rum": "3 rum",
+   "vaning": "vån 4",
+   "avgift": "5 287 kr/mån",
+   "skede": "2 månader"
+  },
+  {
+   "id": 668119,
+   "href": "/bostad/668119",
+   "adress": "Malmgårdsvägen 28",
+   "omrade": "Sofia",
+   "pris": "Pris ej angivet",
+   "yta": "66 m²",
+   "rum": "3 rum",
+   "vaning": "vån 2",
+   "avgift": "5 681 kr/mån",
+   "skede": "2 månader"
+  },
+  {
+   "id": 674673,
+   "href": "/bostad/674673",
+   "adress": "Tullgårdsgatan 14",
+   "omrade": "Södermalm",
+   "pris": "Pris ej angivet",
+   "yta": "73 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "5 666 kr/mån",
+   "skede": "En månad"
+  },
+  {
+   "id": 6324423,
+   "href": "/annons/6324423",
+   "adress": "Johanneshovsvägen 151",
+   "omrade": "Årsta",
+   "pris": "Pris ej angivet",
+   "yta": "91 m²",
+   "rum": "4 rum",
+   "vaning": "vån 6",
+   "avgift": "5 666 kr/mån",
+   "skede": "27 dagar"
+  },
+  {
+   "id": 6325650,
+   "href": "/annons/6325650",
+   "adress": "Götaforsvägen 20",
+   "omrade": "Enskede",
+   "pris": "Pris ej angivet",
+   "yta": "67 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "5 913 kr/mån",
+   "skede": "26 dagar"
+  },
+  {
+   "id": 416659,
+   "href": "/bostad/416659",
+   "adress": "Bäckaskiftsvägen 33",
+   "omrade": "Enskede",
+   "pris": "4 395 000 kr",
+   "yta": "76 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "4 566 kr/mån",
+   "skede": "2 dagar"
+  },
+  {
+   "id": 692891,
+   "href": "/bostad/692891",
+   "adress": "Olaus Petrigatan 4",
+   "omrade": "Gärdet",
+   "pris": "Pris ej angivet",
+   "yta": "101 m²",
+   "rum": "4,5 rum",
+   "vaning": "vån 2",
+   "avgift": "4 670 kr/mån",
+   "skede": "5 månader"
+  },
+  {
+   "id": 740708,
+   "href": "/bostad/740708",
+   "adress": "Smedsbacksgatan 1",
+   "omrade": "Gärdet",
+   "pris": "Pris ej angivet",
+   "yta": "65 m²",
+   "rum": "3 rum",
+   "vaning": "vån 7",
+   "avgift": "5 113 kr/mån",
+   "skede": "11 dagar"
+  },
+  {
+   "id": 6301356,
+   "href": "/annons/6301356",
+   "adress": "Pilgrimsvägen 70",
+   "omrade": "Aspudden",
+   "pris": "Pris ej angivet",
+   "yta": "58 m²",
+   "rum": "3 rum",
+   "vaning": "vån 2",
+   "avgift": "4 644 kr/mån",
+   "skede": "En månad"
+  },
+  {
+   "id": 417286,
+   "href": "/bostad/417286",
+   "adress": "Bäckvägen 120",
+   "omrade": "Hägerstensåsen",
+   "pris": "Pris ej angivet",
+   "yta": "57 m²",
+   "rum": "3 rum",
+   "vaning": "vån 1",
+   "avgift": "4 515 kr/mån",
+   "skede": "En månad"
+  },
+  {
+   "id": 6337702,
+   "href": "/annons/6337702",
+   "adress": "Kamrerarvägen 30",
+   "omrade": "Hägerstensåsen",
+   "pris": "Pris ej angivet",
+   "yta": "82 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "4 899 kr/mån",
+   "skede": "17 dagar"
+  },
+  {
+   "id": 649926,
+   "href": "/bostad/649926",
+   "adress": "Kyndelsmässogränd 7",
+   "omrade": "Midsommarkransen",
+   "pris": "Pris ej angivet",
+   "yta": "57 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "3 724 kr/mån",
+   "skede": "4 dagar"
+  },
+  {
+   "id": 6269726,
+   "href": "/annons/6269726",
+   "adress": "Nyårsvägen 10",
+   "omrade": "Midsommarkransen",
+   "pris": "Pris ej angivet",
+   "yta": "86 m²",
+   "rum": "4 rum",
+   "vaning": "vån 3",
+   "avgift": "5 671 kr/mån",
+   "skede": "En månad"
+  },
+  {
+   "id": 649882,
+   "href": "/bostad/649882",
+   "adress": "Kyndelsmässogränd 12",
+   "omrade": "Midsommarkransen",
+   "pris": "3 995 000 kr",
+   "yta": "54,5 m²",
+   "rum": "3 rum",
+   "vaning": "vån 3",
+   "avgift": "5 309 kr/mån",
+   "skede": "9 dagar"
+  },
+  {
+   "id": 429276,
+   "href": "/bostad/429276",
+   "adress": "Grenljusbacken 26",
+   "omrade": "Gröndal",
+   "pris": "Pris ej angivet",
+   "yta": "74,5 m²",
+   "rum": "3 rum",
+   "vaning": "vån 7",
+   "avgift": "5 436 kr/mån",
+   "skede": "5 månader"
+  },
+  {
+   "id": 3964104,
+   "href": "/bostad/3964104",
+   "adress": "Swedenborgsgatan 15A",
+   "omrade": "Maria",
+   "pris": "8 995 000 kr",
+   "yta": "86 m²",
+   "rum": "4 rum",
+   "vaning": "vån 6",
+   "avgift": "3 363 kr/mån",
+   "skede": "10 dagar"
+  },
+  {
+   "id": 775148,
+   "href": "/bostad/775148",
+   "adress": "Tulegatan 22",
+   "omrade": "Vasastan",
+   "pris": "8 475 000 kr",
+   "yta": "66 m²",
+   "rum": "2 rum",
+   "vaning": "vån 4",
+   "avgift": "3 251 kr/mån",
+   "skede": "Igår"
+  },
+  {
+   "id": 6331249,
+   "href": "/annons/6331249",
+   "adress": "Roslagsgatan 54",
+   "omrade": "Vasastan",
+   "pris": "9 995 000 kr",
+   "yta": "75 m²",
+   "rum": "3 rum",
+   "vaning": "vån 2",
+   "avgift": "4 867 kr/mån",
+   "skede": "Igår"
+  },
+  {
+   "id": 6352704,
+   "href": "/annons/6352704",
+   "adress": "Marieviksgatan 38",
+   "omrade": "Liljeholmskajen",
+   "pris": "6 995 000 kr",
+   "yta": "76 m²",
+   "rum": "3 rum",
+   "vaning": "vån 8",
+   "avgift": "4 522 kr/mån",
+   "skede": "Igår"
+  },
+  {
+   "id": 418834,
+   "href": "/bostad/418834",
+   "adress": "Torsgatan 27",
+   "omrade": "Vasastan",
+   "pris": "7 495 000 kr",
+   "yta": "67 m²",
+   "rum": "2,5 rum",
+   "vaning": "vån 3",
+   "avgift": "3 944 kr/mån",
+   "skede": "2 dagar"
+  },
+  {
+   "id": 657204,
+   "href": "/bostad/657204",
+   "adress": "Lindhagensgatan 55",
+   "omrade": "Kungsholmen",
+   "pris": "7 850 000 kr",
+   "yta": "84 m²",
+   "rum": "3,5 rum",
+   "vaning": "vån 1",
+   "avgift": "4 429 kr/mån",
+   "skede": "2 dagar"
+  },
+  {
+   "id": 2121596,
+   "href": "/bostad/2121596",
+   "adress": "Dannemoragatan 16A",
+   "omrade": "Vasastan",
+   "pris": "8 500 000 kr",
+   "yta": "72 m²",
+   "rum": "3 rum",
+   "vaning": "vån 4",
+   "avgift": "5 303 kr/mån",
+   "skede": "2 dagar"
+  },
   {
    "id": 637246,
    "href": "/bostad/637246",
@@ -16,7 +316,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "4 834 kr/mån",
-   "skede": "Idag"
+   "skede": "2 dagar"
   },
   {
    "id": 104271,
@@ -28,19 +328,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 315 kr/mån",
-   "skede": "Idag"
-  },
-  {
-   "id": 441768,
-   "href": "/bostad/441768",
-   "adress": "Hägerstensvägen 159A",
-   "omrade": "Aspudden",
-   "pris": "5 995 000 kr",
-   "yta": "70,5 m²",
-   "rum": "3 rum",
-   "vaning": "vån 1",
-   "avgift": "5 466 kr/mån",
-   "skede": "Igår"
+   "skede": "2 dagar"
   },
   {
    "id": 343188,
@@ -52,7 +340,7 @@
    "rum": "2 rum",
    "vaning": "vån 6",
    "avgift": "3 617 kr/mån",
-   "skede": "4 dagar"
+   "skede": "6 dagar"
   },
   {
    "id": 2110807,
@@ -64,7 +352,7 @@
    "rum": "2 rum",
    "vaning": "vån 5",
    "avgift": "3 728 kr/mån",
-   "skede": "6 dagar"
+   "skede": "8 dagar"
   },
   {
    "id": 3926888,
@@ -76,19 +364,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 4",
    "avgift": "4 441 kr/mån",
-   "skede": "3 dagar"
-  },
-  {
-   "id": 712607,
-   "href": "/bostad/712607",
-   "adress": "Runiusgatan 3",
-   "omrade": "Fredhäll",
-   "pris": "6 995 000 kr",
-   "yta": "77 m²",
-   "rum": "3 rum",
-   "vaning": "vån 0,5",
-   "avgift": "4 238 kr/mån",
-   "skede": "3 dagar"
+   "skede": "5 dagar"
   },
   {
    "id": 3961066,
@@ -100,7 +376,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "5 877 kr/mån",
-   "skede": "3 dagar"
+   "skede": "5 dagar"
   },
   {
    "id": 6326470,
@@ -112,7 +388,7 @@
    "rum": "3 rum",
    "vaning": "vån 1",
    "avgift": "5 652 kr/mån",
-   "skede": "14 dagar"
+   "skede": "16 dagar"
   },
   {
    "id": 6285299,
@@ -184,7 +460,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 3",
    "avgift": "4 486 kr/mån",
-   "skede": "29 dagar"
+   "skede": "En månad"
   },
   {
    "id": 6310494,
@@ -220,7 +496,7 @@
    "rum": "2,5 rum",
    "vaning": "vån 2",
    "avgift": "2 738 kr/mån",
-   "skede": "26 dagar"
+   "skede": "28 dagar"
   },
   {
    "id": 589640,
@@ -232,7 +508,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "5 387 kr/mån",
-   "skede": "24 dagar"
+   "skede": "26 dagar"
   },
   {
    "id": 3959196,
@@ -244,19 +520,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "4 073 kr/mån",
-   "skede": "15 dagar"
-  },
-  {
-   "id": 6332454,
-   "href": "/annons/6332454",
-   "adress": "Sankt Eriksgatan 65",
-   "omrade": "Vasastan",
-   "pris": "11 150 000 kr",
-   "yta": "88 m²",
-   "rum": "2,5 rum",
-   "vaning": "vån 3",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-17"
+   "skede": "17 dagar"
   },
   {
    "id": 647034,
@@ -268,43 +532,7 @@
    "rum": "4 rum",
    "vaning": "vån 5",
    "avgift": "3 626 kr/mån",
-   "skede": "18 dagar"
-  },
-  {
-   "id": 313306,
-   "href": "/bostad/313306",
-   "adress": "Ringvägen 123",
-   "omrade": "Södermalm Katarina",
-   "pris": "11 450 000 kr",
-   "yta": "98 m²",
-   "rum": "3 rum",
-   "vaning": "vån 4",
-   "avgift": "833 kr/mån",
-   "skede": "14 dagar"
-  },
-  {
-   "id": 6329374,
-   "href": "/annons/6329374",
-   "adress": "Löjtnantsgatan 14",
-   "omrade": "Nedre Gärdet",
-   "pris": "9 295 000 kr",
-   "yta": "72 m²",
-   "rum": "3 rum",
-   "vaning": "vån 6",
-   "avgift": "2 297 kr/mån",
-   "skede": "14 dagar"
-  },
-  {
-   "id": 6327246,
-   "href": "/annons/6327246",
-   "adress": "Valhallavägen 146B",
-   "omrade": "Östermalm",
-   "pris": "11 200 000 kr",
-   "yta": "79 m²",
-   "rum": "3 rum",
-   "vaning": "vån 5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-19"
+   "skede": "20 dagar"
   },
   {
    "id": 347388,
@@ -316,19 +544,7 @@
    "rum": "4 rum",
    "vaning": "vån 1",
    "avgift": "5 664 kr/mån",
-   "skede": "11 dagar"
-  },
-  {
-   "id": 350316,
-   "href": "/bostad/350316",
-   "adress": "Hägerstensvägen 126",
-   "omrade": "Aspudden",
-   "pris": "11 500 000 kr",
-   "yta": "80 m²",
-   "rum": "3 rum",
-   "vaning": "vån 2,5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-17"
+   "skede": "13 dagar"
   },
   {
    "id": 333817,
@@ -340,7 +556,7 @@
    "rum": "3 rum",
    "vaning": "vån 5",
    "avgift": "5 822 kr/mån",
-   "skede": "7 dagar"
+   "skede": "9 dagar"
   },
   {
    "id": 6234741,
@@ -352,7 +568,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "3 922 kr/mån",
-   "skede": "6 dagar"
+   "skede": "8 dagar"
   },
   {
    "id": 6075593,
@@ -364,19 +580,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "3 922 kr/mån",
-   "skede": "6 dagar"
-  },
-  {
-   "id": 6327899,
-   "href": null,
-   "adress": "Dalagatan 30",
-   "omrade": "Vasastan",
-   "pris": "9 500 000 kr",
-   "yta": "70 m²",
-   "rum": "3 rum",
-   "vaning": "BV",
-   "avgift": "3 363 kr/mån",
-   "skede": "Borttagen"
+   "skede": "8 dagar"
   },
   {
    "id": 804233,
@@ -387,8 +591,8 @@
    "yta": "71 m²",
    "rum": "3 rum",
    "vaning": "vån 5",
-   "avgift": "4 572 kr/mån",
-   "skede": "4 dagar"
+   "avgift": "4 551 kr/mån",
+   "skede": "6 dagar"
   },
   {
    "id": 4538025,
@@ -400,19 +604,7 @@
    "rum": "4 rum",
    "vaning": "vån 6",
    "avgift": "4 903 kr/mån",
-   "skede": "6 dagar"
-  },
-  {
-   "id": 6350832,
-   "href": "/annons/6350832",
-   "adress": "Östermalmsgatan",
-   "omrade": "Östermalm",
-   "pris": "Pris ej angivet",
-   "yta": "59 m²",
-   "rum": "2 rum",
-   "vaning": "vån 2",
-   "avgift": "3 561 kr/mån",
-   "skede": "4 dagar"
+   "skede": "8 dagar"
   },
   {
    "id": 4204560,
@@ -424,7 +616,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "5 600 kr/mån",
-   "skede": "6 dagar"
+   "skede": "8 dagar"
   },
   {
    "id": 3964108,
@@ -448,7 +640,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "2 918 kr/mån",
-   "skede": "21 dagar"
+   "skede": "23 dagar"
   },
   {
    "id": 6341114,
@@ -460,7 +652,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "5 474 kr/mån",
-   "skede": "14 dagar"
+   "skede": "16 dagar"
   },
   {
    "id": 429315,
@@ -520,7 +712,7 @@
    "rum": "3 rum",
    "vaning": "vån 0,5",
    "avgift": "4 277 kr/mån",
-   "skede": "7 dagar"
+   "skede": "9 dagar"
   },
   {
    "id": 6349048,
@@ -532,7 +724,7 @@
    "rum": "2 rum",
    "vaning": "vån 1,5",
    "avgift": "3 277 kr/mån",
-   "skede": "7 dagar"
+   "skede": "9 dagar"
   },
   {
    "id": 791033,
@@ -544,7 +736,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 764 kr/mån",
-   "skede": "11 dagar"
+   "skede": "13 dagar"
   },
   {
    "id": 3967467,
@@ -556,7 +748,7 @@
    "rum": "2 rum",
    "vaning": "vån 2",
    "avgift": "4 045 kr/mån",
-   "skede": "Idag"
+   "skede": "2 dagar"
   },
   {
    "id": 4098222,
@@ -568,7 +760,7 @@
    "rum": "3 rum",
    "vaning": "vån 6",
    "avgift": "3 796 kr/mån",
-   "skede": "8 dagar"
+   "skede": "10 dagar"
   },
   {
    "id": 707161,
@@ -580,19 +772,7 @@
    "rum": "2 rum",
    "vaning": "vån 4",
    "avgift": "4 405 kr/mån",
-   "skede": "7 dagar"
-  },
-  {
-   "id": 343721,
-   "href": "/bostad/343721",
-   "adress": "Duvnäsgatan 5B",
-   "omrade": "Södermalm",
-   "pris": "9 110 000 kr",
-   "yta": "66 m²",
-   "rum": "2 rum",
-   "vaning": "vån 1,5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-18"
+   "skede": "9 dagar"
   },
   {
    "id": 740896,
@@ -604,7 +784,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 446 kr/mån",
-   "skede": "15 dagar"
+   "skede": "17 dagar"
   },
   {
    "id": 6009315,
@@ -619,42 +799,6 @@
    "skede": "9 månader"
   },
   {
-   "id": 6341568,
-   "href": "/annons/6341568",
-   "adress": "Katarina Bangata 33",
-   "omrade": "Södermalm Katarina",
-   "pris": "13 300 000 kr",
-   "yta": "98 m²",
-   "rum": "3 rum",
-   "vaning": "vån 3",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-19"
-  },
-  {
-   "id": 203224,
-   "href": "/bostad/203224",
-   "adress": "Holländargatan 9A",
-   "omrade": "Vasastan",
-   "pris": "8 050 000 kr",
-   "yta": "58 m²",
-   "rum": "2 rum",
-   "vaning": "vån 7",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-18"
-  },
-  {
-   "id": 326694,
-   "href": "/bostad/326694",
-   "adress": "Vikingagatan 24",
-   "omrade": "Vasastan",
-   "pris": "8 600 000 kr",
-   "yta": "59,5 m²",
-   "rum": "2 rum",
-   "vaning": "vån 3",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-17"
-  },
-  {
    "id": 749074,
    "href": "/bostad/749074",
    "adress": "Stockholmsvägen 19",
@@ -665,30 +809,6 @@
    "vaning": "vån 1",
    "avgift": "3 410 kr/mån",
    "skede": "2 månader"
-  },
-  {
-   "id": 564695,
-   "href": "/bostad/564695",
-   "adress": "Erik Dahlbergsgatan 29A",
-   "omrade": "Gärdet",
-   "pris": "8 100 000 kr",
-   "yta": "56 m²",
-   "rum": "2 rum",
-   "vaning": "vån 5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-11"
-  },
-  {
-   "id": 6339237,
-   "href": "/annons/6339237",
-   "adress": "Hövdingagatan 36",
-   "omrade": "Aspudden",
-   "pris": "7 430 000 kr",
-   "yta": "66 m²",
-   "rum": "3 rum",
-   "vaning": "vån 3",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-11"
   },
   {
    "id": 749082,
@@ -703,18 +823,6 @@
    "skede": "En månad"
   },
   {
-   "id": 3927732,
-   "href": "/bostad/3927732",
-   "adress": "Smedsbacksgatan 3A",
-   "omrade": "Östermalm Gärdet",
-   "pris": "7 495 000 kr",
-   "yta": "56 m²",
-   "rum": "2,5 rum",
-   "vaning": "vån 8",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-19"
-  },
-  {
    "id": 6167797,
    "href": "/annons/6167797",
    "adress": "Förrådsgatan 14",
@@ -724,7 +832,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 755 kr/mån",
-   "skede": "18 dagar"
+   "skede": "20 dagar"
   },
   {
    "id": 130728,
@@ -736,31 +844,7 @@
    "rum": "4 rum",
    "vaning": "vån 4",
    "avgift": "6 552 kr/mån",
-   "skede": "28 dagar"
-  },
-  {
-   "id": 6332735,
-   "href": "/annons/6332735",
-   "adress": "Dannemoragatan 8",
-   "omrade": "Vasastan",
-   "pris": "6 900 000 kr",
-   "yta": "59 m²",
-   "rum": "2 rum",
-   "vaning": "vån 4",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-11"
-  },
-  {
-   "id": 587226,
-   "href": "/bostad/587226",
-   "adress": "Norrtullsgatan 63",
-   "omrade": "Vasastan",
-   "pris": "7 360 000 kr",
-   "yta": "56 m²",
-   "rum": "2 rum",
-   "vaning": "vån 6",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-13"
+   "skede": "30 dagar"
   },
   {
    "id": 6041068,
@@ -784,31 +868,7 @@
    "rum": "3 rum",
    "vaning": "vån 4",
    "avgift": "4 606 kr/mån",
-   "skede": "20 dagar"
-  },
-  {
-   "id": 430948,
-   "href": "/bostad/430948",
-   "adress": "Heleneborgsgatan 14",
-   "omrade": "Högalid",
-   "pris": "9 100 000 kr",
-   "yta": "59 m²",
-   "rum": "2 rum",
-   "vaning": "vån 5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-10"
-  },
-  {
-   "id": 142932,
-   "href": "/bostad/142932",
-   "adress": "Karlsviksgatan 9",
-   "omrade": "Nedre Kungsholmen",
-   "pris": "7 750 000 kr",
-   "yta": "60 m²",
-   "rum": "2 rum",
-   "vaning": "vån 0,5",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-10"
+   "skede": "22 dagar"
   },
   {
    "id": 392615,
@@ -820,7 +880,7 @@
    "rum": "3 rum",
    "vaning": "vån 3",
    "avgift": "4 098 kr/mån",
-   "skede": "7 dagar"
+   "skede": "9 dagar"
   },
   {
    "id": 442629,
@@ -895,18 +955,6 @@
    "skede": "En månad"
   },
   {
-   "id": 160642,
-   "href": "/bostad/160642",
-   "adress": "Åsvägen 2",
-   "omrade": "Råsunda",
-   "pris": "6 750 000 kr",
-   "yta": "74 m²",
-   "rum": "3 rum",
-   "vaning": "vån 4",
-   "avgift": "",
-   "skede": "Slutpris 2026-11-17"
-  },
-  {
    "id": 6321400,
    "href": "/annons/6321400",
    "adress": "Ivar Vidfamnes gata 14",
@@ -916,7 +964,7 @@
    "rum": "3 rum",
    "vaning": "vån 2",
    "avgift": "4 419 kr/mån",
-   "skede": "29 dagar"
+   "skede": "En månad"
   },
   {
    "id": 3861270,
@@ -940,7 +988,7 @@
    "rum": "3,5 rum",
    "vaning": "vån 4",
    "avgift": "5 925 kr/mån",
-   "skede": "2 månader"
+   "skede": "3 månader"
   }
  ]
 }

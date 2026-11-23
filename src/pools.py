@@ -226,6 +226,36 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 22 november 2026, alla i befintliga fina
+ # pooler och pa Boolis mest granulara kvartersnamn pa annonssidan (areas.interesting). Dar
+ # bade Katarina/Sofia och Tullgarden star (Ringvagen 108, Malmgardsvagen 28, Tullgardsgatan
+ # 14) ar det Tullgarden, som Ringvagen 123 och Tralgrand 1. Lindhagensgatan 55 bar samma
+ # hierarki som Lindhagensgatan 59: Stadshagen.
+ "gjutargatan4a":           ("ovre_kungsholmen", "kungsholmen"),
+ "lindhagensterrassen9":    ("stadshagen", "kungsholmen"),
+ "lindhagensgatan55":       ("stadshagen", "kungsholmen"),
+ "ringvagen108":            ("tullgarden", "sodermalm"),
+ "malmgardsvagen28":        ("tullgarden", "sodermalm"),
+ "tullgardsgatan14":        ("tullgarden", "sodermalm"),
+ "timmermansgatan44":       ("sodra_station", "sodermalm"),
+ "swedenborgsgatan15avaning6": ("sodra_station", "sodermalm"),
+ "johanneshovsvagen151":    ("enskede", "enskede_arsta_vantor"),
+ "gotaforsvagen20":         ("enskede", "enskede_arsta_vantor"),
+ "backaskiftsvagen33":      ("enskede", "enskede_arsta_vantor"),
+ "olauspetrigatan4":        ("nedre_gardet", "gardet"),
+ "smedsbacksgatan1":        ("ovre_gardet", "gardet"),
+ "pilgrimsvagen70":         ("aspudden", "hagersten_liljeholmen"),
+ "backvagen120":            ("hagerstensasen", "hagersten_liljeholmen"),
+ "kamrerarvagen30":         ("hagerstensasen", "hagersten_liljeholmen"),
+ "kyndelsmassogrand7":      ("midsommarkransen", "hagersten_liljeholmen"),
+ "kyndelsmassogrand12":     ("midsommarkransen", "hagersten_liljeholmen"),
+ "nyarsvagen10":            ("midsommarkransen", "hagersten_liljeholmen"),
+ "grenljusbacken26vaning7": ("grondal", "hagersten_liljeholmen"),
+ "marieviksgatan38":        ("liljeholmskajen", "hagersten_liljeholmen"),
+ "tulegatan22":             ("sibirien", "vasastan"),
+ "roslagsgatan54":          ("sibirien", "vasastan"),
+ "torsgatan27":             ("sabbatsberg", "vasastan"),
+ "dannemoragatan16a":       ("hagamalm", "vasastan"),
  # -- tillkomna med lasningen av listan Lagenheter 20 november 2026, alla i befintliga fina
  # pooler och pa Boolis mest granulara kvartersnamn pa annonssidan (areas.interesting):
  # Hagamalm, Aspudden, Tule, Mariatorget och Ovre Gardet -- samma som Hagagatan 14,

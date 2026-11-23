@@ -894,6 +894,18 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
+ "gjutargatan4a": ["Vardagsrummet mot gården", "Köket med kalkstensbänkskivor", "Balkongen mot innergården"],
+ "lindhagensterrassen9": ["Den inglasade balkongen på elfte våningen", "Planritningen"],
+ "malmgardsvagen28": ["Vardagsrummet med fönster mot parken", "Utsikten över Vitabergsparken", "Balkongen i sydost"],
+ "olauspetrigatan4": ["Sällskapsrummet med balkongdörren", "Eldstaden", "Balkongen i trädkronorna"],
+ "backvagen120": ["Vardagsrummet med den öppna spisen", "Köket", "Utsikten från balkongen"],
+ "kamrerarvagen30": ["Vardagsrummet med kök", "Utsikten över skogen", "Kvällsljus från balkongen"],
+ "swedenborgsgatan15avaning6": ["Vardagsrummet", "Köket med matplats", "Balkongen över Södermalms tak"],
+ "marieviksgatan38": ["Vardagsrummet med fönster åt tre håll", "Takterrassen", "Köket med matplats"],
+ "torsgatan27": ["Vardagsrummet mot Vasaparken", "Köket med matplats", "Utsikten mot Vasaparken"],
+ "lindhagensgatan55": ["Balkongen mot gårdsträdgården", "Vardagsrummet", "Gårdsträdgården"],
+ "dannemoragatan16a": ["Vardagsrummet med balkongdörren", "Köket", "Balkongen över gårdarna"],
  # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
  "dobelnsgatan47": ["Utsikten över Vasastans tak", "Vardagsrummet med takfönster och takbjälkar", "Köket"],
  "mariaprastgardsgata14": ["Vardagsrummet med braskaminen", "Takterrassen mot gården", "Köket med köksön"],
@@ -1428,6 +1440,18 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
+ "gjutargatan4a": "Måttlig",
+ "lindhagensterrassen9": "Svag",
+ "malmgardsvagen28": "Utmärkt",
+ "olauspetrigatan4": "Mycket god",
+ "backvagen120": "God",
+ "kamrerarvagen30": "Utmärkt",
+ "swedenborgsgatan15avaning6": "Svag",
+ "marieviksgatan38": "Svag",
+ "torsgatan27": "God",
+ "lindhagensgatan55": "God",
+ "dannemoragatan16a": "Måttlig",
  # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
  # Kocksgatan 30 ser takasar och grannfasader; gronskan ar innergardens nedanfor balkongen:
  # Svag, som Birger Jarlsgatan 115A.
@@ -2009,6 +2033,18 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
+ "gjutargatan4a": "<b>Två sammanslagna lägenheter vid Karlbergskanalen, med två balkonger och två badrum.</b> Brf Skutan 29 äger marken och har låg skuld, men första våningen mot gården ger måttligt ljus och ingen utsikt, och eldstad saknas.",
+ "lindhagensterrassen9": "<b>Elfte våningen med fri utsikt över staden och inglasad balkong.</b> Brf Lindhagensterrassen 3 äger marken och har ett nytt hus, men är räntekänslig; skicket är inte visat, utsikten är stad och eldstad saknas.",
+ "malmgardsvagen28": "<b>Hörntrea rakt mot Vitabergsparkens grönska, med balkong i sydost.</b> Brf Vitbetan 17 äger marken och har låg skuld, men avgiften höjs 7,5 % 2027 för stambytet, och eldstad saknas.",
+ "olauspetrigatan4": "<b>Funkisvåning på 101 kvm med fungerande eldstad och balkong i trädkronorna.</b> Brf Ryttmästaren 7 äger marken och har stambytet bakom sig, men är räntekänslig, och andra våningen ger gott men inte fritt ljus.",
+ "backvagen120": "<b>Funkistrea med fungerande öppen spis och balkong mot gårdens tallar.</b> Brf Dörrar på glänt äger marken och står stark, men första våningen ger måttligt ljus och ytan är liten.",
+ "kamrerarvagen30": "<b>Gavellägenhet med fri utsikt över skogen och balkong.</b> Brf Guldmyntet äger marken och huset är nytt, men skulden är hög och räntekänsligheten 15 %; eldstad saknas.",
+ "swedenborgsgatan15avaning6": "<b>Fyra rum på sjätte våningen vid Mariatorget, med balkong över taken.</b> Brf Emanuel 15 äger marken och har låg avgift, men alla lån får ny ränta inom ett år; utsikten är stad och eldstad saknas.",
+ "marieviksgatan38": "<b>Takvåning med stor takterrass och ljus från tre håll.</b> Brf Entréhuset äger marken och huset är nytt, men skulden är hög och räntekänsligheten 12 %; utsikten är stad och eldstad saknas.",
+ "torsgatan27": "<b>Tjugotalslägenhet med tre fönster i fil mot Vasaparkens grönska.</b> Brf Loket 16 äger marken och har fasaden gjord, men bostaden saknar balkong och eldstad.",
+ "lindhagensgatan55": "<b>Balkong i sydväst mot en lummig gårdsträdgård, och plats för fyra rum.</b> Brf Mosippan äger marken och har låg skuld, men bokslutet är från 2024 och första våningen ger måttligt ljus; eldstad saknas.",
+ "dannemoragatan16a": "<b>Tjugotalstrea på fjärde våningen med balkong över gårdarnas grönska.</b> Brf Sländan 12 äger marken och har låg skuld, men sparandet är tunt, och eldstad saknas.",
  # --- tillkomna med lasningen av listan Lagenheter 20 november 2026
  "kocksgatan30": "<b>Genomgående vid Nytorget, med stor inglasad balkong i söder och hiss.</b> "
                  "Brf Kox i Stockholm äger marken och har låg skuld, men stammarna relinas 2027 och "
