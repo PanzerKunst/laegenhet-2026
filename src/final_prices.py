@@ -2,7 +2,11 @@
 """Reads the final prices of analysed flats that have left the saved lists.
 
 The rules are in common/final_prices.py. This file says where a flat's page
-lives and how it parses. A flat that is not on Booli has no page to read.
+lives and how it parses. A flat that is not on Booli has no page to read, and one
+with `no_final_price` in facts.py has a page that will never show a sale
+(uppdragsgivarens beslut 2026-11-25: Jakobsdalsvagen 18, whose agent left the
+agency and whose advert stands as it was). Neither is read. The flat itself and
+its evidence stay in the fact base.
 
     python final_prices.py                  read the pages that are due
     python final_prices.py --missing        list them without fetching anything
@@ -39,7 +43,7 @@ def path_of(slug):
 def entries():
     out = []
     for o in facts.ALL:
-        if o.get("active", True) or not o.get("url_booli"):
+        if o.get("active", True) or not o.get("url_booli") or o.get("no_final_price"):
             continue
         page = sold.facts_of(o["slug"])
         if not page or page.get("sald"):

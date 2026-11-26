@@ -12,6 +12,8 @@ the sold ones among them are the only verdict we have on how well the model
 hits. Delete them and the backtest would shrink every time the list changes.
 
 Departed objects carry active=False and left_list_on=<the day they vanished>;
+no_final_price=<reason> on a departed object stops final_prices.py from reading its
+page, which would otherwise be asked for weekly until 183 days have passed;
 objects that arrived with a list update carry added_on=<date>. Both fields sit
 here and not in the cache: the cache answers whether an object has been seen
 before by this code, which goes wrong as soon as it runs twice -- after the
@@ -36,6 +38,249 @@ lan_ej_placerade, see association._grade_measures().
 """
 
 ALL = [
+ # -- pa begaran 25 november 2026; saljs av Tradition Makleri
+ dict(
+  slug="tideliusgrand5", added_on="2026-11-25",
+  name="Tideliusgränd 5",
+  district="Södermalm (Rosenlund), Stockholm",
+  heading="3 rok, 82 kvm, våning 1 av 7 – hörntrea från 2019 med fönster åt två håll vid Rosenlundsparken, utan balkong",
+  agent="Tradition Mäkleri (Ioana Monciu Amores)",
+  url_booli="https://www.booli.se/bostad/4207154",
+  url_agency="https://tradition.se/bostad/lagenhet/tideliusgrand-5-stockholm-obj5q6p4q52shmw82fzbx",
+  asking_price=7800000, living_area=82, secondary_area=0, rooms="3", fee=4480,
+  running_costs=515,
+  fee_note="– värme och kallvatten ingår; tv, bredband och telefoni 220 kr/mån tillkommer obligatoriskt och varmvatten debiteras efter förbrukning",
+  floor="1 av 7", lift="Ja",
+  balcony="Nej",
+  build_year="2019",
+  energy="Energiklass B, primärenergital 56 kWh/kvm/år enligt energideklarationen (giltig till 2032-07-07). Fjärrvärme och frånluftsvärmepump.",
+  association="Brf Rosenlundshöjden", org_number="769632-8843",
+  land="Äganderätt – föreningen äger Verktummen 4 med Tideliusgränd 5–11, förvärvad 2018.",
+  owns_land=True,
+  association_size="90 bostadsrätter om 6 581 kvm i två hus från 2019, byggda av JM, med garage (42 platser, kö) och en förskola. Byggnadernas totalyta är 8 005 kvm. Äkta förening, registrerad 2016.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=208, skuld_kvm=13626, namnare="bostadsrattsyta", kalla="arsredovisning", anm="bokslutet 2025 (inskannat, last ur renderade sidor): 89,675 Mkr hos SEB, varav 35,875 Mkr kortfristigt; 2,0 Mkr pa klientmedels- och sparkonto. Maklarens indirekta nettoskuld 930 000 kr, andelstal 1,20886 %"),
+  key_figures=[
+    ("Pris (accepterat)", "7 800 000 kr – 95 122 kr/kvm"),
+    ("Räntebärande skuld / kvm bostadsrättsyta", "13 626 kr (2024: 13 816 kr) – 89,7 Mkr hos SEB"),
+    ("Lån som får ny ränta inom ett år", "35,9 av 89,7 Mkr (september 2026)"),
+    ("Låg ränta som löper ut", "26,9 Mkr till 1,19 % binds om i september 2027 och 26,9 Mkr till 1,43 % i september 2029"),
+    ("Likvida medel", "2,0 Mkr på klientmedels- och sparkonto"),
+    ("Bostadens indirekta nettoskuld", "930 000 kr enligt mäklaren"),
+    ("Räntekänslighet", "18,71 %"),
+    ("Sparande / kvm totalyta", "208 kr (2024: 155 kr)"),
+    ("Årsavgift / kvm bostadsrättsyta", "728 kr (2024: 731 kr)"),
+    ("Årets resultat", "−1,4 Mkr (2024: −1,7 Mkr), av avskrivningar"),
+    ("Avgiftsändring", "Inget beslut, men styrelsen diskuterar en höjning om cirka 5 % från 1 mars 2027 (styrelsen 2026-11-04)"),
+  ],
+  maintenance_done="Huset är från 2019. Dörrar och lås åtgärdades 2024, VVS, portar, hissar och gästlägenheten 2025.",
+  maintenance_plan="Föreningen har ingen aktuell underhållsplan. Styrelsen ser inget större ombyggnadsbehov inom överskådlig framtid.",
+  view="Första våningen i hörnet av ett hus från 2019. Vardagsrummet och köket ser mot den bilfria Tideliusgränd och grannhusens fasader, med ett träd utanför matplatsen; de två sovrummen vetter mot föreningens planterade innergård och husen på dess andra sida.",
+  light="<b>Hörn med fönster åt två håll och stora partier i vardagsrum och kök</b>, men första våningen med grannhusen nära: i bilderna fyller fasaderna det mesta av fönstren. Väderstrecken framgår inte av annonsen eller planritningen.",
+  light_rating="Måttlig",
+  light_short="Hörn på första våningen, fönster åt två håll mot gränd och grannfasader",
+  condition="Byggt 2019 och i toppskick: ekparkett, kök med vita luckor, grå bänkskiva, induktionshäll och inbyggd mikrovågsugn, helkaklat badrum med dusch, tvättmaskin och torktumlare; källarförråd.",
+  risks=[
+    ("Hög skuld och räntekänslighet", "Hög", "13 626 kr per kvm bostadsrättsyta, och en procentenhet högre ränta kräver 18,7 % högre avgifter. 53,8 av lånens 89,7 Mkr är bundna till 1,19 och 1,43 % och binds om 2027 och 2029; de rörliga lånen löpte på bokslutsdagen till 2,31–2,58 %, omkring det dubbla."),
+    ("Avgiftshöjning 2027", "Medel", "Styrelsen diskuterar omkring 5 % från 1 mars 2027, alltså drygt 220 kr i månaden för den här bostaden; de bundna lånens villkor talar för fler höjningar."),
+    ("Ingen aktuell underhållsplan", "Låg", "Huset är sju år gammalt, men föreningen har ingen plan att spara mot och redovisar underskott av avskrivningarna."),
+    ("Första våningen utan balkong", "Medel", "Bostaden har inget uterum, och rummen ser mot grannfasader."),
+  ],
+  strengths=[
+    "<b>Ett hus från 2019 i toppskick</b> – inget att renovera, energiklass B och garage i huset.",
+    "Bilfri gränd vid Rosenlundsparken, två sovrum mot en lummig gård, och nära Södra station och Mariatorget.",
+    "Föreningen äger marken och är äkta.",
+  ],
+  price_reason="Priset 7 800 000 kr är angivet som accepterat pris. Bedömningen görs ur slutpriser kring Södra station och ur priset i annonsen. Läsningen av utgångspriset bygger på vanliga utgångspriser, som slutpriset brukar gå över; ett accepterat pris ligger oftast närmare slutpriset, så den sannolika risken är att bedömningen är hög. Det som talar upp är husets skick, det lugna läget och planlösningen. Det som talar ned är första våningen, avsaknaden av balkong och föreningens skuld.",
+  renovation="Ingenting – bostaden är från 2019 och i toppskick.",
+ ),
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026
+ dict(
+  slug="tomtebogatan44", added_on="2026-11-25",
+  name="Tomtebogatan 44",
+  district="Vasastan (Birkastan), Stockholm",
+  heading="2,5 rok, 61 kvm, våning 2,5 – sekelskiftesetage med fungerande kakelugn och balkong över gårdarna",
+  agent="Bergets Ro (Ronni Mleczkovicz)",
+  url_booli="https://www.booli.se/annons/6358211",
+  url_agency="https://www.bergetsro.se/houses/tomtebogatan-44-etage/",
+  asking_price=None, living_area=61, secondary_area=0, rooms="2,5", fee=3043,
+  running_costs=561,
+  fee_note="– värme, vatten, tv och bredband ingår",
+  floor="2,5 (två plan)", lift="Ja",
+  balcony="Ja – balkong från vardagsrummet, förmiddagssol över gårdarna",
+  build_year="1906",
+  energy="Energiklass E, primärenergital 129 kWh/kvm/år enligt energideklarationen (giltig till 2029-11-27). Fjärrvärme.",
+  association="BF Kadetten 22 u.p.a.", org_number="702001-0596",
+  land="Äganderätt – föreningen äger Kadetten 22 sedan 1920.",
+  owns_land=True,
+  association_size="19 lägenheter om 1 052 kvm, alla upplåtna med andelsrätt, och två uthyrda lokaler om 71 kvm i ett hus från 1906 enligt annonsen (bokslutet anger 1913). Äkta förening.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=-232, skuld_kvm=1223, namnare="bostadsrattsyta", kalla="arsredovisning", anm="bokslutet 2025 (inskannat, last ur renderade sidor): 1,29 Mkr hos Swedbank, varav 0,90 Mkr kortfristigt; 0,40 Mkr i kassan. Det negativa sparandet ar trapphusrenoveringen"),
+  key_figures=[
+    ("Räntebärande skuld / kvm upplåten yta", "1 223 kr (2024: 989 kr) – 1,3 Mkr hos Swedbank"),
+    ("Lån som får ny ränta inom ett år", "0,9 av 1,3 Mkr"),
+    ("Kassa", "0,40 Mkr"),
+    ("Räntekänslighet", "2,3 %"),
+    ("Sparande / kvm", "−232 kr (2024: 109 kr) – trapphusrenoveringen på 0,25 Mkr lånefinansierades"),
+    ("Årsavgift / kvm 2025", "534 kr, oförändrad sedan 2022"),
+    ("Avgiftsändring", "Höjd 15 % från oktober 2026; ingår i avgiften"),
+  ],
+  maintenance_done="Balkongerna är från 2008, fjärrvärmeanläggningen från 2009, rökkanalerna renoverades 2010, fönstren mot gatan målades 2011 och 2021, taket målades 2013 och trapphuset renoverades 2025.",
+  maintenance_plan="Underhållsplanen löper 2017–2027; en ny besiktning under hösten 2026 uppdaterar den. Något stambyte är inte redovisat.",
+  view="Två plan i ett sekelskifteshus. Rummen och balkongen vetter mot gården, ut över gårdarnas grönska och grannkvarterens tak, med grannhusen på håll.",
+  light="<b>Två plan med stora fönster och fri himmel över gårdarna</b>, och förmiddagssol på balkongen; alla fönster i rummen vetter åt samma håll.",
+  light_rating="God",
+  light_short="Två plan med fri sikt över gårdar och tak, fönster åt ett håll",
+  condition="Nyslipade originalgolv, stuckatur och generös takhöjd; kök med marmorbänkskivor, ett wc på entréplanet och ett duschrum på övre plan, båda med marmorgolv. Registrerad som tvåa och disponeras som trea, med en spiraltrappa mellan planen.",
+  risks=[
+    ("Okända stammar", "Medel", "Huset är från början av 1900-talet och något stambyte är inte redovisat; underhållsplanen uppdateras efter höstens besiktning 2026."),
+    ("Litet sparande i en liten förening", "Medel", "19 lägenheter och 0,4 Mkr i kassan; trapphuset lånefinansierades och avgiften höjdes 15 % i oktober 2026. Skulden är samtidigt låg, så utrymmet att låna finns."),
+    ("Andel i bostadsförening", "Låg", "Upplåtelseformen är andelsrätt, en äldre form än bostadsrätten; kontrollera stadgarna och bankens villkor före bud."),
+    ("Priset inte satt", "Låg", "Bostaden är en kommande försäljning utan utgångspris."),
+  ],
+  strengths=[
+    "<b>Fungerande originalkakelugn och sekelskiftesdetaljer</b> i en etagebostad i Birkastan.",
+    "Balkong med förmiddagssol och fri sikt över gårdarnas grönska; hiss.",
+    "Föreningen äger marken och har mycket låg skuld.",
+  ],
+  price_reason="Bostaden saknar utgångspris, så bedömningen görs ur slutpriser i Birkastan ensamma. Det som talar upp är kakelugnen, balkongen och den fria sikten. Det som talar ned är spiraltrappan mellan planen och föreningens tunna buffert.",
+  renovation="Ingenting – kök, badrum och golv är i gott skick.",
+ ),
+ dict(
+  slug="gotgatan116", added_on="2026-11-25",
+  name="Götgatan 116",
+  district="Södermalm (Skanstull), Stockholm",
+  heading="3 rok, 88 kvm, våning 6 av 6 – högst upp vid Skanstull med inglasad balkong i söder, på tomträtt",
+  agent="LF Fastighetsförmedling Södermalm (Kacper Czerniewski)",
+  url_booli="https://www.booli.se/bostad/4538045",
+  url_agency="https://www.lansfast.se/till-salu/bostadsratt/stockholm/stockholm/stockholm/gotgatan-116-6-tr/obj5q98d8x2lfn9l4hfb2/",
+  asking_price=7995000, living_area=88, secondary_area=0, rooms="3", fee=4827,
+  running_costs=None,
+  fee_note="– värme, vatten, bredband och tv ingår; hushållsel mäts och debiteras",
+  floor="6 av 6", lift="Ja",
+  balcony="Ja – inglasad balkong i söder med fri utsikt",
+  build_year="1981–1983",
+  energy="Primärenergital 88 kWh/kvm/år enligt energideklarationen från 2020. Fjärrvärme.",
+  association="Brf Rektangeln 22", org_number="769615-7747",
+  land="Tomträtt – avtalet omförhandlas 2028.",
+  owns_land=False,
+  association_size="388 lägenheter, varav omkring 30 hyresrätter, och åtta lokaler i ett kvarter från 1981–83 vid Skanstull. Äkta förening.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=175, skuld_kvm=2083, namnare="totalyta", kalla="arsredovisning",
+                anm="samma forening som gotgatan130; bokslutet 2025: skulden ar 2 083 kr per kvm totalyta; bostadsrattsytan ar inte last"),
+  key_figures=[
+    ("Räntebärande skuld / kvm totalyta", "2 083 kr"),
+    ("Räntekänslighet", "3,7 %"),
+    ("Sparande / kvm", "175 kr"),
+    ("Tomträtt", "Avgälden omförhandlas 2028"),
+    ("Avgiftsändring", "Höjd 5 % i januari 2025"),
+  ],
+  maintenance_done="Stammarna spolades 2022–23, fönstren i sämst skick renoverades och taken lagades 2023–24.",
+  maintenance_plan="Tomträttsavtalet omförhandlas 2028.",
+  view="Högst upp i ett hus från 1980-talet vid Skanstull, med utsikt över grannkvarterens tak.",
+  light="<b>Högst upp</b> med inglasad balkong i söder.",
+  light_rating="Mycket god",
+  light_short="Högst upp med balkong i söder",
+  condition="Skicket är inte genomgånget; bostaden står utanför urvalet på tomträtten.",
+  risks=[
+    ("Tomträtt", "Hög", "Föreningen äger inte marken; avgälden omförhandlas 2028."),
+  ],
+  strengths=[
+    "Högst upp med inglasad balkong i söder och låg skuld i föreningen.",
+  ],
+  price_reason="Utgångspriset är 7 995 000 kr. Bedömningen görs ur slutpriser i Tullgården. Det som talar ned är tomträtten.",
+  renovation="Skicket är inte genomgånget.",
+ ),
+ dict(
+  slug="telefonvagen21", added_on="2026-11-25",
+  name="Telefonvägen 21",
+  district="Midsommarkransen (Telefonplan), Stockholm",
+  heading="2 rok, 70 kvm, våning 3 av 4 – gaveltvåa från 1993 med balkong i sydost, såld av föreningen, på tomträtt",
+  agent="Notar (Jonas Lindström)",
+  url_booli="https://www.booli.se/bostad/765586",
+  url_agency="https://www.notar.se/kopa-bostad/objekt/OBJ5PXCV4G2GSBKXHDFBD",
+  asking_price=4895000, living_area=70, secondary_area=0, rooms="2", fee=5309,
+  running_costs=None,
+  fee_note="– värme, vatten och bredband ingår",
+  floor="3 av 4", lift="Ja",
+  balcony="Ja – balkong om cirka 6 kvm i söder och sydost mot gården och en skogsdunge",
+  build_year="1993",
+  energy="Primärenergital 137 kWh/kvm/år enligt energideklarationen (giltig till 2030-03-04). Fjärrvärme.",
+  association="Brf Silvergranen 12", org_number="769616-0105",
+  land="Tomträtt – avtalet gäller till 2031-06-30.",
+  owns_land=False,
+  association_size="92 bostadsrätter om 7 793 kvm och elva hyresrätter om 1 101 kvm i ett hus från 1993, Telefonvägen 21–37. Äkta förening, registrerad 2007.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=187, skuld_kvm=4340, namnare="bostadsrattsyta", kalla="arsredovisning", anm="bokslutet 2025: 33,82 Mkr hos Swedbank och Stadshypotek, varav 13,24 Mkr kortfristigt; 8,53 Mkr i kassan"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "4 340 kr (2024: 4 363 kr) – 33,8 Mkr"),
+    ("Lån som får ny ränta inom ett år", "13,2 av 33,8 Mkr, varav 3,2 Mkr amorteras"),
+    ("Kassa", "8,5 Mkr"),
+    ("Tomträtt", "Avgälden omkring 1,48 Mkr om året; avtalet gäller till 2031-06-30"),
+    ("Räntekänslighet", "5,1 %"),
+    ("Sparande / kvm", "187 kr (2024: 102 kr)"),
+    ("Avgiftsändring", "Höjd 6 % i januari 2025 och 7 % i mars 2026"),
+  ],
+  maintenance_done="Badrummen renoverades 2009, hissarna byttes 2014–15, entrédörrarna 2020, fasaden lagades och stammarna spolades 2025; fönstren är från 2024 enligt mäklaren.",
+  maintenance_plan="Tak, utomhusbelysning och centralfläktar 2026; underhållsplanen uppdaterades 2025.",
+  view="Tredje våningen i gaveln, med balkong mot innergården och en skogsdunge.",
+  light="<b>Gavelläge med fönster åt tre håll</b> på tredje våningen.",
+  light_rating="God",
+  light_short="Gavel med fönster åt tre håll",
+  condition="Skicket är inte genomgånget; bostaden står utanför urvalet på tomträtten.",
+  risks=[
+    ("Tomträtt", "Hög", "Föreningen äger inte marken; avtalet gäller till 2031-06-30."),
+  ],
+  strengths=[
+    "Gavelläge med balkong i sydost mot en skogsdunge, och låg skuld i föreningen.",
+  ],
+  price_reason="Utgångspriset är 4 895 000 kr. Bedömningen görs ur slutpriser i Midsommarkransen. Det som talar ned är tomträtten.",
+  renovation="Skicket är inte genomgånget.",
+ ),
+ # Kristinebergsvagen 12 stod i listan med skedet Borttagen redan nar den lastes forsta
+ # gangen. Annonssidan gick inte att lasa (Boolis /annons/6352656 ger ingen Listing), sa
+ # bostaden ar listkortet. Foreningen (Brf Angsknarren 2001) ar last ur Bergets Ros sida for en
+ # tidigare saljning i samma hus, med bokslutet 2025 ur samma valv.
+ dict(
+  slug="kristinebergsvagen12", added_on="2026-11-25",
+  name="Kristinebergsvägen 12",
+  district="Kungsholmen (Thorildsplan), Stockholm",
+  heading="3 rok, 78 kvm, våning 4 – annonsen är borttagen",
+  agent="—",
+  url_booli="https://www.booli.se/annons/6352656",
+  url_agency=None,
+  asking_price=6495000, living_area=78, secondary_area=0, rooms="3", fee=4562,
+  running_costs=None,
+  fee_note="",
+  floor="4", lift="Ja",
+  balcony="Ja",
+  build_year="1980",
+  energy="Primärenergital 125 kWh/kvm/år enligt energideklarationen från 2019. Fjärrvärme.",
+  association="Brf Ängsknarren 2001", org_number="769607-2912",
+  land="Äganderätt – föreningen äger Ängsknarren 4.",
+  owns_land=True,
+  association_size="295 bostadsrätter om 22 632 kvm, 29 hyresrätter och 21 lokaler i hus från 1980 på Geijersvägen, Kristinebergsvägen och Lindhagensgatan. Äkta förening, registrerad 2001.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=270, skuld_kvm=3977, namnare="bostadsrattsyta", kalla="arsredovisning", anm="bokslutet 2025 (inskannat, last ur renderade sidor): 90 Mkr, varav 35 Mkr kortfristigt; 9,45 Mkr i kassan"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "3 977 kr (2024: 3 093 kr) – 90 Mkr"),
+    ("Lån som får ny ränta inom ett år", "35 av 90 Mkr"),
+    ("Räntekänslighet", "6 %"),
+    ("Sparande / kvm", "270 kr (2024: 232 kr)"),
+    ("Avgiftsändring", "5 % om året i tre år enligt styrelsen i februari 2026"),
+  ],
+  maintenance_done="Fasaderna renoverades 2014–15, taken och gångbryggorna 2016, hissarna 2009–14.",
+  maintenance_plan="Stambytet i huvuddel 1 gjordes 2025; huvuddel 2 från februari 2026 till maj 2027.",
+  view="Annonsen är borttagen.",
+  light="Annonsen är borttagen; ljuset är inte bedömt.",
+  light_rating=None,
+  light_short="Ej bedömt – annonsen är borttagen",
+  condition="Annonsen är borttagen; skicket är inte bedömt.",
+  risks=[],
+  strengths=[],
+  price_reason="Annonsen är borttagen.",
+  renovation="Skicket är inte bedömt.",
+ ),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  dict(
   slug="gjutargatan4a", added_on="2026-11-22",
@@ -509,7 +754,7 @@ ALL = [
   district="Gärdet, Stockholm",
   heading="3 rok, 65 kvm, våning 7 av 8 – funkistrea från 1938 med milsvid utsikt, två balkonger och fungerande öppen spis",
   agent="Fastighetsbyrån",
-  url_booli="https://www.booli.se/bostad/740708",
+  url_booli="https://www.booli.se/annons/6337614",
   url_agency="https://www.fastighetsbyran.com/sv/sverige/till-salu/stockholms-lan/stockholms-stad/objekt/?objektID=3116278",
   asking_price=None, living_area=65, secondary_area=0, rooms="3", fee=5113,
   running_costs=None,
@@ -2358,7 +2603,7 @@ ALL = [
   renovation="Ingenting som behöver göras enligt annonsen.",
  ),
  dict(
-  slug="instrumentvagen26", added_on="2026-11-17",
+  slug="instrumentvagen26", active=False, left_list_on="2026-11-25", added_on="2026-11-17",
   name="Instrumentvägen 26",
   district="Hägersten (Örnsbergs strand), Stockholm",
   heading="3 rok, 74 kvm, våning 4 av 5 – renoverad gaveltrea med balkong i sydväst vid Örnsbergs "
@@ -22029,7 +22274,8 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget prissatt.",
  ),
  dict(
-  slug="jakobsdalsvagen18", added_on="2026-10-25",
+  slug="jakobsdalsvagen18", active=False, left_list_on="2026-11-25", added_on="2026-10-25",
+  no_final_price="mäklaren har lämnat byrån, så annonsen uppdateras aldrig (uppdragsgivaren 2026-11-25)",
   name="Jakobsdalsvägen 18",
   district="Örnsberg (Hägerstenshamnen), Stockholm",
   heading="3 rok, 74 kvm, våning 5 av 5 – gaveltrea högst upp med två inglasade balkonger i "
@@ -23449,6 +23695,7 @@ NOT_ANALYSED = [
 # booli_list.py as active but out of the list, and gets active=False and
 # left_list_on like any departed flat -- its evidence is kept.
 ON_REQUEST = {
+ "tideliusgrand5": dict(asked_on="2026-11-25"),
 }
 
 for _s, _r in ON_REQUEST.items():
@@ -23460,8 +23707,9 @@ for _s, _r in ON_REQUEST.items():
 # The flats whose agent the client has told they are interested (an
 # intresseanmalan), uppdragsgivarens beslut 2026-11-22 -- see "Anmält intresse"
 # in common/REGLER.md. A set of slugs and nothing more: no date and no note, by
-# the client's choice. It marks the flat "Anmält intresse" in the report and
-# answers the client's questions; it does not touch the selection, the
+# the client's choice. The report marks a ranked flat that is NOT here
+# "Intresse ej anmält" (vant 2026-11-26), and the register answers the
+# client's questions; it does not touch the selection, the
 # ranking, the prices or the guard. Withdrawing interest is deleting the row.
 # A flat that leaves the list keeps its row, as its evidence is kept.
 #
@@ -23521,6 +23769,12 @@ if _UNKNOWN_INTEREST:
 # over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": ("2025, läst (inskannad)", "läst", "Föreningens årsredovisning 2025 (inskannad), energideklaration, stadgar och ekonomisk plan ur mäklarens valv + annons", None),
+ "tomtebogatan44": ("2025, läst (inskannad)", "läst", "Föreningens årsredovisning 2025 (inskannad), energideklaration och stadgar ur mäklarens valv + annons", None),
+ "gotgatan116": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar (samma förening som Götgatan 130) + annons", None),
+ "telefonvagen21": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar (inskannade) ur mäklarens valv + annons", None),
+ "kristinebergsvagen12": ("2025, läst (inskannad)", "läst", "Föreningens årsredovisning 2025 (inskannad), energideklaration, stadgar och underhållsplan ur valvet för en tidigare försäljning i huset + listkortet", "Annonsen är borttagen."),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar ur mäklarens valv + annons", None),
  "lindhagensterrassen9": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar ur mäklarens valv (Länsfast) + annons", None),
@@ -24658,6 +24912,12 @@ DOCUMENT_COVERAGE = {
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
 MAINTENANCE = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": dict(stam=2019, fasad=2019, fonster=2019, tak=2019, anm="huset ar fran 2019; ingen aktuell underhallsplan"),
+ "tomtebogatan44": dict(stam=None, fasad=None, fonster=None, tak=None, anm="bara malning av fonster (2011, 2021) och tak (2013) redovisad; stambyte framgar inte"),
+ "gotgatan116": dict(stam=None, fasad=None, fonster=None, tak=None, anm="bara spolning och lagning redovisad; samma forening som gotgatan130"),
+ "telefonvagen21": dict(stam=1993, fasad=None, fonster=2024, tak=None, planerat={"tak": 2026}, anm="huset ar fran 1993; stammarna spolade 2010 och 2025; fonstren enligt maklaren; takunderhall 2026"),
+ "kristinebergsvagen12": dict(stam=None, fasad=2015, fonster=None, tak=None, planerat={"stam": 2027}, anm="stambyte huvuddel 1 2025, huvuddel 2 2026-27; vilken del adressen hor till framgar inte; annonsen borttagen"),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": dict(stam=2007, fasad=2023, fonster=2017, tak=2008, planerat={"fonster": 2026}, anm="avlopps- och tappvattenstammar utbytta 2007, relining under vind och bottenplatta 2023; fasad 2022-23; fonsterkarmar 2017, fonstermalning 2026; yttertak omlagt 2008, tatat 2020"),
  "lindhagensterrassen9": dict(stam=2010, fasad=2010, fonster=2010, tak=2010, anm="nybyggt 2009-10"),
@@ -25605,6 +25865,12 @@ MAINTENANCE = {
 #               rk tas ur kalkylens kanslighetsanalys: hojningen av
 #               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
 ASSOCIATION_RISK = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": dict(rk=18.71, andel_12m=35.875 / 89.675, hojning=5, anm="ur bokslutet 2025 (renderade sidor); styrelsen diskuterar 5 % fran 2027-03-01 (2026-11-04)"),
+ "tomtebogatan44": dict(rk=2.3, andel_12m=0.9005 / 1.286584, anm="ur bokslutet 2025 (renderade sidor); hojningen 15 % fran 2026-10-01 ligger i avgiften"),
+ "gotgatan116": dict(rk=3.7, andel_12m=None, anm="ur bokslutet 2025; avgalden omforhandlas 2028"),
+ "telefonvagen21": dict(rk=5.1, andel_12m=13.24 / 33.82, anm="ur bokslutet 2025; hojningen 7 % fran 2026-03-01 ligger i avgiften"),
+ "kristinebergsvagen12": dict(rk=6, andel_12m=35 / 90, anm="ur bokslutet 2025 (renderade sidor); 5 % om aret i tre ar enligt styrelsen (februari 2026), oklart hur mycket som ligger i avgiften"),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": dict(rk=5, andel_12m=3.5 / 6.433334, anm="ur bokslutet 2025; inga inplanerade hojningar enligt styrelsen"),
  "lindhagensterrassen9": dict(rk=11.4, andel_12m=33.0 / 129.2, anm="ur bokslutet 2025; hojningen 7 % januari 2026 ligger i avgiften"),
@@ -26388,6 +26654,12 @@ ASSOCIATION_RISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 OUTDOOR_SPACE = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": ("Ingen", None, "annonsen, bilderna och planritningen visar ingen balkong", None),
+ "tomtebogatan44": ("Balkong", None, "balkong från vardagsrummet över gårdarna, förmiddagssol", None),
+ "gotgatan116": ("Balkong", None, "inglasad balkong i söder", None),
+ "telefonvagen21": ("Balkong", None, "balkong om cirka 6 kvm i söder och sydost", None),
+ "kristinebergsvagen12": ("Balkong", None, "balkong enligt listkortet", None),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": ("Balkong", None, "två små balkonger mot gården, från vardagsrummet och sovrummet", None),
  "lindhagensterrassen9": ("Balkong", None, "inglasad balkong från vardagsrummet, högt upp", None),
@@ -26779,6 +27051,12 @@ OUTDOOR_SPACE = {
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 FIREPLACE = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": ("Ingen", "", None),
+ "tomtebogatan44": ("Fungerande", "fungerande originalkakelugn i sovrummet på övre plan enligt annonsen", None),
+ "gotgatan116": ("Ingen", "", None),
+ "telefonvagen21": ("Ingen", "", None),
+ "kristinebergsvagen12": ("Ingen", "", None),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": ("Ingen", "", None),
  "lindhagensterrassen9": ("Ingen", "", None),
@@ -27162,6 +27440,12 @@ FIREPLACE = {
 # *genomgangen, inget att rakna*, och ett objekt som saknas ar ett som ingen
 # last. Det sager renovation_check() till om.
 RENOVATION = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": [],
+ "tomtebogatan44": [],
+ "gotgatan116": [],
+ "telefonvagen21": [],
+ "kristinebergsvagen12": [],
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": [],
  "ringvagen108": [],
@@ -27419,6 +27703,10 @@ RENOVATION = {
 # Skicket, eller en del av det, gar inte att bedoma. Texten trycks i objektets
 # avsnitt och borjar darfor med liten bokstav mitt i en mening.
 RENOVATION_UNKNOWN = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "gotgatan116": "skicket är inte genomgånget; bostaden står på tomträtt",
+ "telefonvagen21": "skicket är inte genomgånget; bostaden står på tomträtt",
+ "kristinebergsvagen12": "annonsen är borttagen",
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "lindhagensterrassen9": "annonsen är ännu inte publicerad och har inga bilder inifrån bostaden",
  "kyndelsmassogrand7": "annonsen beskriver originalskick men inte kök och badrum",
@@ -27522,6 +27810,13 @@ NEIGHBOURHOOD_PLANS = {
 # Bara det handlingarna namner star har. En bostad som saknas har inga andra adresser som
 # vi kanner till, och valuation.same_association() tittar da bara pa dess egen adress.
 ASSOCIATION_ADDRESSES = {
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": {"Tideliusgränd": (5, 7, 9, 11)},
+ "gotgatan116": {"Götgatan": range(98, 133, 2), "Ringvägen": (111, 113, 115, 121),
+                 "Dalslandsgatan": (2, 4, 6)},
+ "telefonvagen21": {"Telefonvägen": range(21, 38, 2)},
+ "kristinebergsvagen12": {"Kristinebergsvägen": range(4, 51, 2), "Geijersvägen": range(14, 25, 2),
+                          "Lindhagensgatan": range(71, 82, 2)},
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": {"Gjutargatan": (4,), "Svarvargatan": (14,)},
  "malmgardsvagen28": {"Malmgårdsvägen": (28,), "Ljusterögatan": (7,)},

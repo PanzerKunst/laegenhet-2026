@@ -226,6 +226,19 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- Tideliusgrand 5 pa begaran 25 november 2026. Booli hanger bara Sodermalm, gatan och
+ # det anvandardefinierade Rosenlundsterrassen (76844) pa adressen, och gatan finns i ingen
+ # hamtad pool. Huset ligger vid Rosenlundsparken intill Sodra station, sa sodra_station som
+ # Assessorsgatan 14 -- Mariatorgets pool bar Rosenlundsgatan 12-24 men ar ett kvarter norrut
+ # och en aldre bebyggelse.
+ "tideliusgrand5":          ("sodra_station", "sodermalm"),
+ # -- tillkomna med lasningen av listan Lagenheter 25 november 2026, pa Boolis mest granulara
+ # kvartersnamn (areas): Birkastan och Midsommarkransen; Tullgarden som Gotgatan 130 i samma
+ # forening. Kristinebergsvagen 12 ar borttagen och oavlast; stadshagen-poolen bar gatan.
+ "tomtebogatan44":          ("birkastan", "vasastan"),
+ "gotgatan116":             ("tullgarden", "sodermalm"),
+ "telefonvagen21":          ("midsommarkransen", "hagersten_liljeholmen"),
+ "kristinebergsvagen12":    ("stadshagen", "kungsholmen"),
  # -- tillkomna med lasningen av listan Lagenheter 22 november 2026, alla i befintliga fina
  # pooler och pa Boolis mest granulara kvartersnamn pa annonssidan (areas.interesting). Dar
  # bade Katarina/Sofia och Tullgarden star (Ringvagen 108, Malmgardsvagen 28, Tullgardsgatan

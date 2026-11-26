@@ -894,6 +894,9 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": ["Vardagsrummet med fönster mot gränden", "Matplatsen i hörnet", "Föreningens innergård"],
+ "tomtebogatan44": ["Vardagsrummet med balkongdörren", "Utsikten från balkongen", "Sovrummet med den fungerande kakelugnen"],
  # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": ["Vardagsrummet mot gården", "Köket med kalkstensbänkskivor", "Balkongen mot innergården"],
  "lindhagensterrassen9": ["Den inglasade balkongen på elfte våningen", "Planritningen"],
@@ -1440,6 +1443,9 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": "Måttlig",
+ "tomtebogatan44": "Måttlig",
  # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": "Måttlig",
  "lindhagensterrassen9": "Svag",
@@ -1941,20 +1947,26 @@ def _no_viewing_text(slug):
             else "Ingen visning planerad")
 
 
-def interest_mark(slug):
-    """'Anmält intresse' when the client has told the agent (facts.EXPRESSED_INTEREST), else ''."""
-    return "Anmält intresse" if slug in FACTS.EXPRESSED_INTEREST else ""
+def no_interest_mark(slug):
+    """'Intresse ej anmält' until the client has told the agent (facts.EXPRESSED_INTEREST), else ''.
+
+    The mark is the step still to take, not the one taken (uppdragsgivarens
+    beslut 2026-11-26): a flat with interest told says nothing.
+    """
+    return "" if slug in FACTS.EXPRESSED_INTEREST else "Intresse ej anmält"
 
 
-def _viewing_cell(slug):
+def _viewing_cell(slug, mark=True):
     """The Visning cell of a table: the viewings, or that there are none, and the interest mark.
 
     The mark stands with the viewings because both are the client's dealings
-    with the agent: the column is read for what is booked and what is asked.
+    with the agent: the column is read for what is booked and what is still to
+    ask. The table *Utanför urvalet* passes mark=False: a flat that fails the
+    selection is not one to tell an agent about, and the mark would be noise there.
     """
     text = _viewing_text(slug, short=True) or _no_viewing_text(slug)
-    if interest_mark(slug):
-        text += "<br/><i>%s</i>" % interest_mark(slug)
+    if mark and no_interest_mark(slug):
+        text += "<br/><i>%s</i>" % no_interest_mark(slug)
     return text
 
 
@@ -2033,6 +2045,9 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
+ "tideliusgrand5": "<b>Hörntrea från 2019 i toppskick vid Rosenlundsparken.</b> Brf Rosenlundshöjden äger marken men har hög skuld och är mycket räntekänslig; första våningen nära grannhusen ger måttligt ljus, och balkong och eldstad saknas.",
+ "tomtebogatan44": "<b>Sekelskiftesetage med fungerande kakelugn och balkong över gårdarna.</b> BF Kadetten 22 äger marken och har mycket låg skuld, men är liten, har tunn buffert och inget redovisat stambyte, och alla fönster vetter åt samma håll.",
  # --- tillkomna med lasningen av listan Lagenheter 22 november 2026
  "gjutargatan4a": "<b>Två sammanslagna lägenheter vid Karlbergskanalen, med två balkonger och två badrum.</b> Brf Skutan 29 äger marken och har låg skuld, men första våningen mot gården ger måttligt ljus och ingen utsikt, och eldstad saknas.",
  "lindhagensterrassen9": "<b>Elfte våningen med fri utsikt över staden och inglasad balkong.</b> Brf Lindhagensterrassen 3 äger marken och har ett nytt hus, men är räntekänslig; skicket är inte visat, utsikten är stad och eldstad saknas.",
@@ -3630,8 +3645,8 @@ def property_sections(A):
                              (flag, o["heading"], o["association"], o["agent"],
                               "Nästa visning: %s" % nxt if nxt
                               else _no_viewing_text(o["slug"]),
-                              " &nbsp;·&nbsp; <i>%s</i>" % interest_mark(o["slug"])
-                              if interest_mark(o["slug"]) else ""), S["pS"]))
+                              " &nbsp;·&nbsp; <i>%s</i>" % no_interest_mark(o["slug"])
+                              if no_interest_mark(o["slug"]) else ""), S["pS"]))
         out.append(Spacer(1, 2.5 * mm))
         out.append(image_row(o["slug"], CAPTIONS[o["slug"]]))
         out.append(Spacer(1, 1.5 * mm))
@@ -3836,7 +3851,7 @@ def others_section(A):
         for o in OBJECTS:
             if o["slug"] in REJECTED:
                 _r.append([name_cell(o),
-                           Paragraph(_viewing_cell(o["slug"]),
+                           Paragraph(_viewing_cell(o["slug"], mark=False),
                                      ParagraphStyle("visning_o", parent=S["cell"], fontSize=7.0,
                                                     leading=7.0 * tables.LEADING)),
                            Paragraph(_sentence_case(" och ".join(REJECTED[o["slug"]])), S["cell"])])

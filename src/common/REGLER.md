@@ -47,13 +47,14 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   förut (`requested.sold_news()`) – en fråga till uppdragsgivaren, aldrig en borttagning.
   Ordningen för att lägga till och ta bort står i skillen.
 
-## Anmält intresse (beslut 2026-11-22)
+## Anmält intresse (beslut 2026-11-22, märket vänt 2026-11-26)
 
 - `facts.EXPRESSED_INTEREST` räknar upp de objekt där uppdragsgivarna anmält intresse till mäklaren –
   en mängd nycklar, utan datum och utan anteckning. Varje analys har sin egen.
-- Rapporten märker dem "Anmält intresse": i kolumnen **Visning** i tabellerna (rangordningen och
-  *Utanför urvalet*) och i objektets avsnitt. Märket ändrar inget annat – inte urvalet,
-  rangordningen, priserna eller vakten.
+- Rapporten märker de rangordnade objekt som **inte** står där "Intresse ej anmält": i kolumnen
+  **Visning** i rangordningstabellen och i objektets avsnitt. Ett objekt med anmält intresse får
+  inget märke, och tabellen *Utanför urvalet* har inget märke alls. Märket ändrar inget annat –
+  inte urvalet, rangordningen, priserna eller vakten.
 - Ett återkallat intresse är en raderad rad. Ett objekt som lämnar listan behåller sin rad, och
   en nyckel som faktabasen inte känner stoppar `facts.py`.
 
@@ -90,6 +91,9 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
   redan visar försäljningen. Varje körning läser högst 20 sidor, samma sida högst en gång i
   veckan, och skriptet stannar vid första nekande svar. `slutpriskontroll.json` minns var det
   slutade och checkas in med resten.
+- Ett utgånget objekt vars annons aldrig kommer att visa en försäljning – mäklaren har lämnat
+  byrån, annonsen är borttagen för gott – får fältet `no_final_price="<skäl>"` i sin post i
+  faktabasen och läses inte mer (beslut 2026-11-25). Posten och underlaget står kvar.
 - Rapportens sista avsnitt (*Bedömt mot verkligt slutpris*) har en rad per sålt analyserat
   objekt: bedömt slutpris, motiverat värde, slutpris och hur långt slutpriset låg över (+) eller
   under (−) det förväntade bedömda slutpriset, det förväntade motiverade värdet och maxbudet, i

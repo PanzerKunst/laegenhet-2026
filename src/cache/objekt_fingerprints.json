@@ -726,6 +726,16 @@
   "fp_kalla": "3cc31a21955c35be0a5dfb1a72db46daddaa4b3ce310aa1915a62ef97b1243e2",
   "fp_underlag": "04144e226cf88d6267ebc48fb03bb34fcc17b511680798539cd82005fde70e65"
  },
+ "gotgatan116": {
+  "analyserad": "2026-11-25",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "31e42bf50f1c9ce1749d56cc5029dc56b9ae5da776124dbc3bcb5455e01b1893",
+  "fp_underlag": "6217a1bbf624b3224e3dec0e5f30d7d5b9b6b0d39cd1c1ada2e4183762d263f5"
+ },
  "gotgatan130": {
   "analyserad": "2026-11-17",
   "dokument": [
@@ -1364,6 +1374,17 @@
   ],
   "fp_kalla": "4292226a432f55973ef6ff61bec56a812b5c217e5709f431d4f90fbffeb72fc8",
   "fp_underlag": "00ab9b8a859c723239249166fcd79eceace56d634c59df26e119aa31ac96dadf"
+ },
+ "kristinebergsvagen12": {
+  "analyserad": "2026-11-25",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar",
+   "underhallsplan"
+  ],
+  "fp_kalla": null,
+  "fp_underlag": "a241ee454ed373d4f161fc6cbdc700e8cda784b2fffbe2642fb2937572a9a06b"
  },
  "krukmakargatan5": {
   "analyserad": "2026-10-18",
@@ -2630,6 +2651,16 @@
   "fp_kalla": "bf83711eac735f611df9cbb01261e4ac2ed52106fd6b94debf0cd91c60fc9d5c",
   "fp_underlag": "ffd7b9308d4e7d9b1ef0fa160a75bffb3e335b73afb8f87a2dc1f59fdafec5ed"
  },
+ "telefonvagen21": {
+  "analyserad": "2026-11-25",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "5c7dde4ab4534d8234d9a9fed51d37fe134e3027457edc6a5a4105bd8ab0aad3",
+  "fp_underlag": "b1cb8a1365bf95c5ffd0c2e6064d88d9f1eb8d5ee780f923875f8c9d1c4ea95f"
+ },
  "tellusborgsvagen33": {
   "analyserad": "2026-11-10",
   "dokument": [
@@ -2645,6 +2676,17 @@
   "dokument": [],
   "fp_kalla": "1f21a0c0dae8d6c50bd7c510bf3ae07f1117a6f790a56759b0bfcbe62721d747",
   "fp_underlag": "6e83aa863ab1241a1cbb13705b7eb5b9b2038fff18921e3cedd83c48a7095339"
+ },
+ "tideliusgrand5": {
+  "analyserad": "2026-11-25",
+  "dokument": [
+   "arsredovisning",
+   "ekonomiskplan",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "37f0560160e935a7dd3058909be81264fdd638f580808317357cb559d1557f75",
+  "fp_underlag": "59a3414975e15ee7b2f62d648ef7e5d1face49ffef006c7ffecde627bf9ed9b8"
  },
  "timmermansgatan44": {
   "analyserad": "2026-11-23",
@@ -2696,6 +2738,16 @@
   ],
   "fp_kalla": "e956646e8696ffb4abec8933bdaabae403a571d56247de624accfb75c2b3608e",
   "fp_underlag": "9a1dff173391beafe7a267911a359fe246373d29fbc0573d61b28a85ccae5f3e"
+ },
+ "tomtebogatan44": {
+  "analyserad": "2026-11-25",
+  "dokument": [
+   "arsredovisning",
+   "energideklaration",
+   "stadgar"
+  ],
+  "fp_kalla": "8b658ff0c40e8a5a237aed8c439d21e5176b92422b3a4c928e6ea4b16150d928",
+  "fp_underlag": "0b360cc304b3c8551013c6fe47d9e27fd1d1d01463a4709e766d7b6bc0be6d20"
  },
  "tomtebogatan46": {
   "analyserad": "2026-09-28",

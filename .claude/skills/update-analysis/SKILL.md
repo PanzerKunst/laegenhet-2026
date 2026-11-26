@@ -119,7 +119,9 @@ startdatumet.
    sidor och stannar vid första nekande svar; det som inte hanns med tas nästa körning, utan att
    frågas om. Svarar Booli med 403 är skriptets lista över olästa sidor underlaget i *När Booli
    blockerar skripten*: sparas de för hand läses de in med `python final_prices.py --import
-   <katalog>`, som flyttar en bevisad försäljning på plats och lämnar övriga sidor kvar. Reglerna
+   <katalog>`, som flyttar en bevisad försäljning på plats och lämnar övriga sidor kvar. En utgången
+   bostad vars annons aldrig kommer att visa en försäljning får `no_final_price="<skäl>"` i
+   `facts.py` och läses inte mer (uppdragsgivarens beslut 2026-11-25). Reglerna
    står i `src/common/REGLER.md`, *Slutpriser*.
 8. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
    säger till om något av stegen ovan hoppades över. Urvalet — föreningen äger marken och har
