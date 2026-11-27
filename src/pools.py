@@ -217,6 +217,18 @@ FINE = {
  # mellan gatan och Hagersten-Liljeholmen; Hagerstensasen (30) ar Boolis lokalitet, av samma
  # skal som enskede, och Telefonplan (1521) ar ett anvandardefinierat omrade.
  "hagerstensasen":   ("Hägerstensåsen", 30),
+ # Tillkomna 2026-11-26 med listlasningen. Samma regel som ovan: Boolis lokalitet pa adressen
+ # mellan gatan och stadsdelsomradet.
+ #
+ # vastertorp (1425) for Vasaloppsvagen 118 -- den enda lokaliteten Booli hanger pa adressen;
+ # Hagerstensasen (30) ligger ostlig granne och ar inte ett av objektets namn.
+ # arsta (874649) for Skontorpsvagen 9. Arstaberg (38), som Siljansvagen 73A har, ar ett
+ # anvandardefinierat omrade kring pendeltagsstationen och hanger inte pa adressen.
+ # hagersten (874658) for Klubbacken 45. Axelsberg (25050) och Malarhojden (318143) ar
+ # anvandardefinierade; Hagersten ar Boolis lokalitet for Malarhojden och Axelsberg.
+ "vastertorp":       ("Västertorp", 1425),
+ "arsta":            ("Årsta", 874649),
+ "hagersten":        ("Hägersten", 874658),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -226,6 +238,18 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 26 november 2026, valda ur Boolis
+ # omradeshierarki pa annonssidan. Tre nya fina pooler (se FINE); ovriga i befintliga.
+ "vasaloppsvagen118":       ("vastertorp", "hagersten_liljeholmen"),
+ "skontorpsvagen9":         ("arsta", "enskede_arsta_vantor"),
+ "klubbacken45":            ("hagersten", "hagersten_liljeholmen"),
+ "vindragarvagen4":         ("reimersholme", "sodermalm"),
+ "gotgatan106":             ("tullgarden", "sodermalm"),
+ "midsommarvagen31":        ("midsommarkransen", "hagersten_liljeholmen"),
+ "torstenalmsgata15":       ("aspudden", "hagersten_liljeholmen"),
+ "hovdingagatan34":         ("aspudden", "hagersten_liljeholmen"),
+ "paternostervagen24d":     ("hammarbyhojden", "skarpnack"),
+ "lundagatan37":            ("zinkensdamm", "sodermalm"),
  # -- Tideliusgrand 5 pa begaran 25 november 2026. Booli hanger bara Sodermalm, gatan och
  # det anvandardefinierade Rosenlundsterrassen (76844) pa adressen, och gatan finns i ingen
  # hamtad pool. Huset ligger vid Rosenlundsparken intill Sodra station, sa sodra_station som

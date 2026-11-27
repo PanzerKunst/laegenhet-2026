@@ -91,7 +91,9 @@ startdatumet.
    äldre än 30 dagar (uppdragsgivarens beslut 2026-11-08; gränsen är
    `common/sold_lists.STALE_DAYS`), stegvis tills sidorna når en försäljning poolen redan har.
    `--status` visar varje pools ålder utan att hämta. En pool som inte gick att förnya stoppar
-   bygget; en jämförelse som saknar sin annonssida efter `enrich.py` är bara en varning. Steget
+   bygget; en jämförelse som saknar sin annonssida efter `enrich.py` är bara en varning, men
+   sidorna visas ändå i svaret med URL i klartext, som slutprissidorna (se *När Booli blockerar
+   skripten*). Steget
    ligger efter `showings.py`, eftersom det är startdatumet som säger vilka pooler körningen
    använder.
 3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i urvalet, laddar
@@ -248,7 +250,11 @@ uppdragsgivaren som väljer.
   importen vilken sida som ska sparas härnäst.
 - **Jämförelseobjektens sidor**: `enrich.py` skriver själv ut listan när sidor står kvar efter
   körningen, och `python enrich.py --missing` skriver ut den utan att hämta något – per bostad,
-  med URL, adress och cachefilen `raw/jmf/<…>.html`.
+  med URL, adress och cachefilen `raw/jmf/<…>.html`. **Visa den listan i svaret med detsamma**,
+  med URL i klartext och adress, i samma format och vid samma tillfälle som slutprissidorna. Det
+  gäller också när det bara är en varning från `enrich.py` eller vakten, utan att Booli har
+  blockerat. Ett antal eller en adress räcker inte (uppdragsgivarens beslut 2026-11-27: två
+  saknade jämförelsesidor nämndes utan URL och fick frågas efter).
 - Kontrollera varje sparad fil innan den flyttas: Booli-id:t ur sidans `rel="canonical"` ska
   vara den efterfrågade URL:en och adressen ur `booli.poster()` jämförelseobjektets (eller
   bostadens). En annonssida flyttas till `raw/obj/<slug>.html`, en jämförelsesida till sin

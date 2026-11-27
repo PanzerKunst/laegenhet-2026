@@ -894,6 +894,12 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
+ "vindragarvagen4": ["Balkongen i söder med utsikt mot Hornstull och City", "Hörnvardagsrummet med fönster åt två håll", "Kvällsljuset över vattnet och grönskan från balkongen"],
+ "midsommarvagen31": ["Balkongen i söder högst upp, i trädkronorna", "Vardagsrummet med balkongdörren", "Köket från 2019"],
+ "lundagatan37": ["Köket med matplatsen och de tredelade fönstren", "Balkongen i söder över Södermalms tak", "Utsikten från balkongen"],
+ "hovdingagatan34": ["Balkongen över föreningens lummiga gård", "Vardagsrummet i gaveln med det spröjsade fönsterpartiet", "Gården och parken från balkongen"],
+ "skontorpsvagen9": ["Den stora balkongen i kvällssol", "Vardagsrummet med det stora fönsterpartiet", "Originalköket med matplats"],
  # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
  "tideliusgrand5": ["Vardagsrummet med fönster mot gränden", "Matplatsen i hörnet", "Föreningens innergård"],
  "tomtebogatan44": ["Vardagsrummet med balkongdörren", "Utsikten från balkongen", "Sovrummet med den fungerande kakelugnen"],
@@ -1443,6 +1449,12 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
+ "skontorpsvagen9": "God",
+ "vindragarvagen4": "Mycket god",
+ "midsommarvagen31": "God",
+ "hovdingagatan34": "God",
+ "lundagatan37": "Måttlig",
  # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
  "tideliusgrand5": "Måttlig",
  "tomtebogatan44": "Måttlig",
@@ -2045,6 +2057,12 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
+ "vindragarvagen4": "<b>Funkistrea högt och fritt på Reimersholme, med utsikt över vatten, grönska och stad och balkong i söder.</b> HSB Brf Mälaren äger marken och har låg skuld, men fasaden och balkongerna ska renoveras och eldstad saknas.",
+ "midsommarvagen31": "<b>Hörntrea högst upp i Midsommarkransen med söderbalkong i trädkronorna.</b> Brf Kransstjärnan äger marken men sparar nästan ingenting inför fasaden 2027; ytan är liten, och hiss och eldstad saknas.",
+ "lundagatan37": "<b>Genomgående sekelskiftestvåa högst upp med 3,3 meter i tak och balkong i söder.</b> Bf Lundagård äger marken, men upplåtelseformen är andel i bostadsförening, alla lån får ny ränta inom ett år och utsikten är mest tak.",
+ "hovdingagatan34": "<b>Funkistrea högst upp med gavelvardagsrum och balkong över föreningens lummiga gård.</b> Brf Hövdingen äger marken och är nästan skuldfri, men balkongen vetter mot nordost och underhållets år är inte kända.",
+ "skontorpsvagen9": "<b>Funkistrea i Årsta med stor balkong i kvällssol och Årstaskogen intill.</b> Brf Fegen 2 äger marken och har sänkt skulden kraftigt, men andra våningen och punkthusen mittemot begränsar utsikten, och eldstad saknas.",
  # --- tillkomna med lasningen av listan Lagenheter 25 november 2026, och Tideliusgrand 5 pa begaran
  "tideliusgrand5": "<b>Hörntrea från 2019 i toppskick vid Rosenlundsparken.</b> Brf Rosenlundshöjden äger marken men har hög skuld och är mycket räntekänslig; första våningen nära grannhusen ger måttligt ljus, och balkong och eldstad saknas.",
  "tomtebogatan44": "<b>Sekelskiftesetage med fungerande kakelugn och balkong över gårdarna.</b> BF Kadetten 22 äger marken och har mycket låg skuld, men är liten, har tunn buffert och inget redovisat stambyte, och alla fönster vetter åt samma håll.",

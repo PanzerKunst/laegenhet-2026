@@ -129,7 +129,10 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         # Tillkommen 2026-10-27 med Riksdalervagen 16. Hagerstensasen ar sodra
         # forortens funkis fran 1940-talet utanfor tullarna, med en egen prisniva;
         # samma skal som aspudden.
-        "hagerstensasen"]
+        "hagerstensasen",
+        # Tillkomna 2026-11-26: Vastertorp, Arsta och Hagersten (Malarhojden) ar sodra
+        # forortens bestand utanfor tullarna, av samma skal som arstaberg och aspudden.
+        "vastertorp", "arsta", "hagersten"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
