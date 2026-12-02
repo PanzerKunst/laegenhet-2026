@@ -248,5 +248,8 @@ dem inte "tillfälligt".
   (uppdragsgivarens beslut 2026-10-22).
 - Föreningsdokument i `src/docs/`, utdrag i `src/text/`, härkomst i `src/docs/kallor.json`
   (`source_manifest.py`; en lucka är `url: null`).
+- `src/raw/`, `src/docs/` (utom `kallor.json`), `src/text/` och rapport-PDF:en i roten är
+  git-ignorerade, borttagna ur hela historiken och finns bara på den här datorn
+  (uppdragsgivarens beslut 2026-12-02). En ny klon kan inte bygga rapporten.
 - `src/common/` speglas byte för byte med husanalysen (`common/mirror.py`): ändra båda.
 - Att uppdatera analysen och att lägga till eller ta bort en bostad: se skillen.

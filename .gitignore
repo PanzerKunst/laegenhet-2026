@@ -11,3 +11,13 @@ __pycache__/
 # build reads them from disk, so it runs the same whether git tracks them or
 # not; a fresh clone has none and the build lists the missing ones.
 /src/images/
+
+# Downloaded source material and the built report, kept on this machine only
+# (decision 2026-12-02; removed from the whole history the same day). The build
+# reads them from disk, so a fresh clone cannot build the report. kallor.json
+# stays tracked: it records where each document came from, partly by hand.
+/src/raw/
+/src/text/
+/src/docs/*
+!/src/docs/kallor.json
+/*.pdf
