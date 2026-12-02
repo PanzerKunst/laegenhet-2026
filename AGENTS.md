@@ -41,8 +41,12 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
   ligger 15–40 % från snittet), och ur bostadens utgångspris läst genom vad de jämförbara gick
   för mot sina. Offentliga slutprissidor och Svensk Mäklarstatistik får användas när Boolis och
   Hemnets detaljer är låsta.
-- **Ingen budget.** Analysen har ingen ram för budet (borttagen 2026-10-23); kontantinsatsen är
-  5,7 Mkr och används bara i månadskostnaden.
+- **Ingen budget.** Analysen har ingen ram för budet (borttagen 2026-10-23). Kontantinsatsen
+  (5,0 Mkr) och bolåneräntan (3,5 %) används bara i **månadskostnaden** (beslut 2026-12-02,
+  `build_report.monthly_cost()`): avgift + ränta efter ränteavdrag (30 % upp till 100 000 kr
+  ränta per person och år, två låntagare, 21 % därutöver) + amortering där banken kräver den
+  (belåning över 50 / 70 %). Drift ingår inte. Lånet räknas på maxbudet, vid fast pris på
+  priset; talet står högerställt på maxbudets rad, och antagandena i *Kort svar*.
 - **Föreningen ska äga marken.** Tomträtt faller på urvalet.
 - **Det de söker**: mycket naturligt ljus, helst genom fönster mot ett öppet landskap; natur i
   utsikten; balkong eller terrass, helst stor; en eldstad eller möjlighet till en.

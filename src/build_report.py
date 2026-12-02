@@ -58,7 +58,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER, TA_RIGHT
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer,
                                 Table, TableStyle, Image, PageBreak)
 from reportlab.pdfbase import pdfmetrics
@@ -72,9 +72,24 @@ START = showings.start()
 OUT = os.path.join(ROOT, "Analys %s %s.pdf" % (LIST_TITLE, showings.file_label(START)))
 IMAGE_DIR = os.path.join(HERE, "images")
 
-CASH = 5_700_000
-INTEREST = 0.0375          # assumed nominal mortgage rate
-TAX_RELIEF = 0.30  # interest relief up to 100 kSEK of interest per person
+# The monthly cost beside the maximum bid (beslut 2026-12-02). These are the
+# client's assumptions, not estimates from the material, and Kort svar prints
+# them so the reader sees what the figure rests on.
+CASH = 5_000_000           # kontantinsats
+INTEREST = 0.035           # assumed nominal mortgage rate
+# Skattereduktion for underskott av kapital: 30 % of the interest up to
+# 100 000 kr a year per borrower, 21 % above. Two borrowers share the loan, so
+# the 30 % reaches twice that -- a flat 30 % undercounts the cost of a loan
+# above some 5.7 MSEK at 3.5 %.
+TAX_RELIEF = 0.30
+TAX_RELIEF_ABOVE = 0.21
+TAX_RELIEF_CAP = 100_000
+BORROWERS = 2
+# The amortisation requirement, only as far as the bank demands it: a share of
+# the loan a year above each loan-to-value, the highest that applies. The
+# stricter requirement on debt above 4.5 times income is left out -- the
+# analysis knows no income.
+AMORTISATION = ((0.70, 0.02), (0.50, 0.01))
 
 # ---------------------------------------------------------- colours / styles
 DARK   = colors.HexColor("#1F3A2E")
@@ -135,6 +150,7 @@ S["cell"]     = ParagraphStyle("cell", fontName=F, fontSize=8.2, leading=11)
 # The toned-down cell style common/tables.py asks for. No row uses it since
 # 2026-10-16: what can no longer be bought has no row in the ranking.
 S["cell_d"]     = ParagraphStyle("cell_d", parent=S["cell"], textColor=GREY)
+S["cell_r"]     = ParagraphStyle("cell_r", parent=S["cell"], alignment=TA_RIGHT)
 S["cellH"]    = ParagraphStyle("cellH", fontName=HEAD_BOLD, fontSize=8.2, leading=11, textColor=colors.white)
 S["bild"]     = ParagraphStyle("bild", fontName=FRAME_INNER, fontSize=7.2, leading=9, textColor=GREY,
                                alignment=TA_CENTER)
@@ -250,30 +266,35 @@ def enrich(o):
     o["avgift_kvm_ar"] = o["fee"] * 12 / o["living_area"]
     o["mid"] = (o["pris_lag"] + o["pris_hog"]) / 2
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
-    # The loan is sized on the most we would end up paying: the maximum bid,
-    # or at a fixed price the upper bound of the justified value as before.
-    paid = o["v_hog"] if o.get("fast_pris") else o["maxbud"]
-    loan = max(0, paid - CASH)
-    o["lan"] = loan
-    o["belaningsgrad"] = loan / paid * 100 if paid else 0
-    o["ranta_brutto"] = loan * INTEREST / 12
-    o["ranta_netto"] = o["ranta_brutto"] * (1 - TAX_RELIEF)
-    if o["belaningsgrad"] > 70:
-        amortisation_pct = 0.02
-    elif o["belaningsgrad"] > 50:
-        amortisation_pct = 0.01
-    else:
-        amortisation_pct = 0.0
-    o["amort_pct"] = amortisation_pct
-    o["amort"] = loan * amortisation_pct / 12
+    # What we would end up paying: the maximum bid, or at a fixed price the
+    # price itself -- there is nothing to bid. The monthly cost stands beside it.
+    o["manad"] = monthly_cost(o["asking_price"] if o.get("fast_pris") else o["maxbud"], o["fee"])
     f = _BOOLI.get(o["slug"]) or {}
     o["publicerad"] = f.get("publicerad")
     o["dagar_ute"] = ((datetime.date.today()
                        - datetime.date(*[int(x) for x in o["publicerad"].split("-")])).days
                       if o["publicerad"] else None)
-    o["drift_eff"] = o["running_costs"] if o["running_costs"] is not None else 900
-    o["manad"] = o["ranta_netto"] + o["amort"] + o["fee"] + o["drift_eff"]
     return o
+
+
+def monthly_cost(price, fee):
+    """The least it costs a month to own the flat at this price: fee, interest after relief, amortisation.
+
+    The least and not the whole: running costs (electricity, insurance, the
+    fee's add-ons) are out, and amortisation only as far as the bank demands
+    it. Amortisation is saving rather than cost, but it leaves the account each
+    month all the same.
+    """
+    loan = max(0, price - CASH)
+    ltv = loan / price if price else 0
+    interest = loan * INTEREST
+    cap = TAX_RELIEF_CAP * BORROWERS
+    relief = min(interest, cap) * TAX_RELIEF + max(0, interest - cap) * TAX_RELIEF_ABOVE
+    amort_pct = next((pct for limit, pct in AMORTISATION if ltv > limit), 0.0)
+    amort = loan * amort_pct / 12
+    total = fee + (interest - relief) / 12 + amort
+    return dict(lan=loan, belaningsgrad=ltv, ranta_netto=(interest - relief) / 12,
+                amort_pct=amort_pct, amort=amort, total=total)
 
 
 # ---------------------------------------------------------------- the guard
@@ -3536,6 +3557,21 @@ def summary_and_ranking(A):
                 "eftersom det marknaden redan vet om området står i slutpriserna. Mot de %s "
                 "sålda objekten träffar modellen i snitt inom %s %%."
                 % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
+    # The client's assumptions behind the monthly cost in each band (beslut
+    # 2026-12-02), from the constants so that the text cannot drift from them.
+    A(Spacer(1, 1.5 * mm))
+    A(Paragraph("På maxbudets rad står den lägsta månadskostnaden om ni köper för maxbudet, vid "
+                "fast pris för priset: avgiften, räntan efter ränteavdrag och amorteringen där "
+                "banken kräver den. Den räknas med <b>en kontantinsats på %s Mkr</b> och <b>en "
+                "bolåneränta på %s %%</b>. Ränteavdraget är %s %% av räntan upp till %s om året "
+                "för var och en av er och %s %% därutöver, och amorteringen %s. Drift, el och "
+                "försäkring ingår inte."
+                % (num(CASH / 1e6, 1), num(100 * INTEREST, 1), num(100 * TAX_RELIEF),
+                   kr(TAX_RELIEF_CAP), num(100 * TAX_RELIEF_ABOVE),
+                   " eller ".join("%s %% av lånet om året över %s %% belåning"
+                                  % (num(100 * pct), num(100 * limit))
+                                  for limit, pct in AMORTISATION)),
+                S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Rangordningen räknas fram ur er egen kravlista. Tyngst väger mycket naturligt ljus, "
@@ -3593,6 +3629,31 @@ def verdict_band(o):
                      + (small % forecast_text(s_) if GRADES[s_]["prognos"] else "")),
                     ("Område", NEIGHBOURHOOD[s_]["betyg"])])
 
+    def bid_cell(label, value, note):
+        """The last price cell: the figure, and on its line, right-aligned, the monthly cost at it.
+
+        A cell of its own because a Paragraph cannot align half a line; the
+        figure and the cost share a line in a two-column table without padding.
+        """
+        m = o["manad"]
+        inner_w = W / 4 - 8          # the band's cell less its padding (row() below)
+        line = Table([[Paragraph("<font color='#FFFFFF'>%s</font>" % value, S["cell"]),
+                       Paragraph("<font color='#FFFFFF'><b>%s</b></font>"
+                                 "<font size=6.5 color='#C9D6CF'> kr/mån</font>"
+                                 % num(round(m["total"], -2)), S["cell_r"])]],
+                     colWidths=[inner_w * 0.45, inner_w * 0.55])
+        line.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                  ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                  ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                                  ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
+        what = "avgift och ränta efter avdrag" + (
+            ", amortering %s %%" % num(100 * m["amort_pct"]) if m["amort_pct"] else "")
+        return [Paragraph("<font size=6.5 color='#C9D6CF'>%s</font>" % label.upper(), S["cell"]),
+                line,
+                Paragraph("<font size=6.5 color='#C9D6CF'>%s · per månad: %s</font>"
+                          % (note, what), S["cell"])]
+
     v_notes = []
     if mv["d_premie_hog"] or mv["d_premie_med"]:
         v_notes.append("halva premien över jämförelserna")
@@ -3601,15 +3662,15 @@ def verdict_band(o):
     if o.get("fast_pris"):
         # No bid to place: the cell tests the fixed price against the value.
         gap = o["asking_price"] - o["v_hog"]
-        last = ("Fast pris mot värdet",
-                ("<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>")
-                + small % "mot motiverat värdes övre gräns · ingen budgivning")
+        last = bid_cell("Fast pris mot värdet",
+                        "<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>",
+                        "mot motiverat värdes övre gräns · ingen budgivning")
     else:
         # Says where the figure comes from (valuation.max_bid), so that it is
         # not read as a third answer beside the two intervals.
         source = ("motiverat värde" if o["v_hog"] > o["pris_hog"] else "bedömt slutpris")
-        last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["maxbud"])
-                + small % ("= övre gränsen för %s, den högre av de två" % source))
+        last = bid_cell("Maxbud", "<b>%s Mkr</b>" % mkr(o["maxbud"]),
+                        "= övre gränsen för %s, den högre av de två" % source)
     prices = cells([
         # The seller's own figure, to the krona: it is not a model amount.
         ("Fast pris" if o.get("fast_pris") else "Utgångspris",
@@ -3619,8 +3680,7 @@ def verdict_band(o):
          + small % ("förväntat %s Mkr" % mkr(o["pris_med"])
                     + ("" if o["meta"]["utg"]["used"] else " · bara jämförelser"))),
         ("Motiverat värde", "%s–%s Mkr" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
-         + small % " · ".join(["mittvärde %s Mkr" % mkr(o["v_med"])] + v_notes)),
-        last])
+         + small % " · ".join(["mittvärde %s Mkr" % mkr(o["v_med"])] + v_notes))]) + [last]
 
     def row(cs):
         t = Table([cs], colWidths=[W / len(cs)] * len(cs))
