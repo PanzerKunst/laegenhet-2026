@@ -685,8 +685,7 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
 # lagenhetsanalysen, inte husanalysen). Ingen budgetarm.
 #
 #     Bedomt slutpris = J_lag ... J_hog                    (value_of ovan)
-#     Motiverat varde = J_x - premie - foreningsavdrag - R
-#     R               = 0,7 x akut + 0,2 x vardehojande
+#     Motiverat varde = J_x - premie - foreningsavdrag
 #     Maxbud          = max(J_hog, motiverat varde_hog)    (max_bid nedan)
 #
 # Foreningsavdraget lag fram till 2026-09-24 i J, dragit pa varje
@@ -702,52 +701,11 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
 # Kapningen sker mot det belopp termen dras ifran, som nar den lag pa raderna,
 # men nu mot J_lag och J_hog var for sig i stallet for mot varje rad.
 #
-# R ar bostadens egen renovering: ytskiktet och inat, det enda en
-# bostadsrattshavare ager. Tak, stammar, fasad och fonster ar foreningens och
-# ligger redan i foreningsavdragets underhallshalva -- att lagga dem i R vore
-# att rakna dem tva ganger. Vikterna ar husanalysens: akut arbete ar en
-# overtagen skuld som inte koper nagot, vardehojande arbete kommer till storsta
-# delen tillbaka i varde. Hinken for planerat underhall finns inte har; i en
-# bostadsratt ar det foreningens. Posterna star i facts.RENOVATION.
-WEIGHT_URGENT = 0.7
-WEIGHT_VALUE_ADDING = 0.2
-
-
-def renovation_deduction(slug):
-    """R och dess poster. okand=True nar skicket inte gar att bedoma: da ar R noll
-    och flaggad, aldrig en gissning -- samma regel som for en oliast forening."""
-    from facts import RENOVATION, RENOVATION_UNKNOWN
-    poster = RENOVATION.get(slug, [])
-    akut = sum(b for h, _p, b in poster if h == "akut")
-    vard = sum(b for h, _p, b in poster if h == "vardehojande")
-    return dict(r=WEIGHT_URGENT * akut + WEIGHT_VALUE_ADDING * vard, akut=akut,
-                vardehojande=vard, poster=poster, okand=RENOVATION_UNKNOWN.get(slug))
-
-
-def renovation_check():
-    """facts.RENOVATION mot varje posts `renovation`-prosa.
-
-    Beloppen star pa tva stallen, som foreningsskulden: som tal i tabellen
-    modellen raknar med och som spann i texten rapporten trycker. Den har
-    kontrollen ar det som gar sonder nar de glider isar -- ett belopp som inte
-    ligger i nagot spann texten anger, eller ett objekt som ingen gatt igenom.
-    """
-    from facts import RENOVATION
-    spann = re.compile(r"(\d+(?:,\d+)?)\s*[–-]\s*(\d+(?:,\d+)?)\s*(tkr|Mkr)")
-    fel = []
-    for o in ALL_OBJECTS:
-        if o["slug"] not in RENOVATION:
-            fel.append("%s saknas i facts.RENOVATION" % o["slug"])
-            continue
-        text = o.get("renovation") or ""
-        intervall = [(float(a.replace(",", ".")) * (1e3 if e == "tkr" else 1e6),
-                      float(b.replace(",", ".")) * (1e3 if e == "tkr" else 1e6))
-                     for a, b, e in spann.findall(text)]
-        for hink, post, belopp in RENOVATION[o["slug"]]:
-            if not any(a <= belopp <= b for a, b in intervall):
-                fel.append("%s: %s %s kr ligger inte i nagot spann i renovation-texten"
-                           % (o["slug"], post, sek(belopp)))
-    return fel
+# Bostadens egen renovering ar ingen term (uppdragsgivarens beslut 2026-12-02).
+# Fran 2026-09-24 drogs R = 0,7 x akut + 0,2 x vardehojande har, ur tabellen
+# facts.RENOVATION. Uppdragsgivarna ar handiga och renoveringsbehov ska inte
+# raknas emot en bostad; skicket nar J bara genom utgangsprislasningen, och
+# kostnaden star som prosa i bostadens avsnitt. Husanalysen har kvar sin R.
 
 
 PREMIUM_SHARE = 0.5     # how much of J above the comparables we pay for; chosen, not estimated
@@ -774,10 +732,10 @@ def max_bid(j_hog, v_hog):
 
     Fram till dess var maxbudet det motiverade vardets ovre grans och inget
     annat, och lag det under det forvantade slutpriset flaggades bostaden som
-    sannolikt overbjuden. Nu ar maxbudet aldrig lagre an J_hog: premien,
-    foreningsavdraget och R sanker det motiverade vardet men inte budet, och
+    sannolikt overbjuden. Nu ar maxbudet aldrig lagre an J_hog: premien och
+    foreningsavdraget sanker det motiverade vardet men inte budet, och
     lyfter det bara dar motiverat varde gar over J_hog -- en forening battre
-    an materialets median med mer an premien och R. Flaggan togs bort i
+    an materialets median med mer an premien. Flaggan togs bort i
     samma beslut, eftersom maxbudet inte langre kan hamna under det
     forvantade slutpriset. Galler lagenhetsanalysen; husanalysen har kvar den
     gamla regeln. Vid fast pris finns inget maxbud alls.
@@ -800,21 +758,19 @@ def justified_value(slug, lo, hi, med, comparables):
     """
     p_lag, p_med, p_hog = _premium(lo, comparables[0]), _premium(med, comparables[1]), _premium(hi, comparables[2])
     f = _association_deduction(slug)
-    rn = renovation_deduction(slug)
 
     def _f(j):
         return min(association.CAP * j, max(-association.CAP * j, f["kr"]))
 
     f_lag, f_med, f_hog = _f(lo), _f(med), _f(hi)
-    v_hog = hi - p_hog - f_hog - rn["r"]
-    return dict(v_lag=lo - p_lag - f_lag - rn["r"], v_med=med - p_med - f_med - rn["r"],
+    v_hog = hi - p_hog - f_hog
+    return dict(v_lag=lo - p_lag - f_lag, v_med=med - p_med - f_med,
                 v_hog=v_hog, maxbud=max_bid(hi, v_hog),
                 d_premie_lag=p_lag, d_premie_med=p_med, d_premie_hog=p_hog,
                 d_forening_lag=f_lag, d_forening_med=f_med, d_forening_hog=f_hog,
                 # Termen redovisas rat och inte kapad: det rata ar bostadens eget
                 # tal. Att taket band ar en egen upplysning och ska synas.
-                forening=f, forening_kapat=abs(f_lag - f["kr"]) > 1 or abs(f_hog - f["kr"]) > 1,
-                renovering=rn)
+                forening=f, forening_kapat=abs(f_lag - f["kr"]) > 1 or abs(f_hog - f["kr"]) > 1)
 
 
 def sek(x):
@@ -835,8 +791,6 @@ if __name__ == "__main__":
         if meta["fallback"]:
             flags.append("median ±5 %")
         mv = justified_value(slug, lo, hi, med, meta["jmf"])
-        if mv["renovering"]["okand"]:
-            flags.append("skick okant")
         u = meta["utg"]
         if u["pooled"]:
             flags.append("poolad kvot (%d lokala)" % u["n_ratios"])

@@ -121,7 +121,8 @@ Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i 
 är ett avdrag för gatuplan och första våningen och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar
 skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en
 dokumenterad procentsats för bestående egenskaper och karaktär som inte ligger i någon annan
-term. Skicket ligger inte här utan i renoveringsavdraget i steg 5.
+term. Skicket ligger inte här; det når J bara genom utgångsprisläsningen och dras inte i steg 5
+(uppdragsgivarens beslut 2026-12-02).
 
 #### Utgångsprisläsning
 
@@ -153,8 +154,8 @@ ligger i `common/asking.py`; ändras den ska det ske där och synkas med `mirror
   bostadens avsnitt. **Saknar bostaden utgångspris vilar J på jämförelserna ensamma**, och bandet
   under bilderna säger "bara jämförelser" – samma regel som för en förening vars underlag inte
   är läst.
-- **Utgångspriset bär bostadens skick**, så för den läsningen dras renoveringen i steg 5 delvis två
-  gånger. Det felar åt det försiktiga hållet och ska skrivas ut, inte rättas till.
+- **Utgångspriset bär bostadens skick**, och det är det enda stället där skicket når priset:
+  bostadens egen renovering dras inte i steg 5 (uppdragsgivarens beslut 2026-12-02).
 - **Ett fast pris är inget utgångspris** (`fast_pris=True` i faktabasen, `asking.FIXED_PRICE`).
   Nyproduktion som säljs till fast pris av byggherren drar ingen budgivning, och priset bär ofta
   ett påslag för nyskicket som andrahandsmarknaden inte betalar tillbaka. Läst genom
@@ -272,7 +273,7 @@ utgångsprisläsningarna tillsammans; intervallet redovisas som **bedömt slutpr
 som **förväntat slutpris**. För en bostad som säljs till fast pris är J ett **bedömt
 andrahandsvärde** (steg 4). Provet mot de sålda mäter bara det här lagret.
 
-**Motiverat värde = J_x − premie − föreningsavdrag − R** (`valuation.justified_value()`), där
+**Motiverat värde = J_x − premie − föreningsavdrag** (`valuation.justified_value()`), där
 **premie = hälften av det J_x ligger över jämförelserna ensamma**, mätt på samma nivå (P25, median
 eller P75) och noll där J_x inte ligger över dem (`valuation.PREMIUM_SHARE`, uppdragsgivarens beslut
 2026-11-05). Utgångsprisläsningen är oftast rätt om marknaden, men vad en budgivning betalar är inte
@@ -283,29 +284,15 @@ inte. Regeln sänker det motiverade värdet där utgångspriset drar J över jä
 sänker den inte sedan 2026-11-16, eftersom maxbudet aldrig går under J_hög. Saknar bostaden utgångspris, eller säljs den till fast pris, är J jämförelserna
 och premien noll. Regeln gäller lägenhetsanalysen; husanalysen har den inte.
 
-**R = 0,7 × akut + 0,2 × värdehöjande** (`valuation.WEIGHT_URGENT`/`WEIGHT_VALUE_ADDING`). I en
-bostadsrätt äger man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens, ligger i
-föreningsavdragets underhållshalva och får inte räknas i R igen. Kritisk renovering av huset
-fångas alltså i bedömningen av föreningen – vår andel av kommande underhåll som inte täcks av
-yttre fond och sparande – och den går in i det motiverade värdet som föreningsavdraget.
-
-- **Akut (vikt 0,7)**: måste åtgärdas inom 24 månader och ger ingen synlig värdehöjning –
-  tätskikt, fukt, el i bostaden. Det är en övertagen skuld och inte en investering.
-- **Värdehöjande (vikt 0,2)**: kök, badrum, ytskikt – oavsett när. Det mesta kommer tillbaka i
-  värde, och vi gör arbetet själva.
-- Bara ett **prissatt utbyte av något befintligt** räknas. Tillägg och omdisponeringar – ett
-  tredje rum, en eldstad som tas i bruk, en terrass, en extra wc – är möjligheter och inte
-  brister, och räknas inte.
-- Posterna står i `facts.RENOVATION`, handavlästa ur varje posts `renovation`-prosa; beloppet är
-  mitten av prosans spann, och `valuation.renovation_check()` varnar via vakten när de glider
-  isär eller när ett objekt saknas i tabellen. En tom lista betyder *genomgången, inget att
-  räkna*.
-- **Där skicket inte går att bedöma räknas ingenting**: bostaden står i `facts.RENOVATION_UNKNOWN`
-  och får noll och en flagga i sitt avsnitt – samma regel som för en förening vars underlag inte
-  är läst.
+**Bostadens egen renovering dras inte** (uppdragsgivarens beslut 2026-12-02). Fram till dess
+stod här R = 0,7 × akut + 0,2 × värdehöjande, ur tabellen `facts.RENOVATION`. Uppdragsgivarna är
+händiga, och renoveringsbehov ska inte räknas emot en bostad; skicket når priset bara genom
+utgångsprisläsningen, och kostnaden står som prosa i bostadens avsnitt. I en bostadsrätt äger
+man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens, och kritisk renovering av
+huset fångas i föreningsavdragets underhållshalva. Husanalysen har kvar sin R.
 
 Intervallets motsvarighet till medianen är **motiverat mittvärde** (`v_med`) = förväntat slutpris
-− premie − föreningsavdrag − R, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
+− premie − föreningsavdrag, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
 Det är det pris rangordningstabellen visar, och det står också i varje bostads prisruta och i
 stegen från bedömt slutpris till motiverat värde – men det styr inte maxbudet.
 `build_report.model()` bär `v_lag`/`v_med`/`v_hog`.
@@ -315,9 +302,9 @@ uppdragsgivarens beslut 2026-11-16), och inget annat tal – inget påslag för 
 budget: analysen har ingen ram sedan 2026-10-23. Fram till 2026-11-16 var maxbudet det motiverade
 värdets övre gräns ensam, och låg det under det förväntade slutpriset flaggades bostaden som
 sannolikt överbjuden. Nu går maxbudet aldrig under J_hög och därmed aldrig under det förväntade
-slutpriset, så flaggan är borttagen: premien, föreningsavdraget och R sänker det motiverade värdet
+slutpriset, så flaggan är borttagen: premien och föreningsavdraget sänker det motiverade värdet
 men inte budet, och lyfter det bara där det motiverade värdet går över J_hög – en förening som är
-bättre än materialets median med mer än premien och R. Regeln gäller lägenhetsanalysen;
+bättre än materialets median med mer än premien. Regeln gäller lägenhetsanalysen;
 husanalysen har kvar den gamla. **Vid fast pris finns inget maxbud**, eftersom det inte finns
 någon budgivning: i stället prövas det fasta priset mot det motiverade värdets övre gräns, och det
 trycks hur mycket det ligger över eller under den. Maxbudet bärs som fältet `maxbud` ur

@@ -424,38 +424,6 @@ def _association_sentence(o):
     return txt
 
 
-def _renovation_sentence(o):
-    """What the flat's own renovation does to the justified value.
-
-    The unknown is written out for the same reason as an unread association: a
-    zero that stands for "we do not know" must not read as "nothing is needed".
-    """
-    rn = o["mv"]["renovering"]
-    parts = []
-    for hink, vikt, label in (("akut", VL.WEIGHT_URGENT, "akut"),
-                              ("vardehojande", VL.WEIGHT_VALUE_ADDING, "värdehöjande")):
-        poster = [(p_, b_) for h_, p_, b_ in rn["poster"] if h_ == hink]
-        if poster:
-            parts.append("%s — %s, vägt %s, alltså %s"
-                         % (", ".join("%s %s" % (p_.lower(), kr(b_)) for p_, b_ in poster),
-                            label, num(vikt, 1),
-                            kr(round(vikt * sum(b_ for _p, b_ in poster), -3))))
-    if parts:
-        txt = ("<b>Bostadens egen renovering</b> drar det motiverade värdet ned: %s."
-               % "; ".join(parts))
-    elif not rn["okand"]:
-        txt = ("<b>Bostadens egen renovering</b> är noll: inget kök, badrum eller ytskikt är "
-               "slitet och prissatt.")
-    else:
-        txt = ""
-    if rn["okand"]:
-        txt += ((" " if txt else "") +
-                "<b>Skicket går inte att bedöma%s</b> — %s — och det okända räknas som noll. "
-                "Det är inte ett besked om att inget behövs."
-                % (" fullt ut" if rn["poster"] else "", rn["okand"]))
-    return txt
-
-
 def _value_steps(o):
     """The step from the market's upper bound to the justified value's, in kronor,
     the maximum bid as the higher of the two (valuation.max_bid), and from the
@@ -467,10 +435,8 @@ def _value_steps(o):
     """
     mv = o["mv"]
     d = mv["d_forening_hog"]
-    r = kr(round(mv["renovering"]["r"], -3))
-    steps = ("dras %s för föreningen och %s för renoveringen" % (kr(round(d, -3)), r)
-             if d >= 0 else
-             "läggs %s till för föreningen och dras %s för renoveringen" % (kr(round(-d, -3)), r))
+    steps = ("dras %s för föreningen" % kr(round(d, -3)) if d >= 0 else
+             "läggs %s till för föreningen" % kr(round(-d, -3)))
     p_hog, p_med = mv["d_premie_hog"], mv["d_premie_med"]
     if p_hog:
         steps = ("dras %s, hälften av vad den ligger över jämförelserna; sedan %s"
@@ -3350,33 +3316,6 @@ def _name_list_of(objects, empty="–"):
     return ", ".join(n[:-1]) + " och " + n[-1]
 
 
-def _renovation_summary():
-    """What the flats' own condition does to the justified value -- computed, not written.
-
-    The sentence used to name Eknasvagen 8B by hand and say that its kitchen
-    stood beside the bid and not in it. Since 2026-09-24 the flat's own
-    renovation is a term in the justified value, and which properties carry one
-    follows the table in facts.RENOVATION.
-    """
-    akut = [o for o in RANK_OBJECTS if o["mv"]["renovering"]["akut"]]
-    reno = [o for o in RANK_OBJECTS if o["mv"]["renovering"]["vardehojande"]]
-    unknown = [o for o in RANK_OBJECTS
-               if o["mv"]["renovering"]["okand"] and not o["mv"]["renovering"]["poster"]]
-    txt = ("Inget av de redovisade objekten kräver kritisk eller omedelbar renovering för att "
-           "kunna bebos." if not akut else
-           "<b>%s kräver akut renovering</b>, som dras med %s %% i det motiverade värdet."
-           % (_name_list_of(akut), round(100 * VL.WEIGHT_URGENT)))
-    if reno:
-        txt += (" I %s är kök, badrum eller ytskikt slitna, och %s %% av kostnaden dras från "
-                "det motiverade värdet — resten kommer tillbaka i värde, och arbetet gör ni själva."
-                % (_name_list_of([dict(name="<b>%s</b>" % o["name"]) for o in reno]),
-                   round(100 * VL.WEIGHT_VALUE_ADDING)))
-    if unknown:
-        txt += (" För %s går skicket inte att bedöma ur annonsen, och där räknas ingenting."
-                % _name_list_of(unknown))
-    return txt
-
-
 NO_PRICE_SHARE = _without_price_share()
 
 
@@ -3523,10 +3462,14 @@ def summary_and_ranking(A):
            (", tillsammans med %s på er begäran, som redovisas oavsett föreningens betyg"
             % ("den" if len(_asked) == 1 else "de %s" % spell(len(_asked)))) if _asked else ""),
         "lead"))
-    A(P("%s I en bostadsrätt äger man ytskiktet och inåt, så de tunga posterna sitter i "
+    # Since 2026-12-02 the flat's own renovation is no term in the justified
+    # value (valuation.justified_value); the sentence that named the flats
+    # carrying one went with it.
+    A(P("I en bostadsrätt äger man ytskiktet och inåt, så de tunga posterna sitter i "
         "föreningen: tak, stammar, fasad och grund. Det är därför föreningens ekonomi och "
-        "underhållsplan som bär den största risken i den här rapporten, inte bostadens skick."
-        % _renovation_summary()))
+        "underhållsplan som bär den största risken i den här rapporten, inte bostadens skick. "
+        "Renoveringsbehoven står i varje bostads avsnitt men dras inte från det motiverade "
+        "värdet: renoveringar är inget hinder för er."))
     # Generated and not handwritten (2026-10-11): the selected set changes with
     # every run, and a sentence naming properties by hand names the wrong ones
     # a week later.
@@ -3582,8 +3525,8 @@ def summary_and_ranking(A):
                 links={i: anchor(s_) for i, s_ in enumerate(_part)}))
         A(Spacer(1, 3 * mm))
     A(Paragraph("Motiverat mittvärde är det förväntade slutpriset, där bara hälften av det som "
-                "ligger över jämförelserna räknas, minus föreningsavdraget och "
-                "bostadens egen renovering — vad bostaden är värd för er, inte vad marknaden "
+                "ligger över jämförelserna räknas, minus föreningsavdraget — vad bostaden är "
+                "värd för er, inte vad marknaden "
                 "betalar. Bedömt slutpris, motiverat värde och maxbud står under varje bostads "
                 "bilder. Förening är föreningens betyg, rangordningens mått på den risk i "
                 "föreningens ekonomi som föreningsavdraget inte bär — skuld, underhåll, "
@@ -3655,8 +3598,6 @@ def verdict_band(o):
         v_notes.append("halva premien över jämförelserna")
     if not mv["forening"]["last"]:
         v_notes.append("föreningen ej läst")
-    if mv["renovering"]["okand"]:
-        v_notes.append("skicket delvis okänt" if mv["renovering"]["poster"] else "skicket okänt")
     if o.get("fast_pris"):
         # No bid to place: the cell tests the fixed price against the value.
         gap = o["asking_price"] - o["v_hog"]
@@ -3888,7 +3829,6 @@ def property_sections(A):
         out.append(P("Från bedömt %s till motiverat värde"
                      % ("andrahandsvärde" if o.get("fast_pris") else "slutpris"), "h3"))
         out.append(P(_association_sentence(o), "pS"))
-        out.append(P(_renovation_sentence(o), "pS"))
         out.append(P(_value_steps(o), "pS"))
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
         return out

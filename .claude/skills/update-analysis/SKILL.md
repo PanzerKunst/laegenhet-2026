@@ -306,8 +306,6 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
 6. Graderna som ger bostaden dess plats — `light_rating` satt enligt ljusets bedömningsgrund,
    en rad i `_GREEN_RATING`, `facts.OUTDOOR_SPACE` och `facts.FIREPLACE` (föreningens betyg räknas ur
    `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,
-   en rad i `facts.RENOVATION` (tom lista om inget är slitet och prissatt; `RENOVATION_UNKNOWN` om
-   skicket inte går att bedöma),
    föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Klarar bostaden
    urvalet behövs dessutom tre bilder i `images/<slug>/` med bildtexter i `CAPTIONS`. Klarar
    den inte urvalet trycks den bara i tabellen över bortvalda, och då behövs inga bilder – men

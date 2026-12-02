@@ -52,7 +52,7 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
 
 Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
 *förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J − premie −
-föreningsavdrag − R (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
+föreningsavdrag (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
 det högre av bedömt slutpris övre gräns (J_hög) och det motiverade värdets övre gräns
 (`valuation.max_bid()`, beslut 2026-11-16; gäller inte husanalysen) – ingen budget, inget påslag.
 Maxbudet kan därmed inte hamna under förväntat slutpris, och den flaggan finns inte längre. Vid **fast pris** (`fast_pris=True`) finns inget
@@ -78,10 +78,11 @@ Regler som inte får brytas:
 - **Utgångsprisläsningen** väger hälften i J (`common/asking.py`, delad med husanalysen – ändra
   där och synka med `mirror.py`).
 - **Det vi inte vet räknas som noll med en flagga, aldrig tyst som medianen**: oläst förening
-  (`kalla="annons"`), okänt skick (`facts.RENOVATION_UNKNOWN`), okänt underhållsår (`None`).
-- **R = 0,7 × akut + 0,2 × värdehöjande** (`valuation.WEIGHT_URGENT`/`WEIGHT_VALUE_ADDING`),
-  bara för prissatt utbyte av något befintligt i bostaden; tak, stammar, fasad och fönster är
-  föreningens och ligger i föreningsavdraget. Posterna i `facts.RENOVATION`.
+  (`kalla="annons"`), okänt underhållsår (`None`).
+- **Bostadens egen renovering dras inte** (beslut 2026-12-02; R är borttagen här men finns kvar
+  i husanalysen). Skicket når J bara genom utgångsprisläsningen; kostnaden står som prosa
+  (`renovation`) i bostadens avsnitt. Tak, stammar, fasad och fönster är föreningens och ligger
+  i föreningsavdraget.
 - **Premien** är hälften av det J ligger över jämförelserna ensamma (`valuation.PREMIUM_SHARE`,
   beslut 2026-11-05); den dras i motiverat värde, inte i J. Andelen är vald, inte skattad.
 - **Föreningsavdraget** (`association.py`) är vår andel av skulden och det ofinansierade
