@@ -51,8 +51,12 @@ uppgift rör urvalet eller rapportens innehåll. "Objekt" betyder bostad respekt
 
 - `facts.EXPRESSED_INTEREST` räknar upp de objekt där uppdragsgivarna anmält intresse till mäklaren –
   en mängd nycklar, utan datum och utan anteckning. Varje analys har sin egen.
-- Rapporten märker de rangordnade objekt som **inte** står där "Intresse ej anmält": i kolumnen
-  **Visning** i rangordningstabellen och i objektets avsnitt. Ett objekt med anmält intresse får
+- Rapporten märker de rangordnade objekt som **inte** står där, men bara de utan planerad visning
+  (beslut 2026-11-27): ett objekt med planerad visning får inget märke, varken i tabellen *Med
+  planerad visning* eller i sitt avsnitt. Tabellen *Utan planerad visning* har kolumnen
+  **Intresse** i stället för **Visning** (beslut 2026-11-30): "Ej anmält", eller tom när intresset
+  är anmält. "Visning enligt överenskommelse" står där som en rad under namnet. Objektets avsnitt
+  säger "Intresse ej anmält". Ett objekt med anmält intresse får
   inget märke, och tabellen *Utanför urvalet* har inget märke alls. Märket ändrar inget annat –
   inte urvalet, rangordningen, priserna eller vakten.
 - Ett återkallat intresse är en raderad rad. Ett objekt som lämnar listan behåller sin rad, och

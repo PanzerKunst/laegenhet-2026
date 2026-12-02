@@ -238,6 +238,36 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 2 december 2026, valda ur Boolis
+ # omradeshierarki pa annonssidan. Alla i befintliga fina pooler; inget nytt beslut i
+ # pool_regression. Rosenlundsgatan 28A ligger i hornet mot Wollmar Yxkullsgatan och far
+ # Mariatorget, som Booli anger, liksom grannen Wollmar Yxkullsgatan 10.
+ "sandhamnsgatan42a":       ("ovre_gardet", "gardet"),
+ "fridhemsgatan15":         ("nedre_kungsholmen", "kungsholmen"),
+ "gjorwellsgatan17":        ("fredhall", "kungsholmen"),
+ "kungsholmsstrand109":     ("ovre_kungsholmen", "kungsholmen"),
+ "sigurdringsgata5":        ("aspudden", "hagersten_liljeholmen"),
+ "wollmaryxkullsgatan10":   ("mariatorget", "sodermalm"),
+ "rosenlundsgatan28a":      ("mariatorget", "sodermalm"),
+ "upplandsgatan46":         ("tule", "vasastan"),
+ # -- tillkomna med lasningen av listan Lagenheter 28 november 2026, valda ur Boolis
+ # omradeshierarki pa annonssidan. Alla i befintliga fina pooler; inget nytt beslut i
+ # pool_regression. Bohusgatan 37 ligger i bade Katarina/Sofia och Tullgarden; Tullgarden
+ # ar den finare, som for Gotgatan 106 och 116.
+ "hornsgatan153":           ("hornstull", "sodermalm"),
+ "wennerbergsgatan6bvaning6": ("fredhall", "kungsholmen"),
+ "wennerbergsgatan6bvaning5": ("fredhall", "kungsholmen"),
+ "skedviksvagen1":          ("arsta", "enskede_arsta_vantor"),
+ "grenljusbacken21":        ("grondal", "hagersten_liljeholmen"),
+ "arstavagen29":            ("arsta", "enskede_arsta_vantor"),
+ "karlbergsvagen67":        ("birkastan", "vasastan"),
+ "bohusgatan37":            ("tullgarden", "sodermalm"),
+ "sysslomansgatan22":       ("nedre_kungsholmen", "kungsholmen"),
+ # Ada Nilssons gata 5 star i Fruangen (Muffen 3), men Boolis och maklarens kartpunkt och
+ # Boolis omradeshierarki pa annonssidan pekar pa Mariaberget pa Sodermalm. Fruangen ar
+ # ingen pool an; Vastertorp ar grannomradet och den narmaste befintliga poolen. Valt for
+ # hand 2026-11-28, medan Booli blockerar skripten.
+ "adanilssonsgata5":        ("vastertorp", "hagersten_liljeholmen"),
  # -- tillkomna med lasningen av listan Lagenheter 26 november 2026, valda ur Boolis
  # omradeshierarki pa annonssidan. Tre nya fina pooler (se FINE); ovriga i befintliga.
  "vasaloppsvagen118":       ("vastertorp", "hagersten_liljeholmen"),

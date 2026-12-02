@@ -894,6 +894,20 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
+ "fridhemsgatan15": ["Vardagsrummet med den öppna spisen", "Utsikten från balkongen över takåsarna", "Balkongen från sovrummet"],
+ "gjorwellsgatan17": ["Huset på Gjörwellsgatan", "Rålambshovsparken intill", "Mälaren ett kvarter bort"],
+ "kungsholmsstrand109": ["Utsikten över Karlbergssjön från balkongen", "Vardagsrummet med fönster åt två håll", "Balkongen i öster"],
+ "wollmaryxkullsgatan10": ["Den öppna spisen i matsalen", "Balkongen mot den lummiga gården", "Sovrummet med balkongdörren"],
+ "rosenlundsgatan28a": ["Vardagsrummet med den gröna kakelugnen", "Balkongen i söder mot gårdarna", "Rummet mot gatan med de stora fönstren"],
+ "upplandsgatan46": ["Sällskapsrummet med fönstren mot gatan", "Kakelugnen i sällskapsrummet", "Balkongen mot gården"],
+ # --- tillkomna med lasningen av listan Lagenheter 28 november 2026
+ "grenljusbacken21": ["Utsikten från vardagsrummet över Trekanten", "Sovrumsbalkongen mot Liljeholmen och Globen", "Vardagsrummet med fönsterbandet"],
+ "wennerbergsgatan6bvaning6": ["Utsikten från huset över trädtopparna", "Utsikten över Kungsholmens tak", "Huset på Wennerbergsgatan"],
+ "wennerbergsgatan6bvaning5": ["Vardagsrummet med fönster åt två håll", "Balkongen mot gatan och grönskan", "Köket"],
+ "sysslomansgatan22": ["Sällskapsrummet med de stora fönstren", "Den öppna spisen i sällskapsrummet", "Balkongen mot träden"],
+ "adanilssonsgata5": ["Köket med nya luckor och bänkskiva", "Balkongen i söder", "Köket mot vardagsrummet"],
+ "karlbergsvagen67": ["Huset på Karlbergsvägen", "Innergården", "Porten till nummer 67"],
  # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
  "vindragarvagen4": ["Balkongen i söder med utsikt mot Hornstull och City", "Hörnvardagsrummet med fönster åt två håll", "Kvällsljuset över vattnet och grönskan från balkongen"],
  "midsommarvagen31": ["Balkongen i söder högst upp, i trädkronorna", "Vardagsrummet med balkongdörren", "Köket från 2019"],
@@ -1449,6 +1463,21 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
+ "fridhemsgatan15": "Måttlig",
+ "gjorwellsgatan17": "God",
+ "kungsholmsstrand109": "God",
+ "wollmaryxkullsgatan10": "Måttlig",
+ "rosenlundsgatan28a": "Måttlig",
+ "upplandsgatan46": "Svag",
+ "sigurdringsgata5": "God",
+ # --- tillkomna med lasningen av listan Lagenheter 28 november 2026
+ "wennerbergsgatan6bvaning6": "Mycket god",
+ "wennerbergsgatan6bvaning5": "Måttlig",
+ "grenljusbacken21": "Mycket god",
+ "karlbergsvagen67": "Svag",
+ "sysslomansgatan22": "Måttlig",
+ "adanilssonsgata5": "Svag",
  # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
  "skontorpsvagen9": "God",
  "vindragarvagen4": "Mycket god",
@@ -1908,7 +1937,7 @@ RANK_ALL = (rank_check.rank({s_: RANK_GRADES[s_] for s_ in RANK_POINTS},
 # ranking order. The report is read for what to go and see, and a top-ranked
 # flat with nothing booked is less use this week than a lower one shown on
 # Sunday. "Visning enligt overenskommelse" has no date and goes in the second
-# part, as it reads in the Visning column. The ranking itself is untouched: the
+# part, and says so under its name in the table. The ranking itself is untouched: the
 # split reorders, and the table carries no number since a split list numbered
 # either way would read as a rank it is not.
 WITH_VIEWING = [s_ for s_ in RANK_ALL if showings.upcoming(s_, START)]
@@ -1963,23 +1992,38 @@ def no_interest_mark(slug):
     """'Intresse ej anmält' until the client has told the agent (facts.EXPRESSED_INTEREST), else ''.
 
     The mark is the step still to take, not the one taken (uppdragsgivarens
-    beslut 2026-11-26): a flat with interest told says nothing.
+    beslut 2026-11-26): a flat with interest told says nothing. Nor does a flat
+    with a planned viewing (WITH_VIEWING, beslut 2026-11-27), in its table row
+    or its own section: the viewing is the contact with the agent.
     """
-    return "" if slug in FACTS.EXPRESSED_INTEREST else "Intresse ej anmält"
+    return ("" if slug in FACTS.EXPRESSED_INTEREST or slug in WITH_VIEWING
+            else "Intresse ej anmält")
 
 
-def _viewing_cell(slug, mark=True):
-    """The Visning cell of a table: the viewings, or that there are none, and the interest mark.
+def _viewing_cell(slug):
+    """The Visning cell of a table: the viewings, or that there are none."""
+    return _viewing_text(slug, short=True) or _no_viewing_text(slug)
 
-    The mark stands with the viewings because both are the client's dealings
-    with the agent: the column is read for what is booked and what is still to
-    ask. The table *Utanför urvalet* passes mark=False: a flat that fails the
-    selection is not one to tell an agent about, and the mark would be noise there.
+
+def interest_cell(slug):
+    """The Intresse cell of the table *Utan planerad visning*: 'Ej anmält', or blank once told.
+
+    The column replaced Visning in that table (uppdragsgivarens beslut
+    2026-11-30): every row there says no viewing is planned, and the heading
+    already does. What still differs from row to row is whether the client has
+    told the agent, so the column says that, and only when it is the step still
+    to take (see no_interest_mark). "Visning enligt överenskommelse" moved to
+    the name cell. The table *Utanför urvalet* has no such column: a flat that
+    fails the selection is not one to tell an agent about.
     """
-    text = _viewing_text(slug, short=True) or _no_viewing_text(slug)
-    if mark and no_interest_mark(slug):
-        text += "<br/><i>%s</i>" % no_interest_mark(slug)
-    return text
+    return "Ej anmält" if no_interest_mark(slug) else ""
+
+
+def by_appointment_line(slug):
+    """'Visning enligt överenskommelse' as a small line under the name, or '' when not so."""
+    if not showings.by_appointment(slug):
+        return ""
+    return "<br/><font color='#5A6560' size='7'><i>Visning enligt överenskommelse</i></font>"
 
 
 def _bright_misses():
@@ -2057,6 +2101,20 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
+ "fridhemsgatan15": "<b>Genomgående tvåa på sjunde våningen vid Fridhemsplan med fungerande öppen spis och balkong med fri utsikt.</b> Brf Hemfrid 15 äger marken och har tak, fönster och fasad bakom sig, men hela lånestocken får ny ränta och köket och badrummet är äldre.",
+ "gjorwellsgatan17": "<b>Trea på sjätte våningen i Marieberg med stor balkong, fri utsikt och öppen spis.</b> Brf Rålambshov 3 äger marken, har låg skuld och högt sparande, men stambytet är inte gjort och annonsen visar inget inifrån.",
+ "kungsholmsstrand109": "<b>Tom trea på femte våningen vid Karlbergssjön med fönster åt två håll och balkong över trädtopparna.</b> Brf Tegelpråmen äger marken och har god ekonomi, men kök, badrum och golv ska byggas och eldstad saknas.",
+ "wollmaryxkullsgatan10": "<b>Trea vid Mariatorget med öppen spis och balkong mot en lummig gård.</b> Brf Borätten 14 äger marken och är nästan skuldfri, men lägenheten ligger på första våningen.",
+ "rosenlundsgatan28a": "<b>Genomgående sekelskiftestvåa med fungerande kakelugn och balkong i söder över lummiga gårdar.</b> Brf Yxkull äger marken och är nästan skuldfri, men huset saknar hiss och tvåan är liten.",
+ "upplandsgatan46": "<b>Genomgående trea från 1883 vid Odenplan med kakelugn, 3,10 meter i tak och balkong mot gården.</b> Bostadsföreningen äger marken och har låg skuld med bundna lån, men lägenheten ligger på första våningen och föreningen är liten.",
+ # --- tillkomna med lasningen av listan Lagenheter 28 november 2026
+ "wennerbergsgatan6bvaning6": "<b>Trea högt upp i Marieberg med fönster åt tre väderstreck, vattenutsikt och stor balkong.</b> Brf Signalpatrullen 13 äger marken och amorterar, men skulden är hög och eldstad saknas.",
+ "wennerbergsgatan6bvaning5": "<b>Gaveltrea på femte våningen i Marieberg med fönster åt flera håll och balkong.</b> Samma förening som våning 6, med hög skuld som amorteras; utsikten är inte beskriven och eldstad saknas.",
+ "grenljusbacken21": "<b>Hörntrea på sjunde våningen i Gröndal med fri utsikt över Trekanten mot Globen.</b> Brf Ljussaxen äger marken och är skuldfri med 16 Mkr i kassan; balkongen är av vanlig storlek och eldstad saknas.",
+ "karlbergsvagen67": "<b>Sekelskiftestvåa i Birkastan med två fungerande kakelugnar och söderbalkong mot gården.</b> Bostadsföreningen äger marken och har låg skuld, men upplåtelseformen är andel i bostadsförening, utsikten är gården och ytan är liten.",
+ "sysslomansgatan22": "<b>Funkisvåning vid Norr Mälarstrand med fungerande öppen spis och solig balkong mot grönska.</b> Brf Sysslomannen äger marken och har stambytet bakom sig, men skulden är hög och lägenheten ligger på tredje våningen.",
+ "adanilssonsgata5": "<b>Tvåa från 2010 i Fruängen med stor balkong i söder och nytt kök.</b> Brf Snöslungan äger marken och har amorterat extra; ytan är liten och eldstad saknas.",
  # --- tillkomna med lasningen av listan Lagenheter 26 november 2026
  "vindragarvagen4": "<b>Funkistrea högt och fritt på Reimersholme, med utsikt över vatten, grönska och stad och balkong i söder.</b> HSB Brf Mälaren äger marken och har låg skuld, men fasaden och balkongerna ska renoveras och eldstad saknas.",
  "midsommarvagen31": "<b>Hörntrea högst upp i Midsommarkransen med söderbalkong i trädkronorna.</b> Brf Kransstjärnan äger marken men sparar nästan ingenting inför fasaden 2027; ytan är liten, och hiss och eldstad saknas.",
@@ -3392,7 +3450,8 @@ def _name_list(objects):
 # with no date yet says so rather than leaving the cell blank.
 #
 # Two tables since 2026-11-18, the flats with a planned viewing and those
-# without (PRINT_ORDER), and no "#" column: see PRINT_ORDER.
+# without (PRINT_ORDER), and no "#" column: see PRINT_ORDER. In the second the
+# Visning column is Intresse instead (beslut 2026-11-30, interest_cell).
 RANK_COLUMNS = ["Objekt", "Visning", "Motiverat mittvärde, Mkr",
                 "Ljus", "Natur", "Uterum", "Eldstad", "Förening", "Område"]
 RANK_WIDTHS = [0.205, 0.125, 0.090, 0.090, 0.090, 0.100, 0.095, 0.105, 0.080]
@@ -3406,14 +3465,17 @@ def request_mark(s_):
 
 
 def rank_row(s_):
-    """The property's row in the ranking table: the name and viewings as markup, the rest as text."""
+    """The property's row in the ranking table: the name and viewings (or interest) as markup, the rest as text."""
     o = BY_SLUG[s_]
     _name = "<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>" % (
         o["name"], o["district"].split(",")[0])
     if request_mark(s_):
         _name += "<br/><font size=7 color='#5A6560'><i>%s</i></font>" % request_mark(s_)
+    _name += by_appointment_line(s_)
+    # The second table has no viewings to show and says instead whether the
+    # client has told the agent (interest_cell); its header follows suit.
     return [_name,
-            _viewing_cell(s_),
+            _viewing_cell(s_) if s_ in WITH_VIEWING else interest_cell(s_),
             mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
             FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_),
             NEIGHBOURHOOD[s_]["betyg"]]
@@ -3498,14 +3560,15 @@ def summary_and_ranking(A):
     # each, so that the table shows everything the order is computed from.
     # One table per part of PRINT_ORDER, under its own heading; an empty part
     # is left out rather than printed as a heading over nothing.
-    for _title, _part in (("Med planerad visning", WITH_VIEWING),
-                          ("Utan planerad visning", WITHOUT_VIEWING)):
+    # Same widths in both, so the two tables line up as one.
+    for _title, _part, _second in (("Med planerad visning", WITH_VIEWING, "Visning"),
+                                   ("Utan planerad visning", WITHOUT_VIEWING, "Intresse")):
         if not _part:
             continue
         # keepWithNext: a heading left at the foot of a page with its table
         # on the next reads as an empty part.
         A(Paragraph(_title, ParagraphStyle("parthead", parent=S["h3"], keepWithNext=1)))
-        _r = [list(RANK_COLUMNS)]
+        _r = [[RANK_COLUMNS[0], _second] + RANK_COLUMNS[2:]]
         for s_ in _part:
             _row = rank_row(s_)
             _row[0] = Paragraph(_row[0], S["cell"])
@@ -3869,7 +3932,7 @@ def others_section(A):
         for o in OBJECTS:
             if o["slug"] in REJECTED:
                 _r.append([name_cell(o),
-                           Paragraph(_viewing_cell(o["slug"], mark=False),
+                           Paragraph(_viewing_cell(o["slug"]),
                                      ParagraphStyle("visning_o", parent=S["cell"], fontSize=7.0,
                                                     leading=7.0 * tables.LEADING)),
                            Paragraph(_sentence_case(" och ".join(REJECTED[o["slug"]])), S["cell"])])

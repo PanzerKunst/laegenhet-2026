@@ -162,7 +162,9 @@ ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
    en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten. Tabellen är delad i
    två (beslut 2026-11-18, `build_report.PRINT_ORDER`): först bostäderna med en daterad visning
    från startdatumet, sedan de utan (också "enligt överenskommelse"), var del i rangordningens
-   ordning; ingen kolumn **#**. Meningarna och avsnitten följer samma ordning.
+   ordning; ingen kolumn **#**. I den andra är kolumnen **Intresse** i stället för **Visning**
+   (beslut 2026-11-30, se `src/common/REGLER.md`), och "Visning enligt överenskommelse" står
+   under namnet. Meningarna och avsnitten följer samma ordning.
 2. **Ett avsnitt per rangordnad bostad** (`property_sections()`, i tabellens ordning): förening, mäklare, nästa visning;
    tre bilder; bandet med graderna och de tre prislagren (`verdict_band()` – maxbudet i en egen
    ruta som säger var talet kommer ifrån); fakta, nyckeltal, risker, stegen till motiverat värde.

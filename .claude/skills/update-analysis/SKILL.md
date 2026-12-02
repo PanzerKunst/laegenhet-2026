@@ -136,7 +136,8 @@ startdatumet.
    2026-10-22) och stoppar aldrig bygget. Skriv sedan raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--override-guard` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
-   som bygget fyller ur annonssidan; den skrivs inte för hand.
+   som bygget fyller ur annonssidan; den skrivs inte för hand. I den andra delen, *Utan planerad
+   visning*, är kolumnen **Intresse** och fylls ur `facts.EXPRESSED_INTEREST`.
 9. **Avsluta svaret till uppdragsgivaren med bostäderna i listan som legat 30 dagar
    eller mer på Booli** (uppdragsgivarens beslut 2026-10-16), som `python showings.py` skriver
    ut sist: adress och hur länge, och för de som redan är utanför när de visades. Föreslå att de
