@@ -3633,11 +3633,15 @@ def verdict_band(o):
         """The last price cell: the figure, and on its line, right-aligned, the monthly cost at it.
 
         A cell of its own because a Paragraph cannot align half a line; the
-        figure and the cost share a line in a two-column table without padding.
+        figure and the cost, each under its label, share two lines in a
+        two-column table without padding.
         """
         m = o["manad"]
         inner_w = W / 4 - 8          # the band's cell less its padding (row() below)
-        line = Table([[Paragraph("<font color='#FFFFFF'>%s</font>" % value, S["cell"]),
+        head = "<font size=6.5 color='#C9D6CF'>%s</font>"
+        line = Table([[Paragraph(head % label.upper(), S["cell"]),
+                       Paragraph(head % "KOSTNAD/MÅN", S["cell_r"])],
+                      [Paragraph("<font color='#FFFFFF'>%s</font>" % value, S["cell"]),
                        Paragraph("<font color='#FFFFFF'><b>%s</b></font>"
                                  "<font size=6.5 color='#C9D6CF'> kr/mån</font>"
                                  % num(round(m["total"], -2)), S["cell_r"])]],
@@ -3647,12 +3651,12 @@ def verdict_band(o):
                                   ("TOPPADDING", (0, 0), (-1, -1), 0),
                                   ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
                                   ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
-        what = "avgift och ränta efter avdrag" + (
-            ", amortering %s %%" % num(100 * m["amort_pct"]) if m["amort_pct"] else "")
-        return [Paragraph("<font size=6.5 color='#C9D6CF'>%s</font>" % label.upper(), S["cell"]),
-                line,
-                Paragraph("<font size=6.5 color='#C9D6CF'>%s · per månad: %s</font>"
-                          % (note, what), S["cell"])]
+        # What the cost holds is told once, in Kort svar; the cell names only
+        # the amortisation, the one part that differs between flats.
+        if m["amort_pct"]:
+            note += " · amortering %s %%" % num(100 * m["amort_pct"])
+        return [line,
+                Paragraph("<font size=6.5 color='#C9D6CF'>%s</font>" % note, S["cell"])]
 
     v_notes = []
     if mv["d_premie_hog"] or mv["d_premie_med"]:
