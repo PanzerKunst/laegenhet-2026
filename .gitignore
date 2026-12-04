@@ -1,6 +1,7 @@
 /logs
 /.idea/laegenhet-2026.iml
 
+/.claude/skills
 /.claude/settings.local.json
 /.agents/settings.json
 
