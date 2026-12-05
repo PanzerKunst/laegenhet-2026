@@ -881,6 +881,11 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
+ "vanskapsvagen36vaning3": ["Utsikten över Mälaren mot Essingeleden", "Vardagsrummet under takbjälkarna med braskaminen", "Balkongen i väster ovanför tallarna"],
+ "grondalsvagen120": ["Balkongen i sydväst mot grönskan", "Vardagsrummet med fönster åt två håll", "Köket med matplatsen"],
+ "arbetargatan34": ["Huset på Arbetargatan", "Planritningen med den öppna spisen i vardagsrummet", "Karlbergssjön ett par kvarter bort"],
+ "atlasvagen31": ["Sicklasjön och kvarteren kring Atlasvägen", "Badplatsen i Nackareservatet", "Planritningen"],
  # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
  "fridhemsgatan15": ["Vardagsrummet med den öppna spisen", "Utsikten från balkongen över takåsarna", "Balkongen från sovrummet"],
  "gjorwellsgatan17": ["Huset på Gjörwellsgatan", "Rålambshovsparken intill", "Mälaren ett kvarter bort"],
@@ -1450,6 +1455,11 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
+ "vanskapsvagen36vaning3": "Utmärkt",
+ "grondalsvagen120": "Mycket god",
+ "arbetargatan34": "Svag",
+ "atlasvagen31": "God",
  # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
  "fridhemsgatan15": "Måttlig",
  "gjorwellsgatan17": "God",
@@ -2088,6 +2098,11 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
+ "vanskapsvagen36vaning3": "<b>Etagetrea högst upp på Stora Essingens klippa med sjöutsikt åt tre håll, braskamin och balkong i väster.</b> Brf Essingeklippan 5 äger marken, men skulden är hög för en så liten förening och hela lånestocken har fått ny ränta.",
+ "grondalsvagen120": "<b>Gaveltrea i Gröndal med fönster åt två håll och balkong i sydväst mot grönskan.</b> Brf Bottenstocken 8 äger marken och är skuldfri efter att ha sålt en grönyta, men den ska bebyggas intill huset och bokslutet för 2025 saknas.",
+ "arbetargatan34": "<b>Genomgående trea vid Fridhemsplan med öppen spis och balkong.</b> Brf Ankaret 21 äger marken och har låg skuld, men stammarna är från 1986, lägenheten ligger på andra våningen mot en smal gata och annonsen visar inget inifrån.",
+ "atlasvagen31": "<b>Trea i högt och fritt läge i Sickla, nära sjön och Nackareservatet, med balkong i sol från förmiddag till kväll.</b> Brf Atlasbacken äger marken och har stammar, balkonger och fasad bakom sig, men huset saknar hiss och annonsen visar inget inifrån.",
  # --- tillkomna med lasningen av listan Lagenheter 2 december 2026
  "fridhemsgatan15": "<b>Genomgående tvåa på sjunde våningen vid Fridhemsplan med fungerande öppen spis och balkong med fri utsikt.</b> Brf Hemfrid 15 äger marken och har tak, fönster och fasad bakom sig, men hela lånestocken får ny ränta och köket och badrummet är äldre.",
  "gjorwellsgatan17": "<b>Trea på sjätte våningen i Marieberg med stor balkong, fri utsikt och öppen spis.</b> Brf Rålambshov 3 äger marken, har låg skuld och högt sparande, men stambytet är inte gjort och annonsen visar inget inifrån.",

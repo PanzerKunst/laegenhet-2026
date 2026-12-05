@@ -132,7 +132,10 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "hagerstensasen",
         # Tillkomna 2026-11-26: Vastertorp, Arsta och Hagersten (Malarhojden) ar sodra
         # forortens bestand utanfor tullarna, av samma skal som arstaberg och aspudden.
-        "vastertorp", "arsta", "hagersten"]
+        "vastertorp", "arsta", "hagersten",
+        # Tillkommen 2026-12-04 med Atlasvagen 31. Sickla ar Nacka, utanfor
+        # tullarna och med egen prisbildning; samma skal som nacka_strand.
+        "sickla"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

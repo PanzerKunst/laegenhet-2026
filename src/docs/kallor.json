@@ -209,6 +209,22 @@
   "typ": "stadgar",
   "url": "https://www.svenskfast.se/resurs/dokument/470359/mdiynnwwmdaynde4otkznhw5ng../stadgar.pdf"
  },
+ "arbetargatan34_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5qd6sl72jfqwxnm4br&intake=false&documentId=_F_ORG_T572_248825"
+ },
+ "arbetargatan34_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5qd6sl72jfqwxnm4br&intake=false&documentId=_F_ORG_T572_248824"
+ },
+ "arbetargatan34_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5qd6sl72jfqwxnm4br&intake=false&documentId=_F_ORG_T572_248823"
+ },
+ "arbetargatan34_trivselregler.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=obj5qd6sl72jfqwxnm4br&intake=false&documentId=_F_ORG_T572_248888"
+ },
  "argangsgatan1_arsredovisning2025.pdf": {
   "hamtad": "2026-09-24",
   "kalla": "hand",
@@ -355,6 +371,18 @@
   "objekt": "atlasgatan20",
   "typ": "stadgar",
   "url": "https://ae.maklarobjekt.se/vitec/document/M15808/_F_ORG_T816_6839.pdf"
+ },
+ "atlasvagen31_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://f.sfcdn.se/resurs/dokument/474854/mdiynnwwmdaynduxotyzn3w5ng../639299977070000000/%c3%85rsredovisning_2025.pdf"
+ },
+ "atlasvagen31_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://f.sfcdn.se/resurs/dokument/474854/mdiynnwwmdaynduxotyznnw5ng../639299977140000000/energideklaration.pdf"
+ },
+ "atlasvagen31_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://f.sfcdn.se/resurs/dokument/474854/mdiynnwwmdaynduxotyznxw5ng../639299977080000000/stadgar.pdf"
  },
  "backaskiftsvagen33_arsredovisning2025.pdf": {
   "hamtad": "2026-11-22",
@@ -1944,6 +1972,18 @@
   "objekt": "grevgatan23b",
   "typ": "stadgar",
   "url": null
+ },
+ "grondalsvagen120_arsredovisning2024.pdf": {
+  "kalla": "hand",
+  "url": "https://media.fastighetsbyran.se/Fil/9272495"
+ },
+ "grondalsvagen120_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://media.fastighetsbyran.se/Fil/4590649"
+ },
+ "grondalsvagen120_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://media.fastighetsbyran.se/Fil/4590655"
  },
  "gronviksvagen191_arsredovisning2020.pdf": {
   "hamtad": "2026-10-08",
@@ -6264,6 +6304,18 @@
   "typ": "stadgar",
   "url": "https://mspecsfiles2.blob.core.windows.net/0303/files/4cd5b620-75e9-11f1-a576-4b904365c5dd.pdf"
  },
+ "tegelviksgatan38_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://susannepersson.se/wp-content/uploads/2026/12/Arsredovisning-2025-CMBOLGH5MI2D8HTK9IDI320.pdf"
+ },
+ "tegelviksgatan38_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://susannepersson.se/wp-content/uploads/2026/12/Energideklaration-CMBOLGH5MI2D8HTK9IDI320.pdf"
+ },
+ "tegelviksgatan38_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://susannepersson.se/wp-content/uploads/2026/12/Stadgar-CMBOLGH5MI2D8HTK9IDI320.pdf"
+ },
  "tegelviksgatan81_arsredovisning2025.pdf": {
   "hamtad": "2026-10-21",
   "kalla": "skördad ur tegelviksgatan81_susannepersson.html",
@@ -7048,6 +7100,18 @@
   "typ": "stadgar",
   "url": "https://api.brkr.se/1/file/DOK5Q48HHB3G3LZFBLS7R"
  },
+ "vanskapsvagen36vaning3_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5Q5F8XR3G3L6SPPH2T"
+ },
+ "vanskapsvagen36vaning3_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5Q48HHB3G3LZFBLQ7K"
+ },
+ "vanskapsvagen36vaning3_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://api.brkr.se/1/file/DOK5Q48HHB3G3LZFBLS7R"
+ },
  "vasavagen26_arsredovisning2025.pdf": {
   "hamtad": "2026-10-21",
   "kalla": "hand",
@@ -7201,6 +7265,18 @@
   "objekt": "vindragarvagen4",
   "typ": "stadgar",
   "url": null
+ },
+ "virkesvagen15_arsredovisning2025.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5lf2j402bg9leg2g&intake=false&documentId=_F_ORG_T572_236427"
+ },
+ "virkesvagen15_energideklaration.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5lf2j402bg9leg2g&intake=false&documentId=_F_ORG_T572_197642"
+ },
+ "virkesvagen15_stadgar.pdf": {
+  "kalla": "hand",
+  "url": "https://app-lansfast-api.azurewebsites.net/api/Estates/GetPublicDocumentsForEstate?estateId=cmbolgh5lf2j402bg9leg2g&intake=false&documentId=_F_ORG_T572_157740"
  },
  "volundsgatan3_arsredovisning2025.pdf": {
   "hamtad": "2026-10-08",

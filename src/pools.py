@@ -229,6 +229,10 @@ FINE = {
  "vastertorp":       ("Västertorp", 1425),
  "arsta":            ("Årsta", 874649),
  "hagersten":        ("Hägersten", 874658),
+ # Tillkommen 2026-12-04 med Atlasvagen 31. Sickla (6558) ar Boolis kvartersnamn pa
+ # adressen mellan gatan och Sicklaon; Tallbacken (386035) ar ett anvandardefinierat
+ # omrade kring ett par gator, och Sicklaon ar hela Nackas vastra halva.
+ "sickla":           ("Sickla", 6558),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -238,6 +242,15 @@ FINE = {
 # of the backtest and of the source list even when it is no longer part of
 # rangordningen.
 OBJECT_POOL = {
+ # -- tillkomna med lasningen av listan Lagenheter 4 december 2026, valda ur Boolis
+ # omradeshierarki pa annonssidan. Tegelviksgatan 38 far Katarina/Sofia som grannen
+ # Barnangsgrand 4 i samma forening; Atlasvagen 31 far den nya fina poolen Sickla.
+ "vanskapsvagen36vaning3":  ("stora_essingen", "essingeoarna"),
+ "grondalsvagen120":        ("grondal", "hagersten_liljeholmen"),
+ "virkesvagen15":           ("hammarby_sjostad", "hammarby_sjostad"),
+ "tegelviksgatan38":        ("katarina_sofia", "sodermalm"),
+ "arbetargatan34":          ("ovre_kungsholmen", "kungsholmen"),
+ "atlasvagen31":            ("sickla", "sicklaon"),
  # -- tillkomna med lasningen av listan Lagenheter 2 december 2026, valda ur Boolis
  # omradeshierarki pa annonssidan. Alla i befintliga fina pooler; inget nytt beslut i
  # pool_regression. Rosenlundsgatan 28A ligger i hornet mot Wollmar Yxkullsgatan och far
