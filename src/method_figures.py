@@ -40,6 +40,26 @@ FLOOR_POOL_MIN_N = 3     # sales on floor 0 or 1 a pool needs to take part in th
 FLOOR_POOL_BASE_N = 10   # ... and sales on floor 2 and up to compare them with
 FITTING_KEYS = ("elevator", "balcony", "fireplace")
 
+# The price index behind the time factor (common/time_index.py). Two months
+# trailing: one month moved the level by 1.5 points from month to month for no
+# market reason (July's thin, different mix of sales read -2.0 % and August
+# +1.2 %), three registered barely half of a simulated fall after a quarter,
+# and two took three quarters of it at a third of one month's noise
+# (uppdragsgivarnas beslut 2026-12-05). A window with fewer than INDEX_MIN_N
+# sales takes the level of the month before.
+INDEX_WINDOW = 2
+INDEX_MIN_N = 60
+INDEX_POOL_MIN_N = 5     # rows a pool needs before its own median can anchor its sales
+
+# The early warning that the market has turned (common/backtest.drift()). The
+# latest DRIFT_MONTHS months, each needing DRIFT_MIN_N enriched sales; a month
+# whose sales went on average more than one per cent under what the model had
+# said from earlier sales is flagged. With some 300 sales in a month the mean
+# moves by about half a point by chance, so -1 % is about twice that.
+DRIFT_MONTHS = 3
+DRIFT_MIN_N = 100
+DRIFT_THRESHOLD = -0.01
+
 _cache = {}
 
 
@@ -113,6 +133,44 @@ def regression():
         return dict(r, loo=loo, loo_min=min(values), loo_max=max(values),
                     loo_spann_pct=100 * max(abs(v / k - 1) for v in values))
     return _memo("regr", gor)
+
+
+# ---------------------------------------------------------------- prisindex
+def price_index():
+    """The market's level month by month: the time factor (common/time_index.py).
+
+    Each sale's point is its price per square metre against its own pool's
+    median, on a log scale, so that a month heavy with Ostermalm does not read
+    as a rise. For flats that is enough: tested against the model's own
+    residual as the point (2026-12-05), it was no more accurate and would have
+    meant valuing every sale in the material on every build. Every pool row
+    counts, not only the enriched ones, and a sold flat's own sale stays in --
+    one sale among the hundreds of a two-month window.
+    """
+    def gor():
+        from common import time_index
+        index, n = index_of(rows())
+        return dict(index=index, n=n, window=INDEX_WINDOW, latest=time_index.latest(index))
+    return _memo("prisindex", gor)
+
+
+def index_of(pooldata):
+    """(index, number of sales) for any pool data -- price_index()'s rule, uncached.
+
+    Split out so that backtest.py --downturn can build the index on a material
+    with a simulated fall in it.
+    """
+    import math
+    from common import time_index
+    points = []
+    for v in pooldata.values():
+        priced = [r for r in v["rader"] if r.get("boa") and r.get("pris")]
+        if len(priced) < INDEX_POOL_MIN_N:
+            continue
+        anchor = statistics.median(math.log(r["pris"] / r["boa"]) for r in priced)
+        points += [(time_index.month_of(r["datum"]), math.log(r["pris"] / r["boa"]) - anchor)
+                   for r in priced]
+    return time_index.build(points, INDEX_WINDOW, INDEX_MIN_N), len(points)
 
 
 # ---------------------------------------------------------------- epok
@@ -338,7 +396,10 @@ def backtest():
             # the ranking, and two copies would sooner or later have given two different
             # figures for the same property without anything breaking.
             ren = VL.without_own(slug, f["slutpris"], pd)
-            _rows, lo, med, hi, meta = VL.value_of(slug, ren)
+            # Valued as of the day it sold, from sales made up to then
+            # (uppdragsgivarnas beslut 2026-12-05): valued as of today the test
+            # also saw comparables sold after it, at a later price level.
+            _rows, lo, med, hi, meta = VL.value_of(slug, ren, as_of=f["borttagen"])
             # Medianen med foreningsavdraget draget, som det dras i motiverat
             # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
             # de tva felen ar lika; det ska rapporten kunna visa med tal som
@@ -377,6 +438,78 @@ def backtest():
                     under=sum(1 for x in per.values() if x["slutpris"] < x["lag"]),
                     per=per)
     return _memo("backtest", gor)
+
+
+# ---------------------------------------------------------------- marknadens drift
+def market_drift():
+    """The early warning: the latest months' sales against what the model said before them.
+
+    Every enriched sale in the latest DRIFT_MONTHS months with at least
+    DRIFT_MIN_N of them, in every pool a flat of ours is valued from, priced as
+    the report prices a flat today but from the sales made before it only: its
+    pool's earlier rows, ages and the price index counted to its month, the
+    pooled overbids of the months before it.
+    The mean of actual / median - 1 per month is common/backtest.drift();
+    turned() says whether the latest month is below DRIFT_THRESHOLD.
+
+    backtest.py prices the same sales looking both ways in time, which is right
+    for choosing between rules and blind to this: on a turning market the
+    sales after the priced one pull J down to where the market already is. The
+    price index includes the priced month's own sales, one in several hundred.
+    """
+    def gor():
+        import valuation as VL
+        from common import time_index
+        from common import backtest as CB
+        # One month more than DRIFT_MONTHS is priced: the material's latest month
+        # is usually only begun, and one with too few enriched sales drops out.
+        pairs = [(m, actual, med) for m, actual, _lo, med, _hi
+                 in look_back(VL.read_pools(), VL.HORIZON_MONTH - DRIFT_MONTHS)]
+        months = [(time_index.month_text(m), n, b)
+                  for m, n, b in CB.drift(pairs, lambda m: m, DRIFT_MIN_N)][-DRIFT_MONTHS:]
+        return dict(months=months, turned=CB.turned(months, DRIFT_THRESHOLD))
+    return _memo("drift", gor)
+
+
+def look_back(pd, first):
+    """[(month, final price, J_low, median, J_high)] for every enriched sale from month `first`.
+
+    Each sale priced as the report prices a flat today but from the sales made
+    before it only: its pool's earlier rows, ages and the price index counted
+    to its month, the pooled overbids of the months before it. Used by
+    market_drift() and by backtest.py --downturn, which passes a material with
+    a simulated fall in it.
+    """
+    import valuation as VL
+    import backtest as BT
+    from pool_regression import k_for_group
+    from common import asking, time_index
+    coarse = BT.coarse_of()
+    recent = [r for v in pd.values() for r in v["rader"]
+              if r.get("utgangspris")
+              and time_index.month_of(r["datum"]) >= first - VL.OVERBID_MAX_AGE]
+    out = []
+    for pool, v in pd.items():
+        if pool not in coarse:
+            continue
+        k_boa = k_for_group(coarse[pool])
+        for t in v["rader"]:
+            ct = time_index.month_of(t["datum"])
+            if t.get("avgift") is None or ct < first:
+                continue
+            earlier = [r for r in v["rader"] if r["datum"] < t["datum"]]
+            if not earlier:
+                continue
+            pooled = [asking.ratio(r["pris"], r["utgangspris"]) for r in recent
+                      if r["datum"] < t["datum"]
+                      and ct - time_index.month_of(r["datum"]) <= VL.OVERBID_MAX_AGE]
+            selection, lo, med, hi, _meta = VL.value_from(
+                BT.subject(t, pool, coarse[pool]), earlier, k_boa,
+                age=lambda iso, ct=ct: ct - time_index.month_of(iso),
+                time_factor=VL.time_factor_to(ct), pooled_ratios=[q for q in pooled if q])
+            if selection and med:
+                out.append((ct, t["pris"], lo, med, hi))
+    return out
 
 
 if __name__ == "__main__":
@@ -424,6 +557,20 @@ if __name__ == "__main__":
     d = b["delmangd"]
     print('           on the %d with an asking-price reading: combined %.2f %%, comparables '
           '%.2f %%, asking price %.2f %%' % (b["n_utg"], d["kombinerat"], d["jmf"], d["utg"]))
+    pi = price_index()
+    from common import time_index as _ti
+    print('\nINDEX      %d-month trailing, %d sales; level against the latest month (%s):'
+          % (pi["window"], pi["n"], _ti.month_text(pi["latest"])))
+    print('           ' + '  '.join(
+        '%s %+.1f%%' % (_ti.month_text(m)[2:], 100 * (_ti.factor(pi["index"], pi["latest"], m) - 1))
+        for m in sorted(pi["index"]) if m > pi["latest"] - 12))
+    dr = market_drift()
+    print('\nDRIFT      the latest sales against the model, from earlier sales only '
+          '(warning below %+.0f %%):' % (100 * DRIFT_THRESHOLD))
+    print('           ' + '  '.join('%s %+.1f%% (n=%d)' % (m, 100 * b, n) for m, n, b in dr["months"]))
+    if dr["turned"]:
+        print('           WARNING: %s went %.1f %% under the model -- the market may have turned'
+              % (dr["turned"][0], -100 * dr["turned"][2]))
     ob = overbid()
     print('\nOVERBID    median %.3f x asking (P25 %.3f, P75 %.3f), n=%d, %.0f %% over asking'
           % (ob["median"], ob["p25"], ob["p75"], ob["n"], 100 * ob["over"]))

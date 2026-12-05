@@ -24,18 +24,31 @@ What is the model's own here and what is not:
 - The window is measured from the sale's own date, in both directions -- a
   sale four months later counts as well as one four months earlier. The report
   can only look back. Looking both ways keeps the early sales of each pool in
-  the test; TREND then runs backwards for the later rows, which is the same
-  adjustment.
+  the test; the price index then brings the later rows back to the sale's
+  month, which is the same adjustment. Because the later rows see where the
+  market went, this test cannot tell when the market turns; that is
+  method_figures.market_drift(), which looks back only.
 - The sale is removed the way without_own() removes a sold flat of ours: by
   address and price, so that a sale Booli lists twice cannot price itself.
 - k_boa is estimated with the sale itself in the regression. One row in
   several hundred moves it by less than its standard error; it is named here
   so that nobody mistakes it for a clean holdout.
 - The pooled ratios for the fallback variant are every enriched sale in every
-  pool within the first window step, the sale left out.
+  pool within OVERBID_MAX_AGE months, the sale left out.
 
     python backtest.py                         all pools
     python backtest.py hornstull tullgarden    only these pools
+    python backtest.py --downturn [--turn 2026-08] [--fall 1.5]
+                                               the model in a simulated fall
+
+--downturn is the test every change to J or the maximum bid also takes
+(MODELL.md): the material holds no falling market, so one is made -- every
+sale after the turn month marked down by --fall per cent a month, the asking
+prices left as set -- the price index is rebuilt on it, and the sales after the
+turn are valued looking back only (method_figures.look_back()). It prints the
+same sales on the real material beside it, and the bias month by month, which
+is what the report's early warning reads. A negative bias is J above what
+buyers pay. The turn defaults to four months before the data horizon.
 """
 import os
 import sys
@@ -93,16 +106,16 @@ def cases(pooldata, wanted=None):
             restated, _lo, _med, _hi, meta = V.value_from(
                 o, others, k_boa,
                 age=lambda iso: abs(ct - month_index(iso)),
-                months=lambda iso: ct - month_index(iso))
+                time_factor=V.time_factor_to(ct))
             if not restated:
                 continue
             pooled = [asking.ratio(r["pris"], r["utgangspris"]) for r in every
                       if not _same_sale(r, t)
-                      and abs(ct - month_index(r["datum"])) <= V.WINDOW_LADDER[0]]
+                      and abs(ct - month_index(r["datum"])) <= V.OVERBID_MAX_AGE]
             out.append(dict(label="%s, %s" % (t["adress"], pool), table=pool,
                             actual=t["pris"], values=meta["just"],
                             asking_price=t.get("utgangspris"),
-                            ratios=[r["kvot"] for r in restated],
+                            ratios=[r["kvot_ny"] for r in restated],
                             pooled_ratios=[q for q in pooled if q]))
     return out
 
@@ -112,7 +125,47 @@ def range_of(values):
     return V._range(values)[:3]
 
 
+def _option(name, default):
+    """The value after --name on the command line, or default."""
+    if name in sys.argv:
+        return sys.argv[sys.argv.index(name) + 1]
+    return default
+
+
+def downturn(turn, fall):
+    """The model on the real material and on one with a simulated fall after `turn`."""
+    import method_figures as M
+    from common import time_index
+    pd = V.read_pools()
+    shocked = {k: dict(v, rader=[dict(r, pris=r["pris"] * backtest.shock(
+                   time_index.month_of(r["datum"]), turn, fall)) for r in v["rader"]])
+               for k, v in pd.items()}
+    real = M.look_back(pd, turn + 1)
+    kept = V.TIME_INDEX
+    try:
+        V.TIME_INDEX = M.index_of(shocked)[0]
+        simulated = M.look_back(shocked, turn + 1)
+    finally:
+        V.TIME_INDEX = kept
+    print("Downturn: prices fall %.1f %% a month after %s, asking prices as set; "
+          "sales after the turn valued from earlier sales only"
+          % (100 * fall, time_index.month_text(turn)))
+    print(backtest.outcome_line("real material", [r[1:] for r in real]))
+    print(backtest.outcome_line("simulated fall", [r[1:] for r in simulated]))
+    for label, rows in (("real", real), ("simulated", simulated)):
+        print("  bias by month, %-10s " % (label + ":") + "  ".join(
+            "%s %+.1f %% (n=%d)" % (time_index.month_text(m), 100 * b, n)
+            for m, n, b in backtest.drift([(r[0], r[1], r[3]) for r in rows],
+                                          lambda m: m, M.DRIFT_MIN_N)))
+
+
 if __name__ == "__main__":
+    if "--downturn" in sys.argv:
+        from common import time_index as _ti
+        _turn = _option("--turn", None)
+        downturn(_ti.month_of(_turn + "-01") if _turn else V.HORIZON_MONTH - 4,
+                 float(_option("--fall", "1.5")) / 100)
+        sys.exit(0)
     pd = V.read_pools()
     wanted = sys.argv[1:] or None
     unknown = [p for p in (wanted or []) if p not in pd]

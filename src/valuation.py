@@ -33,7 +33,7 @@ import re
 import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.stats import median, percentiles
-from common import asking
+from common import asking, time_index
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pools, sold, method_figures, association
@@ -52,11 +52,12 @@ SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "s
 # keeps only the last month's rows, the comparable selection is reshuffled to
 # that slice, and the median of it becomes a different number. Tried on this
 # material six months forward, Folkungagatan 118 moved -28 % -- and the time
-# factor can only push UP (+3.7 % over six months), so the whole movement was
-# selection reshuffling. Seven objects escalated simultaneously from the 6- to
-# the 12-month window, so the step flag would have lit and pointed at a thin
-# submarket when the cause was in fact an old fetch. Staleness disguised as
-# market movement is the worst failure mode available.
+# factor of the day, a fixed monthly rate, could only push UP (+3.7 % over six
+# months), so the whole movement was selection reshuffling. Seven objects
+# escalated simultaneously from the 6- to the 12-month window, so the step flag
+# would have lit and pointed at a thin submarket when the cause was in fact an
+# old fetch. Staleness disguised as market movement is the worst failure mode
+# available.
 #
 # Against the data horizon, staleness cannot move J at all: the same dataset
 # gives the same J whenever the report is built. What remains is a documentation
@@ -76,15 +77,34 @@ def data_horizon(pooldata=None):
 
 HORIZON = data_horizon()
 # The gap between the material and the build date. Under a month it is
-# impossible to tell from the noise (0.6 %/month); over it, it is flagged,
-# because the answer then is to re-fetch and not to choose a better formula.
-# The age itself is method_figures' evidence()["alder_man"]; what lives here
-# is only the limit it is measured against.
+# impossible to tell from the noise (the price index moves about half a point a
+# month for no market reason); over it, it is flagged, because the answer then
+# is to re-fetch and not to choose a better formula. The age itself is
+# method_figures' evidence()["alder_man"]; what lives here is only the limit it
+# is measured against.
 DATA_AGE_FLAG = 1
 
-# Svensk Maklarstatistik, flats in Greater Stockholm: +8.6 % over twelve months
-# for Sodermalm, +10.3 % for Vasastan/Norrmalm. 0.6 %/month is mid-range.
-TREND = 0.006
+# The time factor is the material's own price index and not a fixed monthly
+# rate (uppdragsgivarnas beslut 2026-12-05). Until then every comparable was
+# brought forward by 0.6 % a month, read once off Svensk Maklarstatistik, and a
+# fixed rate can only push up: the day prices turn it would keep J -- and the
+# maximum bid -- above what the market pays. The index is measured at run time
+# in method_figures.price_index(), falls when the market falls, and is never
+# projected past the latest month the material shows. The rules are in
+# common/time_index.py, shared with the house analysis.
+TIME_INDEX = method_figures.price_index()["index"]
+HORIZON_MONTH = time_index.month_of(HORIZON.isoformat())
+
+# The asking-price reading's overbids come from the last three calendar months
+# only -- the valuation month and the two before it, so an age of at most two by
+# months_since() (uppdragsgivarnas beslut 2026-12-05). When a market turns the
+# overbid falls before the prices do, and a reading that took its overbids from
+# up to eighteen months back would go on lifting J with the market's old
+# appetite. On the 204 sold flats, valued as of their sale, this and the price
+# index together moved the bias from +4.5 to +3.9 % and the mean error from 7.6
+# to 7.3 %; counting the window as the ladder does (age three) gave +4.2 and
+# 7.5 %, and was not taken.
+OVERBID_MAX_AGE = 2
 
 # The ladders. Time before size -- see the module docstring.
 WINDOW_LADDER = (6, 12, 18)
@@ -416,6 +436,16 @@ def months_since(iso):
     return (HORIZON.year - y) * 12 + (HORIZON.month - m)
 
 
+def time_factor_to(month):
+    """time_factor(iso) bringing a sale to the running month `month` with the price index."""
+    return lambda iso: time_index.factor(TIME_INDEX, time_index.month_of(iso), month)
+
+
+def to_horizon(iso):
+    """The report's time factor: a sale brought to the material's latest month."""
+    return time_index.factor(TIME_INDEX, time_index.month_of(iso), HORIZON_MONTH)
+
+
 def _hits(comparable_rows, o, window, band, age=months_since):
     ut = []
     for r in comparable_rows:
@@ -554,12 +584,13 @@ def cap_to(selection, o, cap=None, age=months_since):
                   key=lambda r: (abs(r["boa"] - o["boa"]), age(r["datum"])))[:cap]
 
 
-def adjust(r, o, k_boa, months=months_since):
+def adjust(r, o, k_boa, time_factor=to_horizon):
     """One comparable restated onto the property's characteristics.
 
-    months(iso) is how many months of TREND the row is brought forward -- its
-    age at HORIZON in the report, the signed gap to the priced sale in
-    backtest.py.
+    time_factor(iso) is what the price index says a sale from that date is worth
+    in the valuation month -- the material's latest month in the report, the
+    priced sale's own month in backtest.py and in the test against the sold
+    flats. Below 1 for a sale made when prices were higher.
     """
     d_boa = (o["boa"] - r["boa"]) * k_boa
     d_build_year = 0.0
@@ -569,7 +600,7 @@ def adjust(r, o, k_boa, months=months_since):
         d_build_year = r["pris"] * (kvot - 1)
     d_utr = _fittings(o.get("amenities"), r.get("amenities"))
     bas = r["pris"] + d_boa + d_build_year + d_utr
-    f_tid = (1 + TREND) ** months(r["datum"])
+    f_tid = time_factor(r["datum"])
 
     f_van = 1.0
     nv_o, nv_r = floor_level(o.get("floor")), floor_level(r.get("vaning"))
@@ -598,39 +629,59 @@ def _range(values):
     return med * (1 - THIN_SPREAD), med, med * (1 + THIN_SPREAD), True
 
 
-def value_of(slug, pooldata=None, k_boa=None):
+def value_of(slug, pooldata=None, k_boa=None, as_of=None):
+    """The property's J from its own pool.
+
+    as_of (an ISO date) values it as of that day instead of as of the
+    material's latest month: only sales made up to that day, their ages counted
+    from it, the price index brought to its month, and the pooled overbids of
+    the months before it. That is how the test against the sold flats values
+    them (method_figures.backtest(), uppdragsgivarnas beslut 2026-12-05). Valued
+    as of today, a flat sold in September was read against comparables sold
+    after it and at December's price level, and the test looked better than it
+    was: 7.2 against 7.6 % mean error on the 204 sold.
+    """
     o = SUBJECTS[slug]
     pd = pooldata if pooldata is not None else read_pools()
     if k_boa is None:
         from pool_regression import k_for_group
         k_boa = k_for_group(o["grov"])
-    return value_from(o, pd[o["pool"]]["rader"], k_boa, pooled_ratios=pooled_ratios(pd))
+    if as_of is None:
+        return value_from(o, pd[o["pool"]]["rader"], k_boa, pooled_ratios=pooled_ratios(pd))
+    month = time_index.month_of(as_of)
+    rows = [r for r in pd[o["pool"]]["rader"] if r["datum"] <= as_of]
+    return value_from(o, rows, k_boa, age=lambda iso: month - time_index.month_of(iso),
+                      time_factor=time_factor_to(month), pooled_ratios=pooled_ratios(pd, as_of))
 
 
-def pooled_ratios(pooldata):
-    """Final over asking for every enriched sale in every pool, within the first window.
+def pooled_ratios(pooldata, as_of=None):
+    """Final over asking for every enriched sale in every pool, within OVERBID_MAX_AGE.
 
     What a flat reads its overbid off when fewer than asking.MIN_RATIOS of
     its own comparables carry an asking price -- see common/asking.py. Every
     pool and not the flat's own district: the point is to have enough sales,
     and a selection short of ratios is usually a thin one. Taken from the
     pooldata the caller passes, so that without_own() removes a sold flat's
-    own sale here too.
+    own sale here too. Counted back from the material's latest month, or from
+    as_of (an ISO date) and with nothing after it.
     """
+    month = HORIZON_MONTH if as_of is None else time_index.month_of(as_of)
     return [q for v in pooldata.values() for r in v["rader"]
-            if months_since(r["datum"]) <= WINDOW_LADDER[0]
+            if (as_of is None or r["datum"] <= as_of)
+            and month - time_index.month_of(r["datum"]) <= OVERBID_MAX_AGE
             for q in [asking.ratio(r["pris"], r.get("utgangspris"))] if q]
 
 
-def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
+def value_from(o, comparable_rows, k_boa, age=months_since, time_factor=to_horizon,
                pooled_ratios=None):
     """value_of() for any property o against any pool rows.
 
     Split out so that backtest.py prices a pool row from the rest of its pool
-    with the report's own selection, weighting and adjustment. age and months
-    are as in select() and adjust(); in the report both are months_since().
+    with the report's own selection, weighting and adjustment. age is as in
+    select() -- months_since() in the report -- and time_factor as in adjust().
     pooled_ratios is the overbid material for a selection with too few ratios
-    of its own.
+    of its own. Only comparables no older than OVERBID_MAX_AGE by age() give the
+    asking-price reading its overbids.
     """
     window, band, selection = select(comparable_rows, o, age)
     selection = cap_to(selection, o, age=age)
@@ -638,8 +689,8 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     # Salda i samma forening, aven de som faller utanfor storleksbandet.
     association_rows = _with_known_year(same_association(o, comparable_rows), comparable_rows)
     with_year = {_sale_key(r): r for r in association_rows}
-    rows = [adjust(with_year.get(_sale_key(r), r), o, k_boa, months) for r in selection]
-    association_hits = [adjust(r, o, k_boa, months) for r in association_rows]
+    rows = [adjust(with_year.get(_sale_key(r), r), o, k_boa, time_factor) for r in selection]
+    association_hits = [adjust(r, o, k_boa, time_factor) for r in association_rows]
     association_median = percentiles([h["just"] for h in association_hits])[1] if association_hits else None
 
     # See SAME_ASSOCIATION_MIN and SAME_ASSOCIATION_SINGLE_BAND for when the weight applies.
@@ -655,14 +706,16 @@ def value_from(o, comparable_rows, k_boa, age=months_since, months=months_since,
     # adjustment, OBJECT_FACTOR included: the broker has priced the leasehold and
     # the sloping ceilings into the asking price already. A developer's fixed
     # price (fast_pris in the fact base) is never read this way; see
-    # common/asking.py for why.
+    # common/asking.py for why. Only the comparables sold within OVERBID_MAX_AGE
+    # give an overbid; an older one still counts as a restated comparable.
     for r in rows:
         r["kvot"] = asking.ratio(r["pris"], r.get("utgangspris"))
-    utg = asking.combine(just, o.get("asking_price"), [r["kvot"] for r in rows],
+        r["kvot_ny"] = r["kvot"] if age(r["datum"]) <= OVERBID_MAX_AGE else None
+    utg = asking.combine(just, o.get("asking_price"), [r["kvot_ny"] for r in rows],
                          pooled_ratios=pooled_ratios, fixed_price=bool(o.get("fast_pris")))
     for r in rows:
-        r["via_utg"] = (o["asking_price"] * r["kvot"]
-                        if utg["used"] and not utg["pooled"] and r["kvot"] else None)
+        r["via_utg"] = (o["asking_price"] * r["kvot_ny"]
+                        if utg["used"] and not utg["pooled"] and r["kvot_ny"] else None)
     jmf_lo, jmf_med, jmf_hi, _ = _range(just)
     lo, med, hi, fallback = _range(utg["values"])
     meta = dict(window=window, band=band, n=len(rows), fallback=fallback,

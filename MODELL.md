@@ -4,6 +4,14 @@ Värderingsmodellen och föreningsbetyget i detalj, med skälen. `AGENTS.md` sam
 den här filen läses innan något ändras i modellen. Ändras en regel ändras koden och den här
 filen i samma veva, och säg till om de säger olika.
 
+**En ändring av J eller maxbudet prövas också i en simulerad nedgång** och med värdering bakåt i
+tiden, inte bara mot de sålda (uppdragsgivarnas beslut 2026-12-05: att köpa för dyrt väger tyngre
+än att bli överbjuden). `python backtest.py --downturn` sänker varje försäljning efter en
+vändmånad med 1,5 % i månaden (`--turn`, `--fall`), låter utgångspriserna stå så att budpremien
+faller med, bygger om prisindexet och värderar försäljningarna efter vändningen bara ur dem före.
+Kör den före och efter ändringen: ett negativt fel betyder att J står över vad köparna betalar, och
+en ändring som gör det felet större ska ha ett skäl som väger tyngre.
+
 ## Värderingsmodellen
 
 Priset redovisas i **tre lager**, i den här ordningen. **Bedömt slutpris** (J_låg–J_hög) är vad
@@ -49,7 +57,7 @@ Utgångsläget är sex månader och ±15 %. Ger det färre än 5 jämförelseobj
 **tidsfönstret** till 12 och i sista hand 18 månader. Räcker inte heller det vidgas
 **storleksbandet** till ±25 % och i sista hand ±35 % (`WINDOW_LADDER`, `BAND_LADDER`).
 
-Ordningen är inte godtycklig: ett äldre slutpris går att räkna upp med tidsfaktorn och kostar
+Ordningen är inte godtycklig: ett äldre slutpris går att föra fram med tidsfaktorn och kostar
 bara precision, medan ett bredare band tar in bostäder som faktiskt är något annat än den vi
 värderar. Tid före storlek därför. När storleksbandet väl vidgas börjar tidsfönstret om på sex
 månader – ordningen gäller inom varje band, inte över hela sökningen. Har bandet släppts efter är
@@ -124,6 +132,30 @@ dokumenterad procentsats för bestående egenskaper och karaktär som inte ligge
 term. Skicket ligger inte här; det når J bara genom utgångsprisläsningen och dras inte i steg 5
 (uppdragsgivarens beslut 2026-12-02).
 
+#### Tidsfaktorn – materialets eget prisindex
+
+**Tidsfaktorn är ett prisindex som mäts ur slutpriserna vid körning**, inte en fast takt per
+månad (uppdragsgivarnas beslut 2026-12-05; `method_figures.price_index()`, reglerna i
+`common/time_index.py`, delad med husanalysen). Fram till dess räknades varje jämförelseobjekt
+upp med 0,6 % i månaden, avläst en gång ur Svensk Mäklarstatistik. En fast takt kan bara driva
+uppåt: den dag priserna vänder fortsätter den att lyfta gamla affärer, och J – och maxbudet med
+det – hamnar över vad marknaden betalar. I en simulerad vändning från +0,5 till −1 % i månaden
+låg J med den fasta takten 1,1 % över marknaden i snitt och 2,3 % över efter tre månader.
+
+Varje försäljning ger en punkt: dess kr/kvm mot sin fina pools median, i logaritmisk skala, så
+att en månad med många affärer i dyra kvarter inte läses som en uppgång. Nivån en månad är
+medianen av punkterna i den och månaden före (**två månader**, `INDEX_WINDOW`), och ett
+jämförelseobjekt förs till värderingsmånaden med skillnaden i nivå mellan de två månaderna – som
+blir negativ när marknaden faller. Två månader är en avvägning mellan brus och fördröjning: en
+månad flyttade nivån 1,5 procentenheter från månad till månad utan att marknaden gjorde det, tre
+månader hade bara fångat drygt hälften av ett simulerat fall efter ett kvartal, och två fångade
+tre fjärdedelar till en tredjedel av bruset. **Nivån skrivs aldrig fram**: efter materialets
+sista månad gäller den senast uppmätta, och en månad med för få affärer (färre än
+`INDEX_MIN_N` i fönstret) tar nivån från månaden före. Indexet bygger på kr/kvm och inte på
+modellens egna avvikelser; prövat mot det senare (2026-12-05) blev det inte bättre för
+lägenheterna, och det hade krävt att varje försäljning i materialet värderades vid varje bygge.
+Husen behöver det andra (se husanalysens MODELL.md).
+
 #### Utgångsprisläsning
 
 Varje jämförelseobjekt som har både utgångspris och slutpris (`berikning.json` bär `utgangspris`)
@@ -148,10 +180,17 @@ ligger i `common/asking.py`; ändras den ska det ske där och synkas med `mirror
   utgångspriset tätare än jämförelserna inte längre kan säga att ett utgångspris är lågt.
   `method_figures.backtest()` redovisar felet med båda läsningarna, med jämförelserna ensamma och
   med utgångspriset ensamt.
-- **Har färre än `asking.MIN_RATIOS` (tre) av jämförelseobjekten båda priserna läses marginalen
-  över utgångspriset av hela materialet** (`valuation.pooled_ratios()`): alla försäljningar i
-  alla kvarter som har båda priserna och gjordes inom det första tidsfönstret. Det flaggas i
-  bostadens avsnitt. **Saknar bostaden utgångspris vilar J på jämförelserna ensamma**, och bandet
+- **Budgivningen läses bara av de senaste tre månaderna** (`valuation.OVERBID_MAX_AGE`,
+  uppdragsgivarnas beslut 2026-12-05): värderingsmånaden och de två före. När en marknad vänder
+  faller budpremien före priserna, och en läsning som tog sina kvoter från upp till arton månader
+  bakåt skulle fortsätta lyfta J med marknadens gamla aptit. Ett äldre jämförelseobjekt räknas
+  fortfarande som justerat belopp; det ger bara ingen kvot. Mätt på de sålda, värderade per
+  försäljningsdagen, flyttade indexet och det kortare fönstret tillsammans felet från +4,5 till
+  +3,9 % och medelfelet från 7,6 till 7,3 %.
+- **Har färre än `asking.MIN_RATIOS` (tre) av jämförelseobjekten från de senaste tre månaderna
+  båda priserna läses marginalen över utgångspriset av hela materialet**
+  (`valuation.pooled_ratios()`): alla försäljningar i alla kvarter som har båda priserna och
+  gjordes under samma tre månader. Det flaggas i bostadens avsnitt. **Saknar bostaden utgångspris vilar J på jämförelserna ensamma**, och bandet
   under bilderna säger "bara jämförelser" – samma regel som för en förening vars underlag inte
   är läst.
 - **Utgångspriset bär bostadens skick**, och det är det enda stället där skicket når priset:
@@ -272,6 +311,30 @@ J_låg = 25:e percentilen och J_hög = 75:e percentilen av de justerade beloppen
 utgångsprisläsningarna tillsammans; intervallet redovisas som **bedömt slutpris** och medianen
 som **förväntat slutpris**. För en bostad som säljs till fast pris är J ett **bedömt
 andrahandsvärde** (steg 4). Provet mot de sålda mäter bara det här lagret.
+
+**J lyfts inte för att de sålda gick över det** (uppdragsgivarnas beslut 2026-12-05). Bostäderna
+i listan har gått i snitt några procent över J:s median och var tredje över J_hög, medan
+marknaden som helhet inte gör det: det är urvalet – ljus, utsikt och balkong, som marknaden
+betalar för och modellen bara delvis ser – och inte en eftersläpning. En korrigering som lärts av
+de andra sålda skulle sänka felet, men lägenhetens maxbud är aldrig lägre än J_hög, så den skulle
+höja buden. Att köpa för dyrt väger tyngre för uppdragsgivarna än att bli överbjudna, och J står
+kvar som marknadens bedömning; försiktigheten hör hemma i motiverat värde och maxbud, inte i ett
+J som sänkts eller höjts med flit.
+
+**Provet mot de sålda värderar varje bostad per dagen den såldes** (`method_figures.backtest()`,
+`valuation.value_of(..., as_of=)`, uppdragsgivarnas beslut 2026-12-05): bara försäljningar fram
+till dess, åldrar och prisindex räknade till den månaden. Dagen är den då annonsen togs ned –
+försäljningen, eller några dagar efter. Värderad per i dag såg bostaden också jämförelseobjekt
+som såldes efter den, till en senare prisnivå, och provet såg bättre ut än det var.
+
+**Varningen för en vändning** (`method_figures.market_drift()`, `common/backtest.drift()`):
+varje berikad försäljning de senaste tre månaderna värderas som rapporten värderar en bostad i
+dag, men bara ur försäljningarna före den, och snittet av slutpris mot J:s median redovisas per
+månad. På en stadig marknad ligger det nära noll eller över. Går den senaste månaden mer än 1 %
+under (`DRIFT_THRESHOLD`) säger *Kort svar* att marknaden kan ha vänt: indexet mäter ett fall
+först när affärerna kommer in, så prisbilderna och maxbuden kan då ligga för högt. Gränsen är
+ungefär två gånger slumpen i en månad med några hundra affärer. `backtest.py` ser inte en
+vändning, eftersom den värderar åt båda hållen i tiden.
 
 **Motiverat värde = J_x − premie − föreningsavdrag** (`valuation.justified_value()`), där
 **premie = hälften av det J_x ligger över jämförelserna ensamma**, mätt på samma nivå (P25, median

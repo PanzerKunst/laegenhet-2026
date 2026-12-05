@@ -146,3 +146,74 @@ def report(cases, range_of, out=print):
             out("    %-62s %5.1f%% %+6.1f%% %6.0f%%   +/-%4.1f%%  +/-%4.1f%%"
                 % (label, 100 * s["mae"], 100 * s["bias"], 100 * s["coverage"],
                    100 * s["half50"], 100 * s["half80"]))
+
+
+# ------------------------------------------------------------ market drift
+# The early warning that the market has turned (uppdragsgivarnas beslut
+# 2026-12-05). The model's own test, run on the latest sales and looking back
+# only -- each sale valued from sales made before it, as the report values a
+# property today -- and averaged per period. On a steady market the average sits
+# near zero (the flats' autumn 2026 read +0.6, +0.9, +0.7 %). When prices start
+# to fall the measured index lags, J runs above what buyers pay, and the average
+# turns negative before anything else in the report shows it: in a simulated
+# fall of 1 % a month it read +0.2, -0.5 and -1.3 % over the first three months
+# with the flats' two-month index.
+#
+# The caller values the sales and chooses the period (a month for the flats, a
+# quarter for the houses, which sell too few for a month to mean anything) and
+# the threshold. Positive means the sales went above J's median, the same sign
+# as score() above.
+def drift(pairs, period_of, min_n):
+    """[(period, n, mean of actual / median - 1)] per period with at least min_n sales.
+
+    pairs is an iterable of (key, actual, median); period_of(key) gives the period.
+    """
+    by = {}
+    for key, actual, med in pairs:
+        if med:
+            by.setdefault(period_of(key), []).append(actual / float(med) - 1)
+    return [(p, len(v), sum(v) / len(v)) for p, v in sorted(by.items()) if len(v) >= min_n]
+
+
+def turned(periods, threshold):
+    """The latest period, if its mean is below threshold (a negative fraction); else None."""
+    if periods and periods[-1][2] < threshold:
+        return periods[-1]
+    return None
+
+
+# ------------------------------------------------------------ simulated downturn
+# The test every change to J or the maximum bid also takes (uppdragsgivarnas
+# beslut 2026-12-05: buying too dear weighs heavier than being outbid). The
+# material holds no falling market to test against, so one is made: every sale
+# after the turn month is marked down by `fall` per month since the turn, the
+# asking prices are left as the brokers set them -- so the overbids fall with
+# the prices, as they do when a market turns -- and the latest sales are valued
+# looking back only, as the report values a property today. On a model that
+# reacts, the bias over the sales after the turn stays near zero; a negative
+# bias is J standing above what buyers pay, which is the error that costs.
+# Each repository's backtest.py --downturn runs it on its own model.
+def shock(month, turn, fall):
+    """The factor a price from `month` is marked down by: (1 - fall) per month after `turn`."""
+    return (1 - fall) ** (month - turn) if month > turn else 1.0
+
+
+def outcome(rows):
+    """n, bias, MAE and how many fell above J_high / below J_low, over (actual, low, median, high)."""
+    rows = [r for r in rows if r[2]]
+    if not rows:
+        return None
+    errors = [a / float(m) - 1 for a, _l, m, _h in rows]
+    return dict(n=len(rows), bias=sum(errors) / len(errors),
+                mae=sum(abs(e) for e in errors) / len(errors),
+                above=sum(1 for a, _l, _m, h in rows if a > h) / float(len(rows)),
+                below=sum(1 for a, l, _m, _h in rows if a < l) / float(len(rows)))
+
+
+def outcome_line(label, rows):
+    """One printed line of outcome()."""
+    s = outcome(rows)
+    if not s:
+        return "  %-34s (no sales)" % label
+    return ("  %-34s n=%4d  bias %+5.1f %%  MAE %4.1f %%  above J_high %3.0f %%  below J_low %3.0f %%"
+            % (label, s["n"], 100 * s["bias"], 100 * s["mae"], 100 * s["above"], 100 * s["below"]))

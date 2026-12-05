@@ -47,6 +47,11 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
   ränta per person och år, två låntagare, 21 % därutöver) + amortering där banken kräver den
   (belåning över 50 / 70 %). Drift ingår inte. Lånet räknas på maxbudet, vid fast pris på
   priset; talet står högerställt på maxbudets rad, och antagandena i *Kort svar*.
+- **Att köpa för dyrt väger tyngre än att bli överbjuden** (beslut 2026-12-05): en bostad som
+  köps över vad den är värd riskerar att säljas med förlust om några år. Modellen ska reagera när
+  priserna vänder och inte bära momentum – ingen fast upptakt, inga gamla budpremier – och J höjs
+  inte bara för att träffa de sålda bättre. Varje ändring av J eller maxbudet prövas därför också
+  i en simulerad nedgång (`python backtest.py --downturn`, se `MODELL.md`).
 - **Föreningen ska äga marken.** Tomträtt faller på urvalet.
 - **Det de söker**: mycket naturligt ljus, helst genom fönster mot ett öppet landskap; natur i
   utsikten; balkong eller terrass, helst stor; en eldstad eller möjlighet till en.
@@ -80,7 +85,15 @@ Regler som inte får brytas:
   storlek och redovisas annars vid sidan av. Föreningens adresser är handlästa ur dess handlingar
   (`facts.ASSOCIATION_ADDRESSES`), aldrig sökta ur texten.
 - **Utgångsprisläsningen** väger hälften i J (`common/asking.py`, delad med husanalysen – ändra
-  där och synka med `mirror.py`).
+  där och synka med `mirror.py`). Budgivningen läses bara av de senaste tre månaderna
+  (`valuation.OVERBID_MAX_AGE`, beslut 2026-12-05).
+- **Tidsfaktorn är materialets eget prisindex** (`method_figures.price_index()`,
+  `common/time_index.py`, beslut 2026-12-05): kr/kvm mot poolens median, två månader bakåt, aldrig
+  framskrivet förbi materialets sista månad. Ingen fast takt per månad – en sådan kan bara driva
+  uppåt och håller J över marknaden när priserna vänder.
+- **J lyfts inte för att de sålda gick över det** (beslut 2026-12-05): att köpa för dyrt väger
+  tyngre än att bli överbjuden, och maxbudet följer J_hög. Provet mot de sålda värderar varje
+  bostad per dagen den såldes (`valuation.value_of(..., as_of=)`).
 - **Det vi inte vet räknas som noll med en flagga, aldrig tyst som medianen**: oläst förening
   (`kalla="annons"`), okänt underhållsår (`None`).
 - **Bostadens egen renovering dras inte** (beslut 2026-12-02; R är borttagen här men finns kvar
@@ -163,6 +176,8 @@ som saknas.
 ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
 
 1. **Kort svar** (`summary_and_ranking()`): datering och vaktens varningar (och förbigången vakt),
+   varningen för en vändning när den senaste månadens försäljningar gått mer än 1 % under
+   modellen (`method_figures.market_drift()`, beslut 2026-12-05),
    urvalet, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
    en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten. Tabellen är delad i
    två (beslut 2026-11-18, `build_report.PRINT_ORDER`): först bostäderna med en daterad visning
@@ -199,6 +214,7 @@ python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tu
 
 Kontroll efter modelländringar (det närmaste tester som finns): `method_figures.py` (konstanter
 och backtest), `valuation.py [slug]`, `pool_regression.py`, `association.py`, `backtest.py`,
+`backtest.py --downturn [--turn 2026-08] [--fall 1.5]` (modellen i en simulerad nedgång),
 `try_terms.py`.
 
 ## Underlaget och vakten

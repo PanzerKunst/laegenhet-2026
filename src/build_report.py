@@ -374,6 +374,7 @@ _LISTING_DATE = min(
 _V = M.floors()
 _B = M.backtest()
 _OB = M.overbid()
+_DRIFT = M.market_drift()
 
 _NUMBER_WORDS = ("noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta",
              "nio", "tio", "elva", "tolv", "tretton", "fjorton", "femton",
@@ -521,9 +522,10 @@ COVER_DATE_TEXT = ("Slutprisunderlag till och med %s, annonsuppgifter hämtade %
                 % (_U["nyast"], _LISTING_DATE, _U["varderingsdag"]))
 if not DATA_IS_FRESH:
     DATE_LINE += " — %d mån gammalt" % _U["alder_man"]
-    COVER_DATE_TEXT += (" <b>Underlaget är %d %s gammalt.</b> Vid 0,6 %% per månad är en "
-                     "växande del av varje prisbild ren framskrivning över månader som inte "
-                     "finns i materialet — hämta om innan siffrorna används skarpt."
+    COVER_DATE_TEXT += (" <b>Underlaget är %d %s gammalt.</b> Prisnivån mäts bara så långt "
+                     "materialet räcker, så varje prisbild står på marknaden som den var då och "
+                     "ser ingenting av vad som hänt sedan — hämta om innan siffrorna används "
+                     "skarpt."
                      % (_U["alder_man"], "månad" if _U["alder_man"] == 1 else "månader"))
 
 
@@ -2051,6 +2053,11 @@ def _bright_sentence():
                num(100 * (_OB["median"] - 1), 1)))
 
 
+# The overbids are read off the last OVERBID_MAX_AGE + 1 calendar months: the
+# valuation month and the ones before it (valuation.OVERBID_MAX_AGE).
+_OVERBID_MONTHS_TEXT = spell(VL.OVERBID_MAX_AGE + 1)
+
+
 def _asking_reading_text(o):
     """The asking-price reading of one property, in the words of its price section."""
     u = o["meta"]["utg"]
@@ -2058,19 +2065,23 @@ def _asking_reading_text(o):
         q = 100 * (u["pooled_median"] - 1)
         return ("%s, för få för en egen läsning, så marginalen över utgångspriset läses av hela "
                 "materialet: de %s försäljningar i alla kvarter som har båda priserna och gjordes "
-                "de senaste sex månaderna gick i median %s %% %s utgångspriset. Läst så ger "
+                "de senaste %s månaderna gick i median %s %% %s utgångspriset. Läst så ger "
                 "bostadens utgångspris på %s %s och jämförelserna ensamma %s, och percentilerna "
                 "räknas på båda läsningarna tillsammans."
-                % (("Bara %s av jämförelseobjekten har ett utgångspris" % spell(u["n_ratios"]))
-                   if u["n_ratios"] else "Inget av jämförelseobjekten har ett utgångspris",
-                   num(u["n_pooled"]), num(abs(q), 0), "över" if q > 0 else "under",
+                % (("Bara %s av jämförelseobjekten från de senaste %s månaderna har ett utgångspris"
+                    % (spell(u["n_ratios"]), _OVERBID_MONTHS_TEXT))
+                   if u["n_ratios"] else ("Inget av jämförelseobjekten från de senaste %s månaderna "
+                                          "har ett utgångspris" % _OVERBID_MONTHS_TEXT),
+                   num(u["n_pooled"]), _OVERBID_MONTHS_TEXT, num(abs(q), 0),
+                   "över" if q > 0 else "under",
                    kr(o["asking_price"]), kr_model(u["asking"][1]), kr_model(u["comparables"][1])))
     if u["used"]:
-        return ("Varje jämförelseobjekt med både utgångspris och slutpris läses dessutom en gång "
-                "till, genom bostadens eget utgångspris på %s: %s av dem har båda, och de gick i "
-                "median %s. Läst så ger utgångspriset %s och jämförelserna ensamma %s, och "
-                "percentilerna räknas på båda läsningarna tillsammans."
-                % (kr(o["asking_price"]), spell(u["n_ratios"]),
+        return ("Varje jämförelseobjekt som såldes de senaste %s månaderna med både utgångspris "
+                "och slutpris läses dessutom en gång till, genom bostadens eget utgångspris på %s: "
+                "%s av dem, och de gick i median %s. Läst så ger utgångspriset %s och "
+                "jämförelserna ensamma %s, och percentilerna räknas på båda läsningarna "
+                "tillsammans."
+                % (_OVERBID_MONTHS_TEXT, kr(o["asking_price"]), spell(u["n_ratios"]),
                    ("för sitt utgångspris" if round(abs(100 * (u["ratio_median"] - 1))) == 0
                     else "%s %% %s utgångspriset" % (num(abs(100 * (u["ratio_median"] - 1)), 0),
                                                      "över" if u["ratio_median"] > 1 else "under")),
@@ -2087,8 +2098,9 @@ def _asking_reading_text(o):
                 "mot den. Det betyder också att nyskicket, ljuset och utsikten bara når "
                 "prisbilden genom jämförelserna, och står huset bland äldre hus kan den ligga lågt."
                 % kr(o["asking_price"]))
-    return ("Bara %s av jämförelseobjekten har ett utgångspris, för få för en egen läsning, så "
-            "prisbilden vilar på jämförelserna ensamma." % spell(u["n_ratios"]))
+    return ("Bara %s av jämförelseobjekten från de senaste %s månaderna har ett utgångspris, för "
+            "få för en egen läsning, så prisbilden vilar på jämförelserna ensamma."
+            % (spell(u["n_ratios"]), _OVERBID_MONTHS_TEXT))
 
 
 # One per ranked property, and deliberately also for the ones the report does
@@ -3456,6 +3468,26 @@ def rank_row(s_):
             NEIGHBOURHOOD[s_]["betyg"]]
 
 
+def market_turn_text():
+    """The early warning, or '' (method_figures.market_drift(), uppdragsgivarnas beslut 2026-12-05).
+
+    Said only when the latest month's sales went on average further under the
+    model than DRIFT_THRESHOLD: a market that is turning shows there first,
+    because the price index measures the fall only as the sales come in. On a
+    steady market nothing is printed -- the figures are in method_figures.py.
+    """
+    t = _DRIFT["turned"]
+    if not t:
+        return ""
+    month, n, bias = t
+    y, m = month.split("-")
+    return (" <b>Marknaden kan ha vänt.</b> De %s försäljningarna i %s %s gick i snitt %s %% under "
+            "vad modellen hade sagt om dem utifrån försäljningarna före dem. Prisnivån mäts bara "
+            "allteftersom affärerna kommer in, så en vändning hinner den inte ifatt direkt: "
+            "prisbilderna kan ligga för högt, och maxbuden med dem."
+            % (num(n), _MONTHS[int(m) - 1], y, num(-100 * bias, 1)))
+
+
 def summary_and_ranking(A):
     """The first section, printed as "Kort svar": the ranking and what it rests on.
 
@@ -3471,7 +3503,7 @@ def summary_and_ranking(A):
         _guard += (" <b>Rapporten är byggd trots att underlagskontrollen sa ifrån:</b> "
                    + "; ".join(GUARD_STOPS) + ". Bygget kördes med --override-guard, alltså "
                    "som ett medvetet undantag. Åtgärda innan siffrorna används skarpt.")
-    A(P(COVER_DATE_TEXT + _guard, "pS"))
+    A(P(COVER_DATE_TEXT + _guard + market_turn_text(), "pS"))
     _extra = BY_REQUEST
     _off_booli = [o for o in _extra if o in OFF_BOOLI]
     _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
