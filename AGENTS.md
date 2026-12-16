@@ -41,12 +41,20 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
   ligger 15–40 % från snittet), och ur bostadens utgångspris läst genom vad de jämförbara gick
   för mot sina. Offentliga slutprissidor och Svensk Mäklarstatistik får användas när Boolis och
   Hemnets detaljer är låsta.
-- **Ingen budget.** Analysen har ingen ram för budet (borttagen 2026-10-23). Kontantinsatsen
-  (5,0 Mkr) och bolåneräntan (3,5 %) används bara i **månadskostnaden** (beslut 2026-12-02,
-  `build_report.monthly_cost()`): avgift + ränta efter ränteavdrag (30 % upp till 100 000 kr
-  ränta per person och år, två låntagare, 21 % därutöver) + amortering där banken kräver den
-  (belåning över 50 / 70 %). Drift ingår inte. Lånet räknas på maxbudet, vid fast pris på
-  priset; talet står högerställt på maxbudets rad, och antagandena i *Kort svar*.
+- **Ingen budget i värderingen, men ett tak för månadskostnaden vid sidan av.** Maxbudet har ingen
+  ram (borttagen 2026-10-23). Kontantinsatsen (5,0 Mkr) och bolåneräntan (3,5 %) används bara i
+  **månadskostnaden** (beslut 2026-12-02, `build_report.monthly_cost()`): avgift + ränta efter
+  ränteavdrag (30 % upp till 100 000 kr ränta per person och år, två låntagare, 21 % därutöver) +
+  amortering där banken kräver den (belåning över 50 / 70 %). Drift ingår inte. Avgiften är den
+  efter en aviserad höjning som inte ligger i annonsens avgift (`hojning` i
+  `facts.ASSOCIATION_RISK`, `build_report.fee_after_increase()`). Lånet räknas på maxbudet, vid
+  fast pris på priset; talet står högerställt på maxbudets rad, och antagandena i *Kort svar*.
+  **Där maxbudet kostar mer än 10 000 kr i månaden** (`build_report.MONTHLY_CAP`, beslut
+  2026-12-06) får bandet en femte ruta med det högsta pris som ryms inom det
+  (`build_report.capped_bid()`), och *under bedömt slutpris* där det ligger under J_låg. Den är en
+  betalningsgräns, inte en värdering: maxbudet ändras inte och står kvar bredvid, så att
+  rapporten fortfarande skiljer en bostad som är dyr för sitt värde från en som är dyr för
+  plånboken. Vid fast pris finns ingen sådan ruta.
 - **Att köpa för dyrt väger tyngre än att bli överbjuden** (beslut 2026-12-05): en bostad som
   köps över vad den är värd riskerar att säljas med förlust om några år. Modellen ska reagera när
   priserna vänder och inte bära momentum – ingen fast upptakt, inga gamla budpremier – och J höjs
@@ -63,7 +71,8 @@ Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P7
 *förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J − premie −
 föreningsavdrag (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
 det högre av bedömt slutpris övre gräns (J_hög) och det motiverade värdets övre gräns
-(`valuation.max_bid()`, beslut 2026-11-16; gäller inte husanalysen) – ingen budget, inget påslag.
+(`valuation.max_bid()`, beslut 2026-11-16; gäller inte husanalysen) – ingen budget, inget påslag
+(taket för månadskostnaden står i en egen ruta bredvid och rör inte maxbudet, se *Uppdraget*).
 Maxbudet kan därmed inte hamna under förväntat slutpris, och den flaggan finns inte längre. Vid **fast pris** (`fast_pris=True`) finns inget
 maxbud: J vilar på jämförelserna ensamma, heter *bedömt andrahandsvärde*, och det fasta priset
 prövas mot det motiverade värdets övre gräns.
@@ -187,7 +196,8 @@ ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
    under namnet. Meningarna och avsnitten följer samma ordning.
 2. **Ett avsnitt per rangordnad bostad** (`property_sections()`, i tabellens ordning): förening, mäklare, nästa visning;
    tre bilder; bandet med graderna och de tre prislagren (`verdict_band()` – maxbudet i en egen
-   ruta som säger var talet kommer ifrån); fakta, nyckeltal, risker, stegen till motiverat värde.
+   ruta som säger var talet kommer ifrån, och där maxbudet kostar mer än taket en femte ruta
+   med det högsta pris som ryms inom det); fakta, nyckeltal, risker, stegen till motiverat värde.
 3. **Övriga bostäder** (`others_section()`).
 
 Provet mot de sålda och de skattade konstanterna redovisas av `python method_figures.py`, inte i

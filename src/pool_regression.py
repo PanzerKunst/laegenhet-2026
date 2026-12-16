@@ -76,7 +76,10 @@ INNER_CITY = ["katarina_sofia", "tullgarden", "mariatorget", "zinkensdamm",
              # tullarna, samma bestand och samma lutning som tullgarden intill.
              "helgalunden",
              # Tillkommen 2026-10-21 med Olof Dalins vag 16, grannkvarteret till stadshagen.
-             "kristineberg"]
+             "kristineberg",
+             # Tillkommen 2026-12-12 med Sockerbruksgrand 10: Sodermalm innanfor
+             # tullarna, mellan hornstull och helgalunden, som bada star har.
+             "tantolunden"]
 # Utanfor: annan prisniva, egen skattning. Stora Essingen och Ekhagen ligger
 # like Lilla Essingen and Kvarnholmen, outside the tolls in how prices form,
 # and lending the inner city's slope there would assert that a square metre is

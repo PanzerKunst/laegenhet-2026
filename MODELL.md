@@ -376,6 +376,15 @@ budar behöver ett tal och inte ett intervall (uppdragsgivarens beslut 2026-09-2
 vilken av de två övre gränserna talet är, så att de inte läses som tre svar. Lånet i
 månadskostnaden räknas på maxbudet.
 
+**Taket för månadskostnaden är inte en del av modellen** (uppdragsgivarens beslut 2026-12-06).
+Där maxbudet kostar mer än `build_report.MONTHLY_CAP` i månaden trycks i en femte ruta det högsta
+pris som ryms inom det (`build_report.capped_bid()`, avgiften efter aviserad höjning), och under det
+*under bedömt slutpris* där det ligger under J_låg – annars ingenting. Maxbudet
+sänks inte till taket. Ett maxbud som sänktes skulle blanda två frågor – vad bostaden är värd och
+vad ni vill betala i månaden – och rapporten kunde då inte längre skilja en bostad som är dyr för
+sitt värde från en som är dyr för plånboken. Taket beror bara på avgiften och antagandena, inte
+på bostaden: en högre avgift ger ett lägre tak.
+
 **En såld bostads egen affär rensas ur poolen innan dess pris skattas** (`valuation.without_own()`,
 anropad från `build_report.model()`), annars får modellen se facit innan den gissar. Samma
 funktion används av `method_figures.backtest()`, så modellens median och backtestets är samma tal.

@@ -233,6 +233,12 @@ FINE = {
  # adressen mellan gatan och Sicklaon; Tallbacken (386035) ar ett anvandardefinierat
  # omrade kring ett par gator, och Sicklaon ar hela Nackas vastra halva.
  "sickla":           ("Sickla", 6558),
+ # Tillkommen 2026-12-12 med Sockerbruksgrand 10. Tantolunden (888627) ar Boolis mest
+ # granulara namn pa adressen mellan gatan och Sodermalm; Hogalid (849853) ar hela
+ # forsamlingen fran Hornstull till Zinkensdamm. Varken hornstull eller zinkensdamm
+ # hanger pa adressen, och bestandet -- 1960-talets lamellhus vid Tantolunden -- ar
+ # ett annat an sekelskifteskvarteren norr om Ringvagen.
+ "tantolunden":      ("Tantolunden", 888627),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -789,6 +795,36 @@ OBJECT_POOL = {
  "angskarsgatan4":         ("nedre_gardet", "gardet"),
  "hornsgatan75b":          ("mariatorget", "sodermalm"),
  "gotgatan94":             ("tullgarden", "sodermalm"),
+ # -- tillkomna med listlasningen 12 december 2026. Alla utom Sockerbruksgrand 10 far en
+ # befintlig pool, och poolen ar ett av Boolis egna namn pa adressen: birkastan for
+ # Karlbergsvagen 70B (som Karlbergsvagen 67) och Tomtebogatan 49A; grondal for Fregattvagen 6
+ # och Ekensbergsvagen 124 -- Ekensberg (825467) ar ett par gator vid vattnet och vore en
+ # ny, tunn pool for samma 1940-talsbestand; aspudden for Vapengatan 15 -- Ornsberg (2697)
+ # ar ett anvandardefinierat omrade; hornstull for Hornsgatan 152 (som Hornsgatan 153 och
+ # 156); mariatorget for Ludvigsbergsgatan 35 (som Ludvigsbergsgatan 33); hammarbyhojden
+ # for Olaus Magnus vag 57; arstaberg for Siljansvagen 78 (som Siljansvagen 73A);
+ # hagerstensasen for Lotterivagen 2. Fargargardstorget 8 bar Katarina/Sofia och
+ # Tullgarden, och Tullgarden ar valt av samma skal som for Ringvagen 108. Gotlandsgatan 64
+ # och Asogatan 167A bar SoFo, som Bjurholmsplan 17 och Skanegatan 95.
+ #
+ # Odengatan 12A ar ett avsteg av samma slag som Valhallavagen 67: Booli hanger bara
+ # Ostermalm pa adressen. Huset ligger i Larkstaden, mellan Odengatan och Engelbrektsgatan,
+ # och larkstadenpoolen bar just de kvarteren.
+ "sockerbruksgrand10":     ("tantolunden", "sodermalm"),
+ "karlbergsvagen70b":      ("birkastan", "vasastan"),
+ "vapengatan15":           ("aspudden", "hagersten_liljeholmen"),
+ "fregattvagen6":          ("grondal", "hagersten_liljeholmen"),
+ "ekensbergsvagen124":     ("grondal", "hagersten_liljeholmen"),
+ "fargargardstorget8":     ("tullgarden", "sodermalm"),
+ "hornsgatan152":          ("hornstull", "sodermalm"),
+ "gotlandsgatan64":        ("sofo", "sodermalm"),
+ "ludvigsbergsgatan35":    ("mariatorget", "sodermalm"),
+ "olausmagnusvag57":       ("hammarbyhojden", "skarpnack"),
+ "siljansvagen78":         ("arstaberg", "enskede_arsta_vantor"),
+ "lotterivagen2":          ("hagerstensasen", "hagersten_liljeholmen"),
+ "odengatan12a":           ("larkstaden", "ostermalm"),
+ "tomtebogatan49a":        ("birkastan", "vasastan"),
+ "asogatan167a":           ("sofo", "sodermalm"),
  # -- utgangna ur listan, underlaget behallet
  "narkesgatan2":           ("tullgarden", "sodermalm"),
  "folkungagatan118":       ("katarina_sofia", "sodermalm"),

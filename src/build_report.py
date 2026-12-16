@@ -90,6 +90,12 @@ BORROWERS = 2
 # stricter requirement on debt above 4.5 times income is left out -- the
 # analysis knows no income.
 AMORTISATION = ((0.70, 0.02), (0.50, 0.01))
+# What the client can carry a month (beslut 2026-12-06). It does not touch the
+# maximum bid, which says what the flat is worth: where the bid would cost more
+# than this a month, the band prints beside it the highest price that does not
+# (capped_bid()). Kept apart so that the report can still tell a flat priced
+# above its value from one priced above the purse.
+MONTHLY_CAP = 10_000
 
 # ---------------------------------------------------------- colours / styles
 DARK   = colors.HexColor("#1F3A2E")
@@ -268,7 +274,17 @@ def enrich(o):
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
     # What we would end up paying: the maximum bid, or at a fixed price the
     # price itself -- there is nothing to bid. The monthly cost stands beside it.
-    o["manad"] = monthly_cost(o["asking_price"] if o.get("fast_pris") else o["maxbud"], o["fee"])
+    o["avgift_hojd"], o["hojning"] = fee_after_increase(o)
+    o["manad"] = monthly_cost(o["asking_price"] if o.get("fast_pris") else o["maxbud"],
+                              o["avgift_hojd"])
+    # The highest price within MONTHLY_CAP, only where it is below the maximum
+    # bid: at a fixed price there is no bid to lower (beslut 2026-12-06).
+    # 0 where the fee alone is above the cap: no price is within it.
+    if o.get("fast_pris"):
+        o["takpris"] = None
+    else:
+        cb = capped_bid(o["avgift_hojd"])
+        o["takpris"] = 0 if cb is None else (cb if cb < o["maxbud"] else None)
     f = _BOOLI.get(o["slug"]) or {}
     o["publicerad"] = f.get("publicerad")
     o["dagar_ute"] = ((datetime.date.today()
@@ -295,6 +311,39 @@ def monthly_cost(price, fee):
     total = fee + (interest - relief) / 12 + amort
     return dict(lan=loan, belaningsgrad=ltv, ranta_netto=(interest - relief) / 12,
                 amort_pct=amort_pct, amort=amort, total=total)
+
+
+def fee_after_increase(o):
+    """The fee the flat will cost, and the announced increase in it (percent, or None).
+
+    An increase announced but not yet in the listing's fee (hojning in
+    facts.ASSOCIATION_RISK) is a cost the buyer will pay from the first months,
+    and the cap is about what the client can carry (beslut 2026-12-06). One
+    already in force is in the listing's fee and is not added again.
+    """
+    h = (FACTS.ASSOCIATION_RISK.get(o["slug"]) or {}).get("hojning")
+    return (o["fee"] * (1 + h / 100), h) if h else (o["fee"], None)
+
+
+def capped_bid(fee, cap=MONTHLY_CAP):
+    """The highest price whose monthly cost at this fee stays within cap; None if the fee alone exceeds it.
+
+    Solved by bisection on monthly_cost() rather than in closed form: the cost
+    rises with the price but in steps where amortisation begins, and the
+    tax-relief ceiling bends it, so a formula would hold only as long as the
+    assumptions keep the cap below both. Rounded down to 10 000 kr, so the
+    printed figure never costs more than the cap.
+    """
+    if monthly_cost(CASH, fee)["total"] > cap:
+        return None
+    lo, hi = CASH, CASH + 100_000_000
+    while hi - lo > 1_000:
+        mid = (lo + hi) / 2
+        if monthly_cost(mid, fee)["total"] <= cap:
+            lo = mid
+        else:
+            hi = mid
+    return lo // 10_000 * 10_000
 
 
 # ---------------------------------------------------------------- the guard
@@ -883,6 +932,14 @@ def image_row(slug, captions):
 
 
 CAPTIONS = {
+ # --- tillkomna med lasningen av listan 12 december 2026
+ "sockerbruksgrand10": ["Balkongen över Årstaviken och Tantolunden", "Vardagsrummet med balkongdörren mot vattnet", "Köket med fönster vid matplatsen"],
+ "vapengatan15": ["Vardagsrummet med fönstren mot gården", "Söderbalkongen mot den lummiga gården", "Köket med matplatsen"],
+ "ekensbergsvagen124": ["Utsikten från balkongen över trädtopparna", "Vardagsrummet med balkongdörren", "Köket"],
+ "gotlandsgatan64": ["Utsikten från terrassen över takåsarna och Sofia kyrka", "Vardagsrummet under snedtaket", "Matplatsen vid vindsfönstren"],
+ "olausmagnusvag57": ["Den stora balkongen bland tallarna", "Vardagsrummet med balkongdörren", "Köket med de dubbla fönstren"],
+ "odengatan12a": ["Söderbalkongen mot gården", "Vardagsrummet med kakelugnen", "Köket i öppen planlösning"],
+ "asogatan167a": ["Utsikten från balkongen över takåsarna", "Vardagsrum och kök med de höga fönstren", "Sovrummet"],
  # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": ["Utsikten över Mälaren mot Essingeleden", "Vardagsrummet under takbjälkarna med braskaminen", "Balkongen i väster ovanför tallarna"],
  "grondalsvagen120": ["Balkongen i sydväst mot grönskan", "Vardagsrummet med fönster åt två håll", "Köket med matplatsen"],
@@ -1457,6 +1514,14 @@ CAPTIONS = {
 }
 
 _GREEN_RATING = {
+ # --- tillkomna med lasningen av listan 12 december 2026
+ "sockerbruksgrand10": "Utmärkt",
+ "vapengatan15": "God",
+ "ekensbergsvagen124": "Mycket god",
+ "gotlandsgatan64": "Svag",
+ "olausmagnusvag57": "Utmärkt",
+ "odengatan12a": "Måttlig",
+ "asogatan167a": "Svag",
  # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": "Utmärkt",
  "grondalsvagen120": "Mycket god",
@@ -2110,6 +2175,14 @@ def _asking_reading_text(o):
 # goes for CAPTIONS and _GREEN_RATING: the dicts cover the ranking, the loops
 # cover what is printed.
 RANK_REASONS = {
+ # --- tillkomna med lasningen av listan 12 december 2026
+ "sockerbruksgrand10": "<b>Trea på sjunde våningen vid Tantolunden med balkong och utsikt över Årstaviken.</b> HSB Brf Tanto äger marken och lägenheten är renoverad, men föreningen är stor och belånad, fönstren från 1965 står på tur och eldstad saknas.",
+ "vapengatan15": "<b>Funkistrea i Aspudden med fönster åt två håll och söderbalkong mot en lummig gård.</b> HSB Brf Taltrasten äger marken och har låg skuld, men lägenheten ligger på första våningen, de stående stammarna har ingen plan och eldstad saknas.",
+ "ekensbergsvagen124": "<b>Minitrea högst upp i ett fyrtiotalshus i Gröndal med balkong över trädtopparna.</b> Brf Råseglet 1 äger marken och har stammar och fönster bakom sig, men taket läggs om 2027, huset saknar hiss och eldstad saknas.",
+ "gotlandsgatan64": "<b>Vindstrea högst upp i SoFo med takterrass i rakt söderläge över takåsarna.</b> Brf Harven 55 äger marken och har låg skuld, men utsikten är tak och inte natur, stammarna är från 1996 och eldstad saknas.",
+ "olausmagnusvag57": "<b>Trea högst upp i Hammarbyhöjden med två balkonger bland tallarna.</b> Brf Blåvingen 4 äger marken och är nästan skuldfri, men föreningen är liten, avgiften hög och eldstad saknas.",
+ "odengatan12a": "<b>Sekelskiftestvåa i Lärkstaden med fungerande kakelugn och stor söderbalkong.</b> Brf Trasten 19 äger marken och är nästan skuldfri, men sparandet var negativt 2025, stammarna är bara delvis bytta och lägenheten ligger på andra våningen mot gården.",
+ "asogatan167a": "<b>Genomgående sekelskiftestvåa högt upp i SoFo med balkong bland takåsarna.</b> Brf Nybygget 19 äger marken och har stammar, fasad och fönster bakom sig, men skulden är hög, huset saknar hiss och eldstad saknas.",
  # --- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": "<b>Etagetrea högst upp på Stora Essingens klippa med sjöutsikt åt tre håll, braskamin och balkong i väster.</b> Brf Essingeklippan 5 äger marken, men skulden är hög för en så liten förening och hela lånestocken har fått ny ränta.",
  "grondalsvagen120": "<b>Gaveltrea i Gröndal med fönster åt två håll och balkong i sydväst mot grönskan.</b> Brf Bottenstocken 8 äger marken och är skuldfri efter att ha sålt en grönyta, men den ska bebyggas intill huset och bokslutet för 2025 saknas.",
@@ -3611,13 +3684,17 @@ def summary_and_ranking(A):
                 "fast pris för priset: avgiften, räntan efter ränteavdrag och amorteringen där "
                 "banken kräver den. Den räknas med <b>en kontantinsats på %s Mkr</b> och <b>en "
                 "bolåneränta på %s %%</b>. Ränteavdraget är %s %% av räntan upp till %s om året "
-                "för var och en av er och %s %% därutöver, och amorteringen %s. Drift, el och "
-                "försäkring ingår inte."
+                "för var och en av er och %s %% därutöver, och amorteringen %s. En aviserad "
+                "avgiftshöjning som inte ligger i annonsens avgift är inräknad. Drift, el och "
+                "försäkring ingår inte. Där maxbudet kostar mer än <b>%s i månaden</b> står i en "
+                "egen ruta det högsta pris som ryms inom det. Rutan är en gräns för vad ni vill "
+                "betala i månaden, inte en värdering, och maxbudet står kvar bredvid."
                 % (num(CASH / 1e6, 1), num(100 * INTEREST, 1), num(100 * TAX_RELIEF),
                    kr(TAX_RELIEF_CAP), num(100 * TAX_RELIEF_ABOVE),
                    " eller ".join("%s %% av lånet om året över %s %% belåning"
                                   % (num(100 * pct), num(100 * limit))
-                                  for limit, pct in AMORTISATION)),
+                                  for limit, pct in AMORTISATION),
+                   kr(MONTHLY_CAP)),
                 S["fot"]))
     A(Spacer(1, 4 * mm))
 
@@ -3664,6 +3741,14 @@ def verdict_band(o):
     s_ = o["slug"]
     mv = o["mv"]
     small = "<br/><font size=6.5 color='#C9D6CF'>%s</font>"
+    # A fifth price cell only where the maximum bid costs more than the cap a
+    # month (beslut 2026-12-06); elsewhere the row keeps its four.
+    # The bid cell keeps its quarter of the band either way -- it holds the bid
+    # and the monthly cost side by side, and a fifth of the band wraps the cost
+    # -- so the fifth cell's room comes from the price cells, whose text wraps
+    # more gracefully.
+    price_widths = ([0.25] * 4 if o["takpris"] is None
+                    else [0.15, 0.195, 0.195, 0.25, 0.21])
 
     def cells(pairs):
         return [Paragraph("<font size=6.5 color='#C9D6CF'>%s</font><br/>"
@@ -3684,7 +3769,7 @@ def verdict_band(o):
         two-column table without padding.
         """
         m = o["manad"]
-        inner_w = W / 4 - 8          # the band's cell less its padding (row() below)
+        inner_w = W * price_widths[3] - 8   # the cell less its padding (row() below)
         head = "<font size=6.5 color='#C9D6CF'>%s</font>"
         line = Table([[Paragraph(head % label.upper(), S["cell"]),
                        Paragraph(head % "KOSTNAD/MÅN", S["cell_r"])],
@@ -3702,6 +3787,8 @@ def verdict_band(o):
         # the amortisation, the one part that differs between flats.
         if m["amort_pct"]:
             note += " · amortering %s %%" % num(100 * m["amort_pct"])
+        if o["hojning"]:
+            note += " · avgiften +%s %% aviserad" % num(o["hojning"])
         return [line,
                 Paragraph("<font size=6.5 color='#C9D6CF'>%s</font>" % note, S["cell"])]
 
@@ -3732,9 +3819,24 @@ def verdict_band(o):
                     + ("" if o["meta"]["utg"]["used"] else " · bara jämförelser"))),
         ("Motiverat värde", "%s–%s Mkr" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
          + small % " · ".join(["mittvärde %s Mkr" % mkr(o["v_med"])] + v_notes))]) + [last]
+    if o["takpris"] is not None:
+        # Said only where the cap leaves the bid below the lower bound of the
+        # expected final price: the flat is then out of reach in practice.
+        # Elsewhere the figure stands alone (client's call 2026-12-06). It is a
+        # cost limit, not a valuation, so it says nothing about what the flat
+        # is worth.
+        tp = o["takpris"]
+        if not tp:
+            value = "<b>Inget pris</b>" + small % "avgiften ensam är över gränsen"
+        else:
+            value = "<b>%s Mkr</b>" % mkr(tp)
+            if tp < o["pris_lag"]:
+                value += small % "under bedömt slutpris"
+        prices += cells([("Inom %s/mån" % kr(MONTHLY_CAP), value)])
 
-    def row(cs):
-        t = Table([cs], colWidths=[W / len(cs)] * len(cs))
+    def row(cs, widths=None):
+        t = Table([cs], colWidths=[W * w for w in widths] if widths
+                  else [W / len(cs)] * len(cs))
         t.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), DARK),
             ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
@@ -3746,7 +3848,7 @@ def verdict_band(o):
         ]))
         return t
 
-    band = Table([[row(grades)], [row(prices)]], colWidths=[W])
+    band = Table([[row(grades)], [row(prices, price_widths)]], colWidths=[W])
     band.setStyle(TableStyle([
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
