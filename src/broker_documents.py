@@ -316,14 +316,14 @@ if __name__ == "__main__":
     # list keeps its evidence, but it is out of the analysis: its advert is usually
     # gone, the document vault closed once the sale completes, and nothing it could
     # still publish would reach the report.
-    # And only those the start date selects (showings.py): the document round
-    # is part of the analysis, and the analysis covers that set.
+    # And only the flat in the run (showings.py): the document round is part
+    # of the analysis, and the analysis covers that flat.
     import showings
     known = [o["slug"] for o in showings.selection(ACTIVE)]
     slugs = named or known
     for s in slugs:
         if s not in known:
-            print("%s: %s" % ("Departed from the list or shown before the start, not fetched"
+            print("%s: %s" % ("Inactive or not the flat in the run, not fetched"
                               if s in {o["slug"] for o in ALL} else "Unknown object", s))
     slugs = [s for s in slugs if s in known]
     print("%s %d broker pages (%s)\n"

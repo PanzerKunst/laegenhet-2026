@@ -28,9 +28,8 @@ under the date the refresh began (`runda`), so a refresh broken off by a block
 resumes on the pages it has and a later one never reads an earlier one's cache.
 
 Which pools are "behind a printed price": the fine pool of every property in
-the run (showings.selection -- the ranked, the rejected and those on request
-alike, since the rejected are printed with the model's price too). Pools that
-only departed properties use carry the backtest and are left alone.
+the run (showings.selection -- the one flat the analysis is of). Pools that
+only other properties use carry the backtest and are left alone.
 
 **When Booli blocks** the run ends by printing the pages it still needs, per
 pool, as exact addresses. Saved by hand (Ctrl+S, "Webpage, HTML only") they

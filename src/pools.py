@@ -239,6 +239,11 @@ FINE = {
  # hanger pa adressen, och bestandet -- 1960-talets lamellhus vid Tantolunden -- ar
  # ett annat an sekelskifteskvarteren norr om Ringvagen.
  "tantolunden":      ("Tantolunden", 888627),
+ # Tillkommen 2026-12-16 med Katrinebergsbacken 36. Liljeholmen (874654) ar Boolis enda
+ # namn pa adressen mellan gatan (Katrinebergsbacken) och Hagersten-Liljeholmen; Soderort
+ # ar anvandardefinierat och hela soder. Liljeholmskajen (828558) hanger inte pa adressen
+ # och bar bara kajens nyproduktion, inte 1990-talets hus pa Liljeholmsberget.
+ "liljeholmen":      ("Liljeholmen", 874654),
 }
 
 # objekt -> (fin pool, grov pool)
@@ -836,6 +841,8 @@ OBJECT_POOL = {
  "nybrogatan73a":          ("ovre_ostermalm", "ostermalm"),
  "torstenssonsgatan8":     ("nedre_ostermalm", "ostermalm"),
  "hantverkargatan81":      ("nedre_kungsholmen", "kungsholmen"),
+ # -- tillkommen 2026-12-16 pa begaran (grenen friends)
+ "katrinebergsbacken36":    ("liljeholmen", "hagersten_liljeholmen"),
 }
 
 # A generous search band. The objects lie at 54-112 m2 and 2-3 rooms; the band

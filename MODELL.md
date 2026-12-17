@@ -4,6 +4,11 @@ Värderingsmodellen och föreningsbetyget i detalj, med skälen. `AGENTS.md` sam
 den här filen läses innan något ändras i modellen. Ändras en regel ändras koden och den här
 filen i samma veva, och säg till om de säger olika.
 
+**Den här grenen (`friends`) analyserar en enda bostad åt en vän.** Rapporten har två prislager,
+bedömt slutpris och maxbud = J_hög; motiverat värde står inte i den, och ingen rangordning görs –
+föreningsbetyget och de övriga graderna trycks som beskrivning av bostaden. Det som står nedan om
+motiverat värde och rangordningen beskriver det som räknas i koden, inte det som trycks.
+
 **En ändring av J eller maxbudet prövas också i en simulerad nedgång** och med värdering bakåt i
 tiden, inte bara mot de sålda (uppdragsgivarnas beslut 2026-12-05: att köpa för dyrt väger tyngre
 än att bli överbjuden). `python backtest.py --downturn` sänker varje försäljning efter en
@@ -14,12 +19,13 @@ en ändring som gör det felet större ska ha ett skäl som väger tyngre.
 
 ## Värderingsmodellen
 
-Priset redovisas i **tre lager**, i den här ordningen. **Bedömt slutpris** (J_låg–J_hög) är vad
-marknaden sannolikt betalar. **Motiverat värde** är vad bostaden är värd för oss när föreningens
-ekonomi och bostadens eget skick är avräknade. **Maxbudet** är det högsta vi bjuder. De två första
-säger något om bostaden; maxbudet är det högre av deras två övre gränser och ingenting annat.
+Priset redovisas i **två lager**, i den här ordningen. **Bedömt slutpris** (J_låg–J_hög) är vad
+marknaden sannolikt betalar. **Maxbudet** är det högsta vi bjuder, och det är J_hög och ingenting
+annat. **Motiverat värde** – vad bostaden är värd när föreningens ekonomi är avräknad – räknas
+fortfarande (`valuation.justified_value()`, för föreningsavdraget i `method_figures.backtest()`)
+men trycks inte.
 
-**Modellen är enda källan till J, till det motiverade värdet och till maxbudet.** Den löpande
+**Modellen är enda källan till J och till maxbudet.** Den löpande
 texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte
 innehålla egna prisintervall, egna värden eller egna maxbud. Annars trycker rapporten två olika
 svar på samma fråga i samma dokument, och det syns inte vid genomläsning.
@@ -343,8 +349,7 @@ eller P75) och noll där J_x inte ligger över dem (`valuation.PREMIUM_SHARE`, u
 detsamma som vad bostaden är värd för den som kan behöva sälja vidare, och ett högt utgångspris
 lyfte annars det motiverade värdet krona för krona. Andelen är vald och inte skattad: J är orört,
 så provet mot de sålda kan inte pröva den, och någon uppskattning av andrahandspriset görs medvetet
-inte. Regeln sänker det motiverade värdet där utgångspriset drar J över jämförelserna; maxbudet
-sänker den inte sedan 2026-11-16, eftersom maxbudet aldrig går under J_hög. Saknar bostaden utgångspris, eller säljs den till fast pris, är J jämförelserna
+inte. Regeln sänker det motiverade värdet där utgångspriset drar J över jämförelserna. Saknar bostaden utgångspris, eller säljs den till fast pris, är J jämförelserna
 och premien noll. Regeln gäller lägenhetsanalysen; husanalysen har den inte.
 
 **Bostadens egen renovering dras inte** (uppdragsgivarens beslut 2026-12-02). Fram till dess
@@ -354,36 +359,16 @@ utgångsprisläsningen, och kostnaden står som prosa i bostadens avsnitt. I en 
 man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens, och kritisk renovering av
 huset fångas i föreningsavdragets underhållshalva. Husanalysen har kvar sin R.
 
-Intervallets motsvarighet till medianen är **motiverat mittvärde** (`v_med`) = förväntat slutpris
-− premie − föreningsavdrag, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
-Det är det pris rangordningstabellen visar, och det står också i varje bostads prisruta och i
-stegen från bedömt slutpris till motiverat värde – men det styr inte maxbudet.
-`build_report.model()` bär `v_lag`/`v_med`/`v_hog`.
-
-**Maxbud = max(J_hög, det motiverade värdets övre gräns)** (`valuation.max_bid()`,
-uppdragsgivarens beslut 2026-11-16), och inget annat tal – inget påslag för högt läge, och ingen
-budget: analysen har ingen ram sedan 2026-10-23. Fram till 2026-11-16 var maxbudet det motiverade
-värdets övre gräns ensam, och låg det under det förväntade slutpriset flaggades bostaden som
-sannolikt överbjuden. Nu går maxbudet aldrig under J_hög och därmed aldrig under det förväntade
-slutpriset, så flaggan är borttagen: premien och föreningsavdraget sänker det motiverade värdet
-men inte budet, och lyfter det bara där det motiverade värdet går över J_hög – en förening som är
-bättre än materialets median med mer än premien. Regeln gäller lägenhetsanalysen;
-husanalysen har kvar den gamla. **Vid fast pris finns inget maxbud**, eftersom det inte finns
-någon budgivning: i stället prövas det fasta priset mot det motiverade värdets övre gräns, och det
-trycks hur mycket det ligger över eller under den. Maxbudet bärs som fältet `maxbud` ur
-`justified_value()` och trycks i en egen ruta i bandet under bilderna (`verdict_band()`): den som
-budar behöver ett tal och inte ett intervall (uppdragsgivarens beslut 2026-09-24). Rutan säger
-vilken av de två övre gränserna talet är, så att de inte läses som tre svar. Lånet i
-månadskostnaden räknas på maxbudet.
-
-**Taket för månadskostnaden är inte en del av modellen** (uppdragsgivarens beslut 2026-12-06).
-Där maxbudet kostar mer än `build_report.MONTHLY_CAP` i månaden trycks i en femte ruta det högsta
-pris som ryms inom det (`build_report.capped_bid()`, avgiften efter aviserad höjning), och under det
-*under bedömt slutpris* där det ligger under J_låg – annars ingenting. Maxbudet
-sänks inte till taket. Ett maxbud som sänktes skulle blanda två frågor – vad bostaden är värd och
-vad ni vill betala i månaden – och rapporten kunde då inte längre skilja en bostad som är dyr för
-sitt värde från en som är dyr för plånboken. Taket beror bara på avgiften och antagandena, inte
-på bostaden: en högre avgift ger ett lägre tak.
+**Maxbud = J_hög**, och inget annat tal – inget påslag för högt läge, ingen budget och inget
+motiverat värde (beslut på den här grenen; på `main` är maxbudet det högre av J_hög och det
+motiverade värdets övre gräns, `valuation.max_bid()`, som är borttagen här). Ett maxbud som kunde
+gå över J_hög skulle behöva det motiverade värdet för att förklaras, och det står inte i rapporten.
+**Vid fast pris finns inget maxbud**, eftersom det inte finns någon budgivning: i stället prövas
+det fasta priset mot det bedömda andrahandsvärdets övre gräns, och det trycks hur mycket det ligger
+över eller under den. Maxbudet trycks i en egen ruta i bandet under bilderna (`verdict_band()`):
+den som budar behöver ett tal och inte ett intervall (uppdragsgivarens beslut 2026-09-24), och
+rutan säger att talet är bedömt slutpris övre gräns, så att de inte läses som två svar. Ingen
+månadskostnad räknas: vännens kontantinsats är okänd.
 
 **En såld bostads egen affär rensas ur poolen innan dess pris skattas** (`valuation.without_own()`,
 anropad från `build_report.model()`), annars får modellen se facit innan den gissar. Samma

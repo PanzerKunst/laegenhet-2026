@@ -22,7 +22,7 @@ lose both the old answer and the ability to see that anything had changed.
 
 Run directly:
 
-    python refresh_listings.py                  re-fetch every object in the list
+    python refresh_listings.py                  re-fetch the flat in the run (showings.py)
     python refresh_listings.py frejgatan37      only this one
     python refresh_listings.py --dry-run        show what would be fetched
     python refresh_listings.py --unsold         skip objects already sold
@@ -34,15 +34,11 @@ sys.path.insert(0, HERE)
 
 import booli, sold
 from common.fetching import get
-# The objects in the saved list only. One that has left the list is out of the
-# analysis: its snapshot in raw/obj/ is its preserved evidence. Only
-# final_prices.py reads its page again, and only for a sale. The unanalysed ones are
-# fetched too: their listing page is where showings.py reads whether they have
-# been shown before the start, and so whether they must be analysed now.
-# Without a slug the flats in the saved list and those on request are fetched
-# (showings.members).
-from facts import ACTIVE, NOT_ANALYSED
-OBJECTS = ACTIVE + NOT_ANALYSED
+# The active objects only. One that is inactive is out of the analysis: its
+# snapshot in raw/obj/ is its preserved evidence. Without a slug the flat in
+# the run is fetched (showings.members).
+from facts import ACTIVE
+OBJECTS = ACTIVE
 
 MIN_BYTES = 15000          # a shorter answer than this is an error page, not a listing
 
@@ -175,12 +171,7 @@ if __name__ == "__main__":
     rorda = refresh(slugar, dry_run)
     if dry_run:
         sys.exit(0)
-    # Booli drops a viewing from the page once it has been held, so every
-    # fetch is logged before the next one can lose it (common/viewing.py).
-    nya = showings.record_all()
     print()
-    if nya:
-        print("%d nya visningar i visningsloggen" % sum(map(len, nya.values())))
     if rorda:
         print("%d objects have moved at the source and need re-reading:" % len(rorda))
         for s in sorted(rorda):

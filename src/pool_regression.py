@@ -138,7 +138,12 @@ OWN = ["lilla_essingen", "kvarnholmen", "sodra_bergshamra",
         "vastertorp", "arsta", "hagersten",
         # Tillkommen 2026-12-04 med Atlasvagen 31. Sickla ar Nacka, utanfor
         # tullarna och med egen prisbildning; samma skal som nacka_strand.
-        "sickla"]
+        "sickla",
+        # Tillkommen 2026-12-16 med Katrinebergsbacken 36. Liljeholmen ar sodra
+        # forortens knutpunkt vid Arstaviken, utanfor tullarna, med 1990-talets hus
+        # pa Liljeholmsberget och 2000-talets nyproduktion och en egen prisniva;
+        # samma skal som liljeholmskajen.
+        "liljeholmen"]
 
 # grov pool -> vilken skattning den hamtar k fran
 GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY

@@ -4,35 +4,38 @@ This file provides guidance to coding agents working in this repository.
 
 ## Vad projektet är
 
-Ett engångsverktyg som producerar `Analys lägenheter från <datum>.pdf` – en svensk köpanalys av
-bostadsrätter i Stockholm. Analysen körs med skillen `.claude/skills/update-analysis/SKILL.md`,
-som säger i vilken ordning. Den här filen är **uppdraget och reglerna**. Två filer bär resten och
+Ett engångsverktyg som producerar `Analys <bostad>.pdf` – en svensk köpanalys av **en enda
+bostadsrätt** i Stockholm, åt en vän till uppdragsgivarna. Det här är grenen `friends`; på `main`
+analyseras uppdragsgivarnas egen lista. Analysen körs med skillen
+`.claude/skills/update-analysis/SKILL.md <booli-url>`, som säger i vilken ordning. Den här filen är **uppdraget och reglerna**. Två filer bär resten och
 läses när uppgiften rör dem:
 
 - `MODELL.md` – värderingsmodellen och föreningsbetyget i detalj, med skälen. **Läs den innan
   något ändras** i `valuation.py`, `association.py`, `rank_check.py`, `method_figures.py`,
   `pool_regression.py` eller `common/asking.py`.
-- `src/common/REGLER.md` – reglerna som gäller båda analyserna (startdatumet, på begäran, sålda
-  och utgångna, rapportens innehåll). Speglad med husanalysen.
+- `src/common/REGLER.md` – reglerna som gäller båda analyserna på `main` (startdatumet, på begäran,
+  sålda och utgångna, rapportens innehåll). Speglad byte för byte med husanalysen och därför
+  orörd här: där den och den här filen säger olika gäller den här filen.
 
 **Reglerna har inte automatiskt företräde framför koden.** Ibland har koden glidit från vad som
 beställdes, ibland har den lärt sig något och bär motiveringen i en kommentar. Går de isär:
 **säg till om motsägelsen och låt uppdragsgivaren avgöra** i stället för att tyst följa den ena.
 Ändras en regel ändras koden och dokumentationen i samma veva.
 
-**Vilka bostäder det gäller står i en delad lista på Booli**, `booli.se/sparade/bostader/876024`,
-som uppdragsgivarna själva ändrar (beslut 2026-11-16; från 2026-10-23 fanns två listor, *Killer*
-och *Billiga*, med var sin rapport). Den kräver inloggning och byggs med JavaScript, så ett
-hämtskript får en tom sida som inte ser ut som ett fel. Den läses i Claude-in-Chrome och skrivs
-av till `src/lista.json`; `booli_list.py` jämför avskriften med `facts.ALL` och vakten avbryter
-bygget om de inte säger samma sak.
+**Vilken bostad det gäller** anges som skillens argument, bostadens adress på Booli, och sparas av
+`python showings.py <url>` i `src/objekt.json`. `showings.selection()` och `showings.members()`
+ger den bostaden och ingen annan, och det är dem varje skript frågar om vilka bostäder körningen
+gäller. Uppdragsgivarnas egna bostäder står kvar i `facts.ALL`: de driver modellen och backtestet
+men väljs aldrig. Den sparade listan på Booli, startdatumet och visningsloggen finns inte här.
 
 Ren stdlib plus `reportlab` och `Pillow` (globalt installerade, Python 3.14, Windows). Ingen
 paketfil, inget testramverk, ingen linter.
 
 ## Uppdraget
 
-Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmsområdet.
+Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmsområdet; rapporten på
+den här grenen gäller en bostad som en vän till dem överväger. Vännens egna kriterier och
+kontantinsats är okända, så parets kriterier står kvar som beskrivning av bostaden.
 
 - **Riskerna analyseras för varje bostad**, nu och i framtiden, och föreningens finansiella
   styrka och skuld – ur årsredovisningen, energideklarationen och frågedokumenten på annonssidan,
@@ -41,45 +44,31 @@ Uppdragsgivarna är ett par som planerar att köpa en bostadsrätt i Stockholmso
   ligger 15–40 % från snittet), och ur bostadens utgångspris läst genom vad de jämförbara gick
   för mot sina. Offentliga slutprissidor och Svensk Mäklarstatistik får användas när Boolis och
   Hemnets detaljer är låsta.
-- **Ingen budget i värderingen, men ett tak för månadskostnaden vid sidan av.** Maxbudet har ingen
-  ram (borttagen 2026-10-23). Kontantinsatsen (5,0 Mkr) och bolåneräntan (3,5 %) används bara i
-  **månadskostnaden** (beslut 2026-12-02, `build_report.monthly_cost()`): avgift + ränta efter
-  ränteavdrag (30 % upp till 100 000 kr ränta per person och år, två låntagare, 21 % därutöver) +
-  amortering där banken kräver den (belåning över 50 / 70 %). Drift ingår inte. Avgiften är den
-  efter en aviserad höjning som inte ligger i annonsens avgift (`hojning` i
-  `facts.ASSOCIATION_RISK`, `build_report.fee_after_increase()`). Lånet räknas på maxbudet, vid
-  fast pris på priset; talet står högerställt på maxbudets rad, och antagandena i *Kort svar*.
-  **Där maxbudet kostar mer än 10 000 kr i månaden** (`build_report.MONTHLY_CAP`, beslut
-  2026-12-06) får bandet en femte ruta med det högsta pris som ryms inom det
-  (`build_report.capped_bid()`), och *under bedömt slutpris* där det ligger under J_låg. Den är en
-  betalningsgräns, inte en värdering: maxbudet ändras inte och står kvar bredvid, så att
-  rapporten fortfarande skiljer en bostad som är dyr för sitt värde från en som är dyr för
-  plånboken. Vid fast pris finns ingen sådan ruta.
+- **Ingen budget och ingen månadskostnad.** Maxbudet har ingen ram, och ingen månadskostnad räknas:
+  vännens kontantinsats är okänd.
 - **Att köpa för dyrt väger tyngre än att bli överbjuden** (beslut 2026-12-05): en bostad som
   köps över vad den är värd riskerar att säljas med förlust om några år. Modellen ska reagera när
   priserna vänder och inte bära momentum – ingen fast upptakt, inga gamla budpremier – och J höjs
   inte bara för att träffa de sålda bättre. Varje ändring av J eller maxbudet prövas därför också
   i en simulerad nedgång (`python backtest.py --downturn`, se `MODELL.md`).
-- **Föreningen ska äga marken.** Tomträtt faller på urvalet.
+- **Bostaden trycks oavsett mark och förening**: också på tomträtt, och också med föreningsbetyget
+  Okänd (då med en varning före bud).
 - **Det de söker**: mycket naturligt ljus, helst genom fönster mot ett öppet landskap; natur i
   utsikten; balkong eller terrass, helst stor; en eldstad eller möjlighet till en.
 - **Renoveringar är inget hinder**: de är händiga, och renoveringsbehov räknas inte emot en bostad.
 
 ## Värderingsmodellen (detaljer och skäl i `MODELL.md`)
 
-Priset redovisas i **tre lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
-*förväntat slutpris*) – vad marknaden sannolikt betalar; **motiverat värde** = J − premie −
-föreningsavdrag (`valuation.justified_value()`) – vad bostaden är värd för oss; **maxbud** =
-det högre av bedömt slutpris övre gräns (J_hög) och det motiverade värdets övre gräns
-(`valuation.max_bid()`, beslut 2026-11-16; gäller inte husanalysen) – ingen budget, inget påslag
-(taket för månadskostnaden står i en egen ruta bredvid och rör inte maxbudet, se *Uppdraget*).
-Maxbudet kan därmed inte hamna under förväntat slutpris, och den flaggan finns inte längre. Vid **fast pris** (`fast_pris=True`) finns inget
-maxbud: J vilar på jämförelserna ensamma, heter *bedömt andrahandsvärde*, och det fasta priset
-prövas mot det motiverade värdets övre gräns.
+Priset redovisas i **två lager**: **bedömt slutpris** J_låg–J_hög (P25–P75, medianen är
+*förväntat slutpris*) – vad marknaden sannolikt betalar; **maxbud** = J_hög – ingen budget, inget
+påslag. **Motiverat värde** (`valuation.justified_value()`) trycks inte på den här grenen; det
+räknas bara för föreningsavdraget i `method_figures.backtest()`. Vid **fast pris**
+(`fast_pris=True`) finns inget maxbud: J vilar på jämförelserna ensamma, heter *bedömt
+andrahandsvärde*, och det fasta priset prövas mot dess övre gräns.
 
 Regler som inte får brytas:
 
-- **Modellen är enda källan till J, motiverat värde och maxbud.** Prosan resonerar men skriver
+- **Modellen är enda källan till J och maxbud.** Prosan resonerar men skriver
   inga egna prisintervall, värden eller maxbud – `build_report.check_prose()`
   (`FORBIDDEN_PHRASES`) avbryter bygget. Kostnader i kronor är tillåtna.
 - **Alla konstanter skattas ur underlaget vid körning** och skrivs inte som tal i kod eller
@@ -110,20 +99,21 @@ Regler som inte får brytas:
   (`renovation`) i bostadens avsnitt. Tak, stammar, fasad och fönster är föreningens och ligger
   i föreningsavdraget.
 - **Premien** är hälften av det J ligger över jämförelserna ensamma (`valuation.PREMIUM_SHARE`,
-  beslut 2026-11-05); den dras i motiverat värde, inte i J. Andelen är vald, inte skattad.
+  beslut 2026-11-05); den dras i motiverat värde, inte i J, och når alltså inte rapporten här.
 - **Föreningsavdraget** (`association.py`) är vår andel av skulden och det ofinansierade
   underhållet (`facts.MAINTENANCE`), mätt mot materialets median; det dras i motiverat värde,
-  inte i J. Soliditeten är medvetet ute ur både pris och betyg.
+  inte i J, och når alltså inte rapporten här. Föreningens ekonomi står i nyckeltalen och i
+  betyget. Soliditeten är medvetet ute ur både pris och betyg.
 - **Högt läge ger inget påslag.** Gatuplan och första våningen får ett avdrag var, samma för alla
   kvarter och aldrig ett påslag (beslut 2026-10-21, `method_figures.floors()`). Ljus och utblick
   når J genom utgångsprisläsningen.
 - **En såld bostads egen affär rensas ur poolen** innan dess pris skattas (`valuation.without_own()`).
 
-## Rangordningen
+## Graderna
 
-Räknas fram (`rank_check.rank()`); `build_report.RANK_ALL` är resultatet. **Skriv aldrig in en
-plats för hand** – ändra en grad eller en vikt. Vikten gäller hela skalan (`rank_check.WEIGHT`;
-tabellen här och koden ändras i samma veva):
+**Ingen rangordning görs här** – det finns en bostad. Graderna står i bandet under bilderna och i
+faktarutan som beskrivning av bostaden, efter parets kriterier. Skalorna och vikterna nedan är
+`main`s rangordning (`rank_check.py`), kvar som referens:
 
 | Kriterium | Skala, bäst till sämst | Vikt | Poäng per steg |
 |---|---|---|---|
@@ -160,48 +150,33 @@ tabellen här och koden ändras i samma veva):
   aviserad avgiftshöjning (`facts.ASSOCIATION_RISK`). Oläst skuld ger **Okänd**, som rangordnas
   som Svag. Betyg ur kostnadskalkyl eller ekonomisk plan märks *prognos*.
 
-## Urvalet (gemensamma regler i `src/common/REGLER.md`)
+## Bostaden
 
-Mängderna i `build_report.py`: `OBJECTS` (de aktiva som startdatumet väljer), `RANK_ALL` (de som
-klarar urvalet och går att köpa – numret löper över hela rangordningen), `REJECTED` (analyserade
-utanför urvalet, med skäl), `OUT_OF_PLAY` (annonsen borttagen), `SOLD_IN_RUN` och `BY_REQUEST`.
-I `facts.py`: `ALL` (alla analyserade, också utgångna med `active=False`/`left_list_on` – driver
-modell och backtest), `ACTIVE` (de i listan, och de på begäran), `NOT_ANALYSED` (minimal rad, utanför `ALL`) och
-`ON_REQUEST` (`slug: dict(asked_on=...)`), och `EXPRESSED_INTEREST` (mängden sluggar där uppdragsgivarna
-anmält intresse till mäklaren – de rangordnade som inte står där trycks "Intresse ej anmält", ändrar inget annat). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
-`pool_regression.INNER_CITY`/`OWN` står kvar.
+`build_report.OBJECTS` är den bostad `showings.selection(ACTIVE)` ger. **Bygget stannar**, utan
+`--override-guard`, om bostaden inte är analyserad (inte i `facts.ALL` som aktiv), om den är såld
+eller om annonsen är borttagen (`sald` eller `borttagen` på den sparade annonssidan). Inget urval
+görs: bostaden trycks oavsett mark och föreningsbetyg.
 
-**Urvalet: föreningen äger marken och har betyget Medel eller bättre** (`PASSING_GRADES`).
-Okänd räcker inte. En bostad på begäran prövas inte mot betyget men väl mot marken; är föreningen
-Okänd står en varning före bud i dess avsnitt. Priset avgör inte urvalet. De bortvalda står i en
-tabell under *Övriga bostäder* och behöver bara föreningen och modellen.
+Bostaden behöver bilder (tre, eller så många som annonsen har), `CAPTIONS` och `_GREEN_RATING`;
+`build_report.missing_per_property()` listar det som saknas.
 
-En utvald bostad behöver bilder (tre, eller så många som annonsen har – beslut 2026-10-21),
-`CAPTIONS`, `RANK_REASONS` och `_GREEN_RATING`; `build_report.missing_per_property()` listar det
-som saknas.
+## Rapporten
 
-## Rapporten (gemensamma regler i `src/common/REGLER.md`)
+ReportLab, svenska, `Analys <bostadens namn>.pdf` i repo-roten.
 
-ReportLab, svenska, `Analys lägenheter från <startdatum>.pdf` i repo-roten.
+1. **Kort svar** (`summary()`): datering och vaktens varningar (och förbigången vakt), varningen för
+   en vändning när den senaste månadens försäljningar gått mer än 1 % under modellen
+   (`method_figures.market_drift()`), att föreningen bär den tunga risken, och att marknaden betalar
+   för ljuset men inte för höjden.
+2. **Bostadens avsnitt** (`property_sections()`): förening, mäklare, nästa visning; tre bilder;
+   bandet med graderna och prisraden – utgångspris, bedömt slutpris och maxbud (`verdict_band()`);
+   fakta, nyckeltal, risker, prisbilden med jämförelserna och renoveringsbehovet. Är föreningen
+   Okänd står en varning före bud.
+3. **Bedömt mot verkligt slutpris** (`final_price_section()`): varje såld analyserad bostad mot
+   modellen, utan kolumnerna för motiverat värde.
 
-1. **Kort svar** (`summary_and_ranking()`): datering och vaktens varningar (och förbigången vakt),
-   varningen för en vändning när den senaste månadens försäljningar gått mer än 1 % under
-   modellen (`method_figures.market_drift()`, beslut 2026-12-05),
-   urvalet, föreningarnas betyg, rangordningstabellen med kolumnen **Visning**, och
-   en mening per bostad (`RANK_REASONS`). Raderna länkar till avsnitten. Tabellen är delad i
-   två (beslut 2026-11-18, `build_report.PRINT_ORDER`): först bostäderna med en daterad visning
-   från startdatumet, sedan de utan (också "enligt överenskommelse"), var del i rangordningens
-   ordning; ingen kolumn **#**. I den andra är kolumnen **Intresse** i stället för **Visning**
-   (beslut 2026-11-30, se `src/common/REGLER.md`), och "Visning enligt överenskommelse" står
-   under namnet. Meningarna och avsnitten följer samma ordning.
-2. **Ett avsnitt per rangordnad bostad** (`property_sections()`, i tabellens ordning): förening, mäklare, nästa visning;
-   tre bilder; bandet med graderna och de tre prislagren (`verdict_band()` – maxbudet i en egen
-   ruta som säger var talet kommer ifrån, och där maxbudet kostar mer än taket en femte ruta
-   med det högsta pris som ryms inom det); fakta, nyckeltal, risker, stegen till motiverat värde.
-3. **Övriga bostäder** (`others_section()`).
-
-Provet mot de sålda och de skattade konstanterna redovisas av `python method_figures.py`, inte i
-rapporten. Faktabasens prosa använder platshållare (`{dagar}`, `{j_golv}`, …) som
+Provet mot de sålda och de skattade konstanterna redovisas av `python method_figures.py`.
+Faktabasens prosa använder platshållare (`{dagar}`, `{j_golv}`, …) som
 `build_report.fill_placeholders()` fyller.
 
 ## Kommandon
@@ -209,14 +184,13 @@ rapporten. Faktabasens prosa använder platshållare (`{dagar}`, `{j_golv}`, …
 Allt körs ur `src/`. Alla hämtningar är separata skript; `build_report.py` rör aldrig nätet.
 
 ```
-python showings.py 2026-10-17          # sätter startdatumet, loggar visningarna, visar urvalet
+python showings.py <booli-url>         # väljer bostaden (src/objekt.json) och visar dess visningar
 python build_report.py                 # bygger rapporten (huvudkommandot); --override-guard förbi vakten
-python refresh_listings.py [slug]      # hämtar om annonssidorna i listan; --dry-run, --unsold
+python refresh_listings.py [slug]      # hämtar om bostadens annonssida; --dry-run, --unsold
 python final_prices.py                 # slutpriser för utgångna bostäder; --missing, --import <katalog>
 python broker_documents.py             # mäklarsidorna och nya dokument; --list-only, --dry-run
 python document_set.py                 # dokumenten i docs/ och vad som är nytt; --acknowledge <slug>
 python document_watch.py               # okontrollerade valv; --chrome <slug> [--found <typ>]
-python booli_list.py                   # den sparade listan mot faktabasen
 python fetch_sold_prices.py            # nya pooler, och körningens pooler äldre än 30 dagar; --status, --refresh <pool>, --import <katalog>
 python areas.py | fetch_sold_prices.py [--widen 12 <pool>] | enrich.py [--missing] | source_manifest.py [--gaps | --set <fil> <url>]
 python fetch_neighbourhood.py          # SCB:s RegSO, inkomst och utbildning, tunnelbanan (Områdets framtid)
@@ -232,13 +206,9 @@ och backtest), `valuation.py [slug]`, `pool_regression.py`, `association.py`, `b
 Dessa skydd finns för fel som redan har inträffat; motiveringen står i modulens docstring. Bryt
 dem inte "tillfälligt".
 
-- **`lista.json` är en daterad avskrift**, aldrig handskriven rad för rad;
-  `booli_list.deviations()` kontrollerar den mot sig själv, adressen mot `LIST_URL` och raderna
-  mot faktabasen, via Booli-id ur `url_booli` (aldrig adressen). `build_report.LIST_DATE` läses
-  ur den – skriv inte in den.
 - **Vakten** (`prebuild_check.py`) stoppar vid annonssidor äldre än 14 dagar, ett tillkommet
   oläst dokument, ett okontrollerat dokumentvalv, `DOCUMENT_COVERAGE` som säger "Saknas" om något
-  i `docs/`, ett urval som glidit från listan, eller en slutprispool bakom ett tryckt pris som
+  i `docs/`, eller en slutprispool bakom ett tryckt pris som
   är äldre än 30 dagar (`common/sold_lists.STALE_DAYS`, beslut 2026-11-08; poolens ålder är
   `hamtad` i `raw/slutpriser.json`, aldrig dess senaste försäljning). Saknad eller fel
   annonssida, och jämförelseobjekt utan sin annonssida, är varningar.

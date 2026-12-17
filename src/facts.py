@@ -26154,6 +26154,83 @@ ALL = [
                "ned är att huset saknar hiss.",
   renovation="Inget att renovera.",
  ),
+ dict(
+  slug="katrinebergsbacken36", added_on="2026-12-16",
+  name="Katrinebergsbacken 36",
+  district="Liljeholmen, Stockholm",
+  heading="2,5 rok, 65 kvm, våning 4 av 5 – totalrenoverad 2024, med balkong i fritt västläge "
+          "högt uppe på Liljeholmsberget",
+  agent="Alicia Edelman Fastighetsmäkleri",
+  url_booli="https://www.booli.se/bostad/632775",
+  url_agency="https://aliciaedelman.se/bostad/lagenhet/"
+             "katrinebergsbacken-36-stockholm-obj5phkrf73hcm9vxtkb3",
+  asking_price=None, living_area=65, secondary_area=0, rooms="2,5", fee=5246,
+  running_costs=None,
+  fee_note="– värme, vatten, bredband, kabel-tv och telefoni ingår; elen debiteras efter "
+           "förbrukning genom föreningens avtal",
+  floor="4 av 5", lift="Ja",
+  balcony="Ja – balkong i väster från köket, högt och fritt med sjöglimt",
+  build_year="1996",
+  energy="Primärenergital 145 kWh/kvm/år, energiklass E (giltig till 2029-08-09). Fjärrvärme "
+         "och mekanisk frånluft.",
+  association="Brf Liljeholmsberget", org_number="716420-1472",
+  land="Tomträtt – avgälden har höjts från 2,6 Mkr 2022 till 3,8 Mkr 2025 och omförhandlas "
+       "2032-01-01.",
+  owns_land=False,
+  association_size="268 bostadsrätter om 21 131 kvm och fyra lokaler om 681 kvm i tio "
+                   "sammanbyggda hus från 1993–1995 på Liljeholmsberget, med två garage. Äkta "
+                   "förening.",
+  accounts_year="2025",
+  forening=dict(sparande_kvm=185, skuld_kvm=5027, namnare="bostadsrattsyta", matt="brutto",
+                kalla="arsredovisning",
+                anm="bokslutet 2025: lan 106,24 Mkr, varav 36,9 Mkr far ny ranta inom tolv "
+                    "manader; likvida medel 18,24 Mkr (nettoskuld 88,0 Mkr); tomtrattsavgald "
+                    "3,88 Mkr om aret"),
+  key_figures=[
+    ("Räntebärande skuld / kvm bostadsrättsyta", "5 027 kr – 106,2 Mkr"),
+    ("Likvida medel", "18,2 Mkr – lägenhetens andel av nettoskulden 291 085 kr enligt mäklaren"),
+    ("Lån som får ny ränta inom ett år", "36,9 av 106,2 Mkr"),
+    ("Räntekänslighet", "6 %"),
+    ("Sparande / kvm", "185 kr"),
+    ("Tomträttsavgäld", "3,9 Mkr om året; omförhandlas 2032"),
+    ("Avgiftsändring", "Höjd 9,5 % 2025 och 5 % 2026; beslutet för 2027 är inte känt"),
+  ],
+  maintenance_done="Hissar och trapphus renoverades 2015, liksom poolens omklädningsrum; "
+                   "garagen 2017–2018 och 40 laddplatser 2021. Stammarna spolades 2010 och 2023. "
+                   "Stammar, fasader, fönster och tak är från byggåren 1993–1995.",
+  maintenance_plan="Underhållsplan på 50 år; inga större renoveringar är aviserade enligt "
+                   "mäklaren. Fastighetsbesiktning 2025.",
+  view="Fjärde våningen högt uppe på berget. Vardagsrummet och balkongen ser i väster ut över "
+       "föreningens tegeltak och trädtoppar, med sjöglimt.",
+  light="<b>Högt läge på fjärde våningen med fri blick i väster</b> över tak och trädtoppar, "
+        "och ett stort spröjsat fönsterparti i vardagsrummet. Alla fönster vetter åt samma håll, "
+        "och kontoret har inget eget fönster.",
+  light_rating="God",
+  light_short="Fjärde våningen på berget, fritt mot väster – fönster åt ett håll",
+  condition="Totalrenoverad 2024: kök med stenskiva och integrerade vitvaror, badrum i natursten "
+            "med golvvärme och kombimaskin, och parkett. En industriglasvägg avskärmar ett kontor "
+            "ur vardagsrummet. Plejd är installerat.",
+  risks=[
+    ("Tomträtt", "Hög", "Föreningen äger inte marken. Avgälden har höjts från 2,6 Mkr 2022 till "
+     "3,8 Mkr 2025 och omförhandlas 2032; föreningens process mot kommunen avslutades utan "
+     "framgång i februari 2026."),
+    ("Avgiften", "Medel", "Höjd 9,5 % 2025 och 5 % 2026 för stigande drift och räntor; beslutet "
+     "för 2027 är inte offentligt."),
+    ("Husens ålder", "Låg", "Stammar, fasader, fönster och tak är original från 1993–1995 och inga "
+     "byten är aviserade."),
+    ("Registrerad som tvåa", "Låg", "Föreningen har bostaden som 2 rok; kontoret är avskärmat med "
+     "en glasvägg och saknar eget fönster."),
+  ],
+  strengths=[
+    "<b>Balkong i fritt västläge</b> högt på berget, med kvällssol och sjöglimt.",
+    "Totalrenoverad 2024; föreningen har låg skuld, pool, bastu, övernattningslägenheter och "
+    "garage.",
+  ],
+  price_reason="Priset är inte angivet. Bedömningen görs ur slutpriser i Liljeholmen. Det som "
+               "talar upp är renoveringen, det höga läget och balkongen i väster. Det som talar "
+               "ned är tomträtten och att fönstren vetter åt ett håll.",
+  renovation="Inget att renovera – kök och badrum totalrenoverades 2024.",
+ ),
 ]
 
 # Active objects: those that still stand in the saved list on Booli
@@ -26294,6 +26371,7 @@ if _UNKNOWN_INTEREST:
 # over ACTIVE and never
 # over hela tabellen.
 DOCUMENT_COVERAGE = {
+ "katrinebergsbacken36": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar ur mäklarens valv + annons", None),
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": ("2025, läst", "läst", "Föreningens årsredovisning 2025, energideklaration och stadgar (inskannade), lästa för Vänskapsvägen 36 i oktober + annons", "ESNY har inget dokumentvalv; handlingarna är desamma som för grannlägenheten"),
  "grondalsvagen120": ("2024, läst", "läst", "Föreningens årsredovisning 2024, energideklaration och stadgar (inskannade) ur mäklarens valv + annons", "Varken mäklaren eller Boolis föreningssida har bokslutet för 2025"),
@@ -27516,6 +27594,7 @@ DOCUMENT_COVERAGE = {
 # prosan -- "stamspolning 2025" och "stambyte 2025" ser likadana ut for en
 # sokning och betyder motsatta saker.
 MAINTENANCE = {
+ "katrinebergsbacken36": dict(stam=1995, fasad=1995, fonster=1995, tak=1995, anm="husen uppforda 1993-95; inga storre utbyten i foreningens renoveringslista, bara stamspolning 2010 och 2023"),
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": dict(stam=2003, fasad=None, fonster=None, tak=2010, anm="samma forening som vanskapsvagen36"),
  "grondalsvagen120": dict(stam=2012, fasad=None, fonster=2010, tak=None, fonderat=True, anm="bokslutet 2024: stambyte 2012, fonster 2010; fasad, el, balkonger och solceller planerade 2025 och betalda ur kassan efter markforsaljningen"),
@@ -28553,6 +28632,7 @@ MAINTENANCE = {
 #               rk tas ur kalkylens kanslighetsanalys: hojningen av
 #               arsavgiften per kvm vid en procentenhet hogre ranta, ar 1.
 ASSOCIATION_RISK = {
+ "katrinebergsbacken36": dict(rk=6, andel_12m=36.9 / 106.242355, hojning=None, anm="ur bokslutet 2025; hojningen 5 % januari 2026 ligger i avgiften, beslutet for 2027 ar inte last (foreningens webbplats svarar 404)"),
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": dict(rk=5.94, andel_12m=1.0, anm="samma forening som vanskapsvagen36; ur bokslutet 2025"),
  "grondalsvagen120": dict(rk=0, andel_12m=None, hojning=None, anm="skuldfri sedan 2024 enligt bokslutet; ingen hojning planerad"),
@@ -29415,6 +29495,7 @@ ASSOCIATION_RISK = {
 # den ar liten; tva balkonger bedoms tillsammans. En fransk balkong ar inget
 # uterum, och inte heller en gemensam, bokningsbar takterrass.
 OUTDOOR_SPACE = {
+ "katrinebergsbacken36": ("Balkong", None, "balkong i väster från köket, högt och fritt med sjöglimt", None),
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": ("Balkong", None, "balkong i väster med sjöutsikt", None),
  "grondalsvagen120": ("Balkong", None, "rymlig balkong i sydväst mot grönskan", None),
@@ -29869,6 +29950,7 @@ OUTDOOR_SPACE = {
 # det -- men att den far eldas avgors forst av sotarens intyg, och det star i
 # checklistan. Sager annonsen ingenting ar svaret Ingen.
 FIREPLACE = {
+ "katrinebergsbacken36": ("Ingen", "", None),
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "vanskapsvagen36vaning3": ("Fungerande", "braskamin i vardagsrummet", None),
  "grondalsvagen120": ("Ingen", "", "Booli märker en bild som eldstad; den visar hallen, och annonsen nämner ingen"),
@@ -30290,6 +30372,12 @@ FIREPLACE = {
 # den raknas som 0 och flaggas, aldrig tyst. Ett planerat hus som skymmer
 # utsikten ar dessutom en risk for bostaden och skrivs in bland dess risker.
 NEIGHBOURHOOD_PLANS = {
+ "katrinebergsbacken36": (0, "Lövholmen, omkring 500–700 m västerut nedanför berget, planeras för "
+                          "cirka 1 800 bostäder (S-Dp 2017-13571). Planen väntas vinna laga kraft "
+                          "2029, med byggstart 2031 och första inflyttning 2033; cementdepån måste "
+                          "flytta först. Byggtiden ligger år bort och inte intill, och det nya "
+                          "stadslivet kommer först efter den. Om de högre husen når upp i "
+                          "sjöglimten från balkongen framgår inte av underlaget."),
 }
 
 
@@ -30305,6 +30393,7 @@ NEIGHBOURHOOD_PLANS = {
 # Bara det handlingarna namner star har. En bostad som saknas har inga andra adresser som
 # vi kanner till, och valuation.same_association() tittar da bara pa dess egen adress.
 ASSOCIATION_ADDRESSES = {
+ "katrinebergsbacken36": {"Katrinebergsbacken": (16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36)},
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
  "grondalsvagen120": {"Gröndalsvägen": (118, 120)},
  "virkesvagen15": {"Virkesvägen": (11, 13, 15, 17, 19), "Heliosgatan": (10, 12, 14)},
