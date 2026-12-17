@@ -100,3 +100,21 @@ def row(r):
                 boa=boa, bia=bia, rum=rooms(r.get("rooms")),
                 vaning=van, plan=plan, url=r.get("url"),
                 kvm=p / boa if boa else None)
+
+
+def sale_key(r):
+    """One sale, however Booli spelled its address the day the page was read.
+
+    Booli writes the same street differently from one fetch to the next
+    ("Arstaskogs vag 14" / "Arstaskogs Vag 14": same flat, same day, same
+    price). Keyed on the address as written, a pool refresh took the second
+    spelling for a new sale and kept both: on 2026-12-17 the pools held 27 such
+    pairs, and each counted twice among the comparables -- twice in the
+    quartiles, and one place fewer under the cap. Case and runs of spaces are
+    ignored; date and price keep a resale of the flat a sale of its own.
+
+    Not the Booli url: the same flat can turn up under /bostad/ one day and
+    /annons/ another, and a url key would make the duplicates it was meant to
+    stop.
+    """
+    return " ".join(r["adress"].split()).casefold(), r["datum"], r["pris"]

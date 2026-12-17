@@ -551,7 +551,7 @@ def association_weight(o, hits):
 
 
 def _sale_key(r):
-    return r["adress"], r["datum"], r["pris"]
+    return N.sale_key(r)
 
 
 def _with_known_year(hits, comparable_rows):

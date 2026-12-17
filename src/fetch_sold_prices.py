@@ -84,7 +84,7 @@ def write(d):
 
 
 def _key(r):
-    return (r["adress"], r["datum"], r["pris"])
+    return N.sale_key(r)
 
 
 def _rows(html):
