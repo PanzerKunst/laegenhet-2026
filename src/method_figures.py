@@ -96,8 +96,18 @@ def rows():
     return _memo("pd", gor)
 
 
+def _once():
+    """{pool: rows} with each sale in one pool only (normalise.each_sale_once()).
+
+    For floors() and for the figures that describe the material. eras() is the
+    exception, and says why.
+    """
+    return _memo("once", lambda: N.each_sale_once(rows()))
+
+
 def _all_rows():
-    return [r for v in rows().values() for r in v["rader"]]
+    """Every sale in the material, once."""
+    return [r for v in _once().values() for r in v]
 
 
 # ---------------------------------------------------------------- underlaget
@@ -193,6 +203,11 @@ def eras():
     pools. Norrtullsgatan 63 (1944) lost 1,3-2,5 Mkr on 11 of its 15 comparables
     from that, all of them from its own quarter.
 
+    Each pool is read with all its rows, overlaps included, unlike floors() and
+    fittings(). Counting each sale once (normalise.each_sale_once()) was tried on
+    2026-12-18: 1990 onwards then rested on 10 pools instead of 13, single flats
+    moved by up to 4.5 %, and the error on the 205 sold went from 6.82 to 6.90 %.
+
     median and n still describe the material as a whole, for the printout.
     """
     def gor():
@@ -253,9 +268,9 @@ def floors():
     def gor():
         per = {}
         kvot = {0: [], 1: []}
-        for pool in rows().values():
+        for pool in _once().values():
             egen = {}
-            for r in pool["rader"]:
+            for r in pool:
                 v, boa = r.get("vaning"), r.get("boa")
                 if v is None or not boa:
                     continue
@@ -294,8 +309,8 @@ def fittings():
     other two.
     """
     def gor():
-        obs = [(k, r) for k, v in rows().items() if k in R.INNER_CITY
-               for r in v["rader"]
+        inner = N.each_sale_once(rows(), [k for k in rows() if k in R.INNER_CITY])
+        obs = [(k, r) for k, v in inner.items() for r in v
                if r.get("amenities") is not None and r.get("byggar") and r.get("boa")]
         # Only pools that actually contribute enriched rows get a constant of their
         # own. A pool with no observations gives a dummy column that is zero all the

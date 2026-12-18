@@ -79,7 +79,9 @@ stavning, ett annat datum eller på en annan sida från en hämtning till nästa
 tar bort dubbletterna i varje pool när den läses (`normalise.same_sale()` bär reglerna). Boolis
 områden överlappar dessutom: SoFo ligger i Katarina/Sofia, och en affär där ska synas i bådas
 urval. Men i det som mäts över flera pooler tillsammans – prisindexet, k_boa och de poolade
-budpremierna – räknas den en gång, i den minsta poolen (`normalise.each_sale_once()`).
+budpremierna – räknas den en gång, i den minsta poolen (`normalise.each_sale_once()`). Det gäller
+också våningsavdraget och utrustningen, men inte byggnadsepoken: den blev då för tunn och träffade
+de sålda sämre (6,90 mot 6,82 % i medelfel), se `method_figures.eras()`.
 
 **Försäljningar i samma förening.** En affär i samma förening har samma ekonomi och nästan alltid
 samma läge och epok som bostaden vi värderar. Föreningens adresser står i
