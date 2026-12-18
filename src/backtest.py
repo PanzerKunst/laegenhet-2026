@@ -55,6 +55,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
+import normalise as N
 import valuation as V
 import pools
 from pool_regression import k_for_group
@@ -89,8 +90,8 @@ def subject(r, pool, coarse):
 def cases(pooldata, wanted=None):
     """One case per enriched pool row the ladders can price."""
     coarse = coarse_of()
-    every = [r for v in pooldata.values() for r in v["rader"]
-             if r.get("utgangspris") and r.get("avgift") is not None]
+    every = N.unique([r for v in pooldata.values() for r in v["rader"]
+                      if r.get("utgangspris") and r.get("avgift") is not None])
     out = []
     for pool, v in pooldata.items():
         if pool not in coarse or (wanted and pool not in wanted):

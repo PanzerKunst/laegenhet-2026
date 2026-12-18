@@ -13,6 +13,8 @@ the difference between a fourth floor of five and a fourth floor of seven, and
 that difference is what the brief asks about.
 """
 import re
+import json
+import datetime
 
 _NBSP = " "
 
@@ -118,3 +120,96 @@ def sale_key(r):
     stop.
     """
     return " ".join(r["adress"].split()).casefold(), r["datum"], r["pris"]
+
+
+# Two listings of one flat at one price, this many days apart at the most, are one
+# sale under two of Booli's pages. Further apart they are kept as two.
+SAME_SALE_DAYS = 20
+
+
+def _residence(r):
+    """Booli's id for the flat itself, or None when the row is only an /annons/ page."""
+    u = r.get("url") or ""
+    return u if u.startswith("/bostad/") else None
+
+
+def same_sale(a, b):
+    """Are two rows one sale that Booli has dated, priced or listed differently?
+
+    sale_key() settles the spelling. What is left is the sale whose date moved
+    between two fetches (Malmgardsvagen 10: 30 October read on 2026-11-08, 29
+    October on 2026-12-12, same page and price), so that a refresh took it for a
+    new one. On 2026-12-18 the pools held 20 such rows. They matter most in an
+    association, where two sales weigh four times and one weighs twice: one
+    sale read twice would pass for two.
+
+    Same address, and either
+    - the same page with the same price or the same day (a date or a price
+      corrected; a resale has a new price and a new day), or
+    - two pages with the same price, area and known floor within SAME_SALE_DAYS,
+      unless both are residence pages, which are then two different flats.
+    """
+    ka, kb = sale_key(a), sale_key(b)
+    if ka[0] != kb[0]:
+        return False
+    if ka == kb and a["boa"] == b["boa"] and a.get("vaning") == b.get("vaning"):
+        return True
+    if a.get("url") and a.get("url") == b.get("url"):
+        return a["pris"] == b["pris"] or a["datum"] == b["datum"]
+    if _residence(a) and _residence(b):
+        return False
+    days = abs((datetime.date.fromisoformat(a["datum"])
+                - datetime.date.fromisoformat(b["datum"])).days)
+    return (a["pris"] == b["pris"] and a["boa"] == b["boa"]
+            and a.get("vaning") is not None and a.get("vaning") == b.get("vaning")
+            and days <= SAME_SALE_DAYS)
+
+
+def unique(rows):
+    """The rows with each sale once, in the order given.
+
+    The earliest date is kept, as the house analysis does; of two rows with the
+    same date the last, which is the latest fetch's (fetch_sold_prices._merge).
+    """
+    by_address = {}
+    for i, r in enumerate(rows):
+        groups = by_address.setdefault(sale_key(r)[0], [])
+        hit = next((g for g in groups if any(same_sale(rows[j], r) for j in g)), None)
+        if hit is None:
+            groups.append([i])
+        else:
+            hit.append(i)
+    keep = {min(g, key=lambda i: (rows[i]["datum"], -i))
+            for groups in by_address.values() for g in groups}
+    return [r for i, r in enumerate(rows) if i in keep]
+
+
+def read_pools(path):
+    """raw/slutpriser.json with each sale once in each pool. Every price reads it here."""
+    with open(path, encoding="utf-8") as f:
+        pd = json.load(f)
+    return {k: dict(v, rader=unique(v["rader"])) for k, v in pd.items()}
+
+
+def each_sale_once(pooldata, keys=None):
+    """{pool: rows} with each sale in one pool only, the smallest of those it is in.
+
+    Booli's areas overlap on purpose: SoFo and Tullgarden lie inside
+    Katarina/Sofia, and a flat must find its neighbours in its own pool whichever
+    it is. But what is measured over several pools together -- the price index,
+    k_boa and the pooled overbids -- counted about 1 500 sales two or three times
+    (found 2026-12-18; uppdragsgivarens beslut the same day: once). The smallest
+    pool keeps the sale because it describes the place best. keys limits it to
+    the pools the figure reads, so that no sale is lost to a pool outside them.
+    """
+    keys = list(pooldata if keys is None else keys)
+    out, seen = {}, {}
+    for k in sorted(keys, key=lambda k: (len(pooldata[k]["rader"]), k)):
+        kept = []
+        for r in pooldata[k]["rader"]:
+            others = seen.setdefault(sale_key(r)[0], [])
+            if not any(pool != k and same_sale(o, r) for pool, o in others):
+                kept.append(r)
+            others.append((k, r))
+        out[k] = kept
+    return {k: out[k] for k in keys}

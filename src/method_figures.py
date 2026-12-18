@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import pools
+import normalise as N
 import pool_regression as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,8 +77,7 @@ def rows():
     constants from this module, so the import must not run both ways.
     """
     def gor():
-        with open(SOURCE_FILE, encoding="utf-8") as f:
-            pd = json.load(f)
+        pd = N.read_pools(SOURCE_FILE)
         ber = {}
         if os.path.exists(ENRICHMENT_FILE):
             with open(ENRICHMENT_FILE, encoding="utf-8") as f:
@@ -158,18 +158,22 @@ def index_of(pooldata):
     """(index, number of sales) for any pool data -- price_index()'s rule, uncached.
 
     Split out so that backtest.py --downturn can build the index on a material
-    with a simulated fall in it.
+    with a simulated fall in it. A sale in several overlapping pools is one
+    point (normalise.each_sale_once()), but each pool's own median is taken over
+    all its rows: that is the level the pool trades at.
     """
     import math
     from common import time_index
     points = []
-    for v in pooldata.values():
+    anchored = [k for k, v in pooldata.items()
+                if sum(1 for r in v["rader"] if r.get("boa") and r.get("pris")) >= INDEX_POOL_MIN_N]
+    once = N.each_sale_once(pooldata, anchored)
+    for k in anchored:
+        v = pooldata[k]
         priced = [r for r in v["rader"] if r.get("boa") and r.get("pris")]
-        if len(priced) < INDEX_POOL_MIN_N:
-            continue
         anchor = statistics.median(math.log(r["pris"] / r["boa"]) for r in priced)
         points += [(time_index.month_of(r["datum"]), math.log(r["pris"] / r["boa"]) - anchor)
-                   for r in priced]
+                   for r in once[k] if r.get("boa") and r.get("pris")]
     return time_index.build(points, INDEX_WINDOW, INDEX_MIN_N), len(points)
 
 
@@ -485,9 +489,9 @@ def look_back(pd, first):
     from pool_regression import k_for_group
     from common import asking, time_index
     coarse = BT.coarse_of()
-    recent = [r for v in pd.values() for r in v["rader"]
-              if r.get("utgangspris")
-              and time_index.month_of(r["datum"]) >= first - VL.OVERBID_MAX_AGE]
+    recent = N.unique([r for v in pd.values() for r in v["rader"]
+                       if r.get("utgangspris")
+                       and time_index.month_of(r["datum"]) >= first - VL.OVERBID_MAX_AGE])
     out = []
     for pool, v in pd.items():
         if pool not in coarse:

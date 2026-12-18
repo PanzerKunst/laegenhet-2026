@@ -14,11 +14,12 @@ square metre is worth as much there, which it is not.
 
 Run directly:  python pool_regression.py
 """
-import os, sys, json
+import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common.regression import ols, r2
 sys.stdout.reconfigure(encoding="utf-8")
 
+import normalise as N
 import pools
 
 SOURCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "slutpriser.json")
@@ -148,12 +149,19 @@ GROUP = {g: ("innerstad" if any(pools.OBJECT_POOL[s][0] in INNER_CITY
 
 
 def regression(pooler_nycklar, pooldata=None):
-    """Gemensam lutning, en konstant per pool."""
-    pd = pooldata if pooldata is not None else json.load(open(SOURCE_FILE, encoding="utf-8"))
-    nycklar = [k for k in pooler_nycklar if k in pd]
+    """Gemensam lutning, en konstant per pool.
+
+    En forsaljning som ligger i flera av poolerna raknas en gang, i den minsta
+    (normalise.each_sale_once()). En pool som helt tacks av mindre pooler blir da
+    tom och far ingen konstant: kolumnen vore noll rakt igenom och
+    normalekvationerna singulara.
+    """
+    pd = pooldata if pooldata is not None else N.read_pools(SOURCE_FILE)
+    once = N.each_sale_once(pd, [k for k in pooler_nycklar if k in pd])
+    nycklar = [k for k in once if once[k]]
     X, y = [], []
     for i, k in enumerate(nycklar):
-        for r in pd[k]["rader"]:
+        for r in once[k]:
             d = [0] * len(nycklar)
             d[i] = 1
             X.append(d + [r["boa"]])
@@ -172,7 +180,7 @@ _cache = {}
 def k_for_group(grov):
     """k_boa for en grov pool."""
     if not _cache:
-        pd = json.load(open(SOURCE_FILE, encoding="utf-8"))
+        pd = N.read_pools(SOURCE_FILE)
         _cache["innerstad"] = regression(INNER_CITY, pd)
         for e in OWN:
             _cache[e] = regression([e], pd)
@@ -187,7 +195,7 @@ def k_for_group(grov):
 
 
 if __name__ == "__main__":
-    pd = json.load(open(SOURCE_FILE, encoding="utf-8"))
+    pd = N.read_pools(SOURCE_FILE)
     r = regression(INNER_CITY, pd)
     print("INNERSTAD  n=%d  %d pooler  k_boa=%.0f  R2=%.3f"
           % (r["n"], r["pooler"], r["k_boa"], r["r2"]))

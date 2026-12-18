@@ -87,7 +87,7 @@ Regler som inte får brytas:
 - **Urvalet av jämförelseobjekt är regler i koden** (`valuation.select()`), aldrig något som
   görs för hand vid insamlingen. Fin pool per objekt i `pools.OBJECT_POOL`; tidsfönstret ankras
   mot underlagets datahorisont (`valuation.data_horizon()`), inte mot klockan. Stegarna vidgar
-  **tid före storlek** (`WINDOW_LADDER`, `BAND_LADDER`), högst `CAP` objekt, och **varje
+  **tid före storlek** (`WINDOW_LADDER`, `BAND_LADDER`), högst `CAP` objekt (fler bara när flera delar sista platsen), och **varje
   vidgning flaggas** i bostadens avsnitt.
 - **Försäljningar i samma förening** väger fyra gånger så tungt när de är minst två
   (`valuation.same_association()`). En ensam försäljning väger dubbelt om den ligger inom ±15 % i

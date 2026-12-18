@@ -115,6 +115,11 @@ ROOM_SPREAD = 1.0
 # backtest against the sold objects is in practice unchanged between a cap of 10
 # and no cap at all. The cap also makes the enrichment feasible: without it 806
 # listing pages must be fetched.
+#
+# Sales that tie for the last place all come in (uppdragsgivarens beslut
+# 2026-12-18), so a selection can be a little over the cap. Before that the order
+# in slutpriser.json decided between them, and for Malmgardsvagen 28 shuffling
+# sales of the same day moved the median by 6.5 %.
 CAP = 15
 
 TARGET_COMPARABLES = 5          # the level at which P25/P75 start to mean anything
@@ -334,8 +339,7 @@ def read_pools(with_enrichment=True):
     The row keys stay Swedish: slutpriser.json and berikning.json are stored
     formats, and their consumers read r["avgift"].
     """
-    with open(SOURCE_FILE, encoding="utf-8") as f:
-        pd = json.load(f)
+    pd = N.read_pools(SOURCE_FILE)
     if not with_enrichment or not os.path.exists(ENRICHMENT_FILE):
         return pd
     with open(ENRICHMENT_FILE, encoding="utf-8") as f:
@@ -576,12 +580,21 @@ def _with_known_year(hits, comparable_rows):
 
 
 def cap_to(selection, o, cap=None, age=months_since):
-    """De narmaste jamforelseobjekten, i forsta hand i storlek och sedan i tid."""
+    """De narmaste jamforelseobjekten, i forsta hand i storlek och sedan i tid.
+
+    Alla som delar sista platsen kommer med, se CAP.
+    """
     cap = CAP if cap is None else cap
     if not cap or len(selection) <= cap:
         return selection
-    return sorted(selection,
-                  key=lambda r: (abs(r["boa"] - o["boa"]), age(r["datum"])))[:cap]
+    def nearness(r):
+        # Newest first within the same month of age. No stable-sort remainder:
+        # two rows alike in all three are a tie, and both stay or both go.
+        return (abs(r["boa"] - o["boa"]), age(r["datum"]),
+                -int(r["datum"].replace("-", "")))
+    ordered = sorted(selection, key=nearness)
+    last = nearness(ordered[cap - 1])
+    return [r for r in ordered if nearness(r) <= last]
 
 
 def adjust(r, o, k_boa, time_factor=to_horizon):
@@ -666,9 +679,12 @@ def pooled_ratios(pooldata, as_of=None):
     as_of (an ISO date) and with nothing after it.
     """
     month = HORIZON_MONTH if as_of is None else time_index.month_of(as_of)
-    return [q for v in pooldata.values() for r in v["rader"]
-            if (as_of is None or r["datum"] <= as_of)
-            and month - time_index.month_of(r["datum"]) <= OVERBID_MAX_AGE
+    within = [r for v in pooldata.values() for r in v["rader"]
+              if (as_of is None or r["datum"] <= as_of)
+              and month - time_index.month_of(r["datum"]) <= OVERBID_MAX_AGE
+              and r.get("utgangspris")]
+    # Booli's areas overlap: a sale in three pools is one overbid (N.each_sale_once).
+    return [q for r in N.unique(within)
             for q in [asking.ratio(r["pris"], r.get("utgangspris"))] if q]
 
 

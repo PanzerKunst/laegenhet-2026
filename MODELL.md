@@ -69,7 +69,17 @@ bostadens avsnitt.**
 
 **Tak på antalet jämförelseobjekt** (`CAP`). En pool kan ge tvåhundra träffar inom bandet, och de
 som ligger längst bort i storlek tillför mer brus än upplysning. Ta de närmaste – i första hand
-i storlek, i andra hand i tid – och inte fler än femton.
+i storlek, i andra hand i tid – och inte fler än femton. Delar flera försäljningar sista platsen
+(samma avstånd i storlek, sålda samma dag) kommer alla med (beslut 2026-12-18), så urvalet kan bli
+någon fler. Tidigare avgjorde ordningen i `slutpriser.json`, och för Malmgårdsvägen 28 flyttade det
+förväntade slutpriset med upp till 6,5 %.
+
+**En försäljning räknas en gång** (beslut 2026-12-18). Booli kan skriva samma affär med en annan
+stavning, ett annat datum eller på en annan sida från en hämtning till nästa; `normalise.unique()`
+tar bort dubbletterna i varje pool när den läses (`normalise.same_sale()` bär reglerna). Boolis
+områden överlappar dessutom: SoFo ligger i Katarina/Sofia, och en affär där ska synas i bådas
+urval. Men i det som mäts över flera pooler tillsammans – prisindexet, k_boa och de poolade
+budpremierna – räknas den en gång, i den minsta poolen (`normalise.each_sale_once()`).
 
 **Försäljningar i samma förening.** En affär i samma förening har samma ekonomi och nästan alltid
 samma läge och epok som bostaden vi värderar. Föreningens adresser står i
