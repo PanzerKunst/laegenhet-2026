@@ -36,7 +36,7 @@ from common.stats import median, percentiles
 from common import asking, time_index
 sys.stdout.reconfigure(encoding="utf-8")
 
-import pools, sold, method_figures, association
+import pools, sold, method_figures
 import normalise as N
 from facts import ALL as ALL_OBJECTS, ASSOCIATION_ADDRESSES
 
@@ -255,10 +255,13 @@ def location(o):
 # per object. This is not a general condition adjustment: the model already sees
 # size, rooms, ground floor, era, lift, balcony, fireplace, location and time,
 # and what fits there must not be counted again here. The entry is reserved for
-# named, permanent characteristics -- which is why only three of seventeen
-# objects appear.
+# named, permanent characteristics -- which is why a single object appears.
 #
-# Two things are deliberately NOT here:
+# Three things are deliberately NOT here:
+#
+# A ground lease. Three flats carried -4 % for it until 2026-12-23, while every
+# other flat on leased land had none, and the sold flats do not support a
+# general deduction. The land is a fact in the flat's section and moves no price.
 #
 # Nybrogatan 73A is a bostadsforening and not a bostadsratt, which limits
 # borrowing and places it outside the tenant-ownership act. That is a real
@@ -280,42 +283,7 @@ OBJECT_FACTOR = {
                   "el med självdrag i ett hus från 1840 – uppvärmningen ligger på "
                   "ägaren. Modellen räknar 91 kvm som 91 kvm och ser varken "
                   "rumsantalet mot ytan eller värmeslaget"),
- "frejgatan37": (-0.04,
-                 "tomträtt, avgälden omförhandlas 2028"),
- "katarinabangata33": (-0.04,
-                       "tomträtt, avgälden omförhandlas 2028"),
- "hornsbergsstrand21": (-0.04,
-                        "tomträtt, avgälden räknas om 2030-01-01 – enligt den ekonomiska "
-                        "planen från 2 536 till ca 2 868 tkr per år. Samma procentsats som de "
-                        "två övriga tomträtterna: upplåtelseformen är densamma och beloppet "
-                        "ligger i samma storleksordning per kvadratmeter"),
 }
-
-
-# ------------------------------------------------------------------ forening
-# I en bostadsratt sitter de tunga posterna i foreningen, och fram till 2026-09-22
-# sag modellen bara avgiften -- alltsa vad skulden kostar i manaden i dag, inte
-# hur stor den ar. Tva bostader med samma yta, samma epok och samma avgift fick
-# darmed samma prisbild fast den ena foreningen var skuldfri och den andra lag
-# pa 16 946 kr/kvm.
-#
-# Termen ar ensidig och kan inte vara nagot annat: jamforelseobjektens
-# foreningar ar okanda for oss. Den gar darfor fran typisk forening till den har
-# foreningen, och "typisk" ar materialets egen median. Hela motiveringen,
-# inklusive vad som medvetet inte ligger i den, star i association.py. Sedan
-# 2026-09-24 dras den i justified_value() och inte i J.
-#
-# Den overlappar med avgiftsfaktorn med flit: avgiften bar vad skulden kostar
-# nu, foreningstermen vad den kostar sedan -- omsattning till hogre ranta och
-# amortering som dagens avgift inte tacker. Overlappet ar skalet till att bada
-# ar kapade.
-def _association_deduction(slug):
-    if slug not in _ASSOCIATION:
-        _ASSOCIATION[slug] = association.deduction(slug)
-    return _ASSOCIATION[slug]
-
-
-_ASSOCIATION = {}
 
 
 def _rooms(v):
@@ -628,8 +596,6 @@ def adjust(r, o, k_boa, time_factor=to_horizon):
     f_obj = 1 + OBJECT_FACTOR.get(o["slug"], (0.0, ""))[0]
     just = bas * f_tid * f_van * f_avg * f_obj
 
-    # Foreningstermen drogs har fram till 2026-09-24, pa varje rad. Den ligger nu
-    # i justified_value() och inte i bedomt slutpris -- se dar varfor.
     return dict(r, d_boa=d_boa, d_byggar=d_build_year, d_utr=d_utr, f_tid=f_tid, f_van=f_van,
                 f_avg=f_avg, just=just)
 
@@ -719,8 +685,8 @@ def value_from(o, comparable_rows, k_boa, age=months_since, time_factor=to_horiz
     # The asking-price reading: every comparable with both an asking and a final
     # price reads the property a second time, as our asking price times what that
     # comparable went for over its own -- see common/asking.py. It takes no
-    # adjustment, OBJECT_FACTOR included: the broker has priced the leasehold and
-    # the sloping ceilings into the asking price already. A developer's fixed
+    # adjustment, OBJECT_FACTOR included: the broker has priced the sloping
+    # ceilings into the asking price already. A developer's fixed
     # price (fast_pris in the fact base) is never read this way; see
     # common/asking.py for why. Only the comparables sold within OVERBID_MAX_AGE
     # give an overbid; an older one still counts as a restated comparable.
@@ -747,99 +713,12 @@ def value_from(o, comparable_rows, k_boa, age=months_since, time_factor=to_horiz
     return rows, lo, med, hi, meta
 
 
-# ------------------------------------------------------------ motiverat varde
-# Tre lager: bedomt slutpris ar vad marknaden sannolikt betalar, motiverat
-# varde vad bostaden ar vard for oss, och maxbudet ar det hogre av J_hog och
-# det motiverade vardets ovre grans (uppdragsgivarens beslut 2026-11-16; galler
-# lagenhetsanalysen, inte husanalysen). Ingen budgetarm.
-#
-#     Bedomt slutpris = J_lag ... J_hog                    (value_of ovan)
-#     Motiverat varde = J_x - premie - foreningsavdrag
-#     Maxbud          = max(J_hog, motiverat varde_hog)    (max_bid nedan)
-#
-# Foreningsavdraget lag fram till 2026-09-24 i J, dragit pa varje
-# jamforelserad. Det flyttades hit darfor att provet mot de salda inte markte
-# det: medelfelet var detsamma med och utan termen, med en hundradels
-# procentenhets skillnad. Marknaden i materialet betalar alltsa inte
-# synbart for foreningens skuld, och en term som inte forutsager slutpriset
-# hor inte hemma i ett tal som kallas bedomt slutpris. Den ar en utsaga om vad
-# skulden ar vard for den som tar over den -- och darmed precis vad motiverat
-# varde ar till for. Det ar ocksa skalet till att backtestet inte langre har
-# nagot veto over den: provet mater det forsta lagret och inte det andra.
-#
-# Kapningen sker mot det belopp termen dras ifran, som nar den lag pa raderna,
-# men nu mot J_lag och J_hog var for sig i stallet for mot varje rad.
-#
-# Bostadens egen renovering ar ingen term (uppdragsgivarens beslut 2026-12-02).
-# Fran 2026-09-24 drogs R = 0,7 x akut + 0,2 x vardehojande har, ur tabellen
-# facts.RENOVATION. Uppdragsgivarna ar handiga och renoveringsbehov ska inte
-# raknas emot en bostad; skicket nar J bara genom utgangsprislasningen, och
-# kostnaden star som prosa i bostadens avsnitt. Husanalysen har kvar sin R.
-
-
-PREMIUM_SHARE = 0.5     # how much of J above the comparables we pay for; chosen, not estimated
-
-
-def _premium(j, comparable):
-    """What we do not pay for of J above the comparables, in kronor; 0 at or below them.
-
-    J takes half its weight from the asking price, and that half is usually right
-    about the market: J stays close to the final price where the asking price lies
-    well above the comparables. But what the market pays for a buyer who wants the
-    flat now is not what it is worth to someone who may sell it again, and a high
-    asking price lifted the maximum bid krona for krona. So only part of what J adds
-    above the comparables counts here (client's decision 2026-11-05). J is untouched,
-    so the test against the sold flats cannot judge the share: it is a choice about
-    how much to pay, like the weights in the ranking.
-    """
-    return (1 - PREMIUM_SHARE) * (j - comparable) if j > comparable else 0.0
-
-
-def max_bid(j_hog, v_hog):
-    """Maxbudet: det hogre av det bedomda slutprisets och det motiverade vardets
-    ovre granser (uppdragsgivarens beslut 2026-11-16).
-
-    Fram till dess var maxbudet det motiverade vardets ovre grans och inget
-    annat, och lag det under det forvantade slutpriset flaggades bostaden som
-    sannolikt overbjuden. Nu ar maxbudet aldrig lagre an J_hog: premien och
-    foreningsavdraget sanker det motiverade vardet men inte budet, och
-    lyfter det bara dar motiverat varde gar over J_hog -- en forening battre
-    an materialets median med mer an premien. Flaggan togs bort i
-    samma beslut, eftersom maxbudet inte langre kan hamna under det
-    forvantade slutpriset. Galler lagenhetsanalysen; husanalysen har kvar den
-    gamla regeln. Vid fast pris finns inget maxbud alls.
-    """
-    return max(j_hog, v_hog)
-
-
-def justified_value(slug, lo, hi, med, comparables):
-    """Motiverat varde ur J_lag och J_hog, mittvardet ur det forvantade
-    slutpriset, och maxbudet (max_bid) ur J_hog och den ovre gransen.
-
-    Mittvardet ar intervallets motsvarighet till medianen, som i husanalysen:
-    samma avdrag dragna fran J_med, med termen kapad mot J_med. Det ar det tal
-    rangordningstabellen trycker, och det styr inte maxbudet, som laser
-    intervallets ovre granser.
-
-    comparables ar (P25, median, P75) ur jamforelserna ensamma, meta["jmf"]. Det ar
-    inget valfritt argument: ett anrop som glomde det skulle tyst raknas utan
-    premieregeln. Saknas utgangsprislasning ar J jamforelserna, och premien ar noll.
-    """
-    p_lag, p_med, p_hog = _premium(lo, comparables[0]), _premium(med, comparables[1]), _premium(hi, comparables[2])
-    f = _association_deduction(slug)
-
-    def _f(j):
-        return min(association.CAP * j, max(-association.CAP * j, f["kr"]))
-
-    f_lag, f_med, f_hog = _f(lo), _f(med), _f(hi)
-    v_hog = hi - p_hog - f_hog
-    return dict(v_lag=lo - p_lag - f_lag, v_med=med - p_med - f_med,
-                v_hog=v_hog, maxbud=max_bid(hi, v_hog),
-                d_premie_lag=p_lag, d_premie_med=p_med, d_premie_hog=p_hog,
-                d_forening_lag=f_lag, d_forening_med=f_med, d_forening_hog=f_hog,
-                # Termen redovisas rat och inte kapad: det rata ar bostadens eget
-                # tal. Att taket band ar en egen upplysning och ska synas.
-                forening=f, forening_kapat=abs(f_lag - f["kr"]) > 1 or abs(f_hog - f["kr"]) > 1)
+# ------------------------------------------------------------------- maxbudet
+# Maxbudet ar J_hog, det bedomda slutprisets ovre grans, och raknas darfor inte
+# fram nagonstans (uppdragsgivarens beslut 2026-12-23). Foreningens skuld och
+# underhall drar inte i nagot pris: de vags i foreningsbetyget (association.py).
+# Bostadens egen renovering ar inte heller nagon term (beslut 2026-12-02);
+# skicket nar J bara genom utgangsprislasningen. Vid fast pris finns inget maxbud.
 
 
 def sek(x):
@@ -859,7 +738,6 @@ if __name__ == "__main__":
             flags.append("band +/-%d %%" % round(meta["band"] * 100))
         if meta["fallback"]:
             flags.append("median ±5 %")
-        mv = justified_value(slug, lo, hi, med, meta["jmf"])
         u = meta["utg"]
         if u["pooled"]:
             flags.append("poolad kvot (%d lokala)" % u["n_ratios"])
@@ -867,11 +745,9 @@ if __name__ == "__main__":
             flags.append({asking.NO_ASKING_PRICE: "utan utgangspris",
                           asking.FIXED_PRICE: "fast pris"}.get(u["reason"],
                                                                "%d kvoter" % u["n_ratios"]))
-        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   V %s / %s / %s   maxbud %s   %s"
+        print("%-24s n=%-4d %s  P25 %s   median %s   P75 %s   %s"
               % (o["name"][:24], meta["n"],
                  "k=%s" % sek(meta["k_boa"]), sek(lo), sek(med), sek(hi),
-                 sek(mv["v_lag"]), sek(mv["v_med"]), sek(mv["v_hog"]),
-                 "-" if o.get("fast_pris") else sek(mv["maxbud"]),
                  ("← " + ", ".join(flags)) if flags else ""))
         print("%-24s          jamforelser %s   utgangspris %s   (kvot %s, n=%d)"
               % ("", sek(meta["jmf"][1]), sek(u["asking"][1]) if u["used"] else "-",

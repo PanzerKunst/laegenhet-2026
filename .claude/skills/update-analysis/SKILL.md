@@ -14,7 +14,8 @@ ställas för hand.
 
 Allt körs ur `src/`.
 
-**Lägenheterna sparas i en lista på Booli**, `booli.se/sparade/bostader/876024`, med avskriften
+**"Listan" är sedan 2026-12-23 en enda bostad**, `booli.se/bostad/655877` (uppdragsgivarens beslut;
+till dess den sparade listan `booli.se/sparade/bostader/876024`), med avskriften
 `src/lista.json` och startdatumet i `src/visningsstart.json` (uppdragsgivarens beslut
 2026-11-16). Från 2026-10-23 fanns två listor, *Killer lägenheter* och *Billiga lägenheter*, med
 var sin körning och rapport; de är en igen, och skillen tar ingen lista som argument.
@@ -70,7 +71,7 @@ startdatumet.
 
 ## Ordningen
 
-1. **Läs om listan i Claude-in-Chrome** (`booli.se/sparade/bostader/876024`) och skriv av den
+1. **Läs om listan i Claude-in-Chrome** (`booli.se/bostad/655877`) och skriv av den
    till `src/lista.json` — se *Att läsa listan* nedan. Gör det varje gång, även när avskriften
    redan bär dagens datum, och fråga inte om det. Skriv inte in rader för hand — då
    kontrollerar avskriften bara sig själv. **`python booli_list.py`** visar vad som skiljer
@@ -79,15 +80,15 @@ startdatumet.
    listan, också de ej analyserade, och säger vad som rört sig hos källan. Det är annonssidorna som bär
    visningarna, och skriptet för in dem i visningsloggen.
    Kör sedan **`python showings.py <från>`**: den sparar listans startdatum, loggar visningarna och
-   listar bostäderna i urvalet med deras visningar från dagen ("ingen visning planerad" när de
+   listar bostäderna som ingår med deras visningar från dagen ("ingen visning planerad" när de
    saknas), bostäderna på begäran märkta PÅ BEGÄRAN, och de som bara visats före dagen och därför är
    utanför. Varje rad märkt EJ ANALYSERAD är en arbetsuppgift (se ovan). Allt nedan gäller bara
-   de bostäder i urvalet. Skriptet skriver sist ut bostäderna som legat 30 dagar eller mer på
+   de bostäder som ingår. Skriptet skriver sist ut bostäderna som legat 30 dagar eller mer på
    Booli — spara listan till slutet (steg 9). Det här steget är också det som gör dokumentvalven kontrollpliktiga igen:
    liggaren i `document_watch.py` mäts mot annonssidans hämtdatum. Svarar Booli med 403, se
    *När Booli blockerar skripten* nedan.
    Kör sist **`python fetch_sold_prices.py`** och **`python enrich.py`**: slutprispoolerna bakom
-   varje bostad som trycks med pris – i urvalet, bortvald eller på begäran – förnyas när de är
+   varje bostad som trycks med pris – också på begäran – förnyas när de är
    äldre än 30 dagar (uppdragsgivarens beslut 2026-11-08; gränsen är
    `common/sold_lists.STALE_DAYS`), stegvis tills sidorna når en försäljning poolen redan har.
    `--status` visar varje pools ålder utan att hämta. En pool som inte gick att förnya stoppar
@@ -96,7 +97,7 @@ startdatumet.
    skripten*). Steget
    ligger efter `showings.py`, eftersom det är startdatumet som säger vilka pooler körningen
    använder.
-3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna i urvalet, laddar
+3. **`python broker_documents.py`** — hämtar om mäklarsidorna för bostäderna som ingår, laddar
    ned det som saknas i `docs/` och stämplar de valv den faktiskt kunde läsa. För en bostad på
    begäran som inte finns på Booli är mäklarsidan den enda annonssidan: säger skriptet STOPP om
    den, se *Bostäder på begäran* nedan.
@@ -112,10 +113,10 @@ startdatumet.
    direkt, BOM före `%PDF`, inloggningskrav, inskannade bokslut) står i projektets minne.
 5. **`python document_set.py`** — vad som faktiskt tillkommit i `docs/`.
 6. **Läs de nya dokumenten och för in dem i `facts.py`** — föreningsprosa, risker,
-   `DOCUMENT_COVERAGE` och det typade `forening`-fältet, som modellen räknar med, samt raden i
-   `ASSOCIATION_RISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning), som
-   rangordningens föreningsbetyg räknar med. Ett bokslut som ändrar skulden ändrar priset, inte
-   bara texten. Föranledde ett dokument ingen ändring kvitteras det med
+   `DOCUMENT_COVERAGE` och det typade `forening`-fältet, samt raden i
+   `ASSOCIATION_RISK` (räntekänslighet, kortfristig andel av lånen, aviserad höjning); båda
+   räknar rangordningens föreningsbetyg med. Ett bokslut som ändrar skulden kan ändra betyget och
+   platsen, inte bara texten, men aldrig priset. Föranledde ett dokument ingen ändring kvitteras det med
    `python document_set.py --acknowledge <slug>`; skriv inte om texten för syns skull.
 7. **`python final_prices.py`** — slutpriserna för bostäder som lämnat listan. Läser högst 20
    sidor och stannar vid första nekande svar; det som inte hanns med tas nästa körning, utan att
@@ -126,14 +127,14 @@ startdatumet.
    `facts.py` och läses inte mer (uppdragsgivarens beslut 2026-11-25). Reglerna
    står i `src/common/REGLER.md`, *Slutpriser*.
 8. **`python method_figures.py`** om underlaget rört sig, sedan **`python build_report.py`**. Vakten
-   säger till om något av stegen ovan hoppades över. Urvalet — föreningen äger marken och har
-   betyget Medel eller bättre (inte Okänd) — räknas fram i bygget; betygskravet gäller inte
-   bostäderna på begäran. Bostäder som klarar det och trycks för första gången saknar ofta
-   bilder och `CAPTIONS`;
+   säger till om något av stegen ovan hoppades över. Varje bostad som ingår och går att köpa
+   rangordnas och får eget avsnitt, oavsett föreningens betyg och vem som äger marken
+   (uppdragsgivarens beslut 2026-12-23). De som trycks för första gången saknar ofta bilder,
+   `CAPTIONS`, `RANK_REASONS` eller `_GREEN_RATING`;
    bygget listar dem innan det börjar. Dessförinnan sparar bygget annonsens alla bilder till
    `images/<slug>/gallery/` för varje bostad med eget avsnitt, så de tre bilderna väljs därur och
    kopieras till `sel1..3.jpg`. Galleriet hämtas utan att fråga (uppdragsgivarens beslut
-   2026-10-22) och stoppar aldrig bygget. Skriv sedan raderna. De som inte klarar urvalet behöver inga bilder. Bygg inte med `--override-guard` för att komma
+   2026-10-22) och stoppar aldrig bygget. Skriv sedan raderna. Bygg inte med `--override-guard` för att komma
    förbi ett stopp som hör till den här listan — förbigåendet trycks i rapporten.
    Rangordningstabellen, rapportens första tabell över bostäderna, har en kolumn **Visning**
    som bygget fyller ur annonssidan; den skrivs inte för hand. I den andra delen, *Utan planerad
@@ -170,10 +171,8 @@ om den ska analyseras — det är vad begäran betyder.
   (`areas.py` har inget att läsa). Mäklarsidans HTML till `src/raw/<slug>_<byrå>.html` är då
   också bostadens annonssida: vakten och valvliggaren daterar den efter den filen.
 - Nedladdningarna för den ingår i fråga ett, som för andra nya objekt.
-- Urvalet på föreningens betyg gäller inte en bostad på begäran: den får eget avsnitt och plats i
-  rangordningen oavsett betyg, och är föreningen Okänd trycks en varning i avsnittet. Kravet på
-  att föreningen äger marken gäller däremot också den. Den behöver därför alltid bilder,
-  `CAPTIONS`, `RANK_REASONS` och `_GREEN_RATING`, om den inte står på tomträtt.
+- Den får eget avsnitt och plats i rangordningen som varje annan bostad, och behöver bilder,
+  `CAPTIONS`, `RANK_REASONS` och `_GREEN_RATING`.
 - Rapporten märker den "Tillagd på begäran", med "– inte på Booli" när det gäller, och räknar
   den för sig i inledningen. Det görs av bygget; skriv det inte i prosan.
 
@@ -189,6 +188,10 @@ går att läsa eller säger "såld" oftare än den sparade kopian. Det är en fr
 uppdragsgivaren, inte ett besked — blir svaret ja, ta bort den enligt ovan.
 
 ## Att läsa listan
+
+Sedan 2026-12-23 är listan en enda bostads egen sida: skriv av dess uppgifter till en rad, med tiden
+sedan publiceringen som skede ("9 dagar"). Resten av avsnittet gäller när `LIST_URL` pekar på en
+sparad lista.
 
 Listan ligger utanför repot och rör sig utan att en enda fil ändras, så en avskrift är färskvara
 oavsett vad datumet säger. Sidan kräver inloggning och byggs med JavaScript: ett hämtskript får
@@ -235,9 +238,8 @@ att vänta på att bli tillfrågad: per bostad, de aktiva först, med exakt URL 
 rad – inte bara en filsökväg. **URL:en skrivs ut i klartext**, hela adressen synlig
 (`https://www.booli.se/bostad/1234567  Gatan 1`), aldrig gömd bakom en länktext i Markdown:
 uppdragsgivaren kopierar den till webbläsaren (beslut 2026-11-14, samma regel som i
-husanalysen). Säg vilka bostäders tryckta tal sidorna ändrar (de i
-urvalet) och vilka som bara gör ett tal säkrare (de bortvalda, och de utgångna, som bara bär
-backtestet). Erbjud samtidigt att i stället försöka igen senare med ett enda anrop; det är
+husanalysen). Säg vilka bostäders tryckta tal sidorna ändrar (de som
+ingår) och vilka som bara gör ett tal säkrare (de utgångna, som bara bär backtestet). Erbjud samtidigt att i stället försöka igen senare med ett enda anrop; det är
 uppdragsgivaren som väljer.
 
 - Ta fram vilka sidor som behövs: nya objekt, sålda enligt listan, och aktiva vars listrad (pris,
@@ -288,8 +290,8 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
    genom bostadsrättsytan, `andel_skuld_kr` lägenhetens rad i kolumnen *Lån per lgh*, och
    `rk` ur känslighetsanalysen; i `facts.DOCUMENT_COVERAGE` börjar första kolumnen då med
    "Kostnadskalkyl", så att den varken räknas som en årsredovisning eller som en som saknas.
-   Säljs bostaden till fast pris sätts `fast_pris=True`. Står den inte i ett läst underlag får bostaden ingen
-   föreningsjustering — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
+   Säljs bostaden till fast pris sätts `fast_pris=True`. Står skulden inte i ett läst underlag får föreningen
+   betyget Okänd — skriv då `kalla="annons"` och inte en gissad siffra. Lägg också en rad i
    `facts.ASSOCIATION_RISK`; det som inte går att läsa står som `None`, inte som en gissning. Har föreningen
    fler adresser än bostadens egen läggs de i `facts.ASSOCIATION_ADDRESSES`. En bostad som fallit ur listan får i stället `active=False` och
    `left_list_on=<datum>`, och behåller allt annat; den försvinner då ur rangordningen och
@@ -306,10 +308,8 @@ rad i listan, och finns den inte på Booli hoppas steg 3 över och poolerna väl
 6. Graderna som ger bostaden dess plats — `light_rating` satt enligt ljusets bedömningsgrund,
    en rad i `_GREEN_RATING`, `facts.OUTDOOR_SPACE` och `facts.FIREPLACE` (föreningens betyg räknas ur
    `forening`-fältet) — och en rad i `RANK_REASONS` som säger varför den står där den hamnade,
-   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Klarar bostaden
-   urvalet behövs dessutom tre bilder i `images/<slug>/` med bildtexter i `CAPTIONS`. Klarar
-   den inte urvalet trycks den bara i tabellen över bortvalda, och då behövs inga bilder – men
-   underlaget hämtas, kontrolleras och bevaras precis som för de övriga. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
+   föreningsdokument till `docs/` och en rad i `facts.DOCUMENT_COVERAGE`. Dessutom
+   behövs tre bilder i `images/<slug>/` med bildtexter i `CAPTIONS`. Spara också mäklarsidan som `raw/<slug>_<byrå>.html` – utan
    den kan objektets dokumentvalv aldrig kontrolleras, och `broker_documents.py` säger då "ingen sparad
    mäklarsida i raw/".
 7. `python method_figures.py` och `python valuation.py <slug>` innan `python build_report.py`.

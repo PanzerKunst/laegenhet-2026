@@ -14,14 +14,12 @@ en ändring som gör det felet större ska ha ett skäl som väger tyngre.
 
 ## Värderingsmodellen
 
-Priset redovisas i **tre lager**, i den här ordningen. **Bedömt slutpris** (J_låg–J_hög) är vad
-marknaden sannolikt betalar. **Motiverat värde** är vad bostaden är värd för oss när föreningens
-ekonomi och bostadens eget skick är avräknade. **Maxbudet** är det högsta vi bjuder. De två första
-säger något om bostaden; maxbudet är det högre av deras två övre gränser och ingenting annat.
+Priset redovisas som **två tal**. **Bedömt slutpris** (J_låg–J_hög) är vad marknaden sannolikt
+betalar. **Maxbudet** är det högsta vi bjuder, och det är J_hög och ingenting annat.
 
-**Modellen är enda källan till J, till det motiverade värdet och till maxbudet.** Den löpande
+**Modellen är enda källan till J och till maxbudet.** Den löpande
 texten resonerar – vad som talar upp, vad som talar ned, vilka jämförelser som bär – men får inte
-innehålla egna prisintervall, egna värden eller egna maxbud. Annars trycker rapporten två olika
+innehålla egna prisintervall eller egna maxbud. Annars trycker rapporten två olika
 svar på samma fråga i samma dokument, och det syns inte vid genomläsning.
 `build_report.check_prose()` avbryter bygget om faktabasens prosa gör det (`FORBIDDEN_PHRASES`).
 Kostnader i kronor (renovering, stambyte, underhåll) är inte prisbedömningar och är tillåtna.
@@ -141,8 +139,10 @@ Våningsfaktorn bär det marknaden faktiskt betalar för våningsplan, vilket i 
 är ett avdrag för gatuplan och första våningen och ingenting mer – se steg 6. Avgiftsfaktorn kapitaliserar
 skillnaden i månadsavgift – en låg avgift betalas för i priset. Objektsfaktorn är en
 dokumenterad procentsats för bestående egenskaper och karaktär som inte ligger i någon annan
-term. Skicket ligger inte här; det når J bara genom utgångsprisläsningen och dras inte i steg 5
-(uppdragsgivarens beslut 2026-12-02).
+term, i dag en enda bostad (`valuation.OBJECT_FACTOR`). **Tomträtt har ingen procentsats**
+(uppdragsgivarens beslut 2026-12-23): tre bostäder bar −4 % och ingen av de övriga på tomträtt, och
+de sålda ger inget stöd för ett generellt avdrag. Skicket ligger inte här; det når J bara genom
+utgångsprisläsningen (uppdragsgivarens beslut 2026-12-02).
 
 #### Tidsfaktorn – materialets eget prisindex
 
@@ -203,10 +203,9 @@ ligger i `common/asking.py`; ändras den ska det ske där och synkas med `mirror
   båda priserna läses marginalen över utgångspriset av hela materialet**
   (`valuation.pooled_ratios()`): alla försäljningar i alla kvarter som har båda priserna och
   gjordes under samma tre månader. Det flaggas i bostadens avsnitt. **Saknar bostaden utgångspris vilar J på jämförelserna ensamma**, och bandet
-  under bilderna säger "bara jämförelser" – samma regel som för en förening vars underlag inte
-  är läst.
+  under bilderna säger "bara jämförelser".
 - **Utgångspriset bär bostadens skick**, och det är det enda stället där skicket når priset:
-  bostadens egen renovering dras inte i steg 5 (uppdragsgivarens beslut 2026-12-02).
+  bostadens egen renovering dras inte (uppdragsgivarens beslut 2026-12-02).
 - **Ett fast pris är inget utgångspris** (`fast_pris=True` i faktabasen, `asking.FIXED_PRICE`).
   Nyproduktion som säljs till fast pris av byggherren drar ingen budgivning, och priset bär ofta
   ett påslag för nyskicket som andrahandsmarknaden inte betalar tillbaka. Läst genom
@@ -220,118 +219,20 @@ ligger i `common/asking.py`; ändras den ska det ske där och synkas med `mirror
   `fee` är prislistans månadsavgift utan det som debiteras vid sidan av (tv, bredband, el,
   varmvatten), eftersom det är så jämförelseobjektens avgifter redovisas.
 
-#### Föreningsavdraget
-
-I en bostadsrätt sitter de tunga posterna i föreningen, och en modell som bara ser månadsavgiften
-ser vad skulden kostar i dag men inte hur stor den är: två bostäder med samma yta, samma epok och
-samma avgift får samma prisbild fast den ena föreningen är skuldfri och den andra lånetyngd.
-Föreningsavdraget bär föreningens ekonomi, och det dras i det motiverade värdet i steg 5, inte i
-det justerade priset. Fram till 2026-09-24 låg det på varje jämförelserad; det flyttades därför
-att provet mot de sålda inte märkte det – medelfelet var detsamma med och utan termen – och en
-term som inte förutsäger slutpriset hör inte hemma i ett tal som heter bedömt slutpris. Vad
-skulden är värd för den som tar över den är däremot precis vad motiverat värde är till för.
-
-Avdraget (`association.py`) är **vår andel av föreningens skuld, mätt som avvikelsen från
-materialets egen median och kapitaliserad till en dokumenterad andel**. Skulden räknas **netto
-där årsredovisningen anger nettoskulden** och brutto i övrigt, och per kvadratmeter upplåten
-bostadsrättsyta där föreningen redovisar den basen. Termen är i kronor och inte i procent: vår
-andel av en skuld är ett belopp i dagens pengar, den ska inte räknas upp med tidsfaktorn, och
-den växer redan med bostadens yta genom sin egen räkning. Tre egenskaper hör till termen, och
-de är begränsningar och inte detaljer:
-
-- **Den är ensidig.** Övriga termer jämför bostaden med det enskilda jämförelseobjektet. Det går
-  inte här: Boolis slutprissidor bär en länk till föreningen men inga siffror. Justeringen går
-  därför från *typisk förening i kvarteret* – materialets egen medianförening – till *den här
-  föreningen*.
-- **Referensen räknas vid körning** ur de föreningar vars underlag faktiskt är läst –
-  årsredovisning, ekonomisk plan, kostnadskalkyl eller styrelsens eget svar. Kostnadskalkylen är
-  nyproduktionens första handling, upprättad före förhandsavtalen, och för en förening som ännu
-  inte har vare sig plan eller bokslut är det den som läses. Den och den ekonomiska planen är
-  prognoser och inte utfall, och ett betyg som vilar på någon av dem säger det. En uppgift ur en
-  säljtext är inte ett läst underlag och får varken påverka medianen eller sin egen bostad.
-  **Den bostad vars förening inte är läst får noll och en flagga**, aldrig medianen tyst – det
-  enda ärliga svaret när vi inte vet – och flaggan står i bostadens avsnitt så att nollan inte
-  läses som ett besked om att föreningen är genomsnittlig.
-- **Kapitaliseringsgraden är antagen, inte skattad**, av samma skäl som avgiftsfaktorns: att
-  skatta den skulle kräva just de föreningsdata som saknas på jämförelseobjekten. Medan termen
-  låg i det justerade priset prövades den mot backtestet, som hade vetorätt men inte bevisbörda –
-  och det underkände ett mått: termen räknade först på bruttoskuld, medelfelet steg från 8,5 till
-  9,0 %, och hela försämringen låg hos en förening med lika mycket i kassan som i lån. Därav
-  nettoregeln. I det motiverade värdet mäter provet inte längre termen, men
-  `method_figures.backtest()` redovisar felet både med och utan den, så att det syns om marknaden
-  börjar betala för föreningens skuld.
-
-Både föreningsavdraget och avgiftsfaktorn är kapade – föreningsavdraget mot J_låg och J_hög var
-för sig – och de är kapade just för att de överlappar med flit: avgiften bär vad skulden kostar
-nu, föreningsavdraget vad den kostar sedan – omsättning till högre ränta och amortering som
-dagens avgift inte täcker.
-
-Soliditeten ligger **inte** i termen. För en bostadsrättsförening är den i hög grad en
-bokföringsfråga – ett hus från 1891 till anskaffningsvärde och ett uppskrivet i dag ger två
-soliditeter som inte säger samma sak om styrkan, och en förening bildad med marknadsmässiga
-insatser får hög soliditet utan att vara stark. Den står bland föreningens nyckeltal i bostadens
-avsnitt och vägs i risktexten, men varken i priset eller i föreningens betyg. Räntekänsligheten
-ligger inte heller i termen: den är i huvudsak skulden uttryckt mot avgiftsintäkterna, och att
-prissätta båda vore att räkna samma sak två gånger. Den vägs däremot i föreningens betyg (se
-*Rangordningen*).
-
-**Skulden står på två ställen i faktabasen**, i `forening`-fältet modellen räknar med och i
-`key_figures` rapporten trycker. Det är med flit – tabellen är prosa med enheter och förbehåll,
-fältet är ett tal – men `association.check()` jämför dem och vakten varnar när de glider isär.
-Ett härlett tal märks `harledd=True`; hellre en rad till i nyckeltalstabellen än ett tal som
-bara finns i koden.
-
-#### Kommande underhåll – termens andra halva
-
-Ett stambyte som ligger framför föreningen och ett som ligger bakom den är inte samma sak för
-priset, och skillnaden hör hemma i formeln och inte bara i prosan. Fyra tunga poster vägs –
-stam, fasad, fönster, tak – var och en mot sin cykel, eller mot det år föreningens egen
-underhållsplan namnger när den gör det. Det som ligger nära i tiden väger fullt, det som ligger
-långt bort inte alls. Från beloppet dras vad föreningen hinner spara till dess, och det är där
-föreningens **styrka** och inte bara dess ålder räknas in. Resultatet mäts mot materialets median
-precis som skuldsidan, så att en förening som nyss gjort sitt stambyte får ett **påslag** och inte
-bara slipper ett avdrag. Halvan vilar på `facts.MAINTENANCE`, en tabell över när varje förening
-senast gjorde de fyra posterna, plus det dess egen plan namnger. Fyra regler håller den ärlig:
-
-- **Kostnaden är en enda schablon** för en hel underhållsrunda, fördelad på de fyra posterna, och
-  inte fyra skattade prislappar. Årsredovisningarna anger nästan aldrig vad ett kommande projekt
-  ska kosta, och fyra påhittade tal ser mer vetenskapliga ut än ett. Där föreningen själv anger
-  en kostnad går den siffran före schablonen.
-- **En post vars år vi inte känner utesluts** (`None` i tabellen), varpå resten skalas upp till en
-  hel runda – ett okänt fönsterår får inte se ut som ett nyrenoverat fönster. Räcker inte det
-  kända till en väsentlig del av rundan görs ingen underhållsjustering alls, av samma skäl som en
-  oläst förening inte får någon skuldjustering. Står byggåret i tabellen är det för att källan
-  säger att arbetet aldrig gjorts.
-- **En planerad post är ett bevis, en förfallen cykel är ett antagande**, och de väger inte lika:
-  en planerad post väger fullt, en förfallen cykel utan plan bara halvt. En förening som inte
-  bytt stammar på nittio år har inte låtit bli därför att den struntat i det, utan därför att
-  behovet inte uppstått i den takt en schablon förutsätter.
-- **Löpande underhåll återställer ingen cykel.** Stamspolning är inte stambyte, takmålning är inte
-  takomläggning, och omputsning är inte fasadrenovering. Orden ser likadana ut för en sökning och
-  betyder motsatta saker, och därför är tabellen avläst för hand ur årsredovisningarnas egna
-  historiker och inte nyckelordssökt ur dem.
-
-Underhållshalvan **försämrade provet mot de sålda** något medan termen låg i det justerade priset
-(0,07 procentenheter när det mättes), och det ska sägas rakt ut i stället för att jämnas ut.
-Försämringen ligger på ett par bostäder som modellen redan underskattar kraftigt, och underlaget
-är för litet för att avgöra saken – men det pekar åt ett håll, och växer antalet sålda objekt
-utan att bilden ändras är det den här halvan som ska omprövas först.
-
-### Steg 5 – Tre lager
+### Steg 5 – Bedömt slutpris och maxbud
 
 J_låg = 25:e percentilen och J_hög = 75:e percentilen av de justerade beloppen och
 utgångsprisläsningarna tillsammans; intervallet redovisas som **bedömt slutpris** och medianen
 som **förväntat slutpris**. För en bostad som säljs till fast pris är J ett **bedömt
-andrahandsvärde** (steg 4). Provet mot de sålda mäter bara det här lagret.
+andrahandsvärde** (steg 4). Förväntat slutpris är det tal rangordningstabellen visar.
 
 **J lyfts inte för att de sålda gick över det** (uppdragsgivarnas beslut 2026-12-05). Bostäderna
 i listan har gått i snitt några procent över J:s median och var tredje över J_hög, medan
 marknaden som helhet inte gör det: det är urvalet – ljus, utsikt och balkong, som marknaden
 betalar för och modellen bara delvis ser – och inte en eftersläpning. En korrigering som lärts av
-de andra sålda skulle sänka felet, men lägenhetens maxbud är aldrig lägre än J_hög, så den skulle
-höja buden. Att köpa för dyrt väger tyngre för uppdragsgivarna än att bli överbjudna, och J står
-kvar som marknadens bedömning; försiktigheten hör hemma i motiverat värde och maxbud, inte i ett
-J som sänkts eller höjts med flit.
+de andra sålda skulle sänka felet, men maxbudet är J_hög, så den skulle höja buden. Att köpa för
+dyrt väger tyngre för uppdragsgivarna än att bli överbjudna, och J står kvar som marknadens
+bedömning, varken sänkt eller höjt med flit.
 
 **Provet mot de sålda värderar varje bostad per dagen den såldes** (`method_figures.backtest()`,
 `valuation.value_of(..., as_of=)`, uppdragsgivarnas beslut 2026-12-05): bara försäljningar fram
@@ -348,54 +249,26 @@ först när affärerna kommer in, så prisbilderna och maxbuden kan då ligga f�
 ungefär två gånger slumpen i en månad med några hundra affärer. `backtest.py` ser inte en
 vändning, eftersom den värderar åt båda hållen i tiden.
 
-**Motiverat värde = J_x − premie − föreningsavdrag** (`valuation.justified_value()`), där
-**premie = hälften av det J_x ligger över jämförelserna ensamma**, mätt på samma nivå (P25, median
-eller P75) och noll där J_x inte ligger över dem (`valuation.PREMIUM_SHARE`, uppdragsgivarens beslut
-2026-11-05). Utgångsprisläsningen är oftast rätt om marknaden, men vad en budgivning betalar är inte
-detsamma som vad bostaden är värd för den som kan behöva sälja vidare, och ett högt utgångspris
-lyfte annars det motiverade värdet krona för krona. Andelen är vald och inte skattad: J är orört,
-så provet mot de sålda kan inte pröva den, och någon uppskattning av andrahandspriset görs medvetet
-inte. Regeln sänker det motiverade värdet där utgångspriset drar J över jämförelserna; maxbudet
-sänker den inte sedan 2026-11-16, eftersom maxbudet aldrig går under J_hög. Saknar bostaden utgångspris, eller säljs den till fast pris, är J jämförelserna
-och premien noll. Regeln gäller lägenhetsanalysen; husanalysen har den inte.
+**Maxbud = J_hög** (uppdragsgivarens beslut 2026-12-23), och inget annat tal: inget påslag för högt
+läge, ingen budget och ingen gräns för månadskostnaden. Det trycks i en egen ruta i bandet under
+bilderna (`build_report.verdict_band()`), eftersom den som budar behöver ett tal och inte ett
+intervall (uppdragsgivarens beslut 2026-09-24), och rutan säger att talet är bedömt slutpris övre
+gräns, så att de inte läses som två svar. **Vid fast pris finns inget maxbud**, eftersom det inte
+finns någon budgivning: i stället prövas det fasta priset mot det bedömda andrahandsvärdets övre
+gräns, och rutan säger hur mycket det ligger över, eller att det ligger inom värdet.
 
-**Bostadens egen renovering dras inte** (uppdragsgivarens beslut 2026-12-02). Fram till dess
-stod här R = 0,7 × akut + 0,2 × värdehöjande, ur tabellen `facts.RENOVATION`. Uppdragsgivarna är
+**Föreningens skuld och kommande underhåll drar inte i något pris** (samma beslut). Marknaden i
+materialet betalar inte synbart för dem: medelfelet mot de sålda var detsamma med och utan ett
+avdrag. De vägs i föreningsbetyget nedan och därmed i rangordningen, och står i risktexten. Det
+enda av föreningens ekonomi som når J är månadsavgiften, genom avgiftsfaktorn. Till 2026-12-23
+fanns ett tredje tal mellan J och maxbudet, *motiverat värde*, med ett föreningsavdrag och en
+premie för det J låg över jämförelserna. Husanalysen har det kvar; här finns det i grenen
+`custom-engine`.
+
+**Bostadens egen renovering dras inte** (uppdragsgivarens beslut 2026-12-02). Uppdragsgivarna är
 händiga, och renoveringsbehov ska inte räknas emot en bostad; skicket når priset bara genom
 utgångsprisläsningen, och kostnaden står som prosa i bostadens avsnitt. I en bostadsrätt äger
-man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens, och kritisk renovering av
-huset fångas i föreningsavdragets underhållshalva. Husanalysen har kvar sin R.
-
-Intervallets motsvarighet till medianen är **motiverat mittvärde** (`v_med`) = förväntat slutpris
-− premie − föreningsavdrag, med föreningsavdraget kapat mot medianen som det kapas mot J_låg och J_hög.
-Det är det pris rangordningstabellen visar, och det står också i varje bostads prisruta och i
-stegen från bedömt slutpris till motiverat värde – men det styr inte maxbudet.
-`build_report.model()` bär `v_lag`/`v_med`/`v_hog`.
-
-**Maxbud = max(J_hög, det motiverade värdets övre gräns)** (`valuation.max_bid()`,
-uppdragsgivarens beslut 2026-11-16), och inget annat tal – inget påslag för högt läge, och ingen
-budget: analysen har ingen ram sedan 2026-10-23. Fram till 2026-11-16 var maxbudet det motiverade
-värdets övre gräns ensam, och låg det under det förväntade slutpriset flaggades bostaden som
-sannolikt överbjuden. Nu går maxbudet aldrig under J_hög och därmed aldrig under det förväntade
-slutpriset, så flaggan är borttagen: premien och föreningsavdraget sänker det motiverade värdet
-men inte budet, och lyfter det bara där det motiverade värdet går över J_hög – en förening som är
-bättre än materialets median med mer än premien. Regeln gäller lägenhetsanalysen;
-husanalysen har kvar den gamla. **Vid fast pris finns inget maxbud**, eftersom det inte finns
-någon budgivning: i stället prövas det fasta priset mot det motiverade värdets övre gräns, och det
-trycks hur mycket det ligger över eller under den. Maxbudet bärs som fältet `maxbud` ur
-`justified_value()` och trycks i en egen ruta i bandet under bilderna (`verdict_band()`): den som
-budar behöver ett tal och inte ett intervall (uppdragsgivarens beslut 2026-09-24). Rutan säger
-vilken av de två övre gränserna talet är, så att de inte läses som tre svar. Lånet i
-månadskostnaden räknas på maxbudet.
-
-**Taket för månadskostnaden är inte en del av modellen** (uppdragsgivarens beslut 2026-12-06).
-Där maxbudet kostar mer än `build_report.MONTHLY_CAP` i månaden trycks i en femte ruta det högsta
-pris som ryms inom det (`build_report.capped_bid()`, avgiften efter aviserad höjning), och under det
-*under bedömt slutpris* där det ligger under J_låg – annars ingenting. Maxbudet
-sänks inte till taket. Ett maxbud som sänktes skulle blanda två frågor – vad bostaden är värd och
-vad ni vill betala i månaden – och rapporten kunde då inte längre skilja en bostad som är dyr för
-sitt värde från en som är dyr för plånboken. Taket beror bara på avgiften och antagandena, inte
-på bostaden: en högre avgift ger ett lägre tak.
+man ytskiktet och inåt; tak, stammar, fasad och fönster är föreningens. Husanalysen har kvar sin R.
 
 **En såld bostads egen affär rensas ur poolen innan dess pris skattas** (`valuation.without_own()`,
 anropad från `build_report.model()`), annars får modellen se facit innan den gissar. Samma
@@ -433,15 +306,13 @@ för översta och näst översta våningen gällde fram till 2026-09-20 och är 
 
 ## Föreningsbetyget
 
-**Föreningens ekonomi vägs också i rangordningen, men bara det priset inte bär.**
-Föreningsavdraget är ett väntevärde: till sitt motiverade värde är en bostad i en lånetyngd
-förening ingen sämre affär i genomsnitt, och att straffa samma kronor en gång till i
-rangordningen vore att räkna skulden två gånger – avdraget i kronor räknas därför inte in igen.
-Det rangordningen väger är risken runt väntevärdet, som köparen bär och inte marknaden, samlad i
+**Föreningens ekonomi vägs i rangordningen och ingen annanstans.** Skulden, underhållet och det som
+kan höja avgiften är en risk som köparen bär, och de samlas i
 ett **föreningsbetyg** (`association.grade()`) i fem steg – Mycket stark, Stark, Medel, Svag, Mycket
 svag – eller Okänd. Varje mått ger en styrka eller en svaghet; fler åt ena hållet ger Stark eller
 Svag, minst två åt samma håll och fler än åt det andra ger Mycket stark eller Mycket svag. Tre
-steg räckte inte: alla redovisade bostäder hamnade då på Medel.
+steg räckte inte: alla redovisade bostäder hamnade då på Medel. Styrkorna, svagheterna och det som
+inte gått att läsa trycks vid betyget i bostadens avsnitt (`build_report.grade_basis_text()`).
 
 - Betyget bygger på fyra mått: skulden per kvm, det ofinansierade underhållet per kvm,
   **räntechocken** (`rk × andel_12m`: räntekänsligheten gånger andelen av lånen som får ny ränta
@@ -460,10 +331,13 @@ steg räckte inte: alla redovisade bostäder hamnade då på Medel.
   egen skala för nya hus skulle sätta en högt belånad ny förening över en lågt belånad gammal. Ett
   betyg som vilar på en kostnadskalkyl eller ekonomisk plan märks *prognos* (`association.FORECAST`,
   `build_report.forecast_text()`).
-- En förening vars skuld inte är läst får betyget **Okänd**, som i rangordningen väger som Svag: i
-  det motiverade värdet räknas den som genomsnittlig, eftersom det är det enda ärliga svaret i en
-  värdering, men för valet av bostad är ovisshet en nackdel i sig.
-- Soliditeten är medvetet ute, ur både pris och betyg: den mäter när föreningen köpte sitt hus.
+- En förening vars skuld inte är läst får betyget **Okänd**, som i rangordningen väger som Svag: för
+  valet av bostad är ovisshet en nackdel i sig. Läst är den ur årsredovisning, ekonomisk plan,
+  kostnadskalkyl eller styrelsens eget svar (`association.READ_SOURCES`); en uppgift ur en säljtext
+  räknas inte. Bostadens avsnitt varnar då för att lägga bud innan årsredovisningen är läst.
+- Soliditeten är medvetet ute: den mäter när föreningen köpte sitt hus. Ett hus från 1891 till
+  anskaffningsvärde och ett uppskrivet i dag ger två soliditeter som inte säger samma sak om
+  styrkan. Den står bland nyckeltalen och i risktexten.
 
 Bredvid betyget står en **poäng** från 0 till 10 (`association.score()`), som ordnar föreningarna
 inom samma betyg: varje mått räknas som sitt avstånd från materialets mitt i percentiler, och
@@ -474,3 +348,43 @@ efter sin rang bland föreningarna med samma betyg, så att poäng och betyg ald
 varandra. Den skiljer bara lika i `rank_check.rank()` och är ingen sjätte vikt; Okänd får ingen
 poäng. Där sammanvägningen hamnar två steg från betyget listar `python association.py` det som en
 fråga om betygets regel, inte som något poängen ska jämna ut.
+
+### Skulden
+
+Skulden räknas **netto där årsredovisningen anger nettoskulden** och brutto i övrigt, och per
+kvadratmeter upplåten bostadsrättsyta där föreningen redovisar den basen. En förening med lika
+mycket i kassan som i lån är inte skuldtyngd, och bruttot skulle säga det.
+
+**Skulden står på två ställen i faktabasen**, i `forening`-fältet betyget räknar med och i
+`key_figures` rapporten trycker. Det är med flit – tabellen är prosa med enheter och förbehåll,
+fältet är ett tal – men `association.check()` jämför dem och vakten varnar när de glider isär.
+Ett härlett tal märks `harledd=True`; hellre en rad till i nyckeltalstabellen än ett tal som
+bara finns i koden.
+
+### Kommande underhåll
+
+Ett stambyte som ligger framför föreningen och ett som ligger bakom den är inte samma sak. Fyra
+tunga poster vägs – stam, fasad, fönster, tak – var och en mot sin cykel, eller mot det år
+föreningens egen underhållsplan namnger när den gör det. Det som ligger nära i tiden väger fullt,
+det som ligger långt bort inte alls. Från beloppet dras vad föreningen hinner spara till dess, och
+det är där föreningens **styrka** och inte bara dess ålder räknas in. Underlaget är
+`facts.MAINTENANCE`, en tabell över när varje förening senast gjorde de fyra posterna, plus det
+dess egen plan namnger. Fyra regler håller måttet ärligt:
+
+- **Kostnaden är en enda schablon** för en hel underhållsrunda, fördelad på de fyra posterna, och
+  inte fyra skattade prislappar. Årsredovisningarna anger nästan aldrig vad ett kommande projekt
+  ska kosta, och fyra påhittade tal ser mer vetenskapliga ut än ett. Där föreningen själv anger
+  en kostnad går den siffran före schablonen.
+- **En post vars år vi inte känner utesluts** (`None` i tabellen), varpå resten skalas upp till en
+  hel runda – ett okänt fönsterår får inte se ut som ett nyrenoverat fönster. Räcker inte det
+  kända till en väsentlig del av rundan är underhållet okänt, räknas inte in i betyget och står som
+  *Okänt* i bostadens avsnitt. Står byggåret i tabellen är det för att källan säger att arbetet
+  aldrig gjorts.
+- **En planerad post är ett bevis, en förfallen cykel är ett antagande**, och de väger inte lika:
+  en planerad post väger fullt, en förfallen cykel utan plan bara halvt. En förening som inte
+  bytt stammar på nittio år har inte låtit bli därför att den struntat i det, utan därför att
+  behovet inte uppstått i den takt en schablon förutsätter.
+- **Löpande underhåll återställer ingen cykel.** Stamspolning är inte stambyte, takmålning är inte
+  takomläggning, och omputsning är inte fasadrenovering. Orden ser likadana ut för en sökning och
+  betyder motsatta saker, och därför är tabellen avläst för hand ur årsredovisningarnas egna
+  historiker och inte nyckelordssökt ur dem.

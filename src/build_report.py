@@ -45,7 +45,7 @@ import facts as FACTS  # noqa: E402
 import showings  # noqa: E402
 import booli_list  # noqa: E402
 
-# What the report analyses, ranks and prints: the properties in the saved list,
+# What the report analyses, ranks and prints: the properties in the list,
 # and nothing else. A property that has left the list keeps its evidence in
 # facts.ALL -- and a sale it closed still counts in the backtest -- but it gets
 # no rank, no row and no section, and no
@@ -58,7 +58,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER, TA_RIGHT
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer,
                                 Table, TableStyle, Image, PageBreak)
 from reportlab.pdfbase import pdfmetrics
@@ -71,31 +71,6 @@ LIST_TITLE = booli_list.LIST_TITLE
 START = showings.start()
 OUT = os.path.join(ROOT, "Analys %s %s.pdf" % (LIST_TITLE, showings.file_label(START)))
 IMAGE_DIR = os.path.join(HERE, "images")
-
-# The monthly cost beside the maximum bid (beslut 2026-12-02). These are the
-# client's assumptions, not estimates from the material, and Kort svar prints
-# them so the reader sees what the figure rests on.
-CASH = 5_000_000           # kontantinsats
-INTEREST = 0.035           # assumed nominal mortgage rate
-# Skattereduktion for underskott av kapital: 30 % of the interest up to
-# 100 000 kr a year per borrower, 21 % above. Two borrowers share the loan, so
-# the 30 % reaches twice that -- a flat 30 % undercounts the cost of a loan
-# above some 5.7 MSEK at 3.5 %.
-TAX_RELIEF = 0.30
-TAX_RELIEF_ABOVE = 0.21
-TAX_RELIEF_CAP = 100_000
-BORROWERS = 2
-# The amortisation requirement, only as far as the bank demands it: a share of
-# the loan a year above each loan-to-value, the highest that applies. The
-# stricter requirement on debt above 4.5 times income is left out -- the
-# analysis knows no income.
-AMORTISATION = ((0.70, 0.02), (0.50, 0.01))
-# What the client can carry a month (beslut 2026-12-06). It does not touch the
-# maximum bid, which says what the flat is worth: where the bid would cost more
-# than this a month, the band prints beside it the highest price that does not
-# (capped_bid()). Kept apart so that the report can still tell a flat priced
-# above its value from one priced above the purse.
-MONTHLY_CAP = 10_000
 
 # ---------------------------------------------------------- colours / styles
 DARK   = colors.HexColor("#1F3A2E")
@@ -156,7 +131,6 @@ S["cell"]     = ParagraphStyle("cell", fontName=F, fontSize=8.2, leading=11)
 # The toned-down cell style common/tables.py asks for. No row uses it since
 # 2026-10-16: what can no longer be bought has no row in the ranking.
 S["cell_d"]     = ParagraphStyle("cell_d", parent=S["cell"], textColor=GREY)
-S["cell_r"]     = ParagraphStyle("cell_r", parent=S["cell"], alignment=TA_RIGHT)
 S["cellH"]    = ParagraphStyle("cellH", fontName=HEAD_BOLD, fontSize=8.2, leading=11, textColor=colors.white)
 S["bild"]     = ParagraphStyle("bild", fontName=FRAME_INNER, fontSize=7.2, leading=9, textColor=GREY,
                                alignment=TA_CENTER)
@@ -204,13 +178,10 @@ def mkr(v):
 # only source of J, so the figures in the text and the figures in the model
 # cannot drift apart.
 #
-# Three layers since 2026-09-24, as in the house analysis: bedomt slutpris
-# (J_low-J_high, what the market pays), motiverat varde (J minus part of what
-# it adds above the comparables, the association term and the flat's own
-# renovation, what it is worth to us) and
-# the maximum bid, which is the upper bound of the justified value and nothing
-# else -- no premium for a high floor (removed 2026-09-20). There is no budget
-# either: the frame was removed from both analyses on 2026-10-23.
+# Two figures: bedomt slutpris (J_low-J_high, what the market pays), and the
+# maximum bid, which is J_high and nothing else (uppdragsgivarens beslut
+# 2026-12-23). The house analysis also has motiverat varde between them; it was
+# removed here the same day, with the association deduction and the premium.
 import valuation as VL  # noqa: E402
 import association  # noqa: E402
 import sold  # noqa: E402
@@ -229,13 +200,7 @@ _BOOLI = sold.all_of([o["slug"] for o in ACTIVE])
 
 
 def model(o):
-    """J_low, median, J_high, the justified value and the selection metadata.
-
-    The maximum bid is maxbud, valuation.max_bid(): the higher of J_high and
-    v_hog (client's decision 2026-11-16). It is carried as a field because it
-    is no longer the same number as either bound; it is computed in one place,
-    justified_value(), and read from there everywhere. A fixed price has no
-    maximum bid, and the field is then not read.
+    """J_low, median, J_high and the selection metadata.
 
     For a sold property its own sale is cleared out of the pool
     (valuation.without_own). That used to be done only in the backtest, because
@@ -256,9 +221,7 @@ def model(o):
     if f.get("sald") and f.get("slutpris"):
         pool = VL.without_own(o["slug"], f["slutpris"], _POOL)
     rows, lo, median, hi, meta = VL.value_of(o["slug"], pool)
-    mv = VL.justified_value(o["slug"], lo, hi, median, meta["jmf"])
-    return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta,
-                v_lag=mv["v_lag"], v_med=mv["v_med"], v_hog=mv["v_hog"], maxbud=mv["maxbud"], mv=mv)
+    return dict(jmf=rows, pris_lag=lo, pris_med=median, pris_hog=hi, meta=meta)
 
 
 # ------------------------------------------------------- derived figures
@@ -272,78 +235,12 @@ def enrich(o):
     o["avgift_kvm_ar"] = o["fee"] * 12 / o["living_area"]
     o["mid"] = (o["pris_lag"] + o["pris_hog"]) / 2
     o["avvikelse"] = ((o["mid"] - up) / up * 100) if up else None
-    # What we would end up paying: the maximum bid, or at a fixed price the
-    # price itself -- there is nothing to bid. The monthly cost stands beside it.
-    o["avgift_hojd"], o["hojning"] = fee_after_increase(o)
-    o["manad"] = monthly_cost(o["asking_price"] if o.get("fast_pris") else o["maxbud"],
-                              o["avgift_hojd"])
-    # The highest price within MONTHLY_CAP, only where it is below the maximum
-    # bid: at a fixed price there is no bid to lower (beslut 2026-12-06).
-    # 0 where the fee alone is above the cap: no price is within it.
-    if o.get("fast_pris"):
-        o["takpris"] = None
-    else:
-        cb = capped_bid(o["avgift_hojd"])
-        o["takpris"] = 0 if cb is None else (cb if cb < o["maxbud"] else None)
     f = _BOOLI.get(o["slug"]) or {}
     o["publicerad"] = f.get("publicerad")
     o["dagar_ute"] = ((datetime.date.today()
                        - datetime.date(*[int(x) for x in o["publicerad"].split("-")])).days
                       if o["publicerad"] else None)
     return o
-
-
-def monthly_cost(price, fee):
-    """The least it costs a month to own the flat at this price: fee, interest after relief, amortisation.
-
-    The least and not the whole: running costs (electricity, insurance, the
-    fee's add-ons) are out, and amortisation only as far as the bank demands
-    it. Amortisation is saving rather than cost, but it leaves the account each
-    month all the same.
-    """
-    loan = max(0, price - CASH)
-    ltv = loan / price if price else 0
-    interest = loan * INTEREST
-    cap = TAX_RELIEF_CAP * BORROWERS
-    relief = min(interest, cap) * TAX_RELIEF + max(0, interest - cap) * TAX_RELIEF_ABOVE
-    amort_pct = next((pct for limit, pct in AMORTISATION if ltv > limit), 0.0)
-    amort = loan * amort_pct / 12
-    total = fee + (interest - relief) / 12 + amort
-    return dict(lan=loan, belaningsgrad=ltv, ranta_netto=(interest - relief) / 12,
-                amort_pct=amort_pct, amort=amort, total=total)
-
-
-def fee_after_increase(o):
-    """The fee the flat will cost, and the announced increase in it (percent, or None).
-
-    An increase announced but not yet in the listing's fee (hojning in
-    facts.ASSOCIATION_RISK) is a cost the buyer will pay from the first months,
-    and the cap is about what the client can carry (beslut 2026-12-06). One
-    already in force is in the listing's fee and is not added again.
-    """
-    h = (FACTS.ASSOCIATION_RISK.get(o["slug"]) or {}).get("hojning")
-    return (o["fee"] * (1 + h / 100), h) if h else (o["fee"], None)
-
-
-def capped_bid(fee, cap=MONTHLY_CAP):
-    """The highest price whose monthly cost at this fee stays within cap; None if the fee alone exceeds it.
-
-    Solved by bisection on monthly_cost() rather than in closed form: the cost
-    rises with the price but in steps where amortisation begins, and the
-    tax-relief ceiling bends it, so a formula would hold only as long as the
-    assumptions keep the cap below both. Rounded down to 10 000 kr, so the
-    printed figure never costs more than the cap.
-    """
-    if monthly_cost(CASH, fee)["total"] > cap:
-        return None
-    lo, hi = CASH, CASH + 100_000_000
-    while hi - lo > 1_000:
-        mid = (lo + hi) / 2
-        if monthly_cost(mid, fee)["total"] <= cap:
-            lo = mid
-        else:
-            hi = mid
-    return lo // 10_000 * 10_000
 
 
 # ---------------------------------------------------------------- the guard
@@ -358,8 +255,8 @@ def capped_bid(fee, cap=MONTHLY_CAP):
 # about what the property is worth or what you may bid.
 FORBIDDEN_PHRASES = ("rimligt slutpris", "takbud", "vårt tak", "vi landar på",
              "vi sätter det till", "vårt intervall ger",
-             # Since 2026-09-24 the model produces two numbers, and the second
-             # must not be written by hand either.
+             # The maximum bid comes from the model too, and "motiverat värde"
+             # is a price of ours that the report no longer has.
              "motiverat värde", "motiverade värdet", "maxbudet är", "maxbudet blir",
              "motiverat mittvärde", "motiverade mittvärdet",
              "maxbud på", "maxbud om")
@@ -379,8 +276,8 @@ def check_prose(objects):
                     error.append("%s %s: '%s'" % (o["slug"], field, f))
     if error:
         raise SystemExit(
-            "Prisslutsatser i faktabasen – modellen ska vara enda källan till J, "
-            "motiverat värde och maxbudet:" + "".join(chr(10) + "  " + f for f in error))
+            "Prisslutsatser i faktabasen – modellen ska vara enda källan till J "
+            "och maxbudet:" + "".join(chr(10) + "  " + f for f in error))
 
 
 # The flats in the saved list that the start date selects. Everything below --
@@ -440,124 +337,9 @@ def spell(n):
     return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
 
 
-def _association_sentence(o):
-    """Vad foreningstermen gjorde med just den har bostaden.
-
-    Beloppen star i klartext och inte bara som en justerad prisbild. En term som
-    flyttar prisbilden med sexsiffriga belopp ska ga att folja i rapporten, och
-    den bostad vars forening vi inte last ska kunna se att den behandlats som
-    genomsnittlig -- det ar en upplysning och inte en utelamnad rad.
-
-    De tva halvorna redovisas var for sig aven nar de tar ut varandra. En
-    forening som lanat tungt och nyss gjort sitt stambyte ar inte samma sak som
-    en genomsnittlig forening, aven om summan rakar bli noll.
-    """
-    a = o["mv"]["forening"]
-    delar = []
-    if not a["last"]:
-        delar.append("<b>Föreningens skuld</b> är inte inläst ur ett bokslut för det här "
-                     "objektet, så modellen räknar den som genomsnittlig och gör ingen "
-                     "justering. Det är inte ett besked om att den är genomsnittlig")
-    elif abs(a["d_skuld"]) < 15000:
-        delar.append("<b>föreningens skuld</b> ligger på materialets median, %s kr/kvm mot %s, "
-                     "så den halvan är försumbar"
-                     % (num(a["skuld_kvm"]), num(a["referens"])))
-    else:
-        delar.append("<b>föreningens skuld</b> drar det motiverade värdet %s med %s — %s kr/kvm mot "
-                     "materialets median på %s"
-                     % ("ned" if a["d_skuld"] > 0 else "upp", kr(abs(a["d_skuld"])),
-                        num(a["skuld_kvm"]), num(a["referens"])))
-    if not a["u_last"]:
-        delar.append("underhållshistoriken räcker inte för att räkna på kommande underhåll, "
-                     "så <b>den halvan lämnas orörd</b>")
-    elif a["u_fonderat"]:
-        delar.append("det kommande underhållet är <b>fullt fonderat</b> och kostar därför "
-                     "ingenting utöver det som redan är betalt")
-    elif abs(a["d_underhall"]) < 15000:
-        delar.append("<b>kommande underhåll</b> ligger på materialets median")
-    else:
-        delar.append("<b>kommande underhåll</b> drar %s med %s — %s, mot medianens %s kr/kvm "
-                     "i ofinansierat behov"
-                     % ("ned" if a["d_underhall"] > 0 else "upp", kr(abs(a["d_underhall"])),
-                        ("föreningen har sitt tunga underhåll bakom sig"
-                         if a["u_andel"] < 0.10 else
-                         "%d %% av en underhållsrunda återstår ofinansierad"
-                         % round(100 * a["u_andel"])),
-                        num(a["u_referens"])))
-    txt = delar[0] + ", och " + delar[1] + "."
-    # Versalen ska pa forsta bokstaven och inte pa "<" i taggen som inleder raden.
-    _i = 3 if txt.startswith("<b>") else 0
-    txt = txt[:_i] + txt[_i].upper() + txt[_i + 1:]
-    if o["mv"]["forening_kapat"]:
-        txt += (" Sammanlagt är skillnaden så stor att justeringen slår i taket på %d %% av "
-                "det bedömda slutpriset; det som räknats in är alltså mindre än beloppen ovan."
-                % round(100 * association.CAP))
-    return txt
-
-
-def _value_steps(o):
-    """The step from the market's upper bound to the justified value's, in kronor,
-    the maximum bid as the higher of the two (valuation.max_bid), and from the
-    median to the middle figure the ranking table prints.
-
-    The house report prints each layer with its amounts so that the final figure
-    can be checked; the band under the pictures gives the result, this the
-    arithmetic.
-    """
-    mv = o["mv"]
-    d = mv["d_forening_hog"]
-    steps = ("dras %s för föreningen" % kr(round(d, -3)) if d >= 0 else
-             "läggs %s till för föreningen" % kr(round(-d, -3)))
-    p_hog, p_med = mv["d_premie_hog"], mv["d_premie_med"]
-    if p_hog:
-        steps = ("dras %s, hälften av vad den ligger över jämförelserna; sedan %s"
-                 % (kr(round(p_hog, -3)), steps))
-    if o.get("fast_pris"):
-        # No bidding: the justified value is not a ceiling to bid up to but the
-        # figure the fixed price is tested against.
-        gap = o["asking_price"] - o["v_hog"]
-        txt = ("Från det bedömda andrahandsvärdets övre gräns, %s, %s. <b>Det motiverade värdets "
-               "övre gräns blir %s</b>, och bostaden säljs till fast pris utan budgivning: "
-               "det fasta priset, %s, ligger %s."
-               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"]), kr(o["asking_price"]),
-                  ("<b>%s över</b> den" % kr(round(gap, -3))) if gap > 0 else
-                  ("%s under den" % kr(round(-gap, -3)))))
-    else:
-        # valuation.max_bid: the higher of the two upper bounds.
-        txt = ("Från det bedömda slutprisets övre gräns, %s, %s. Det motiverade värdets övre "
-               "gräns blir %s. <b>Maxbudet blir %s</b>: det högre av de två övre gränserna, "
-               "här %s."
-               % (kr_model(o["pris_hog"]), steps, kr_model(o["v_hog"]), kr_model(o["maxbud"]),
-                  "det motiverade värdets" if o["v_hog"] > o["pris_hog"] else
-                  "det bedömda slutprisets"))
-    # The middle figure the same way, from the median. The association term is
-    # capped against each J on its own, so the amount drawn from the median is
-    # stated and not taken for the one above.
-    d_med = mv["d_forening_med"]
-    premium_med = ""
-    if p_med:
-        premium_med = ", där hälften av vad det ligger över jämförelserna är %s," % kr(round(p_med, -3))
-    elif p_hog:
-        premium_med = ", som inte ligger över jämförelserna,"
-    txt += (" Samma räkning från det förväntade %s, %s%s ger <b>motiverat mittvärde "
-            "%s</b>%s."
-            % ("andrahandsvärdet" if o.get("fast_pris") else "slutpriset",
-               kr_model(o["pris_med"]) + ("" if premium_med else ","), premium_med, kr_model(o["v_med"]),
-               "" if abs(d_med - d) < 1 else
-               " — där %s för föreningen, eftersom avdragets tak räknas mot medianen"
-               % ("dras %s" % kr(round(d_med, -3)) if d_med >= 0
-                  else "läggs %s till" % kr(round(-d_med, -3)))))
-    return txt
-
-
 def _without_price():
     """The objects with no published asking price, with the reason where given."""
     return [o for o in RANK_OBJECTS if not o["asking_price"]]
-
-
-def _without_price_share():
-    u = _without_price()
-    return "%s av %s" % (spell(len(u)), spell(len(RANK_OBJECTS)))
 
 
 # The evidence's age. Under a month it cannot be told from the noise; over it,
@@ -1872,14 +1654,12 @@ _GREEN_RATING = {
 # and the weighing between the criteria lived in comments beside it, including
 # a rule nobody had asked for that was applied to one single pair.
 #
-# Only the selected properties that can still be bought stand here; see the
+# Only the properties that can still be bought stand here; see the
 # selection below. The tail stands where a rule puts it and not on merits: the
 # properties whose light could not be judged at all (_UNJUDGED; Narkesgatan 2,
 # with neither floor nor aspect in the material, until it left the list), since
 # light is the first criterion and a sum without it would rank the property on
-# everything but the thing that matters most. The associations that do not own
-# their land stood after them until 2026-10-16, when the land became part of the
-# selection.
+# everything but the thing that matters most.
 def _pts(x):
     """1.5 -> '1,5', 1.0 -> '1', 0.75 -> '0,75'."""
     return num(x, next(d for d in (0, 1, 2) if round(x, d) == x))
@@ -1902,54 +1682,24 @@ STEP_TEXT = _or_list(["ett steg %s väger %s" % (_or_list(v), _pts(p_)) for p_, 
 
 
 # ------------------------------------------------------------- the selection
-# Of the flats the start date selects, only those whose association owns its
-# land and is graded Medel or better are ranked and get a section. Okänd does
-# not pass: an association nobody has read is not one to bid into, however
-# good the flat. The grade rule dates from 2026-10-11; the land rule was the
-# ranking's tail until 2026-10-16, when it became part of the selection
-# (uppdragsgivarens beslut), as the house analysis already had it. A second
-# rule -- motiverat mittvarde at most 11.4 MSEK -- was dropped on 2026-10-11;
-# the price stands in the ranking table instead of deciding who is shown.
-#
-# The others are analysed exactly as the selected ones are -- documents,
-# fact base, model -- and the report names them in a table at the end with
-# the reason, so that a flat on the viewing schedule is never silently missing.
-#
-# A flat on request (facts.ON_REQUEST) is not put to the grade rule
-# (uppdragsgivarens beslut 2026-10-16): the client asked to see it, and a flat
-# Booli has not listed yet often has an association nobody has read, which is
-# exactly the Okänd the rule keeps out. The land rule holds for it too. It is
-# ranked by the same five criteria as the rest, and its weak grade weighs
-# there; the report says why it is printed, and warns before a bid when its
-# association is Okänd.
-PASSING_GRADES = ("Mycket stark", "Stark", "Medel")
+# Every flat in the run that can still be bought is ranked and gets a section,
+# whatever its association's grade and whoever owns the land (uppdragsgivarens
+# beslut 2026-12-23). Until then the grade had to be Medel or better and the
+# association had to own its land. The grade weighs in the ranking, the land
+# stands in the section, and a flat graded Okänd carries a warning before a bid.
 ON_REQUEST = showings.on_request()
-
-
-def rejection(o):
-    """Why the flat is not in the ranking, as Swedish phrases; empty if it is."""
-    why = []
-    if not o["owns_land"]:
-        why.append("föreningen äger inte marken")
-    g = association.grade(o["slug"])["betyg"]
-    if o["slug"] not in ON_REQUEST and g not in PASSING_GRADES:
-        why.append("föreningens betyg är %s" % g)
-    return why
 
 
 # What the run would hold but cannot be bought: sold, or still in the list
 # with its advert withdrawn. Neither is ranked or gets a section; both stand
-# in a table of their own at the end (uppdragsgivarens beslut 2026-10-16),
-# ahead of the selection -- a withdrawn flat on a ground lease is withdrawn
-# first. A sold flat never reaches OBJECTS (showings.selection() drops it), so
+# in a table of their own at the end (uppdragsgivarens beslut 2026-10-16).
+# A sold flat never reaches OBJECTS (showings.selection() drops it), so
 # it is read separately; the sold test on OBJECTS guards against a page read
 # since.
 SOLD_IN_RUN = showings.sold_in_run(ACTIVE, START)
 OUT_OF_PLAY = [o["slug"] for o in OBJECTS
                if (_BOOLI.get(o["slug"]) or {}).get("sald") or o["slug"] in WITHDRAWN]
-REJECTED = {o["slug"]: rejection(o) for o in OBJECTS
-            if o["slug"] not in OUT_OF_PLAY and rejection(o)}
-SELECTED = [o for o in OBJECTS if o["slug"] not in REJECTED and o["slug"] not in OUT_OF_PLAY]
+SELECTED = [o for o in OBJECTS if o["slug"] not in OUT_OF_PLAY]
 
 # Omradets framtid (2026-10-24), computed from raw/omradesdata.json, which
 # fetch_neighbourhood.py writes -- the build never fetches. A missing file
@@ -1968,11 +1718,10 @@ for _s, _a in NEIGHBOURHOOD.items():
     if {"tunnelbana", "befolkning"} & set(_a["okant"]):
         print("OBS: %s - Områdets framtid saknar %s" % (_s, ", ".join(_a["okant"])))
 
-# Graded over the selected only. A rejected flat needs what the selection reads
-# -- the association and the model -- and none of the ranking's hand-read
-# grades: nothing in the report would print them.
+# A flat whose nature nobody has rated ranks as Ej bedömd, so that the build gets
+# as far as missing_per_property(), which stops it and says what is missing.
 RANK_GRADES = {
-    o["slug"]: dict(ljus=o["light_rating"], natur=_GREEN_RATING[o["slug"]],
+    o["slug"]: dict(ljus=o["light_rating"], natur=_GREEN_RATING.get(o["slug"], "Ej bedömd"),
                     forening=association.grade(o["slug"])["betyg"],
                     uterum=FACTS.OUTDOOR_SPACE[o["slug"]][0],
                     omrade=NEIGHBOURHOOD[o["slug"]]["betyg"],
@@ -1987,7 +1736,7 @@ _UNJUDGED = sorted(o["slug"] for o in SELECTED if o["slug"] not in RANK_POINTS)
 # the sum is taken on the grade alone. See association.py, *poangen*.
 _FINER = {s_: dict(forening=association.score(s_)) for s_ in RANK_GRADES}
 # RANK_ALL is the selected flats in order, and every one of them is printed
-# with a section of its own: the start date and the selection keep the report
+# with a section of its own: the start date and the sales keep the report
 # to what can still be acted on, so there is no cap. The tail stands where a
 # rule puts it and not on merits: the flats whose light could not be judged
 # (_UNJUDGED), since light is the first criterion and a sum without it would
@@ -2064,11 +1813,6 @@ def no_interest_mark(slug):
             else "Intresse ej anmält")
 
 
-def _viewing_cell(slug):
-    """The Visning cell of a table: the viewings, or that there are none."""
-    return _viewing_text(slug, short=True) or _no_viewing_text(slug)
-
-
 def interest_cell(slug):
     """The Intresse cell of the table *Utan planerad visning*: 'Ej anmält', or blank once told.
 
@@ -2077,8 +1821,7 @@ def interest_cell(slug):
     already does. What still differs from row to row is whether the client has
     told the agent, so the column says that, and only when it is the step still
     to take (see no_interest_mark). "Visning enligt överenskommelse" moved to
-    the name cell. The table *Utanför urvalet* has no such column: a flat that
-    fails the selection is not one to tell an agent about.
+    the name cell.
     """
     return "Ej anmält" if no_interest_mark(slug) else ""
 
@@ -3437,9 +3180,6 @@ def _name_list_of(objects, empty="–"):
     return ", ".join(n[:-1]) + " och " + n[-1]
 
 
-NO_PRICE_SHARE = _without_price_share()
-
-
 def outdoor_text(slug):
     """'Stor terrass (vasterterrass om cirka 25 kvm ...)' -- the grade and what it rests on."""
     grade, _kvm, note, _booli = FACTS.OUTDOOR_SPACE[slug]
@@ -3452,7 +3192,7 @@ def fireplace_text(slug):
 
 
 # The association's grade per property, with the strengths and weaknesses it
-# rests on -- the ranking reads only the grade, the tables print the rest.
+# rests on -- the ranking reads only the grade, the flat's section prints the rest.
 GRADES = {s_: association.grade(s_) for s_ in RANK_ALL}
 
 
@@ -3460,6 +3200,22 @@ def grade_text(slug):
     """'Medel 5,4': the grade with its score, the grade alone for Okänd."""
     b = GRADES[slug]
     return b["betyg"] if b["poang"] is None else "%s %s" % (b["betyg"], num(b["poang"], 1))
+
+
+def grade_basis_text(slug):
+    """The grade and under it what it rests on, for the flat's own section.
+
+    What could not be read is named: the grade is computed without it, and a
+    reader who is not told would take it for average.
+    """
+    b = GRADES[slug]
+    unknown = [name for key, name in (("skuld", "skulden"), ("underhall", "kommande underhåll"),
+                                      ("rantechock", "räntechocken"))
+               if b["matt"][key] is None]
+    basis = ["%s: %s" % (label, "; ".join(items))
+             for label, items in (("Styrkor", b["styrkor"]), ("Svagheter", b["svagheter"]),
+                                  ("Okänt", unknown)) if items]
+    return "<br/>".join([grade_text(slug)] + (basis or ["Inget mått sticker ut"]))
 
 
 def forecast_text(slug):
@@ -3498,12 +3254,10 @@ def _name_list(objects):
 
 # The ranking row in the first section. The band under each property's pictures
 # repeated it column for column until 2026-09-24; it now has two rows of its
-# own (verdict_band), the grades in this table's order and the price in its
-# three layers. The table keeps one price column, the justified value: it is
-# what the property is worth to you, which is what a ranking of your own
-# criteria is read beside. It prints the middle figure and not the
-# range, as the house analysis does: one number per row reads down the
-# column, and the range stands under each property's pictures.
+# own (verdict_band), the grades in this table's order and the prices. The
+# table keeps one price column, the expected final price. It prints the middle
+# figure and not the range: one number per row reads down the column, and the
+# range stands under each property's pictures.
 #
 # The viewings stand next to the name (uppdragsgivarens beslut 2026-10-16):
 # since the run has no end date, the table is also the calendar, and a flat
@@ -3512,7 +3266,7 @@ def _name_list(objects):
 # Two tables since 2026-11-18, the flats with a planned viewing and those
 # without (PRINT_ORDER), and no "#" column: see PRINT_ORDER. In the second the
 # Visning column is Intresse instead (beslut 2026-11-30, interest_cell).
-RANK_COLUMNS = ["Objekt", "Visning", "Motiverat mittvärde, Mkr",
+RANK_COLUMNS = ["Objekt", "Visning", "Förväntat slutpris, Mkr",
                 "Ljus", "Natur", "Uterum", "Eldstad", "Förening", "Område"]
 RANK_WIDTHS = [0.205, 0.125, 0.090, 0.090, 0.090, 0.100, 0.095, 0.105, 0.080]
 
@@ -3535,8 +3289,8 @@ def rank_row(s_):
     # The second table has no viewings to show and says instead whether the
     # client has told the agent (interest_cell); its header follows suit.
     return [_name,
-            _viewing_cell(s_) if s_ in WITH_VIEWING else interest_cell(s_),
-            mkr(o["v_med"]), o["light_rating"], _GREEN_RATING[s_],
+            _viewing_text(s_, short=True) if s_ in WITH_VIEWING else interest_cell(s_),
+            mkr(o["pris_med"]), o["light_rating"], _GREEN_RATING[s_],
             FACTS.OUTDOOR_SPACE[s_][0], FACTS.FIREPLACE[s_][0], grade_text(s_),
             NEIGHBOURHOOD[s_]["betyg"]]
 
@@ -3579,17 +3333,16 @@ def summary_and_ranking(A):
     A(P(COVER_DATE_TEXT + _guard + market_turn_text(), "pS"))
     _extra = BY_REQUEST
     _off_booli = [o for o in _extra if o in OFF_BOOLI]
-    _asked = [s_ for s_ in RANK_ALL if s_ in ON_REQUEST]
     _sold_listed = [o for o in SOLD_IN_RUN if o["slug"] in IN_LIST]
-    A(P("<b>%s bostäder står i den sparade listan på Booli</b> den %s, och <b>%s av dem har "
-        "visning från %s eller har inte visats</b>, med eller utan planerad visning.%s <b>%s klarar "
-        "urvalet</b> — föreningen äger marken och har betyget Medel eller bättre — och "
-        "redovisas här%s: först de med en planerad visning, sedan de utan, var grupp för sig "
-        "i rangordning. De övriga står sist i rapporten med skälet, liksom "
-        "de som är sålda eller vars annons är borttagen."
-        % (spell(len(booli_list.listed(SAVED_LIST, ACTIVE + FACTS.NOT_ANALYSED))).capitalize(),
-           LIST_DATE_TEXT,
-           spell(len(BY_LIST) + len(_sold_listed)), START_TEXT,
+    _in_list = len(booli_list.listed(SAVED_LIST, ACTIVE + FACTS.NOT_ANALYSED))
+
+    def flats(n):
+        return "en" if n == 1 else spell(n)
+    A(P("Den %s stod <b>%s %s i listan</b>. <b>%s har visning från %s eller har inte visats</b>, "
+        "med eller utan planerad visning.%s <b>%s går att köpa</b> och redovisas här%s.%s"
+        % (LIST_DATE_TEXT,
+           flats(_in_list), "bostad" if _in_list == 1 else "bostäder",
+           flats(len(BY_LIST) + len(_sold_listed)).capitalize(), START_TEXT,
            ((" Därtill har ni bett om ytterligare en bostad, som analyseras oavsett visning "
              "och plats i listan%s." % (" och inte finns på Booli" if _off_booli else ""))
             if len(_extra) == 1 else
@@ -3599,34 +3352,30 @@ def summary_and_ranking(A):
                                         % ("en" if len(_off_booli) == 1 else spell(len(_off_booli)))
                                         if _off_booli else ""))
             if _extra else ""),
-           spell(len(RANK_ALL) - len(_asked)).capitalize(),
-           (", tillsammans med %s på er begäran, som redovisas oavsett föreningens betyg"
-            % ("den" if len(_asked) == 1 else "de %s" % spell(len(_asked)))) if _asked else ""),
+           flats(len(RANK_ALL)).capitalize(),
+           (": först de med en planerad visning, sedan de utan, var grupp för sig i rangordning"
+            if len(RANK_ALL) > 1 else ""),
+           (" De som är sålda eller vars annons är borttagen står i en tabell efter avsnitten."
+            if OUT_OF_PLAY or SOLD_IN_RUN else "")),
         "lead"))
-    # Since 2026-12-02 the flat's own renovation is no term in the justified
-    # value (valuation.justified_value); the sentence that named the flats
-    # carrying one went with it.
     A(P("I en bostadsrätt äger man ytskiktet och inåt, så de tunga posterna sitter i "
         "föreningen: tak, stammar, fasad och grund. Det är därför föreningens ekonomi och "
         "underhållsplan som bär den största risken i den här rapporten, inte bostadens skick. "
-        "Renoveringsbehoven står i varje bostads avsnitt men dras inte från det motiverade "
-        "värdet: renoveringar är inget hinder för er."))
-    # Generated and not handwritten (2026-10-11): the selected set changes with
+        "Renoveringsbehoven står i varje bostads avsnitt men dras inte från priset: "
+        "renoveringar är inget hinder för er."))
+    # Generated and not handwritten (2026-10-11): the set changes with
     # every run, and a sentence naming properties by hand names the wrong ones
     # a week later.
     _grades = {}
     for s_ in RANK_ALL:
         _grades.setdefault(association.grade(s_)["betyg"], []).append(BY_SLUG[s_])
-    A(P("<b>Föreningarna skiljer mer än bostäderna.</b> %s Skulden och de stambyten som ligger "
-        "framför föreningarna prissätts av föreningsavdraget; lånens villkor och det som inte "
-        "är nedskrivet gör det inte, och de vägs i stället i föreningens betyg och i "
-        "rangordningen. Betyget och vad det vilar på står i varje bostads avsnitt. %s saknar "
-        "dessutom utgångspris helt."
-        # Every grade and not only the passing ones: a flat on request is
-        # printed whatever its association's grade.
+    A(P("<b>Föreningens betyg.</b> %s Skulden, de stambyten som ligger framför föreningen, "
+        "lånens villkor och det som inte är nedskrivet dras inte från något pris. De vägs i "
+        "föreningens betyg och i rangordningen. Betyget och vad det vilar på står i varje "
+        "bostads avsnitt.%s"
         % (" ".join("Betyget %s har %s." % (g, _name_list(_grades[g]))
                     for g in association.GRADES if g in _grades),
-           NO_PRICE_SHARE.capitalize())))
+           " %s saknar utgångspris." % _name_list(_without_price()) if _without_price() else "")))
     A(P("<b>Marknaden betalar inte för höjd, men för ljuset.</b> "
         "Medianpriset per kvadratmeter är i praktiken platt från plan två och uppåt i "
         + num(_V["n_tot"]) + " undersökta försäljningar, och det enda som syns är ett avdrag på "
@@ -3665,43 +3414,23 @@ def summary_and_ranking(A):
                 align={2: "RIGHT"}, fontsize=7.0,
                 links={i: anchor(s_) for i, s_ in enumerate(_part)}))
         A(Spacer(1, 3 * mm))
-    A(Paragraph("Motiverat mittvärde är det förväntade slutpriset, där bara hälften av det som "
-                "ligger över jämförelserna räknas, minus föreningsavdraget — vad bostaden är "
-                "värd för er, inte vad marknaden "
-                "betalar. Bedömt slutpris, motiverat värde och maxbud står under varje bostads "
-                "bilder. Förening är föreningens betyg, rangordningens mått på den risk i "
-                "föreningens ekonomi som föreningsavdraget inte bär — skuld, underhåll, "
+    A(Paragraph("Förväntat slutpris är medianen i det bedömda slutpriset, alltså vad marknaden "
+                "sannolikt betalar; för en bostad som säljs till fast pris är det det förväntade "
+                "andrahandsvärdet. Bedömt slutpris och maxbud, som är dess övre gräns, står under "
+                "varje bostads bilder. Förening är föreningens betyg, rangordningens mått på "
+                "risken i föreningens ekonomi: skuld, underhåll, "
                 "räntechock och aviserade höjningar. Område är områdets framtid: beslutad "
                 "tunnelbana, hur inkomst och utbildning utvecklas mot resten av länet och "
                 "planerat byggande i närheten. Det påverkar bara ordningen, aldrig priset, "
                 "eftersom det marknaden redan vet om området står i slutpriserna. Mot de %s "
                 "sålda objekten träffar modellen i snitt inom %s %%."
                 % (spell(_B["n"]), num(_B["medelfel"], 1)), S["fot"]))
-    # The client's assumptions behind the monthly cost in each band (beslut
-    # 2026-12-02), from the constants so that the text cannot drift from them.
-    A(Spacer(1, 1.5 * mm))
-    A(Paragraph("På maxbudets rad står den lägsta månadskostnaden om ni köper för maxbudet, vid "
-                "fast pris för priset: avgiften, räntan efter ränteavdrag och amorteringen där "
-                "banken kräver den. Den räknas med <b>en kontantinsats på %s Mkr</b> och <b>en "
-                "bolåneränta på %s %%</b>. Ränteavdraget är %s %% av räntan upp till %s om året "
-                "för var och en av er och %s %% därutöver, och amorteringen %s. En aviserad "
-                "avgiftshöjning som inte ligger i annonsens avgift är inräknad. Drift, el och "
-                "försäkring ingår inte. Där maxbudet kostar mer än <b>%s i månaden</b> står i en "
-                "egen ruta det högsta pris som ryms inom det. Rutan är en gräns för vad ni vill "
-                "betala i månaden, inte en värdering, och maxbudet står kvar bredvid."
-                % (num(CASH / 1e6, 1), num(100 * INTEREST, 1), num(100 * TAX_RELIEF),
-                   kr(TAX_RELIEF_CAP), num(100 * TAX_RELIEF_ABOVE),
-                   " eller ".join("%s %% av lånet om året över %s %% belåning"
-                                  % (num(100 * pct), num(100 * limit))
-                                  for limit, pct in AMORTISATION),
-                   kr(MONTHLY_CAP)),
-                S["fot"]))
     A(Spacer(1, 4 * mm))
 
     A(P("Rangordningen räknas fram ur er egen kravlista. Tyngst väger mycket naturligt ljus, "
         "helst genom fönster mot något öppet – vatten, park, fält eller takåsar – och därefter "
-        "natur i utsikten, föreningens betyg, alltså den risk i föreningens ekonomi som priset "
-        "inte bär, balkong eller terrass, områdets framtid och en eldstad: %s. "
+        "natur i utsikten, föreningens betyg, alltså risken i föreningens ekonomi, "
+        "balkong eller terrass, områdets framtid och en eldstad: %s. "
         "Renoveringsbehov räknas inte emot "
         "en bostad." % STEP_TEXT, "h3"))
     # In the tables' order and unnumbered, as the tables are (see PRINT_ORDER).
@@ -3725,30 +3454,16 @@ def verdict_band(o):
     before the price and had to read the section twice.
 
     Two rows since 2026-09-24. The first is the ranking's five criteria, in the
-    order of the ranking table. The second is the price in its three
-    layers with the asking price first, read left to right as the house
-    report's is: what the seller asks, what the market will probably pay, what
-    the property is worth to us, and what we bid up to.
+    order of the ranking table. The second is the price, read left to right:
+    what the seller asks, what the market will probably pay, and what we bid up
+    to.
 
-    The maximum bid is the upper bound of the justified value beside it, to the
-    krona, and it is printed anyway: the reader bidding needs one number, not a
-    range, and the cell says where it comes from. Task.md step 6 used to forbid
-    exactly this when the ceiling was J_high -- the same number under two
-    headings -- and it was the client's call to print it; the rule now is that
-    the bid cell names its source, so that the two cannot be read as two
-    answers.
+    The maximum bid is the upper bound of the range beside it, to the krona, and
+    it is printed anyway: the reader bidding needs one number, not a range. The
+    cell names its source, so that the two are not read as two answers.
     """
     s_ = o["slug"]
-    mv = o["mv"]
     small = "<br/><font size=6.5 color='#C9D6CF'>%s</font>"
-    # A fifth price cell only where the maximum bid costs more than the cap a
-    # month (beslut 2026-12-06); elsewhere the row keeps its four.
-    # The bid cell keeps its quarter of the band either way -- it holds the bid
-    # and the monthly cost side by side, and a fifth of the band wraps the cost
-    # -- so the fifth cell's room comes from the price cells, whose text wraps
-    # more gracefully.
-    price_widths = ([0.25] * 4 if o["takpris"] is None
-                    else [0.15, 0.195, 0.195, 0.25, 0.21])
 
     def cells(pairs):
         return [Paragraph("<font size=6.5 color='#C9D6CF'>%s</font><br/>"
@@ -3761,54 +3476,15 @@ def verdict_band(o):
                      + (small % forecast_text(s_) if GRADES[s_]["prognos"] else "")),
                     ("Område", NEIGHBOURHOOD[s_]["betyg"])])
 
-    def bid_cell(label, value, note):
-        """The last price cell: the figure, and on its line, right-aligned, the monthly cost at it.
-
-        A cell of its own because a Paragraph cannot align half a line; the
-        figure and the cost, each under its label, share two lines in a
-        two-column table without padding.
-        """
-        m = o["manad"]
-        inner_w = W * price_widths[3] - 8   # the cell less its padding (row() below)
-        head = "<font size=6.5 color='#C9D6CF'>%s</font>"
-        line = Table([[Paragraph(head % label.upper(), S["cell"]),
-                       Paragraph(head % "KOSTNAD/MÅN", S["cell_r"])],
-                      [Paragraph("<font color='#FFFFFF'>%s</font>" % value, S["cell"]),
-                       Paragraph("<font color='#FFFFFF'><b>%s</b></font>"
-                                 "<font size=6.5 color='#C9D6CF'> kr/mån</font>"
-                                 % num(round(m["total"], -2)), S["cell_r"])]],
-                     colWidths=[inner_w * 0.45, inner_w * 0.55])
-        line.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
-                                  ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                                  ("TOPPADDING", (0, 0), (-1, -1), 0),
-                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                                  ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
-        # What the cost holds is told once, in Kort svar; the cell names only
-        # the amortisation, the one part that differs between flats.
-        if m["amort_pct"]:
-            note += " · amortering %s %%" % num(100 * m["amort_pct"])
-        if o["hojning"]:
-            note += " · avgiften +%s %% aviserad" % num(o["hojning"])
-        return [line,
-                Paragraph("<font size=6.5 color='#C9D6CF'>%s</font>" % note, S["cell"])]
-
-    v_notes = []
-    if mv["d_premie_hog"] or mv["d_premie_med"]:
-        v_notes.append("halva premien över jämförelserna")
-    if not mv["forening"]["last"]:
-        v_notes.append("föreningen ej läst")
     if o.get("fast_pris"):
         # No bid to place: the cell tests the fixed price against the value.
-        gap = o["asking_price"] - o["v_hog"]
-        last = bid_cell("Fast pris mot värdet",
-                        "<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>",
-                        "mot motiverat värdes övre gräns · ingen budgivning")
+        gap = o["asking_price"] - o["pris_hog"]
+        last = ("Fast pris mot värdet",
+                ("<b>%s Mkr över</b>" % mkr(gap) if gap > 0 else "<b>Inom värdet</b>")
+                + small % "mot andrahandsvärdets övre gräns · ingen budgivning")
     else:
-        # Says where the figure comes from (valuation.max_bid), so that it is
-        # not read as a third answer beside the two intervals.
-        source = ("motiverat värde" if o["v_hog"] > o["pris_hog"] else "bedömt slutpris")
-        last = bid_cell("Maxbud", "<b>%s Mkr</b>" % mkr(o["maxbud"]),
-                        "= övre gränsen för %s, den högre av de två" % source)
+        last = ("Maxbud", "<b>%s Mkr</b>" % mkr(o["pris_hog"])
+                + small % "= övre gränsen för bedömt slutpris")
     prices = cells([
         # The seller's own figure, to the krona: it is not a model amount.
         ("Fast pris" if o.get("fast_pris") else "Utgångspris",
@@ -3817,26 +3493,10 @@ def verdict_band(o):
          "%s–%s Mkr" % (mkr(o["pris_lag"]), mkr(o["pris_hog"]))
          + small % ("förväntat %s Mkr" % mkr(o["pris_med"])
                     + ("" if o["meta"]["utg"]["used"] else " · bara jämförelser"))),
-        ("Motiverat värde", "%s–%s Mkr" % (mkr(o["v_lag"]), mkr(o["v_hog"]))
-         + small % " · ".join(["mittvärde %s Mkr" % mkr(o["v_med"])] + v_notes))]) + [last]
-    if o["takpris"] is not None:
-        # Said only where the cap leaves the bid below the lower bound of the
-        # expected final price: the flat is then out of reach in practice.
-        # Elsewhere the figure stands alone (client's call 2026-12-06). It is a
-        # cost limit, not a valuation, so it says nothing about what the flat
-        # is worth.
-        tp = o["takpris"]
-        if not tp:
-            value = "<b>Inget pris</b>" + small % "avgiften ensam är över gränsen"
-        else:
-            value = "<b>%s Mkr</b>" % mkr(tp)
-            if tp < o["pris_lag"]:
-                value += small % "under bedömt slutpris"
-        prices += cells([("Inom %s/mån" % kr(MONTHLY_CAP), value)])
+        last])
 
-    def row(cs, widths=None):
-        t = Table([cs], colWidths=[W * w for w in widths] if widths
-                  else [W / len(cs)] * len(cs))
+    def row(cs):
+        t = Table([cs], colWidths=[W / len(cs)] * len(cs))
         t.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), DARK),
             ("LINEAFTER", (0, 0), (-2, -1), 0.7, ACCENT),
@@ -3848,7 +3508,7 @@ def verdict_band(o):
         ]))
         return t
 
-    band = Table([[row(grades)], [row(prices, price_widths)]], colWidths=[W])
+    band = Table([[row(grades)], [row(prices)]], colWidths=[W])
     band.setStyle(TableStyle([
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
@@ -3867,14 +3527,13 @@ def property_sections(A):
                       anchor(o["slug"]))
 
         flag = ""
-        # Why the flat is here when it is not here by its viewing, and the one
-        # warning the selection used to give by leaving it out: an association
-        # nobody has read is not one to bid into.
+        # Why the flat is here when it is not here by its viewing, and the warning
+        # that an association nobody has read is not one to bid into.
         if request_mark(o["slug"]):
             flag += "<font color='#5A6560'><b>%s.</b></font><br/>" % request_mark(o["slug"])
-            if association.grade(o["slug"])["betyg"] == "Okänd":
-                flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
-                         "bud innan årsredovisningen är läst.</b></font><br/>")
+        if GRADES[o["slug"]]["betyg"] == "Okänd":
+            flag += ("<font color='#9B2C2C'><b>Föreningens ekonomi är inte läst – lägg inget "
+                     "bud innan årsredovisningen är läst.</b></font><br/>")
         nxt = _viewing_text(o["slug"], first=True)
         out.append(Paragraph("%s<b>%s</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; Mäklare: %s &nbsp;·&nbsp; %s%s" %
                              (flag, o["heading"], o["association"], o["agent"],
@@ -3913,7 +3572,7 @@ def property_sections(A):
              ["Annons (byrå)", o["agent"]],
              ["Underlagets årtal", o["accounts_year"]],
              ["Natur i utsikten", _GREEN_RATING[o["slug"]]],
-             ["Föreningens betyg", grade_text(o["slug"])],
+             ["Föreningens betyg", grade_basis_text(o["slug"])],
              ["Områdets framtid", NEIGHBOURHOOD[o["slug"]]["betyg"]]]
 
         def mini_table(rows, width):
@@ -4039,10 +3698,6 @@ def property_sections(A):
                     "att avvikelsen syns." % round(100 * VL.SAME_ASSOCIATION_SINGLE_BAND)]))
             out.append(Spacer(1, 2.5 * mm))
         out.append(P(fill_placeholders(o["price_reason"], o) + " " + conclusion(o)))
-        out.append(P("Från bedömt %s till motiverat värde"
-                     % ("andrahandsvärde" if o.get("fast_pris") else "slutpris"), "h3"))
-        out.append(P(_association_sentence(o), "pS"))
-        out.append(P(_value_steps(o), "pS"))
         out.append(P("<b>Renoveringsbehov.</b> " + fill_placeholders(o["renovation"], o)))
         return out
 
@@ -4052,24 +3707,16 @@ def property_sections(A):
             A(fl)
 
 
-def _sentence_case(t):
-    """First letter up and nothing else: str.capitalize() would print "Mycket svag" as "mycket svag"."""
-    return t[:1].upper() + t[1:]
-
-
 def others_section(A):
-    """The last section: the flats in the run that are not in the ranking.
+    """The flats in the run that can no longer be bought: sold, or still in the list
+    with the advert withdrawn, with the price they went for where there is one.
 
-    Two tables. The first is what was analysed and failed the selection, with
-    the reason; the second is what can no longer be bought -- sold, or still in
-    the list with its advert withdrawn -- with the price it went for where
-    there is one. Both are named because they are in the saved list or were
-    asked for: a flat the reader knows is for sale and cannot find in the
-    report reads as an oversight. Nothing in the run outside the ranking: no
-    section.
+    They are named because they are in the list or were asked for: a flat the
+    reader knows and cannot find in the report reads as an oversight. None in the
+    run: no section.
     """
     _gone = [BY_SLUG[s_] for s_ in OUT_OF_PLAY] + SOLD_IN_RUN
-    if not REJECTED and not _gone:
+    if not _gone:
         return
     section_start(A, "Övriga bostäder", "ovriga")
 
@@ -4077,37 +3724,32 @@ def others_section(A):
         return Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>"
                          % (o["name"], o["district"].split(",")[0]), S["cell"])
 
-    if REJECTED:
-        A(P("Utanför urvalet", "h2"))
-        A(P("Analyserade på samma sätt som de rangordnade, men utan eget avsnitt: urvalet "
-            "kräver att föreningen äger marken och har betyget Medel eller bättre.", "pS"))
-        _r = [["Bostad", "Visning", "Skäl"]]
-        for o in OBJECTS:
-            if o["slug"] in REJECTED:
-                _r.append([name_cell(o),
-                           Paragraph(_viewing_cell(o["slug"]),
-                                     ParagraphStyle("visning_o", parent=S["cell"], fontSize=7.0,
-                                                    leading=7.0 * tables.LEADING)),
-                           Paragraph(_sentence_case(" och ".join(REJECTED[o["slug"]])), S["cell"])])
-        A(table(_r, [W * 0.30, W * 0.25, W * 0.45], fontsize=7.5))
-        A(Spacer(1, 5 * mm))
+    A(P("Sålda eller med annonsen borttagen", "h2"))
+    A(P("I listan eller tillagda på er begäran, men utan något att buda på. De analyseras "
+        "inte vidare; ett slutpris räknas ändå med när modellen prövas mot de sålda.", "pS"))
+    _r = [["Bostad", "Status", "Utgångspris", "Slutpris", "Över utgångspris"]]
+    for o in _gone:
+        f = _BOOLI.get(o["slug"]) or {}
+        final, asking = f.get("slutpris"), o.get("asking_price")
+        _r.append([name_cell(o),
+                   "Såld" if f.get("sald") else "Annonsen borttagen",
+                   kr(asking) if asking else "–",
+                   kr(final) if final else "–",
+                   ("%+.0f %%" % (100.0 * (final / asking - 1))).replace("-", "−")
+                   if final and asking else "–"])
+    A(table(_r, [W * 0.30, W * 0.19, W * 0.17, W * 0.17, W * 0.17],
+            align={2: "RIGHT", 3: "RIGHT", 4: "RIGHT"}, fontsize=7.5))
 
-    if _gone:
-        A(P("Sålda eller med annonsen borttagen", "h2"))
-        A(P("I listan eller tillagda på er begäran, men utan något att buda på. De analyseras "
-            "inte vidare; ett slutpris räknas ändå med när modellen prövas mot de sålda.", "pS"))
-        _r = [["Bostad", "Status", "Utgångspris", "Slutpris", "Över utgångspris"]]
-        for o in _gone:
-            f = _BOOLI.get(o["slug"]) or {}
-            final, asking = f.get("slutpris"), o.get("asking_price")
-            _r.append([name_cell(o),
-                       "Såld" if f.get("sald") else "Annonsen borttagen",
-                       kr(asking) if asking else "–",
-                       kr(final) if final else "–",
-                       ("%+.0f %%" % (100.0 * (final / asking - 1))).replace("-", "−")
-                       if final and asking else "–"])
-        A(table(_r, [W * 0.30, W * 0.19, W * 0.17, W * 0.17, W * 0.17],
-                align={2: "RIGHT", 3: "RIGHT", 4: "RIGHT"}, fontsize=7.5))
+
+# common/final_prices.py has these with motiverat varde as well, which the house
+# analysis still prints and this report does not (beslut 2026-12-23).
+FINAL_PRICE_INTRO = (
+    "Analyserade bostäder som har sålts. Bedömningen är räknad med dagens modell och underlag, "
+    "utan den egna affären, och är alltså inte den siffra som stod i rapporten när "
+    "objektet var till salu. Slutpriset är källans eget. De två sista kolumnerna visar hur "
+    "långt slutpriset låg över (+) eller under (−) talet, i procent av talet. Den lilla "
+    "tabellen ger deras genomsnitt.")
+FINAL_PRICE_HEADERS = ["Bedömt slutpris", "Slutpris", "Över bedömt förväntat", "Över maxbud"]
 
 
 def final_price_section(A):
@@ -4123,33 +3765,35 @@ def final_price_section(A):
     if not per:
         return
     section_start(A, final_prices.TITLE, "slutpriser")
-    A(P(final_prices.INTRO % "bostäder", "pS"))
+    A(P(FINAL_PRICE_INTRO, "pS"))
     _num = ParagraphStyle("slutpris_tal", parent=S["cell"], alignment=2, fontSize=7.5,
                           leading=7.5 * tables.LEADING)
     _by_slug = {o["slug"]: o for o in FACTS.ALL}
-    _value = {s_: VL.justified_value(s_, b_["lag"], b_["hog"], b_["median"], b_["jmf"]) for s_, b_ in per.items()}
-    _bid = {s_: None if _by_slug[s_].get("fast_pris") else _value[s_]["maxbud"] for s_ in per}
-    _means = final_prices.averages([(b_["slutpris"], b_["median"], _value[s_]["v_med"], _bid[s_])
-                                    for s_, b_ in per.items()])
+    _expected = {s_: b_["median"] for s_, b_ in per.items()}
+    _bid = {s_: None if _by_slug[s_].get("fast_pris") else b_["hog"] for s_, b_ in per.items()}
+
+    def average(reference):
+        """The mean of a column, without the rows that print a dash."""
+        shares = [final_prices.over(per[s_]["slutpris"], v) for s_, v in reference.items() if v]
+        return final_prices.percent_cell(sum(shares) / len(shares) if shares else None)
+    _means = zip(FINAL_PRICE_HEADERS[2:], (average(_expected), average(_bid)))
     _t = table([["", "Genomsnitt"]] + [[label, Paragraph(cell, _num)] for label, cell in _means],
                [W * 0.28, W * 0.14], align={1: "RIGHT"}, fontsize=7.5)
     _t.hAlign = "LEFT"  # this report's tables are centred, which only shows on a narrow one
     A(_t)
     A(Spacer(1, 4 * mm))
-    _r = [["Bostad"] + final_prices.HEADERS]
+    _r = [["Bostad"] + FINAL_PRICE_HEADERS]
     for slug in final_prices.most_over_first(list(per), lambda s_: per[s_]["slutpris"], _bid.get):
-        b, o, mv = per[slug], _by_slug[slug], _value[slug]
+        b, o = per[slug], _by_slug[slug]
         place = o["district"].split(",")[0] + (" – fast pris" if o.get("fast_pris") else "")
         _r.append([Paragraph("<b>%s</b><br/><font size=7 color='#5A6560'>%s</font>"
                              % (o["name"].split(",")[0], place), S["cell"]),
                    Paragraph(final_prices.estimate_cell(mkr(b["lag"]), mkr(b["median"]), mkr(b["hog"])), _num),
-                   Paragraph(final_prices.estimate_cell(mkr(mv["v_lag"]), mkr(mv["v_med"]), mkr(mv["v_hog"])), _num),
                    Paragraph(kr(b["slutpris"]), _num),
                    Paragraph(final_prices.over_cell(b["slutpris"], b["median"]), _num),
-                   Paragraph(final_prices.over_cell(b["slutpris"], mv["v_med"]), _num),
                    Paragraph(final_prices.over_cell(b["slutpris"], _bid[slug]), _num)])
-    A(table(_r, [W * 0.21, W * 0.17, W * 0.17, W * 0.135, W * 0.11, W * 0.11, W * 0.095],
-            align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT", 5: "RIGHT", 6: "RIGHT"},
+    A(table(_r, [W * 0.28, W * 0.22, W * 0.18, W * 0.17, W * 0.15],
+            align={1: "RIGHT", 2: "RIGHT", 3: "RIGHT", 4: "RIGHT"},
             fontsize=7.5))
 
 
@@ -4159,14 +3803,14 @@ def final_price_section(A):
 def story():
     """The sections in printing order.
 
-    Four kinds: the ranking, one section per ranked flat, the flats that were
-    analysed but are not in the ranking (all three since 2026-10-16,
-    uppdragsgivarens beslut), and every sold flat against the model (since
-    2026-11-04). Each starts on a page of its own with a top-level heading and
-    a top-level entry in the PDF outline. The cover, the concepts page, the
-    method, the comparisons, the sold test, the bid strategy, the checklist and
-    the source list were dropped the same day: the report is read for what to
-    view and what to bid, and the rest is in the code and in AGENTS.md.
+    Four kinds: the ranking, one section per ranked flat, the flats that can no
+    longer be bought (all three since 2026-10-16, uppdragsgivarens beslut), and
+    every sold flat against the model (since 2026-11-04). Each starts on a page
+    of its own with a top-level heading and a top-level entry in the PDF
+    outline. The cover, the concepts page, the method, the comparisons, the sold
+    test, the bid strategy, the checklist and the source list were dropped the
+    same day: the report is read for what to view and what to bid, and the rest
+    is in the code and in AGENTS.md.
     """
     ut = []
     A = ut.append
@@ -4218,7 +3862,7 @@ def save_galleries():
 def missing_per_property():
     """What a selected flat still lacks before its section can be printed.
 
-    The selection changes with every period, so a flat can be ranked for the
+    The run changes with every period, so a flat can be ranked for the
     first time in a run that has analysed it but never printed it: its
     pictures and captions are written only for flats that get a section. Said as a list before the build starts,
     rather than as a KeyError halfway through it.
@@ -4255,7 +3899,7 @@ def main():
     save_galleries()
     _missing = missing_per_property()
     if _missing:
-        print("Bostäder i urvalet saknar det deras avsnitt trycks ur:")
+        print("Bostäder i körningen saknar det deras avsnitt trycks ur:")
         for m_ in _missing:
             print("  %s" % m_)
         return 1

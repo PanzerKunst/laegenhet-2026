@@ -68,16 +68,18 @@ from common import saved_list
 
 # The sentences belong here and not in common/: they reach the reader, printed
 # on the cover when a stop is overridden with --override-guard.
-TRUNCATED_SENTENCE = ("den sparade listan uppger %d bostäder men avskriften av den "
+TRUNCATED_SENTENCE = ("listan uppger %d bostäder men avskriften av den "
             "har %d rader — läs om listan, avskriften är avbruten")
-STALE_SENTENCE = ("den sparade listan lästes för %d dagar sedan (%s); sedan dess vet vi "
+STALE_SENTENCE = ("listan lästes för %d dagar sedan (%s); sedan dess vet vi "
           "inte om den rört sig")
 
 
 # The shared list. Its address is owned by this module because it is the
 # reading's address and not a fact about any property; the title is what the
 # report's file name and text call the list.
-LIST_URL = "https://www.booli.se/sparade/bostader/876024"
+# Since 2026-12-23 it is the page of a single flat and not a saved list
+# (uppdragsgivarens beslut); until then it was /sparade/bostader/876024.
+LIST_URL = "https://www.booli.se/bostad/655877"
 LIST_TITLE = "lägenheter"
 LIST_FILE = os.path.join(HERE, "lista.json")
 
@@ -169,25 +171,25 @@ def deviations(lst, alla, build_date, unanalysed=(), requested=()):
     for b in lst["bostader"]:
         o = objects.get(b["id"])
         if o is None:
-            stopp.append("%s står i den sparade listan men finns inte i faktabasen — "
+            stopp.append("%s står i listan men finns inte i faktabasen — "
                          "lägg in booli.se%s i facts.NOT_ANALYSED, eller i facts.ALL "
                          "om startdatumet väljer den"
                          % (b["adress"], b.get("href") or "/bostad/%d" % b["id"]))
             continue
         in_list.add(o["slug"])
         if not o.get("active", True):
-            stopp.append("%s står i den sparade listan men bär active=False och "
+            stopp.append("%s står i listan men bär active=False och "
                          "left_list_on=%s — listan och faktabasen säger emot varandra"
                          % (b["adress"], o.get("left_list_on") or "?"))
 
     for o in unanalysed:
         if o["slug"] not in in_list:
-            stopp.append("%s står inte längre i den sparade listan — ta bort raden ur "
+            stopp.append("%s står inte längre i listan — ta bort raden ur "
                          "facts.NOT_ANALYSED; den är aldrig analyserad och har inget "
                          "underlag att bevara" % o["name"])
     for o in alla:
         if o.get("active", True) and o["slug"] not in in_list and o["slug"] not in requested:
-            stopp.append("%s ingår i faktabasen som aktiv men står inte i den sparade "
+            stopp.append("%s ingår i faktabasen som aktiv men står inte i "
                          "listan (läst %s) — sätt active=False och left_list_on=%s. "
                          "Bostaden försvinner då ur rangordningen och rapporten och "
                          "analyseras inte om; underlaget behålls, och ett slutpris "

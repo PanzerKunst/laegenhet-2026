@@ -38,10 +38,9 @@ darfor 0, 2, 3 och inte 0, 1, 2 -- ett hopp over steget 1 -- sa att
 points_per_step() och utslagsregeln fungerar som for de ovriga. even_steps() sager vilka
 skalor som har jamna steg, sa att rapporten inte beskriver eldstaden i steg.
 
-Svansen -- de som inte uppfyller grundkravet att foreningen ager marken -- star
-dar den star av en regel och inte av sina meriter. Ett ljus som inte gar att
-bedoma (Ej bedömd) gor bostaden omojlig att rakna pa, eftersom ljuset ar det
-framsta kriteriet; den hamnar sist bland markagarna. En natur som inte ar
+Tomtratt raknas inte emot en bostad i ordningen (uppdragsgivarens beslut
+2026-12-23). Ett ljus som inte gar att bedoma (Ej bedömd) gor bostaden omojlig
+att rakna pa, eftersom ljuset ar det framsta kriteriet; den hamnar sist. En natur som inte ar
 bedomd raknas daremot som Svag, pa samma satt som en forening vars skuld inte
 ar last far Okänd och vager som Svag: for valet av bostad ar ovisshet en
 nackdel i sig.

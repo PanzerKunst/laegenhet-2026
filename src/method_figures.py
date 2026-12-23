@@ -419,11 +419,6 @@ def backtest():
             # (uppdragsgivarnas beslut 2026-12-05): valued as of today the test
             # also saw comparables sold after it, at a later price level.
             _rows, lo, med, hi, meta = VL.value_of(slug, ren, as_of=f["borttagen"])
-            # Medianen med foreningsavdraget draget, som det dras i motiverat
-            # varde. Termen lag i J fram till 2026-09-24 och flyttades darfor att
-            # de tva felen ar lika; det ska rapporten kunna visa med tal som
-            # raknas fram, inte med ett som skrivits av den dagen.
-            med_f = med - VL.justified_value(slug, lo, hi, med, meta["jmf"])["d_forening_med"]
             # The two readings J is taken over, each on its own as well. The
             # asking-price reading enters J by an assumed weight and not by one
             # fitted here (common/asking.py), and the report must be able to show
@@ -432,7 +427,6 @@ def backtest():
             med_utg = u["asking"][1] if u["used"] else None
             per[slug] = dict(median=med, lag=lo, hog=hi, jmf=meta["jmf"], slutpris=f["slutpris"], datum=f["borttagen"],
                              fel=(med - f["slutpris"]) / f["slutpris"] * 100,
-                             fel_forening=(med_f - f["slutpris"]) / f["slutpris"] * 100,
                              median_jmf=meta["jmf"][1],
                              fel_jmf=(meta["jmf"][1] - f["slutpris"]) / f["slutpris"] * 100,
                              median_utg=med_utg, utg=u["used"],
@@ -444,7 +438,6 @@ def backtest():
             return (sum(v) / len(v)) if v else None
         with_asking = {s_ for s_, x in per.items() if x["utg"]}
         return dict(n=len(per), medelfel=mean_abs("fel"),
-                    medelfel_forening=mean_abs("fel_forening"),
                     medelfel_jmf=mean_abs("fel_jmf"),
                     # The subset with an asking-price reading, where all three can
                     # be compared on the same sales.
@@ -571,8 +564,6 @@ if __name__ == "__main__":
     print('\nBACKTEST   %.2f %% mean error against %d sold; %d inside J_low..J_high, %d above, %d below'
           % (b["medelfel"], b["n"], b["inom"], b["over"], b["under"]))
     print('           %.2f %% from the comparables alone' % b["medelfel_jmf"])
-    print('           %.2f %% with the association term drawn, as it was in J until 2026-09-24'
-          % b["medelfel_forening"])
     d = b["delmangd"]
     print('           on the %d with an asking-price reading: combined %.2f %%, comparables '
           '%.2f %%, asking price %.2f %%' % (b["n_utg"], d["kombinerat"], d["jmf"], d["utg"]))

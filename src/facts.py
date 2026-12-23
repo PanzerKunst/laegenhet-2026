@@ -28,7 +28,7 @@ New production sold at a fixed price carries fast_pris=True, and asking_price
 is then that fixed price: everything the buyer pays the association, which is
 the insats plus the upplåtelseavgift where the price list splits the two.
 fast_pris keeps it out of J's asking-price reading (common/asking.py) and
-turns the maximum bid into a test of the price against the justified value.
+turns the maximum bid into a test of the price against J's upper bound.
 fee is the base monthly fee in the price list, without the TV, electricity
 and hot water some developers bill on top: that is what the comparables' fees
 on Booli are. Before the association has accounts, its figures come from the
@@ -100,6 +100,8 @@ ALL = [
  ),
  dict(
   slug='grondalsvagen120',
+  active=False,
+  left_list_on='2026-12-23',
   added_on='2026-12-04',
   name='Gröndalsvägen 120',
   district='Gröndal, Stockholm',
@@ -154,6 +156,8 @@ ALL = [
  ),
  dict(
   slug='virkesvagen15',
+  active=False,
+  left_list_on='2026-12-23',
   added_on='2026-12-04',
   name='Virkesvägen 15',
   district='Hammarby Sjöstad, Stockholm',
@@ -210,6 +214,8 @@ ALL = [
  ),
  dict(
   slug='tegelviksgatan38',
+  active=False,
+  left_list_on='2026-12-23',
   added_on='2026-12-04',
   name='Tegelviksgatan 38',
   district='Södermalm (Barnängen), Stockholm',
@@ -322,6 +328,8 @@ ALL = [
  ),
  dict(
   slug='atlasvagen31',
+  active=False,
+  left_list_on='2026-12-23',
   added_on='2026-12-04',
   name='Atlasvägen 31',
   district='Sickla, Nacka',
@@ -522,7 +530,7 @@ ALL = [
   renovation="Kök, badrum och golv saknas och ska byggas: ett kök ungefär 250–400 tkr, ett badrum 250–400 tkr och golv och ytskikt 100–200 tkr.",
  ),
  dict(
-  slug="wollmaryxkullsgatan10", added_on="2026-12-02",
+  slug="wollmaryxkullsgatan10", active=False, left_list_on="2026-12-23", added_on="2026-12-02",
   name="Wollmar Yxkullsgatan 10",
   district="Södermalm (Mariatorget), Stockholm",
   heading="3 rok, 77 kvm, våning 1 av 4 – trea från 1927 vid Mariatorget med öppen spis och balkong mot en lummig gård",
@@ -669,7 +677,7 @@ ALL = [
   renovation="Ingenting som behöver göras; köket och badrummet är i bruk.",
  ),
  dict(
-  slug="sandhamnsgatan42a", added_on="2026-12-02",
+  slug="sandhamnsgatan42a", active=False, left_list_on="2026-12-23", added_on="2026-12-02",
   name="Sandhamnsgatan 42A",
   district="Gärdet (Övre Gärdet), Stockholm",
   heading="2,5 rok, 67 kvm, våning 6 av 7 – tvåa med balkong i ett hus från 1993, på tomträtt",
@@ -812,7 +820,7 @@ ALL = [
   renovation="Skicket är inte genomgånget.",
  ),
  dict(
-  slug="wennerbergsgatan6bvaning6", added_on="2026-11-28",
+  slug="wennerbergsgatan6bvaning6", active=False, left_list_on="2026-12-23", added_on="2026-11-28",
   name="Wennerbergsgatan 6B, vån 6",
   district="Kungsholmen (Marieberg), Stockholm",
   heading="3 rok, 64 kvm, våning 6 – trea högt upp i Marieberg med fönster åt tre väderstreck, vattenutsikt och stor balkong",
@@ -905,7 +913,7 @@ ALL = [
   renovation="Kök och badrum är i bruk; inget prissatt.",
  ),
  dict(
-  slug="skedviksvagen1", added_on="2026-11-28",
+  slug="skedviksvagen1", active=False, left_list_on="2026-12-23", added_on="2026-11-28",
   name="Skedviksvägen 1",
   district="Årsta, Stockholm",
   heading="3 rok, 73 kvm, våning 2 av 6 – trea från 1946 i Årsta med balkong, på tomträtt",
@@ -1040,7 +1048,7 @@ ALL = [
   renovation="Skicket är inte genomgånget.",
  ),
  dict(
-  slug="karlbergsvagen67", added_on="2026-11-28",
+  slug="karlbergsvagen67", active=False, left_list_on="2026-12-23", added_on="2026-11-28",
   name="Karlbergsvägen 67",
   district="Vasastan (Birkastan), Stockholm",
   heading="2 rok, 62 kvm, våning 4 av 5 – sekelskiftestvåa i Birkastan med två fungerande kakelugnar och söderbalkong mot gården",
@@ -1182,7 +1190,7 @@ ALL = [
   renovation="Köket är modernt och badrummet i bruk; inget prissatt.",
  ),
  dict(
-  slug="adanilssonsgata5", added_on="2026-11-28",
+  slug="adanilssonsgata5", active=False, left_list_on="2026-12-23", added_on="2026-11-28",
   name="Ada Nilssons gata 5",
   district="Hägersten (Fruängen), Stockholm",
   heading="2 rok, 62 kvm, våning 4 av 9 – tvåa från 2010 i Fruängen med stor balkong i söder och nytt kök",
@@ -1230,7 +1238,7 @@ ALL = [
  ),
  # -- tillkomna med lasningen av listan Lagenheter 26 november 2026
  dict(
-  slug="skontorpsvagen9", added_on="2026-11-26",
+  slug="skontorpsvagen9", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Sköntorpsvägen 9",
   district="Årsta, Stockholm",
   heading="3 rok, 70 kvm, våning 2 – funkistrea från 1940-talet med stor balkong i kvällssol, invid Årstaskogen",
@@ -1324,7 +1332,7 @@ ALL = [
   renovation="Annonsen daterar inte kök och badrum; inget prissatt.",
  ),
  dict(
-  slug="vindragarvagen4", added_on="2026-11-26",
+  slug="vindragarvagen4", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Vindragarvägen 4",
   district="Södermalm (Reimersholme), Stockholm",
   heading="3 rok, 62 kvm, våning 6 – funkistrea högt och fritt på Reimersholme med södervänd balkong och utsikt över vatten och stad",
@@ -1420,7 +1428,7 @@ ALL = [
   renovation="Kök från 2019 och renoverat badrum; inget prissatt.",
  ),
  dict(
-  slug="hovdingagatan34", added_on="2026-11-26",
+  slug="hovdingagatan34", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Hövdingagatan 34",
   district="Aspudden (Örnsberg), Stockholm",
   heading="3 rok, 64 kvm, våning 3 av 3 – funkistrea högst upp med gavelvardagsrum, spröjsade fönster och balkong mot grönskan",
@@ -1468,7 +1476,7 @@ ALL = [
   renovation="Annonsen daterar inte kök och badrum; inget prissatt.",
  ),
  dict(
-  slug="lundagatan37", added_on="2026-11-26",
+  slug="lundagatan37", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Lundagatan 37",
   district="Södermalm (Zinkensdamm), Stockholm",
   heading="2 rok, 58 kvm, våning 4 av 4 – genomgående sekelskiftestvåa högst upp med 3,3 meter i tak och balkong i söder",
@@ -1517,7 +1525,7 @@ ALL = [
   renovation="Kök och badrum är i bruk; inget prissatt.",
  ),
  dict(
-  slug="vasaloppsvagen118", added_on="2026-11-26",
+  slug="vasaloppsvagen118", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Vasaloppsvägen 118",
   district="Västertorp, Stockholm",
   heading="3 rok, 80 kvm, våning 3 av 3 – genomgående trea högst upp i ett hus från 2011 med två balkonger, på tomträtt",
@@ -1606,7 +1614,7 @@ ALL = [
   renovation="Skicket är inte genomgånget.",
  ),
  dict(
-  slug="torstenalmsgata15", added_on="2026-11-26",
+  slug="torstenalmsgata15", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Torsten Alms Gata 15",
   district="Aspudden (Örnsberg), Stockholm",
   heading="3 rok, 73 kvm, våning 3 av 3 – trea högst upp vid Aspuddsparken med balkong mot lummiga träd, på tomträtt",
@@ -1650,7 +1658,7 @@ ALL = [
   renovation="Skicket är inte genomgånget.",
  ),
  dict(
-  slug="paternostervagen24d", added_on="2026-11-26",
+  slug="paternostervagen24d", active=False, left_list_on="2026-12-23", added_on="2026-11-26",
   name="Paternostervägen 24D",
   district="Hammarbyhöjden, Stockholm",
   heading="4 rok, 88,5 kvm, bottenvåning – lägenhet med egen entré och stor uteplats från 1952, på tomträtt",
@@ -1989,7 +1997,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget prissatt.",
  ),
  dict(
-  slug="lindhagensterrassen9", added_on="2026-11-22",
+  slug="lindhagensterrassen9", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Lindhagensterrassen 9",
   district="Kungsholmen (Stadshagen), Stockholm",
   heading="3 rok, 80,5 kvm, våning 11 – högt läge i ett hus från 2009 med inglasad balkong och vid utsikt över staden",
@@ -2037,7 +2045,7 @@ ALL = [
   renovation="Skicket går inte att bedöma; annonsen har inga bilder inifrån.",
  ),
  dict(
-  slug="ringvagen108", added_on="2026-11-22",
+  slug="ringvagen108", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Ringvägen 108",
   district="Södermalm (Skanstull), Stockholm",
   heading="3,5 rok, 90 kvm, våning 5 av 6 – genomgående sekelskifteslägenhet från 1912 med stor balkong i söder mot gården",
@@ -2083,7 +2091,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget prissatt.",
  ),
  dict(
-  slug="timmermansgatan44", added_on="2026-11-22",
+  slug="timmermansgatan44", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Timmermansgatan 44",
   district="Södermalm (Mariatorget), Stockholm",
   heading="3 rok, 66 kvm, högst upp – genomgående trea med balkong i väster mot gården",
@@ -2131,7 +2139,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget prissatt.",
  ),
  dict(
-  slug="malmgardsvagen28", added_on="2026-11-22",
+  slug="malmgardsvagen28", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Malmgårdsvägen 28",
   district="Södermalm (Vita bergen), Stockholm",
   heading="3 rok, 66 kvm, våning 2 – hörntrea från 1929 rakt mot Vitabergsparken, med balkong i sydost",
@@ -2178,7 +2186,7 @@ ALL = [
   renovation="Inget prissatt; badrummet är nytt med stambytet.",
  ),
  dict(
-  slug="tullgardsgatan14", added_on="2026-11-22",
+  slug="tullgardsgatan14", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Tullgårdsgatan 14",
   district="Södermalm (Tullgården), Stockholm",
   heading="3 rok, 73 kvm, våning 3 – hörnlägenhet från 1994 med balkong och sjöglimt mot Hammarby sjö",
@@ -2271,7 +2279,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget prissatt.",
  ),
  dict(
-  slug="gotaforsvagen20", added_on="2026-11-22",
+  slug="gotaforsvagen20", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Götaforsvägen 20",
   district="Stureby, Stockholm",
   heading="3 rok, 67 kvm, högst upp – totalrenoverad trea från 1952 med balkong i sydväst",
@@ -2452,7 +2460,7 @@ ALL = [
   renovation="Inget prissatt.",
  ),
  dict(
-  slug="pilgrimsvagen70", added_on="2026-11-22",
+  slug="pilgrimsvagen70", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Pilgrimsvägen 70",
   district="Hägersten (Aspudden), Stockholm",
   heading="3 rok, 58 kvm, våning 2 av 4 – trea i ett hus från 1912 med grönska utanför fönstren",
@@ -2496,7 +2504,7 @@ ALL = [
   renovation="Inget prissatt.",
  ),
  dict(
-  slug="backvagen120", added_on="2026-11-22",
+  slug="backvagen120", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Bäckvägen 120",
   district="Hägerstensåsen, Stockholm",
   heading="3 rok, 57 kvm, våning 1 av 3 – funkistrea från 1939 med fungerande öppen spis och balkong mot gårdens tallar",
@@ -2634,7 +2642,7 @@ ALL = [
   renovation="Skicket beskrivs inte närmare; inget prissatt.",
  ),
  dict(
-  slug="nyarsvagen10", added_on="2026-11-22",
+  slug="nyarsvagen10", active=False, left_list_on="2026-12-23", added_on="2026-11-22",
   name="Nyårsvägen 10",
   district="Midsommarkransen, Stockholm",
   heading="4 rok, 86 kvm, högst upp – renoverad fyra från 1947 med fungerande öppen spis och balkong mot trädkronorna",
@@ -4154,7 +4162,7 @@ ALL = [
   renovation="Skicket går inte att bedöma; annonsen har inga bilder inifrån.",
  ),
  dict(
-  slug="pokalvagen3", added_on="2026-11-17",
+  slug="pokalvagen3", active=False, left_list_on="2026-12-23", added_on="2026-11-17",
   name="Pokalvägen 3",
   district="Södermalm (Reimersholme), Stockholm",
   heading="3 rok, 79 kvm, våning 6 av 7 – hörntrea med panoramautsikt över vatten och trädkronor på "
@@ -4375,7 +4383,7 @@ ALL = [
   renovation="Ingenting som behöver göras enligt annonsen.",
  ),
  dict(
-  slug="sigurdringsgata6vaning2", added_on="2026-11-17",
+  slug="sigurdringsgata6vaning2", active=False, left_list_on="2026-12-23", added_on="2026-11-17",
   name="Sigurd Rings gata 6",
   district="Hägersten (Aspudden), Stockholm",
   heading="4 rok, 56 kvm, våning 2 av 4 – fyrarummare med balkong i ett hus från 1948, på tomträtt",
@@ -4747,7 +4755,7 @@ ALL = [
  ),
  # -- tillkomna med lasningen av listan Killer lagenheter 12 november 2026, snart till salu
  dict(
-  slug="birgerjarlsgatan115a", added_on="2026-11-12",
+  slug="birgerjarlsgatan115a", active=False, left_list_on="2026-12-23", added_on="2026-11-12",
   name="Birger Jarlsgatan 115A",
   district="Vasastan (Sibirien, Roslagstull), Stockholm",
   heading="3 rok, 79 kvm, våning 6 av 6 – vindsetage från 2019 med terrass i sydväst och "
@@ -4970,7 +4978,7 @@ ALL = [
   renovation="Bostaden är genomgående renoverad; inget att renovera.",
  ),
  dict(
-  slug="smedsbacksgatan32vaning3", added_on="2026-11-10",
+  slug="smedsbacksgatan32vaning3", active=False, left_list_on="2026-12-23", added_on="2026-11-10",
   name="Smedsbacksgatan 32",
   district="Gärdet (Övre Gärdet), Stockholm",
   heading="3 rok, 66 kvm, våning 3 av 5 – renoverad lägenhet i högt läge med öppen spis och tre "
@@ -5412,7 +5420,7 @@ ALL = [
   renovation="Kök och badrum är renoverade; inget prissatt.",
  ),
  dict(
-  slug="tellusborgsvagen33", added_on="2026-11-10",
+  slug="tellusborgsvagen33", active=False, left_list_on="2026-12-23", added_on="2026-11-10",
   name="Tellusborgsvägen 33",
   district="Midsommarkransen, Stockholm",
   heading="3 rok, 65 kvm, våning 4 av 4 – trea högst upp med balkong mot gården, i en förening på "
@@ -5464,7 +5472,7 @@ ALL = [
   renovation="Inget prissatt.",
  ),
  dict(
-  slug="stockholmsvagen19", added_on="2026-11-08",
+  slug="stockholmsvagen19", active=False, left_list_on="2026-12-23", added_on="2026-11-08",
   name="Stockholmsvägen 19",
   district="Gamla Enskede, Stockholm",
   heading="2 rok, 73,4 kvm, våning 1 av 3 – sekelskiftestvåa med balkong mot grönskan, i en "
@@ -5849,7 +5857,7 @@ ALL = [
   renovation="Nyproduktion; inget att renovera.",
  ),
  dict(
-  slug="brannkyrkagatan54a", added_on="2026-11-08",
+  slug="brannkyrkagatan54a", active=False, left_list_on="2026-12-23", added_on="2026-11-08",
   name="Brännkyrkagatan 54A",
   district="Södermalm (Mariaberget), Stockholm",
   heading="3 rok, 93 kvm, våning 2 av 4 – genomgående jugendtrea på Mariaberget med tre "
@@ -5982,7 +5990,7 @@ ALL = [
   renovation="Kök och badrum är renoverade; inget prissatt.",
  ),
  dict(
-  slug="drottningholmsvagen76", added_on="2026-11-08",
+  slug="drottningholmsvagen76", active=False, left_list_on="2026-12-23", added_on="2026-11-08",
   name="Drottningholmsvägen 76",
   district="Kungsholmen (Thorildsplan), Stockholm",
   heading="2,5 rok, 66 kvm, våning 2 – genomgående tjugotalsvåning med öppen spis och balkong "
@@ -6852,7 +6860,7 @@ ALL = [
   renovation="Byggd 2021; inget att renovera.",
  ),
  dict(
-  slug="norraagnegatan32", added_on="2026-11-08",
+  slug="norraagnegatan32", active=False, left_list_on="2026-12-23", added_on="2026-11-08",
   name="Norra Agnegatan 32",
   district="Kungsholmen (Rådhuset), Stockholm",
   heading="4 rok, 83 kvm, våning 5 av 5 – vindsvåning med solig terrass och tre sovrum, i en "
@@ -14986,7 +14994,7 @@ ALL = [
  ),
 
  dict(
-  slug="renstiernasgata28", added_on="2026-09-28",
+  slug="renstiernasgata28", active=False, left_list_on="2026-12-23", added_on="2026-09-28",
   name="Renstiernas gata 28",
   district="Södermalm (SoFo), Stockholm",
   heading="5 rok, 91 kvm, våning 5 av 5 – genomgående högst upp med utsikt mot Sofia kyrka",
@@ -15824,7 +15832,7 @@ ALL = [
  ),
 
  dict(
-  slug="assessorsgatan14", added_on="2026-09-28",
+  slug="assessorsgatan14", active=False, left_list_on="2026-12-23", added_on="2026-09-28",
   name="Assessorsgatan 14",
   district="Södermalm (Maria), Stockholm",
   heading="3 rok, 85 kvm, våning 5 av 5 – kakelugn och västerbalkong högst upp, på tomträtt",
@@ -18991,7 +18999,7 @@ ALL = [
  ),
 
  dict(
-  slug="lignagatan4", added_on="2026-10-16",
+  slug="lignagatan4", active=False, left_list_on="2026-12-23", added_on="2026-10-16",
   name="Lignagatan 4",
   district="Södermalm (Högalid), Stockholm",
   heading="3 rok, 79 kvm, våning 3 av 5 – genomgående sekelskiftestrea med fungerande kakelugn "
@@ -20799,7 +20807,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="ringvagen9f", added_on="2026-10-21",
+  slug="ringvagen9f", active=False, left_list_on="2026-12-23", added_on="2026-10-21",
   name="Ringvägen 9F",
   district="Södermalm (Mariatorget), Stockholm",
   heading="3 rok, 74 kvm, våning 5 av 6 – genomgående med västerbalkong, på tomträtt",
@@ -20851,7 +20859,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="lindhagensgatan59", added_on="2026-10-21",
+  slug="lindhagensgatan59", active=False, left_list_on="2026-12-23", added_on="2026-10-21",
   name="Lindhagensgatan 59",
   district="Kungsholmen (Thorildsplan), Stockholm",
   heading="2,5 rok, 73 kvm, våning 3 av 4 – med balkong mot gården, i en förening med "
@@ -20907,7 +20915,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="stockholmsvagen22", added_on="2026-10-21",
+  slug="stockholmsvagen22", active=False, left_list_on="2026-12-23", added_on="2026-10-21",
   name="Stockholmsvägen 22",
   district="Gamla Enskede, Stockholm",
   heading="2 rok, 65 kvm, våning 2 av 3 – i ett jugendhus från 1910 med eldstad, i en "
@@ -20961,7 +20969,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="olofdalinsvag16", added_on="2026-10-21",
+  slug="olofdalinsvag16", active=False, left_list_on="2026-12-23", added_on="2026-10-21",
   name="Olof Dalins väg 16",
   district="Kungsholmen (Kristineberg), Stockholm",
   heading="3 rok, 67 kvm, våning 7 av 7 – gavellägenhet högst upp med utsikt över "
@@ -22111,7 +22119,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="allanedwallsgata4", added_on="2026-10-23",
+  slug="allanedwallsgata4", active=False, left_list_on="2026-12-23", added_on="2026-10-23",
   name="Allan Edwalls gata 4",
   district="Aspudden (Örnsberg), Stockholm",
   heading="3,5 rok, 88 kvm, våning 4 av 6 – gavellägenhet från 2009 med fönster åt tre håll "
@@ -23061,7 +23069,7 @@ ALL = [
   renovation="Kök och badrum är renoverade; inget att renovera.",
  ),
  dict(
-  slug="pelargatan11", added_on="2026-10-24",
+  slug="pelargatan11", active=False, left_list_on="2026-12-23", added_on="2026-10-24",
   name="Pelargatan 11",
   district="Skärmarbrink (Hammarbyhöjden), Stockholm",
   heading="3 rok, 70 kvm, våning 4 av 7 – hörnlägenhet i högt gavelläge med öppen spis, balkong "
@@ -23191,7 +23199,7 @@ ALL = [
   renovation="Lägenheten är från 2012 och i gott skick; inget att renovera.",
  ),
  dict(
-  slug="ivarvidfamnesgata14", added_on="2026-10-24",
+  slug="ivarvidfamnesgata14", active=False, left_list_on="2026-12-23", added_on="2026-10-24",
   name="Ivar Vidfamnes gata 14",
   district="Aspudden (Örnsberg), Stockholm",
   heading="3 rok, 67 kvm, våning 2 av 3 – gaveltrea med fönster åt tre håll och balkong i väster "
@@ -23615,7 +23623,7 @@ ALL = [
   renovation="Badrummet är nyrenoverat; inget att renovera.",
  ),
  dict(
-  slug="hagerstensvagen97b", added_on="2026-10-25",
+  slug="hagerstensvagen97b", active=False, left_list_on="2026-12-23", added_on="2026-10-25",
   name="Hägerstensvägen 97B",
   district="Aspudden, Stockholm",
   heading="3 rok, 73,5 kvm, våning 5 – trea med fönster åt tre håll och stor balkong i söderläge, "
@@ -23889,7 +23897,7 @@ ALL = [
   renovation="Kök och badrum är fräscha; inget prissatt.",
  ),
  dict(
-  slug="andersreimersvag15", added_on="2026-10-25",
+  slug="andersreimersvag15", active=False, left_list_on="2026-12-23", added_on="2026-10-25",
   name="Anders Reimers väg 15",
   district="Reimersholme (Södermalm), Stockholm",
   heading="2 rok, 48 kvm, våning 2 – hörntvåa med fransk balkong på Reimersholme, i en stor "
@@ -24056,7 +24064,7 @@ ALL = [
   renovation="Badrummet är renoverat sedan tidigare; inget prissatt.",
  ),
  dict(
-  slug="hagerstensvagen165b", added_on="2026-10-25",
+  slug="hagerstensvagen165b", active=False, left_list_on="2026-12-23", added_on="2026-10-25",
   name="Hägerstensvägen 165B",
   district="Aspudden, Stockholm",
   heading="3 rok, 59 kvm, våning 2 av 3 – trea med renoverat kök och badrum och balkong i "
@@ -25055,7 +25063,7 @@ ALL = [
   renovation="Kök och badrum är moderna; inget att renovera.",
  ),
  dict(
-  slug="forradsgatan14", added_on="2026-11-03",
+  slug="forradsgatan14", active=False, left_list_on="2026-12-23", added_on="2026-11-03",
   name="Förrådsgatan 14",
   district="Råsunda, Solna",
   heading="3 rok, 65 kvm, våning 3 av 4 – gaveltrea i punkthus med balkong i sydväst, i en "
@@ -25316,7 +25324,7 @@ ALL = [
   renovation="Ingenting som behöver göras; köket och badrummet är i gott skick.",
  ),
  dict(
-  slug="sockerbruksgrand10", added_on="2026-12-12",
+  slug="sockerbruksgrand10", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Sockerbruksgränd 10",
   district="Södermalm (Tanto), Stockholm",
   heading="3 rok, 77,5 kvm, våning 7 av 8 – högt läge vid Tantolunden med balkong och utsikt "
@@ -25381,7 +25389,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick; inget att renovera.",
  ),
  dict(
-  slug="karlbergsvagen70b", added_on="2026-12-12",
+  slug="karlbergsvagen70b", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Karlbergsvägen 70B",
   district="Vasastan (Birkastan), Stockholm",
   heading="2 rok, 66 kvm, våning 3 – sekelskiftestvåa med balkong och eldstad, i en förening på "
@@ -25429,7 +25437,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="vapengatan15", added_on="2026-12-12",
+  slug="vapengatan15", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Vapengatan 15",
   district="Aspudden, Stockholm",
   heading="3 rok, 73 kvm, våning 1 av 4 – funkistrea med söderbalkong mot en grön gård och "
@@ -25490,7 +25498,7 @@ ALL = [
   renovation="Kök och badrum är renoverade; inget att renovera.",
  ),
  dict(
-  slug="fregattvagen6", added_on="2026-12-12",
+  slug="fregattvagen6", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Fregattvägen 6",
   district="Gröndal, Stockholm",
   heading="3 rok, 76 kvm, våning 8,5 av 9 – gaveltrea med fönster åt tre håll och milsvid "
@@ -25555,7 +25563,7 @@ ALL = [
   renovation="Kök och badrum är renoverade; inget att renovera.",
  ),
  dict(
-  slug="ekensbergsvagen124", added_on="2026-12-12",
+  slug="ekensbergsvagen124", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Ekensbergsvägen 124",
   district="Gröndal, Stockholm",
   heading="3 rok, 58 kvm, våning 2 av 2 – minitrea högst upp i ett fyrtiotalshus vid "
@@ -25612,7 +25620,7 @@ ALL = [
   renovation="Kök och badrum är i gott skick enligt bilderna; inget prissatt.",
  ),
  dict(
-  slug="fargargardstorget8", added_on="2026-12-12",
+  slug="fargargardstorget8", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Färgargårdstorget 8",
   district="Södermalm (Tullgården), Stockholm",
   heading="3 rok, 87 kvm, våning 3 av 5 – trea vid Färgargårdstorget med balkong, i en "
@@ -25662,7 +25670,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="hornsgatan152", added_on="2026-12-12",
+  slug="hornsgatan152", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Hornsgatan 152",
   district="Södermalm (Hornstull), Stockholm",
   heading="3 rok, 74,5 kvm, våning 2 av 6 – genomgående trea med balkong i soligt läge, i en "
@@ -25714,7 +25722,7 @@ ALL = [
   renovation="Köket är i original.",
  ),
  dict(
-  slug="gotlandsgatan64", added_on="2026-12-12",
+  slug="gotlandsgatan64", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Gotlandsgatan 64",
   district="Södermalm (SoFo), Stockholm",
   heading="3 rok, 55 kvm, våning 6 av 6 – vindstrea med takterrass i rakt söderläge över SoFos "
@@ -25769,7 +25777,7 @@ ALL = [
   renovation="Inget att renovera.",
  ),
  dict(
-  slug="ludvigsbergsgatan35", added_on="2026-12-12",
+  slug="ludvigsbergsgatan35", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Ludvigsbergsgatan 35",
   district="Södermalm (Skinnarviksberget), Stockholm",
   heading="3 rok, 81 kvm, våning 5 av 5 – trea högst upp på Skinnarviksberget, i en skuldfri "
@@ -25819,7 +25827,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="olausmagnusvag57", added_on="2026-12-12",
+  slug="olausmagnusvag57", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Olaus Magnus väg 57",
   district="Hammarbyhöjden, Stockholm",
   heading="3 rok, 68 kvm, våning 3 av 3 – högst upp med två balkonger och utsikt över grönskan, "
@@ -25875,7 +25883,7 @@ ALL = [
   renovation="Köket är renoverat; inget att renovera.",
  ),
  dict(
-  slug="siljansvagen78", added_on="2026-12-12",
+  slug="siljansvagen78", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Siljansvägen 78",
   district="Årsta, Stockholm",
   heading="4 rok, 69 kvm, våning 7 av 7 – högst upp i ett punkthus med balkong, i en "
@@ -25922,7 +25930,7 @@ ALL = [
   renovation="Skicket är inte bedömt.",
  ),
  dict(
-  slug="lotterivagen2", added_on="2026-12-12",
+  slug="lotterivagen2", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Lotterivägen 2",
   district="Hägerstensåsen, Stockholm",
   heading="3 rok, 67,5 kvm, våning 5 av 7 – gaveltrea med generös balkong och milsvid utsikt",
@@ -25977,7 +25985,7 @@ ALL = [
   renovation="Inget att renovera.",
  ),
  dict(
-  slug="odengatan12a", added_on="2026-12-12",
+  slug="odengatan12a", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Odengatan 12A",
   district="Lärkstaden, Stockholm",
   heading="2,5 rok, 63 kvm, våning 2 – sekelskifte med fungerande kakelugn och stor balkong i "
@@ -26039,7 +26047,7 @@ ALL = [
   renovation="Nyrenoverad 2024–26; inget att renovera.",
  ),
  dict(
-  slug="tomtebogatan49a", added_on="2026-12-12",
+  slug="tomtebogatan49a", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Tomtebogatan 49A",
   district="Vasastan (Birkastan), Stockholm",
   heading="2 rok, 61 kvm, våning 2 av 4 – sekelskiftestvåa med öppen spis och balkong i väster",
@@ -26099,7 +26107,7 @@ ALL = [
   renovation="Skicket är inte närmare beskrivet.",
  ),
  dict(
-  slug="asogatan167a", added_on="2026-12-12",
+  slug="asogatan167a", active=False, left_list_on="2026-12-23", added_on="2026-12-12",
   name="Åsögatan 167A",
   district="Södermalm (SoFo), Stockholm",
   heading="2 rok, 61 kvm, våning 4 av 5 – genomgående sekelskiftestvåa med balkong högt bland "
@@ -26183,6 +26191,8 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # `outside="<skal>"` for a flat the client keeps out of the analysis, which is
 # then no task for the run (showings.unanalysed_in_run()).
 NOT_ANALYSED = [
+ dict(slug="liljeholmsvagen10", name="Liljeholmsvägen 10",
+      url_booli="https://www.booli.se/bostad/655877", added_on="2026-12-23"),
 ]
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
@@ -26193,8 +26203,7 @@ NOT_ANALYSED = [
 # (From 2026-10-23 to 2026-11-16 a request also named the list it was made
 # with, `lista=`; there is one list again and the field is gone.)
 #
-# A requested flat skips the selection on the association's grade: it gets a
-# section and a place in the ranking whatever the grade, Okänd included. One
+# A requested flat gets a section and a place in the ranking like any other. One
 # that is not on Booli carries url_booli=None, and since there is then no
 # Booli page to read its fittings off, an `amenities` list in Booli's own keys
 # ("elevator", "balcony", "fireplace") read from the agency page by hand.
@@ -28511,12 +28520,9 @@ MAINTENANCE = {
 
 
 # ------------------------------------------------------------ foreningsrisk
-# Det foreningsavdraget i priset inte bar. Priset ar ett vantevarde: en
-# lanetyngd forening ger ett lagre rimligt pris, och till det priset ar
-# bostaden inte en samre affar i genomsnitt. Det ni bar och priset inte bar ar
-# spridningen runt vantevardet -- att lanen far ny ranta nasta ar, att avgiften
-# redan ar aviserad uppat, att det egna kapitalet ar tunt -- och den vags i
-# rangordningen och inte i priset. Se association.grade().
+# Det som kan hoja avgiften for den som koper: att lanen far ny ranta nasta ar,
+# att avgiften redan ar aviserad uppat. Det vags i foreningens betyg och
+# darmed i rangordningen, aldrig i priset. Se association.grade().
 #
 # Tabellen ar avlast for hand av samma skal som MAINTENANCE: en hojning som redan
 # ligger i annonsens avgift ar en helt annan sak an en som annu inte gor det,
