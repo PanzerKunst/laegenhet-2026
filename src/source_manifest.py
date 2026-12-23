@@ -25,6 +25,10 @@ and where it came from -- not a promise that it can be fetched again.
 
 Handwritten addresses are never overwritten by a machine guess.
 
+The PDFs are not in git but the manifest is, so on a fresh clone every document
+is missing from docs/. Their entries are kept as they stand: until 2026-12-23 a
+run there emptied the tracked manifest.
+
 Run directly:
 
     python source_manifest.py                     rebuild the manifest, show coverage
@@ -188,6 +192,11 @@ def build():
     # the same document, which we do not know -- see common/sources.py.
     sources.resolve_collisions(ut, _handwritten, COLLISION_SENTENCE)
 
+    # Documents not on disk keep their entries. Added only now: a renamed file's
+    # old entry carries the same address as the new one, and the collision rule
+    # would strip both.
+    ut = {**gammalt, **ut}
+
     gaps = [f for f in sorted(ut) if not ut[f]["url"]]
     return ut, gaps
 
@@ -210,12 +219,12 @@ if __name__ == "__main__":
             print("No such file in docs/: %s" % sys.argv[2])
         sys.exit(0)
     m, gaps = build()
-    write(m)
     if "--gaps" in sys.argv:
         print("%d av %d dokument saknar nedtecknad adress:\n" % (len(gaps), len(m)))
         for f in gaps:
             print("  %-52s %s" % (f, m[f].get("kalla") or ""))
         sys.exit(0)
+    write(m)
     har = len(m) - len(gaps)
     print("docs/kallor.json: %d dokument, %d med adress, %d utan\n" % (len(m), har, len(gaps)))
     for fil, p in sorted(m.items()):

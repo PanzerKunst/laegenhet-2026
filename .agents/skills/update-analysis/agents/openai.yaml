@@ -1,0 +1,3 @@
+# Codex counterpart of disable-model-invocation in SKILL.md: only $update-analysis starts the skill.
+policy:
+  allow_implicit_invocation: false

@@ -42,12 +42,10 @@ Run directly:
 
     python showings.py 2026-10-17     set the start, log the viewings and show the selection
     python showings.py                show the selection for the stored start
-    python showings.py --from-git     add the viewings in the git history of raw/obj/ to the log
 """
 import os
 import sys
 import glob
-import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -214,33 +212,6 @@ def record_all():
                                      for o in ACTIVE + NOT_ANALYSED})
 
 
-def record_from_git():
-    """Log the viewings on every version of raw/obj/ that git holds.
-
-    The log was started on 2026-10-16, and Booli had by then dropped every
-    viewing already held. The pages are committed, so the earlier versions
-    still carry them. Returns {slug: [new times]}.
-    """
-    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE,
-                          capture_output=True, text=True, check=True).stdout.strip()
-    rel = os.path.relpath(_OBJ_DIR, root).replace(os.sep, "/")
-    out = subprocess.run(["git", "log", "--format=@%H", "--name-only", "--", rel], cwd=root,
-                         capture_output=True, text=True, check=True, encoding="utf-8").stdout
-    seen, commit = {}, None
-    for line in out.splitlines():
-        if line.startswith("@"):
-            commit = line[1:]
-        elif line.endswith(".html") and commit:
-            blob = subprocess.run(["git", "show", "%s:%s" % (commit, line)], cwd=root,
-                                  capture_output=True)
-            if blob.returncode:
-                continue
-            slug = os.path.basename(line)[:-5]
-            seen.setdefault(slug, set()).update(
-                viewing.times(_showings(blob.stdout.decode("utf-8", "replace"))))
-    return viewing.record(LOG_FILE, {k: sorted(v) for k, v in seen.items()})
-
-
 def broker_pages(slug):
     """The flat's saved broker pages in raw/, newest last."""
     files = [p for p in glob.glob(os.path.join(_RAW, "%s_*.html" % slug))
@@ -274,11 +245,6 @@ def long_on_booli(days=30):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if "--from-git" in sys.argv:
-        new = record_from_git()
-        print("%d nya visningar i loggen ur git, för %d bostäder"
-              % (sum(map(len, new.values())), len(new)))
-        raise SystemExit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) == 1:
         s = set_start(args[0])

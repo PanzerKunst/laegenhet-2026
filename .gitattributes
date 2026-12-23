@@ -12,5 +12,9 @@
 # untouched -- normalising them would be a silent edit to the very evidence
 # that is supposed to be a receipt for what the source said.
 src/raw/**   -text
+# The three tracked files in raw/ are written by our own scripts, with the
+# platform's line endings: without this an update from another system would
+# show every line as changed. Must stand after the line above.
+src/raw/*.json text eol=lf
 src/docs/**  -text
 src/text/**  -text

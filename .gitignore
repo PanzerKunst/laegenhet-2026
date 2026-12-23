@@ -14,11 +14,23 @@ __pycache__/
 /src/images/
 
 # Downloaded source material and the built report, kept on this machine only
-# (decision 2026-12-02; removed from the whole history the same day). The build
-# reads them from disk, so a fresh clone cannot build the report. kallor.json
-# stays tracked: it records where each document came from, partly by hand.
-/src/raw/
+# (decision 2026-12-02; removed from the whole history the same day).
+# kallor.json stays tracked: it records where each document came from, partly
+# by hand. So do three files in raw/ (decision 2026-12-23): the sold prices,
+# the comparables' details and the sold flats' facts. Without them a fresh
+# clone could not build the report. Commit them when a run has updated them.
+/src/raw/*
+!/src/raw/slutpriser.json
+!/src/raw/berikning.json
+!/src/raw/salda.json
 /src/text/
 /src/docs/*
 !/src/docs/kallor.json
 /*.pdf
+
+# One user's own run (decision 2026-12-23): the list's address, its
+# transcription, the start date and the expressions of interest.
+/src/listadress.txt
+/src/lista.json
+/src/visningsstart.json
+/src/intresse.json

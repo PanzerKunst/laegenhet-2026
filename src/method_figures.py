@@ -321,7 +321,7 @@ def fittings():
         med_obs = {k for k, _ in obs}
         nycklar = [k for k in R.INNER_CITY if k in med_obs]
         if not nycklar:
-            raise SystemExit("Inga berikade jamforelseobjekt - kor berika.py forst.")
+            raise SystemExit("Inga berikade jamforelseobjekt - kor enrich.py forst.")
         e = eras()["tabell"]
 
         def level(ar):

@@ -120,7 +120,7 @@ if __name__ == "__main__":
     ber = enrichment()
     print("berikade objekt: %d" % len(ber))
     if not ber:
-        sys.exit("kor berika.py forst")
+        sys.exit("kor enrich.py forst")
     pdb = with_enrichment(pd, ber)
     rows = [r for v in pdb.values() for r in v["rader"] if r.get("byggar")]
     print("pool rows with a build year: %d\n" % len(rows))

@@ -5,7 +5,7 @@ This file provides guidance to coding agents working in this repository.
 ## Vad projektet är
 
 Ett engångsverktyg som producerar `Analys lägenheter från <datum>.pdf` – en svensk köpanalys av
-bostadsrätter i Stockholm. Analysen körs med skillen `.claude/skills/update-analysis/SKILL.md`,
+bostadsrätter i Stockholm. Analysen körs med skillen `.agents/skills/update-analysis/SKILL.md`,
 som säger i vilken ordning. Den här filen är **uppdraget och reglerna**. Två filer bär resten och
 läses när uppgiften rör dem:
 
@@ -13,31 +13,36 @@ läses när uppgiften rör dem:
   något ändras** i `valuation.py`, `association.py`, `rank_check.py`, `method_figures.py`,
   `pool_regression.py` eller `common/asking.py`.
 - `src/common/REGLER.md` – reglerna som gäller båda analyserna (startdatumet, på begäran, sålda
-  och utgångna, rapportens innehåll). Speglad med husanalysen, och **på två punkter gäller den inte
+  och utgångna, rapportens innehåll). Speglad med husanalysen, och **på tre punkter gäller den inte
   här** (uppdragsgivarens beslut 2026-12-23):
   - *Motiverat värde* finns inte. *Bedömt mot verkligt slutpris* har två procentkolumner, mot
     förväntat slutpris och mot maxbudet, med egen inledning i `build_report.py`.
   - Inget urval på upplåtelseform eller föreningsbetyg, heller inte för en bostad på begäran.
     Tabellen *Utanför urvalet* och de bortvalda finns därför inte; *Övriga bostäder* är bara de
     sålda och borttagna.
+  - `showings.py --from-git` finns inte: annonssidorna är borttagna ur git-historiken.
 
-  Grenen `custom-engine` bevarar det som gällde före det beslutet.
+  Grenen `custom-engine` bevarar det som gällde före de två första.
 
 **Reglerna har inte automatiskt företräde framför koden.** Ibland har koden glidit från vad som
 beställdes, ibland har den lärt sig något och bär motiveringen i en kommentar. Går de isär:
 **säg till om motsägelsen och låt uppdragsgivaren avgöra** i stället för att tyst följa den ena.
 Ändras en regel ändras koden och dokumentationen i samma veva.
 
-**Vilka bostäder det gäller står i "listan"**, `src/lista.json`, och dess adress i
-`booli_list.LIST_URL`. Sedan 2026-12-23 är den en enda bostad, `booli.se/bostad/655877`
-(uppdragsgivarens beslut; till dess en delad, sparad lista på Booli,
-`booli.se/sparade/bostader/876024`). Sidan läses i Claude-in-Chrome och skrivs av till
-`src/lista.json`; `booli_list.py` jämför avskriften med `facts.ALL` och vakten avbryter bygget om
-de inte säger samma sak. Pekar adressen på en sparad lista igen gäller att den kräver inloggning
-och byggs med JavaScript, så ett hämtskript får en tom sida som inte ser ut som ett fel.
+**Vilka bostäder det gäller står i "listan"**: en sparad lista på Booli, eller en enda bostads sida
+där. Adressen är användarens egen och står i `src/listadress.txt` (`booli_list.LIST_URL`); saknas
+den stannar varje skript som behöver listan och säger att den ska frågas efter. Sidan läses i
+användarens egen, inloggade webbläsare, genom ett verktyg som styr den (till exempel Claude in
+Chrome), och skrivs av till `src/lista.json`; `booli_list.py` jämför avskriften med `facts.ALL` och
+vakten avbryter bygget om de inte säger samma sak. En sparad lista kräver inloggning och byggs med
+JavaScript, så ett hämtskript får en tom sida som inte ser ut som ett fel.
 
-Ren stdlib plus `reportlab` och `Pillow` (globalt installerade, Python 3.14, Windows). Ingen
-paketfil, inget testramverk, ingen linter.
+**En användares egen körning ligger inte i git** (uppdragsgivarens beslut 2026-12-23):
+`src/listadress.txt`, `src/lista.json`, `src/visningsstart.json` och `src/intresse.json`.
+
+Ren stdlib plus `reportlab` och `Pillow` (Python 3.14), och för föreningarnas handlingar `pypdf` (när
+`pdftotext` saknas) och `pymupdf` (tabeller och inskannade bokslut). Ingen paketfil, inget
+testramverk, ingen linter. Installationen står i `README.md`.
 
 ## Uppdraget
 
@@ -159,7 +164,7 @@ går att köpa, i rangordning), `OUT_OF_PLAY` (annonsen borttagen), `SOLD_IN_RUN
 I `facts.py`: `ALL` (alla analyserade, också utgångna med `active=False`/`left_list_on` – driver
 modell och backtest), `ACTIVE` (de i listan, och de på begäran), `NOT_ANALYSED` (minimal rad, utanför `ALL`) och
 `ON_REQUEST` (`slug: dict(asked_on=...)`), och `EXPRESSED_INTEREST` (mängden sluggar där uppdragsgivarna
-anmält intresse till mäklaren – de rangordnade som inte står där trycks "Intresse ej anmält", ändrar inget annat). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
+anmält intresse till mäklaren, läst ur `src/intresse.json` – de rangordnade som inte står där trycks "Intresse ej anmält", ändrar inget annat). Utgångna raderas aldrig, och deras rader i `pools.OBJECT_POOL` och
 `pool_regression.INNER_CITY`/`OWN` står kvar.
 
 **Startdatumet är det enda urvalet** (beslut 2026-12-23): varje bostad i körningen som går att köpa
@@ -236,7 +241,7 @@ dem inte "tillfälligt".
   Ta inte bort vakten – använd `--override-guard`.
 - **Ett tillkommet dokument lyfts** genom att föras in i `facts.py`, eller med
   `document_set.py --acknowledge <slug>` om det inte ändrade något. **Ett okontrollerat valv
-  lyfts** genom en runda i Claude-in-Chrome och `document_watch.py --chrome`. Att hämtaren inte
+  lyfts** genom en runda i webbläsaren och `document_watch.py --chrome`. Att hämtaren inte
   hittar länkar är aldrig ett besked om att dokument saknas.
 - **Två fingerprints per objekt**: `fp_underlag` (vår avskrift) och `fp_kalla` (vad annonssidan
   säger, meningsfull först efter `refresh_listings.py`). Dokumentuppsättningen är en tredje axel
@@ -269,8 +274,18 @@ dem inte "tillfälligt".
   (uppdragsgivarens beslut 2026-10-22).
 - Föreningsdokument i `src/docs/`, utdrag i `src/text/`, härkomst i `src/docs/kallor.json`
   (`source_manifest.py`; en lucka är `url: null`).
-- `src/raw/`, `src/docs/` (utom `kallor.json`), `src/text/` och rapport-PDF:en i roten är
-  git-ignorerade, borttagna ur hela historiken och finns bara på den här datorn
-  (uppdragsgivarens beslut 2026-12-02). En ny klon kan inte bygga rapporten.
+- `src/raw/` (utom tre filer), `src/docs/` (utom `kallor.json`), `src/text/` och rapport-PDF:en i
+  roten är git-ignorerade, borttagna ur hela historiken och finns bara på den här datorn
+  (uppdragsgivarens beslut 2026-12-02).
+- **Tre filer i `src/raw/` ligger i git så att en ny klon kan bygga rapporten** (uppdragsgivarens
+  beslut 2026-12-23): `slutpriser.json` (slutpriserna per område), `berikning.json` (jämförelsernas
+  avgift, byggår, utgångspris och utrustning) och `salda.json` (de sålda bostädernas uppgifter).
+  De checkas in igen när en körning har ändrat dem. `sold.facts_of()` läser bostadens sida i
+  `raw/obj/` när den finns och annars `salda.json`; varje lyckat bygge fyller på filen
+  (`sold.store_sold()`) och tar aldrig bort en bostad ur den.
 - `src/common/` speglas byte för byte med husanalysen (`common/mirror.py`): ändra båda.
+- Skillen ligger i `.agents/skills`, som Codex läser. Claude Code läser `.claude/skills`, som är en
+  länk dit och inte ligger i git (`README.md`).
+- Knep för enskilda mäklares valv skrivs i `.agents/skills/update-analysis/maklare.md`, inte i en
+  agents privata minne.
 - Att uppdatera analysen och att lägga till eller ta bort en bostad: se skillen.

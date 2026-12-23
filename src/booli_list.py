@@ -43,9 +43,14 @@ being old.
 2026-10-23 the flats were saved in two lists, "Killer lägenheter" and "Billiga
 lägenheter", each with its own run, transcription, start date and report, and
 the run's list chosen by `python booli_list.py <lista>` in korning.json. They
-are back to one list (LIST_URL, the one that was "Billiga"), with one
-transcription, lista.json, one start date and one report. A flat is active
-while it stands in that list.
+are back to one list, with one transcription, lista.json, one start date and
+one report. A flat is active while it stands in that list.
+
+**The address is the user's own and not in git** (uppdragsgivarens beslut
+2026-12-23). It stood here as a constant until then, so every clone pointed at
+one user's list. It is now read from listadress.txt when this module is
+imported: without an address every script that needs the list stops at once and
+says what to ask for, before it asks for a start date.
 
 Run directly:
 
@@ -74,12 +79,25 @@ STALE_SENTENCE = ("listan lästes för %d dagar sedan (%s); sedan dess vet vi "
           "inte om den rört sig")
 
 
-# The shared list. Its address is owned by this module because it is the
-# reading's address and not a fact about any property; the title is what the
-# report's file name and text call the list.
-# Since 2026-12-23 it is the page of a single flat and not a saved list
-# (uppdragsgivarens beslut); until then it was /sparade/bostader/876024.
-LIST_URL = "https://www.booli.se/bostad/655877"
+LIST_URL_FILE = os.path.join(HERE, "listadress.txt")
+
+
+def _list_url():
+    """The address in listadress.txt. Stops and asks for it when none is set."""
+    url = ""
+    if os.path.exists(LIST_URL_FILE):
+        with open(LIST_URL_FILE, encoding="utf-8") as f:
+            url = f.read().strip()
+    if not url:
+        raise SystemExit("Ingen lista är satt. Fråga användaren efter listans adress på booli.se "
+                         "och skriv den i src/%s" % os.path.basename(LIST_URL_FILE))
+    return url
+
+
+# The list: a saved list on Booli, or the page of a single flat. Its address is
+# owned by this module because it is the reading's address and not a fact about
+# any property; the title is what the report's file name and text call the list.
+LIST_URL = _list_url()
 LIST_TITLE = "lägenheter"
 LIST_FILE = os.path.join(HERE, "lista.json")
 
@@ -97,7 +115,7 @@ def read():
     A missing file is worth seeing, not hiding: it is a list never read.
     """
     if not os.path.exists(LIST_FILE):
-        raise SystemExit("Listan är aldrig avskriven — läs %s i Claude-in-Chrome och "
+        raise SystemExit("Listan är aldrig avskriven — läs %s i webbläsaren och "
                          "skriv av den till %s" % (LIST_URL, os.path.basename(LIST_FILE)))
     return saved_list.read(LIST_FILE)
 

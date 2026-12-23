@@ -8,6 +8,10 @@ that knows whether an object can still be bought.
 
 The pages are fetched by areas.py and live in raw/obj/. No network traffic here.
 
+The pages are not in git, but the test against the sold flats needs their facts
+on a fresh clone too. What from_html() reads from each sold flat's page is
+therefore kept in raw/salda.json, which is (uppdragsgivarens beslut 2026-12-23).
+
 Which JSON block on the page carries the advert is booli.poster()'s problem,
 not this module's: raw/obj/ holds both of Booli's Next.js shapes at once,
 because the cache never expires and the site changed router in 2026-09.
@@ -22,6 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import booli
+
+STORED_FILE = os.path.join(booli.RAW, "salda.json")
 
 _NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
@@ -97,11 +103,17 @@ def from_html(html, slug=None):
     )
 
 
+def _stored():
+    """{slug: facts} for the sold flats in salda.json."""
+    with open(STORED_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def facts_of(slug):
-    """The object's own page from raw/obj/. None if it has not been fetched."""
+    """The object's own page from raw/obj/, else its entry in salda.json. None without either."""
     p = os.path.join(booli.RAW, "obj", "%s.html" % slug)
     if not os.path.exists(p):
-        return None
+        return _stored().get(slug)
     with open(p, encoding="utf-8", errors="replace") as f:
         return from_html(f.read(), slug)
 
@@ -113,6 +125,17 @@ def all_of(slugs):
         if f:
             ut[s] = f
     return ut
+
+
+def store_sold(slugs):
+    """Add the sold flats among `slugs` to salda.json, and update those already there.
+
+    Never removes one: a clone lacks the pages of the flats sold before it was made.
+    """
+    stored = _stored()
+    stored.update({s: f for s, f in all_of(slugs).items() if f["sald"]})
+    with open(STORED_FILE, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(stored, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":

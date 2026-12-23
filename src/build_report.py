@@ -6,9 +6,8 @@ the start date stored by showings.py, or have never been shown -- with none
 planned yet -- and the flats asked for by name, and nothing else
 (uppdragsgivarens beslut 2026-10-11, the start without an end since
 2026-10-16, any viewing from the start and not only the first since
-2026-10-20). Of those, the ones that pass SELECTION
-below are ranked and get a section each; the rest are named in a short list
-saying they were analysed and why they did not make it.
+2026-10-20). Of those, every flat that can still be bought is ranked and gets a
+section; the sold and the withdrawn are named in a table after the sections.
 
 The report carries no history (the client's decision 2026-09-25): it describes
 the situation as it stands and never what differs from a previous run -- no
@@ -613,7 +612,7 @@ frame_full = Frame(M, 18 * mm, PW - 2 * M, PH - 18 * mm - 16 * mm, id="full",
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=18 * mm,
                       title="Analys %s – %s" % (LIST_TITLE, showings.file_label(START)),
-                      author="Claude (Opus 5)",
+                      author="Lägenhetsanalys",
                       subject="Risk- och prisanalys av %d bostadsrätter" % len(OBJECTS))
 doc.addPageTemplates([PageTemplate(id="normal", frames=[frame_full], onPage=page_normal)])
 
@@ -3905,6 +3904,7 @@ def main():
         return 1
     doc.build(story())
     fingerprints.write(NEXT_CACHE)
+    sold.store_sold([o["slug"] for o in ALL_OBJECTS])
     print("Skrev %s" % OUT)
     for slug in [o["slug"] for o in OBJECTS]:
         print("  %-26s %-14s %s"

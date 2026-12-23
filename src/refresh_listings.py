@@ -185,7 +185,7 @@ if __name__ == "__main__":
         print("%d objects have moved at the source and need re-reading:" % len(rorda))
         for s in sorted(rorda):
             print("  %s" % s)
-        print("\nFör in ändringarna i data_objekt.py. Nästa körning av build_report.py")
+        print("\nFör in ändringarna i facts.py. Nästa körning av build_report.py")
         print("shows them as \"källan ändrad\" until the transcription has caught up.")
     else:
         print("Nothing has moved at the source.")

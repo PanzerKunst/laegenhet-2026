@@ -36,6 +36,8 @@ kostnadskalkyl (kalla="kostnadskalkyl") or the economic plan, and the loans
 behind them are usually not placed yet -- ASSOCIATION_RISK says so with
 lan_ej_placerade, see association._grade_measures().
 """
+import json
+import os
 
 ALL = [
  # -- tillkomna med lasningen av listan Lagenheter 4 december 2026
@@ -26191,8 +26193,6 @@ DEPARTED = [o for o in ALL if not o.get("active", True)]
 # `outside="<skal>"` for a flat the client keeps out of the analysis, which is
 # then no task for the run (showings.unanalysed_in_run()).
 NOT_ANALYSED = [
- dict(slug="liljeholmsvagen10", name="Liljeholmsvägen 10",
-      url_booli="https://www.booli.se/bostad/655877", added_on="2026-12-23"),
 ]
 
 # Flats analysed on request (uppdragsgivarens beslut 2026-10-16): in the run
@@ -26230,56 +26230,18 @@ for _s, _r in ON_REQUEST.items():
 # ranking, the prices or the guard. Withdrawing interest is deleting the row.
 # A flat that leaves the list keeps its row, as its evidence is kept.
 #
-# The first rows, 2026-11-22: every flat in the part "Utan planerad visning"
-# of the report from 2026-11-21, to all of which the client had written.
-EXPRESSED_INTEREST = {
-    "smedsbacksgatan32vaning3",
-    "pokalvagen3",
-    "pelargatan11",
-    "sverkersgatan2",
-    "ivarvidfamnesgata6",
-    "hagerstensvagen97b",
-    "drottningholmsvagen76",
-    "fredhallsgatan3",
-    "lundagatan50",
-    "allanedwallsgata4",
-    "jakobsdalsvagen18",
-    "ivarvidfamnesgata14",
-    "instrumentvagen26",
-    "swedenborgsgatan15a",
-    "hagerstensvagen157a",
-    "hagerstensvagen159a",
-    "hagerstensvagen165b",
-    "andersreimersvag15",
-    "lignagatan4",
-    "brannkyrkagatan54a",
-    "malmgardsvagen28",
-    "kamrerarvagen30",
-    "lindhagensterrassen9",
-    "backvagen120",
-    # 2026-11-27: the four flats still marked in "Utan planerad visning".
-    "vindragarvagen4",
-    "lundagatan37",
-    "hovdingagatan34",
-    "skontorpsvagen9",
-    # 2026-11-28: the three flats still marked in "Utan planerad visning".
-    "sysslomansgatan22",
-    "adanilssonsgata5",
-    "karlbergsvagen67",
-    # 2026-12-05.
-    "atlasvagen31",
-    "grondalsvagen120",
-    # 2026-12-13: the four flats still marked in "Utan planerad visning".
-    "olausmagnusvag57",
-    "sockerbruksgrand10",
-    "ekensbergsvagen124",
-    "vapengatan15",
-}
+# The rows are one user's own and are not in git (uppdragsgivarens beslut
+# 2026-12-23): intresse.json holds them, a JSON list of slugs. No file: none yet.
+_INTEREST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "intresse.json")
+EXPRESSED_INTEREST = set()
+if os.path.exists(_INTEREST_FILE):
+    with open(_INTEREST_FILE, encoding="utf-8") as _f:
+        EXPRESSED_INTEREST = set(json.load(_f))
 
 _UNKNOWN_INTEREST = sorted(EXPRESSED_INTEREST - {o["slug"] for o in ALL}
                            - {o["slug"] for o in NOT_ANALYSED})
 if _UNKNOWN_INTEREST:
-    raise SystemExit("facts.EXPRESSED_INTEREST: okänd slug %s — varken i facts.ALL eller i "
+    raise SystemExit("src/intresse.json: okänd slug %s — varken i facts.ALL eller i "
                      "facts.NOT_ANALYSED" % ", ".join(_UNKNOWN_INTEREST))
 
 

@@ -76,7 +76,7 @@ WATCHED = ("arsredovisning", "energideklaration")
 # Swedish, because these reach the report's cover through the guard.
 NEVER = "ingen har kontrollerat mäklarens dokumentvalv"
 LAST = "valvet kontrollerades senast %s (%s)"
-BY = {vault.FETCHER: "hämtaren", vault.BROWSER: "Claude-in-Chrome"}
+BY = {vault.FETCHER: "hämtaren", vault.BROWSER: "webbläsaren"}
 
 
 def read():
@@ -186,7 +186,7 @@ if __name__ == "__main__":
                                     if s in {o["slug"] for o in ALL} else "Unknown object", s))
                 continue
             dag = record(s, vault.BROWSER, fynd)
-            print("  %-26s vault recorded as read in Claude-in-Chrome %s%s"
+            print("  %-26s vault recorded as read in the browser %s%s"
                   % (s, dag,
                      " — found " + document_set.describe(fynd) if fynd else
                      " — nothing published"))
@@ -210,7 +210,7 @@ if __name__ == "__main__":
         print("       stamped by that run alone.")
         print("    2. Whatever it reports as uncheckable builds its vault in")
         print("       JavaScript or keeps it on the agency's own document server. Open")
-        print("       those broker pages in Claude-in-Chrome, look for the documents")
+        print("       those broker pages in the user's browser, look for the documents")
         print("       listed above, download what is there into docs/, then record it:")
         print("         python document_watch.py --chrome <slug> [--found <typ> ...]")
         print("    3. A document that actually arrived then stops the build again,")

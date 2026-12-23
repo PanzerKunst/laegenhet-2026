@@ -347,7 +347,7 @@ if __name__ == "__main__":
         print('\n%d pages build their document list with JavaScript or put it'
               % len(uncheckable))
         print("the agency own document server, and cannot be checked from here. Open")
-        print("them in Claude-in-Chrome to see whether anything has arrived:")
+        print("them in the user's browser to see whether anything has arrived:")
         # What to look FOR, and not only where to look. A bare list of
         # addresses leaves the reader to work out which documents are still
         # outstanding on each one, and that is precisely the step that gets
